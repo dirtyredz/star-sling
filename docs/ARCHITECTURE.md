@@ -1,2 +1,2 @@
 # Architecture
-See docs/plans/star-sling.md (not yet built).
+See docs/plans/star-sling-android.md (not yet built).
