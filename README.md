@@ -37,22 +37,9 @@ Add this member under `profiles` in `C:\Users\dirty\projects\mcp-servers\onepass
 
 Use `op://Agents/Star Sling leaderboard API key/password` for both the Worker and private repository Actions secret `STAR_SLING_KEY`. Set the second Actions secret `STAR_SLING_API_BASE` to the Worker HTTPS origin from the architecture doc. Keep signing material off ANU. Limit tag creation and workflow changes to trusted maintainers.
 
-## Register ANU once
+## ANU release runner
 
-Follow Family HQ's repo-specific runner label and environment-token pattern with Command Deck's interactive registration mode. Use a dedicated standard local account `ss-ci` with a fresh Windows x64 Actions runner in `G:\star-sling-ci\runner`, private work and cache directories, and account-local PATH for Git, Node 22, gh, JDK 21 and Android SDK 36. Set JAVA_HOME and ANDROID_HOME there. Leave other runner accounts, tools, drives and services untouched. In that account's PowerShell session with temporary repository-admin gh authentication, register once.
-
-```powershell
-Set-Location G:\star-sling-ci\runner
-$env:ACTIONS_RUNNER_INPUT_TOKEN = gh api -X POST repos/dirtyredz/star-sling/actions/runners/registration-token --jq .token
-try {
-    if ($LASTEXITCODE -or !$env:ACTIONS_RUNNER_INPUT_TOKEN) { throw 'Registration token missing' }
-    .\config.cmd --unattended --url https://github.com/dirtyredz/star-sling --name anu-star-sling --labels star-sling-ci --work G:\star-sling-ci\w
-    if ($LASTEXITCODE) { throw 'Registration failed' }
-} finally { Remove-Item Env:ACTIONS_RUNNER_INPUT_TOKEN -ErrorAction SilentlyContinue }
-gh api repos/dirtyredz/star-sling/actions/runners --jq '.runners[].name'
-```
-
-Remove temporary admin authentication before starting jobs. When ANU is free of other heavy builds, run `G:\star-sling-ci\runner\run.cmd` from its directory with `GRADLE_USER_HOME=G:\star-sling-ci\cache\gradle` in the runner environment. Keep this dedicated runner online for the job.
+`anu-star-sling` (label `star-sling-ci`) is an automatic Windows service on ANU running as the standard account `ss-ci`, so it returns after a reboot. `scripts/ci-runner/setup-runner.ps1` installs it; it previews unless given `-Apply`, and its header holds the command. Toolchain (copied from Family HQ's pinned tools), runner, work, caches, hook and setup log are in the `runner`, `w` and `gha-*` folders of `G:\\star-sling-ci`. The rest of that folder belongs to anu-mcp, whose purge of this project would remove the runner too. A job waits until ANU has spare capacity and then runs at BelowNormal.
 
 ## Private release and update
 

@@ -6,6 +6,7 @@
 db/migrations/        D1 SQL
 docs/                 living docs
 scripts/android/      device install
+scripts/ci-runner/    ANU release runner install
 scripts/cloudflare/   API deploy
 scripts/release/      credential provisioning
 src/android/          Gradle build and app
@@ -19,6 +20,7 @@ tests/worker/         API tests
 - `src/worker/` holds the TypeScript scores API. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
 - `scripts/cloudflare/` holds the deployment entry point.
+- `scripts/ci-runner/` installs the ANU release runner and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages private drafts on ANU.
 - `scripts/release/` provisions release credentials.
