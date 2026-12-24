@@ -10,3 +10,7 @@ ScoreStore imports bests.json at SQLite database creation. One transaction recor
 Both methods on https://starsling.dirtyredz.com/v1/scores require an application bearer key and return uncached JSON. POST accepts `{"name":"Ava","score":17}` within 1024 bytes and returns the stored name and best score. A score is the total balloons popped in a run, 0 to 999. A single D1 upsert keeps the maximum. GET returns `{"scores":[{"name":"Ava","score":17,"rank":1}]}`, ordered by descending score and canonical name. Ties share rank. D1 uses the default primary reads.
 
 FCC owns launcher and kiosk policy.
+
+## Private Android releases
+
+ANU builds unsigned APKs from main tags with only the leaderboard credentials. CI records the run, attempt, source SHA, version and digest alongside the APK in both a run artifact and private draft. The vault broker checks out that commit and matches the public certificate pin. Its publisher compares both copies, checks package and forward version, signs locally and verifies the draft download before publication. Both devices receive the same APK.

@@ -1,8 +1,12 @@
 {
-  "entry": ["tests/worker/*.test.ts"],
+  "entry": [
+    "tests/worker/*.test.ts",
+    "src/android/releases/{stage,publish}.mjs"
+  ],
   "project": [
     "src/worker/**/*.ts",
     "tests/worker/**/*.ts",
-    "scripts/cloudflare/*.mjs"
+    "scripts/cloudflare/*.mjs",
+    "src/android/releases/*.mjs"
   ]
 }

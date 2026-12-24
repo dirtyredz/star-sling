@@ -1,0 +1,64 @@
+name: Android release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: star-sling-android-release
+  cancel-in-progress: false
+jobs:
+  unsigned:
+    if: github.repository == 'dirtyredz/star-sling' && github.event.repository.private
+    runs-on: [self-hosted, windows, star-sling-ci]
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify main ancestry and version
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE) { throw 'Release must be on main' }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+          $version = Get-Content src/android/app/version.properties -Raw | ConvertFrom-StringData
+          if ("v$($version.versionName)" -cne $env:GITHUB_REF_NAME) { throw 'Version mismatch' }
+      - name: Android fast gate
+        working-directory: src/android
+        run: .\gradlew.bat fastCheck -PfixtureMode=true --no-daemon
+      - name: Build connected unsigned APK
+        working-directory: src/android
+        env:
+          STAR_SLING_API_BASE: ${{ secrets.STAR_SLING_API_BASE }}
+          STAR_SLING_KEY: ${{ secrets.STAR_SLING_KEY }}
+        run: .\gradlew.bat :app:assembleRelease -PunsignedRelease=true --no-daemon --no-configuration-cache --no-build-cache
+      - name: Stage run-specific APK and provenance
+        run: node src/android/releases/stage.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/stage-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+      - name: Create private unsigned draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = (Get-ChildItem ".tmp/stage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -File).FullName
+          gh release create $env:GITHUB_REF_NAME --repo dirtyredz/star-sling --verify-tag --draft --title "Star Sling $env:GITHUB_REF_NAME (unsigned)" --notes "Awaiting vault signing for $env:GITHUB_SHA" @files
+      - name: Clear private build outputs
+        if: always()
+        run: |
+          foreach ($path in @('src/android/app/build', ".tmp/stage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT")) {
+            if (Test-Path -LiteralPath $path) {
+              $resolved = (Resolve-Path -LiteralPath $path).Path
+              if (!$resolved.StartsWith("$env:GITHUB_WORKSPACE\")) { throw 'Unexpected output path' }
+              Remove-Item -LiteralPath $resolved -Recurse -Force
+            }
+          }
