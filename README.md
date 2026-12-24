@@ -13,7 +13,7 @@ For a separately authorized first deployment, inject `CLOUDFLARE_ACCOUNT_ID`, `C
 
 ## Owner provisioning and signing profile
 
-Use an attended PowerShell session with JDK 21 keytool and 1Password CLI signed in to Agents. Preview with `./scripts/release/provision.ps1 -DryRun`. Run `./scripts/release/provision.ps1` once with owner authorization. It creates the PKCS12 document, password and separate leaderboard key. Check the final OK/FAILED and `.tmp/provision-*.log`. On partial failure inspect Agents before retrying. Preserve the original identity for every update. Commit only the public pin in `src/android/releases/signing-certificate.json`.
+Use an attended PowerShell session with JDK 21 keytool and 1Password CLI signed in to Agents. `./scripts/release/provision.ps1` previews by default (`-DryRun` is also accepted) and writes nothing to the vault. Run `./scripts/release/provision.ps1 -Live` once with owner authorization. It creates the PKCS12 document, password and separate leaderboard key. It prints the log path (`.tmp/provision-*.log`) and ends OK or FAILED; a failure names the step and error. On partial failure inspect Agents before retrying. Preserve the original identity for every update. Commit only the public pin in `src/android/releases/signing-certificate.json`.
 
 Add this member under `profiles` in `C:\Users\dirty\projects\mcp-servers\onepassword-vault-mcp\config\android-signing-profiles.json` after substituting the printed 64 lowercase hex digits. The broker and publisher require the same fingerprint.
 
