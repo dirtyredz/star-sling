@@ -1,3 +1,21 @@
+## Chosen scope
+
+Written by the lead 2026-12-24. Where this and the draft below disagree, this wins. All three Owner asks rows are kept.
+
+**Build order**
+1. **S1 playable core** (debug APK on the owner's phone first): layout, FCC Gradle setup, engine, canvas, 30 balloons, difficulty table, retry.
+2. **S2 family play:** name entry + recent names, local best per name, phone/board/both orientations, original art per `docs/mockups/`.
+3. **S3 Worker + D1:** one table, GET/POST, max-score upsert, bearer key, `starsling.dirtyredz.com`, one deploy script (dry-run default).
+4. **S4 sync:** DataStore cache + pending bests; upload at run end; flush + refresh on app foreground, leaderboard entry and refresh button; "Waiting to share".
+5. **S5 signed APK:** private repo, release workflow/draft, `publish.mjs`, vault signing profile, `install.ps1`.
+6. **S6 FCC handoff** (FCC lead builds): allowlist reconcile fix, hub tile + launcher + `<queries>`; in game "Back to Family HQ", Back, fixed 3-minute idle exit.
+
+**Cut:** WorkManager background retry; `verify.mjs` and release tests (unless the signing broker requires them); `build.ps1` wrapper; separate create/migrate/deploy scripts; shared contract-case dir; FCC maintenance-plan and cleanup changes (FCC lead confirms); `VERIFY.md`/`DEPLOY.md` (gate goes in CLAUDE.md, deploy in README).
+
+**Deferred (Docket):** sounds and mute (after first play), 10 s leaderboard polling, FCC timeout passthrough, S7 tuning.
+
+**Validation change:** no staging Worker or extra devices. Real phone and board, real play; the validator reads the server's GET response through vault-injected read access. Same six steps (the offline step syncs when the game is reopened).
+
 ## Owner asks (verbatim)
 
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |
