@@ -1,0 +1,102 @@
+package com.dirtyredz.starsling
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.style.*
+import androidx.compose.ui.unit.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.players.NameScreen
+import com.dirtyredz.starsling.results.ResultScreen
+import com.dirtyredz.starsling.scores.LeaderboardScreen
+import com.dirtyredz.starsling.session.*
+
+val Plum = Color(0xff302054)
+val Cream = Color(0xfffff9eb)
+val Gold = Color(0xffffcf47)
+val LocalZoom = staticCompositionLocalOf { 1f }
+
+@Composable
+fun StarSlingApp(model: GameViewModel = viewModel()) {
+    BackHandler(model.screen != Screen.Names) { model.back() }
+    MaterialTheme {
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Sky()
+            val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
+            CompositionLocalProvider(LocalZoom provides zoom) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
+                    when (model.screen) {
+                        Screen.Names -> NameScreen(model)
+                        Screen.Playing -> PlayScreen(model)
+                        Screen.Results -> ResultScreen(model)
+                        Screen.Scores -> LeaderboardScreen(model)
+                        Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
+                        else -> CircularProgressIndicator(color = Cream)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Sky() {
+    Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(
+        listOf(Color(0xff4631ab), Color(0xff8562ed), Color(0xfff49acb), Color(0xffffbd9f))
+    ))) {
+        val unit = size.minDimension / 410
+        repeat(84) { i ->
+            val center = Offset(size.width * ((i * 37) % 89) / 89, size.height * ((i * 67) % 97) / 97)
+            if (i % 7 == 0) star(center, 7 * unit, if (i % 2 == 0) Gold else Cream)
+            else drawCircle(Cream.copy(alpha = .6f), (1 + i % 3 * .35f) * unit, center)
+        }
+        listOf(Color(0xffffcdd0), Color(0xffffe4c8), Cream).forEachIndexed { layer, color ->
+            repeat(15) { i ->
+                drawCircle(color, unit * (78 + i * 17 % 35),
+                    Offset(size.width * i / 14, size.height + unit * (layer * 42 - 65 + (7 - kotlin.math.abs(i - 7)) * 10)))
+            }
+        }
+    }
+}
+
+@Composable
+fun Label(value: String, size: Int = 18, color: Color = Plum, title: Boolean = false, lines: Int = 1) {
+    val fontSize = (size * LocalZoom.current).sp
+    Text(value, color = color, fontSize = fontSize, lineHeight = fontSize * 1.15f,
+        fontWeight = FontWeight.Black, fontFamily = if (title) FontFamily.Serif else FontFamily.SansSerif,
+        maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+}
+
+@Composable
+fun Action(text: String, color: Color = Gold, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()
+        .heightIn(min = (56 * LocalZoom.current).dp), border = BorderStroke(3.dp, Plum),
+        colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream.copy(.6f))) {
+        Label(text, 19, title = true)
+    }
+}
+
+@Composable
+fun Panel(modifier: Modifier = Modifier, color: Color = Cream, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape((26 * LocalZoom.current).dp)
+    Column(modifier.shadow(5.dp, shape).background(color, shape).border(3.dp, Plum, shape)
+        .padding((12 * LocalZoom.current).dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
+}
+
+@Composable
+fun Menu(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.widthIn(max = (420 * LocalZoom.current).dp).fillMaxWidth()
+        .verticalScroll(rememberScrollState()).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+}

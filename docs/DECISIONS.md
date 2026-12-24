@@ -1,5 +1,10 @@
 # Decisions
 
+- First names use Unicode NFC and lowercase keys. Keep the display spelling. Sharing a name intentionally shares a best.
+- A maximum upsert tolerates delayed or repeated posts. Store only canonical name, display name and best. No history, device identifiers or timestamps.
+- A dedicated revocable bearer key suits a private family game. Anyone with the key can read or submit scores.
+- S2 keeps a local atomic file. S4 will need to preserve those scores when introducing DataStore.
+
 - 2026-12-24: Balloon theme kept; art, name, sounds, text and layout are original (Skippy steer).
 - 2026-12-24: Scores and leaderboard live server-side in one shared store (owner).
 - 2026-12-24: Owner chose one native Android app for phone and board ("why not an android app that both can install"); web-first dropped.

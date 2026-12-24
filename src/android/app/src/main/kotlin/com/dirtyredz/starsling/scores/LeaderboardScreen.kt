@@ -1,0 +1,47 @@
+package com.dirtyredz.starsling.scores
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.*
+import androidx.compose.ui.unit.dp
+import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.session.GameViewModel
+
+@Composable
+fun LeaderboardScreen(model: GameViewModel) {
+    val rows = model.scores.standings()
+    val current = model.player
+    Menu {
+        Label("Family scores", 32, Cream, true)
+        Label("Best runs on this device", 16, Cream)
+        if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = 2) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            for (i in listOf(1, 0, 2)) {
+                val row = rows.getOrNull(i) ?: continue
+                Panel(Modifier.weight(1f), listOf(Gold, androidx.compose.ui.graphics.Color(0xffd9daff), jewels[2])[i]) {
+                    Animal(row.player.key, if (i == 0) 68 else 44)
+                    Label("#${rows.rank(row.score)}")
+                    Label(row.player.display, 16, lines = 2)
+                    Label(row.score.toString(), 30, title = true)
+                    if (current?.key == row.player.key) Label("YOU", 13)
+                }
+            }
+        }
+        if (rows.size > 3) Panel(Modifier.fillMaxWidth()) {
+            rows.drop(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Label("#${rows.rank(row.score)}")
+                    Animal(row.player.key, 40)
+                    Box(Modifier.weight(1f)) { Label(row.player.display) }
+                    if (current?.key == row.player.key) Label("YOU", 13)
+                    Label(row.score.toString(), 23, title = true)
+                }
+            }
+        }
+        if (current != null) Action("Play as ${current.display}") { model.start(current) }
+        Action("Switch player", Cream) { model.switchPlayer() }
+        Action("Back", Cream) { model.back() }
+    }
+}

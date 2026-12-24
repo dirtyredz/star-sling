@@ -9,3 +9,10 @@ dist/
 *.events.jsonl
 *.job.json
 *.stderr.log
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
+.env*

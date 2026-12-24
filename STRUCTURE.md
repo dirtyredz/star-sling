@@ -1,5 +1,10 @@
-# Structure
-Empty repo; the layout is set by `docs/plans/star-sling-android.md` when built.
+# Star Sling
 
 ## Layout
-- `docs/` — living docs, plans, mockups.
+- `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing and input, session owns state, and players, results and scores own their screens and data.
+- `src/worker/` holds the TypeScript scores API. Root package and Wrangler files configure its tools and binding.
+- `db/migrations/` holds ordered D1 SQL.
+- `scripts/cloudflare/` holds the deployment entry point.
+- `tests/worker/` tests the API. Android JVM tests live in the app test source set.
+- `anu.commands.json` lists remote Android checks and artifacts.
+- `docs/` holds living docs, plans, mockups and Docket items.
