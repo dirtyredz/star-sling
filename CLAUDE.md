@@ -7,3 +7,29 @@ See `STRUCTURE.md`, `docs/`. Work items: Docket (`dk`, see AGENTS.md).
 - Only kids' typed first names are stored. No accounts or passwords.
 - No windowed tests on Valhalla: headless only.
 - Board tile work belongs to family-command-center's lead; never edit that repo from here.
+
+## Fast gate
+
+From the root on Windows with Node 22.22.1 and a populated npm cache, run each command in order.
+
+```powershell
+npm ci --offline --ignore-scripts --no-audit --no-fund
+npm run typecheck
+npm run lint
+npm run format:check
+npm run check:unused
+npm test
+npm run migrate:local
+npx --offline wrangler deploy --dry-run
+npm run deploy
+dk check
+```
+
+Use ANU's `fastCheck` and `androidDebug` definitions in `anu.commands.json` for Android. Their equivalents from `src/android/` with JDK 21 and SDK 36 are below.
+
+```powershell
+.\gradlew.bat fastCheck -PfixtureMode=true --no-daemon
+.\gradlew.bat :app:assembleDebug -PfixtureMode=true --no-daemon
+```
+
+The first compiles debug Kotlin, runs lint and executes headless JVM tests. On Valhalla limit this to one offline attempt with a warm cache. Keep APK assembly on ANU. The prototype always uses local scores and requires no credentials. Production deployment and release signing require separate owner authorization.
