@@ -27,25 +27,35 @@ val Gold = Color(0xffffcf47)
 val LocalZoom = staticCompositionLocalOf { 1f }
 
 @Composable
-fun StarSlingApp(model: GameViewModel = viewModel()) {
+fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: GameViewModel = viewModel()) {
     LifecycleStartEffect(model) {
         model.refresh()
         onStopOrDispose { }
     }
-    BackHandler(model.screen != Screen.Names) { model.back() }
+    BackHandler(exitToBoard != null || model.screen != Screen.Names) {
+        if (exitToBoard != null) exitToBoard() else model.back()
+    }
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Sky()
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
-                Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-                    when (model.screen) {
-                        Screen.Names -> NameScreen(model)
-                        Screen.Playing -> PlayScreen(model)
-                        Screen.Results -> ResultScreen(model)
-                        Screen.Scores -> LeaderboardScreen(model)
-                        Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
-                        else -> CircularProgressIndicator(color = Cream)
+                Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Outside the screen area, so tapping it never slings.
+                    if (exitToBoard != null) {
+                        Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
+                            Action("Back to Family HQ", Cream, onClick = exitToBoard)
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        when (model.screen) {
+                            Screen.Names -> NameScreen(model, onTextInput)
+                            Screen.Playing -> PlayScreen(model)
+                            Screen.Results -> ResultScreen(model)
+                            Screen.Scores -> LeaderboardScreen(model)
+                            Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
+                            else -> CircularProgressIndicator(color = Cream)
+                        }
                     }
                 }
             }
