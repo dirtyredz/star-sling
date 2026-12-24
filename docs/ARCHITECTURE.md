@@ -11,6 +11,10 @@ Both methods on https://starsling.dirtyredz.com/v1/scores require an application
 
 FCC owns launcher and kiosk policy.
 
+## Board launch contract
+
+FCC starts `com.dirtyredz.starsling/.MainActivity` explicitly (debug builds use the application ID `com.dirtyredz.starsling.debug`) from its own activity, without `FLAG_ACTIVITY_NEW_TASK`, with the boolean extra `com.dirtyredz.starsling.extra.BOARD_MODE` set to true. Board mode shows "Back to Family HQ" on every screen, keeps the screen on while visible, and finishes the activity on that button, Android Back, or three minutes without touch, key or text input. An unfinished run is discarded and saved scores stay. Without the extra, the app behaves as a normal phone launch. Star Sling never starts or stops lock task.
+
 ## Private Android releases
 
 ANU builds unsigned APKs from main tags with only the leaderboard credentials. CI records the run, attempt, source SHA, version and digest alongside the APK in both a run artifact and private draft. The vault broker checks out that commit and matches the public certificate pin. Its publisher compares both copies, checks package and forward version, signs locally and verifies the draft download before publication. Both devices receive the same APK.

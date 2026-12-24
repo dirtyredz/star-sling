@@ -17,7 +17,7 @@ import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
-fun NameScreen(model: GameViewModel) {
+fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val player = PlayerName.parse(input)
     val recent = model.scores.filter { it.recent }.take(3)
@@ -36,7 +36,7 @@ fun NameScreen(model: GameViewModel) {
                 }
             }
             Label(if (recent.isEmpty()) "Type your first name" else "Or type your first name", 16)
-            OutlinedTextField(input, { input = it }, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
+            OutlinedTextField(input, { input = it; onTextInput() }, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
                 textStyle = TextStyle(color = Plum, fontSize = (19 * LocalZoom.current).sp),
                 singleLine = true, isError = input.isNotEmpty() && player == null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
