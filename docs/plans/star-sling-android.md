@@ -6,7 +6,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 1. **S1 playable core** (debug APK on the owner's phone first): layout, FCC Gradle setup, engine, canvas, 30 balloons, difficulty table, retry.
 2. **S2 family play:** name entry + recent names, local best per name, phone/board/both orientations, original art per `docs/mockups/`.
 3. **S3 Worker + D1:** one table, GET/POST, max-score upsert, bearer key, `starsling.dirtyredz.com`, one deploy script (dry-run default).
-4. **S4 sync:** DataStore cache + pending bests; upload at run end; flush + refresh on app foreground, leaderboard entry and refresh button; "Waiting to share".
+4. **S4 sync:** SQLite cache + pending bests; upload at run end; flush + refresh on app foreground, leaderboard entry and refresh button; "Waiting to share".
 5. **S5 signed APK:** private repo, release workflow/draft, `publish.mjs`, vault signing profile, `install.ps1`.
 6. **S6 FCC handoff** (FCC lead builds): allowlist reconcile fix, hub tile + launcher + `<queries>`; in game "Back to Family HQ", Back, fixed 3-minute idle exit.
 
@@ -148,7 +148,7 @@ The felt target is **“I can get a few straight away, I nearly had that one, le
 
 ### S4 — essential — Connect both devices and survive offline play
 
-1. Change `GameViewModel` to consume `ScoreRepository`. Use one small transactional DataStore containing cached bests and pending maxima keyed by canonical first name.
+1. Change `GameViewModel` to consume `ScoreRepository`. Use one small transactional SQLite store containing cached bests and pending maxima keyed by canonical first name.
 2. On completion, atomically update the local maximum and queue an improved score. Attempt immediate upload asynchronously. Gameplay and retry never wait for HTTP.
 3. On successful acknowledgment, clear only pending values covered by the returned best. A higher score earned during an upload must remain queued.
 4. Schedule persistent network-constrained WorkManager retries with backoff for connectivity failures, throttling and server errors. Surface permanent validation or authorization failures without endless retries.
