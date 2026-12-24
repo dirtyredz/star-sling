@@ -1,0 +1,8 @@
+{
+  "entry": ["tests/worker/*.test.ts"],
+  "project": [
+    "src/worker/**/*.ts",
+    "tests/worker/**/*.ts",
+    "scripts/cloudflare/*.mjs"
+  ]
+}

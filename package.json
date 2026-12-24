@@ -1,0 +1,23 @@
+{
+  "name": "star-sling",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src/worker tests/worker scripts/cloudflare",
+    "format:check": "prettier --check src/worker tests/worker scripts/cloudflare *.json",
+    "check:unused": "knip",
+    "test": "node --experimental-strip-types --test tests/worker/*.test.ts",
+    "migrate:local": "wrangler d1 migrations apply star-sling --local",
+    "deploy": "node scripts/cloudflare/deploy.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260822.1",
+    "@types/node": "22.20.8",
+    "knip": "6.45.1",
+    "oxlint": "1.89.0",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3",
+    "wrangler": "4.125.0"
+  }
+}
