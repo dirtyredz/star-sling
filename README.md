@@ -5,9 +5,9 @@ See the [chosen scope](docs/plans/star-sling-android.md), [screen references](do
 
 ## Worker deployment
 
-`npm run deploy` only bundles and checks the Worker. The all-zero D1 ID is a placeholder. Local migration tests use Wrangler's local SQLite state.
+`npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
-For a separately authorized first deployment, inject `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and a dedicated printable, space-free `STAR_SLING_KEY` through the project vault. Use `npm run deploy -- --live --create` once to provision D1 and write its public ID to `wrangler.toml`. Review and commit the ID. If the database already exists, set its ID directly and omit `--create`.
+The first deployment is done. For a rebuild from nothing, inject `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and a dedicated printable, space-free `STAR_SLING_KEY` through the project vault. Set the D1 ID to all zeros and use `npm run deploy -- --live --create` once to provision D1 and write its public ID to `wrangler.toml`. Review and commit the ID. If the database already exists, set its ID directly and omit `--create`.
 
 `npm run deploy -- --live` applies remote migrations, deploys the custom domain, provisions the secret through stdin and checks denied and authorized GET responses. If a step fails after database creation, retain the ID and retry without creation. No FCC credentials belong here.
 
