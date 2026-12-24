@@ -1,0 +1,30 @@
+package com.dirtyredz.starsling.results
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.game.Difficulty
+import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.scores.rank
+import com.dirtyredz.starsling.session.GameViewModel
+
+@Composable
+fun ResultScreen(model: GameViewModel) {
+    val player = requireNotNull(model.player)
+    Menu {
+        Animal(player.key, 88)
+        Label("So close!", 36, Gold, true)
+        Panel(Modifier.fillMaxWidth()) {
+            Label("${player.display}’s score", 24, title = true, lines = 2)
+            Label("★ ${model.run.score} ★", 52, jewels[0], true)
+            Label("Level ${model.run.level} · missed balloon ${model.run.balloon + 1} of ${Difficulty.count}", 16, lines = 2)
+            if (model.improved) Label("★ New personal best! ★", 21, jewels[0], true)
+            Label("Your best    ${model.best}")
+            Label("Family rank    #${model.scores.rank(model.best)}")
+        }
+        Action("Play again") { model.start(player) }
+        Action("Family scores", Cream) { model.leaderboard() }
+        Action("Switch player", Cream) { model.switchPlayer() }
+    }
+}
