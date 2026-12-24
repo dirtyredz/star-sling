@@ -41,4 +41,3 @@ class ScoreStore(directory: File) {
         }
     }
 }
-
