@@ -3,7 +3,7 @@
 
 One activity hosts Compose. GameViewModel retains the player and engine over rotation. PlayScreen feeds resumed frame timestamps to RunEngine and captures the last drawn angle on pointer-down. PlayfieldGeometry scales the entire lane around the sling pivot. Flight and column advance consume elapsed time while preserving the sweep.
 
-ScoreStore imports bests.json at SQLite database creation and deletes it once that commits. One transaction records the maximum, pending flag and recent-player order. Results and retry wait for that commit. ScoreRepository posts pending rows then reads standings on completion, foreground, leaderboard entry or manual refresh. HTTP runs outside storage transactions. Each reply merges against the latest saved rows and clears only covered maxima. The ViewModel coalesces overlapping refresh requests. No timer or background worker runs.
+ScoreStore imports bests.json at SQLite database creation and deletes it once that commits. One transaction records the maximum, pending flag and recent-player order. Results and retry wait for that commit, and it completes even if the activity finishes first. ScoreRepository posts pending rows then reads standings on completion, foreground, leaderboard entry or manual refresh. HTTP runs outside storage transactions. Each reply merges against the latest saved rows and clears only covered maxima. The ViewModel coalesces overlapping refresh requests. Score sync is event-driven, with no timer or background worker. The only timer is the board idle exit, scheduled by MainActivity (see the board launch contract).
 
 ## Scores API
 
