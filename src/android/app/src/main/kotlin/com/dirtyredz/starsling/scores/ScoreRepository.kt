@@ -24,7 +24,10 @@ class ScoreRepository(
         display(withContext(Dispatchers.IO) { cache.update(change) })
     }
 
-    suspend fun record(player: PlayerName, score: Int) = update { it.record(player, score) }
+    // Leaving the activity cancels the caller, so a finished run's save must complete regardless.
+    suspend fun record(player: PlayerName, score: Int) = withContext(NonCancellable) {
+        update { it.record(player, score) }
+    }
 
     private suspend fun merge(remote: List<Best>) = update { current ->
         val rows = current.associateByTo(linkedMapOf()) { it.player.key }

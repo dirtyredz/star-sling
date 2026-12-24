@@ -13,9 +13,9 @@ For a separately authorized first deployment, inject `CLOUDFLARE_ACCOUNT_ID`, `C
 
 ## Owner provisioning and signing profile
 
-Use an attended PowerShell session with JDK 21 keytool and 1Password CLI signed in to Agents. `./scripts/release/provision.ps1` previews by default (`-DryRun` is also accepted) and writes nothing to the vault. Run `./scripts/release/provision.ps1 -Live` once with owner authorization. It creates the PKCS12 document, password and separate leaderboard key. It prints the log path (`.tmp/provision-*.log`) and ends OK or FAILED; a failure names the step and error. On partial failure inspect Agents before retrying. Preserve the original identity for every update. Commit only the public pin in `src/android/releases/signing-certificate.json`.
+The signing identity and leaderboard key are already provisioned and the public pin is committed in `src/android/releases/signing-certificate.json`. Do not provision again; `scripts/release/provision.ps1 -Live` stops with `Already pinned`. Preserve the original identity for every update.
 
-Add this member under `profiles` in `C:\Users\dirty\projects\mcp-servers\onepassword-vault-mcp\config\android-signing-profiles.json` after substituting the printed 64 lowercase hex digits. The broker and publisher require the same fingerprint.
+Add this member under `profiles` in `C:\Users\dirty\projects\mcp-servers\onepassword-vault-mcp\config\android-signing-profiles.json` after substituting `certificateSha256` from the committed file. The broker and publisher require the same fingerprint.
 
 ```json
 {
@@ -26,7 +26,7 @@ Add this member under `profiles` in `C:\Users\dirty\projects\mcp-servers\onepass
     "tagPattern": "^v(0|[1-9][0-9]{0,4})[.](0|[1-9][0-9]{0,4})[.](0|[1-9][0-9]{0,4})$",
     "publishScript": "src/android/releases/publish.mjs",
     "certificatePath": "src/android/releases/signing-certificate.json",
-    "certificateSha256": "<printed fingerprint>",
+    "certificateSha256": "<committed fingerprint>",
     "keystoreRef": "op://Agents/Star Sling signing key/file",
     "passwordRef": "op://Agents/Star Sling signing password/password",
     "keystoreEnv": "STAR_SLING_KEY_FILE",
