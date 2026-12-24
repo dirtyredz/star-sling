@@ -23,8 +23,8 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, praise: () -> Float, disp
             scale(lane.scale, lane.scale, Offset.Zero)
         }) {
             val target = -Difficulty.distance
-            for (i in 0 until min(4, Difficulty.count - run.score)) {
-                translate(0f, target - (i + 1 - run.advance) * 114f) { balloon(run.score + i) }
+            for (i in 0 until min(4, Difficulty.count - run.balloon)) {
+                translate(0f, target - (i + 1 - run.advance) * 114f) { balloon(run.balloon + i) }
             }
             val t = praise()
             if (t < 1f) {
@@ -44,7 +44,7 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, praise: () -> Float, disp
                 sling()
             }
             if (run.stage == Stage.Flight) rotate(run.shot.toFloat(), Offset.Zero) {
-                val end = if (Difficulty.hits(run.shot)) Difficulty.distance else Difficulty.distance + 70
+                val end = if (Difficulty.hits(run.shot, run.balloon)) Difficulty.distance else Difficulty.distance + 70
                 needle(145 + (end - 145) * run.flight)
             }
         }

@@ -32,7 +32,7 @@ export async function submission(request: Request) {
       Object.keys(data).length !== 2 ||
       !Number.isInteger(data.score) ||
       data.score < 0 ||
-      data.score > 30
+      data.score > 999
     )
       return 400;
     const name = data.name

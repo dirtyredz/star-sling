@@ -2,11 +2,14 @@ package com.dirtyredz.starsling.game
 
 import kotlin.math.abs
 
-enum class Stage { Aim, Flight, Advance, Miss, Won }
+enum class Stage { Aim, Flight, Advance, Miss }
 
 class RunEngine {
     var score = 0
         private set
+    val level get() = score / Difficulty.count + 1
+    /** Balloons popped in this level, which is also the index of the next one. */
+    val balloon get() = score % Difficulty.count
     var stage = Stage.Aim
         private set
     private var phase = 0.0
@@ -31,24 +34,24 @@ class RunEngine {
     fun frame(nanos: Long) {
         var remaining = (nanos - (previous ?: nanos)) / 1e9
         previous = nanos
-        while (remaining > 0 && stage != Stage.Miss && stage != Stage.Won) {
+        while (remaining > 0 && stage != Stage.Miss) {
             val duration = when (stage) {
                 Stage.Flight -> flightSeconds
                 Stage.Advance -> shiftSeconds
                 else -> Double.POSITIVE_INFINITY
             }
             val step = minOf(remaining, duration - elapsed)
-            phase = (phase + Difficulty.speed(score) * step) % (4 * Difficulty.limit)
+            phase = (phase + Difficulty.speed(level) * step) % (4 * Difficulty.limit)
             elapsed += step
             remaining -= step
             if (elapsed < duration) break
             elapsed = 0.0
             stage = when {
                 stage == Stage.Advance -> Stage.Aim
-                !Difficulty.hits(shot) -> Stage.Miss
+                !Difficulty.hits(shot, balloon) -> Stage.Miss
                 else -> {
                     score++
-                    if (score == Difficulty.count) Stage.Won else Stage.Advance
+                    Stage.Advance
                 }
             }
         }

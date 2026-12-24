@@ -7,6 +7,6 @@ ScoreStore writes one atomic JSON file in private storage, ordered by most recen
 
 ## Scores API
 
-Both methods on https://starsling.dirtyredz.com/v1/scores require an application bearer key and return uncached JSON. POST accepts `{"name":"Ava","score":17}` within 1024 bytes and returns the stored name and best score. A single D1 upsert keeps the maximum. GET returns `{"scores":[{"name":"Ava","score":17,"rank":1}]}`, ordered by descending score and canonical name. Ties share rank. D1 uses the default primary reads.
+Both methods on https://starsling.dirtyredz.com/v1/scores require an application bearer key and return uncached JSON. POST accepts `{"name":"Ava","score":17}` within 1024 bytes and returns the stored name and best score. A score is the total balloons popped in a run, 0 to 999. A single D1 upsert keeps the maximum. GET returns `{"scores":[{"name":"Ava","score":17,"rank":1}]}`, ordered by descending score and canonical name. Ties share rank. D1 uses the default primary reads.
 
 S4 owns reconciliation between the two stores. FCC owns launcher and kiosk policy.
