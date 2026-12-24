@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.scores.rank
 import com.dirtyredz.starsling.session.GameViewModel
 
@@ -21,6 +22,9 @@ fun ResultScreen(model: GameViewModel) {
             Label("Level ${model.run.level} · missed balloon ${model.run.balloon + 1} of ${Difficulty.count}", 16, lines = 2)
             if (model.improved) Label("★ New personal best! ★", 21, jewels[0], true)
             Label("Your best    ${model.best}")
+            if (model.sharing != Sharing.Local && model.scores.any { it.player.key == player.key && it.pending }) {
+                Label("Waiting to share", 16)
+            }
             Label("Family rank    #${model.scores.rank(model.best)}")
         }
         Action("Play again") { model.start(player) }
