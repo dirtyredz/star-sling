@@ -23,6 +23,8 @@ fun PlayScreen(model: GameViewModel) {
     val display = remember(run) { Display().apply { angle = run.angle } }
     var tick by remember { mutableLongStateOf(0) }
     var score by remember { mutableIntStateOf(run.score) }
+    var level by remember { mutableIntStateOf(run.level) }
+    var balloon by remember { mutableIntStateOf(run.balloon) }
     var pop by remember { mutableLongStateOf(-1) }
     val praise by remember { derivedStateOf { pop >= 0 && tick - pop < 600_000_000 } }
 
@@ -36,6 +38,8 @@ fun PlayScreen(model: GameViewModel) {
                     run.frame(it)
                     if (run.score != score) {
                         score = run.score
+                        level = run.level
+                        balloon = run.balloon
                         pop = it
                     }
                 }
@@ -69,8 +73,8 @@ fun PlayScreen(model: GameViewModel) {
                 Panel(Modifier.fillMaxWidth()) {
                     Animal(player.key, 36)
                     Label(player.display, 16)
-                    Label("Level ${score / Difficulty.count + 1}", 16)
-                    Label("${score % Difficulty.count}/${Difficulty.count}", 23, title = true)
+                    Label("Level $level", 16)
+                    Label("$balloon/${Difficulty.count}", 23, title = true)
                 }
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)

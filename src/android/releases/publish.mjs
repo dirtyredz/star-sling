@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { repo, unsigned, signed, sha256, provenance } from "./contract.mjs";
+import { checkDraftAssets, outputs, replaceAssets } from "./draft-assets.mjs";
 
 function requireRelease(valid, message) {
   if (!valid) throw new Error(message);
@@ -31,9 +32,10 @@ const gh = (...args) => run("gh", args);
 const api = path => JSON.parse(gh("api", "repos/" + repo + path));
 const release = (...args) => gh("release", ...args, "-R", repo);
 const draft = () => JSON.parse(release("view", tag, "--json", "databaseId,isDraft,tagName,assets"));
+const assetNames = value => value.assets.map(a => a.name).sort();
 function checkDraft(value, names) {
   requireRelease(value.isDraft && value.tagName === tag &&
-    isDeepStrictEqual(value.assets.map(a => a.name).sort(), [...names].sort()), "Unexpected draft or assets");
+    isDeepStrictEqual(assetNames(value), [...names].sort()), "Unexpected draft or assets");
 }
 function identity(file) {
   const output = run(join(tools, "aapt"), ["dump", "badging", file]);
@@ -62,8 +64,8 @@ function checkSource() {
 }
 const attempt = checkSource();
 const original = draft();
-const inputs = [unsigned, "unsigned.json"];
-checkDraft(original, inputs);
+const names = assetNames(original);
+checkDraft(original, names);
 mkdirSync(".tmp", { recursive: true });
 const work = mkdtempSync(".tmp/release-");
 const ci = join(work, "ci");
@@ -74,8 +76,8 @@ gh("run", "download", runId, "-R", repo, "-n", `unsigned-${tag}-${runId}-${attem
 release("download", tag, "-D", staged);
 const source = join(ci, unsigned);
 const value = provenance(source, tag, commit, runId, attempt);
-requireRelease(isDeepStrictEqual(json(join(ci, "unsigned.json")), value) &&
-  inputs.every(name => sha256(join(ci, name)) === sha256(join(staged, name))), "Draft or CI provenance mismatch");
+requireRelease(isDeepStrictEqual(json(join(ci, "unsigned.json")), value), "Draft or CI provenance mismatch");
+checkDraftAssets(names, staged, ci);
 const expected = { code: value.versionCode, name: value.versionName };
 requireRelease(isDeepStrictEqual(identity(source), expected), "Unexpected APK version");
 const unsignedCheck = execute("java", ["-jar", signer, "verify", source]);
@@ -103,13 +105,9 @@ requireRelease(isDeepStrictEqual(verified(target), expected), "Signed identity c
 const sums = join(work, "SHA256SUMS");
 writeFileSync(sums, sha256(target) + "  " + signed + "\n");
 const current = draft();
-checkDraft(current, inputs);
+checkDraft(current, names);
 requireRelease(original.databaseId && current.databaseId === original.databaseId && checkSource() === attempt, "Release changed");
-for (const name of inputs) release("delete-asset", tag, name, "--yes");
-release("upload", tag, target, sums);
-release("download", tag, "-D", checked);
-const outputs = [signed, "SHA256SUMS"];
-requireRelease(outputs.every(name => sha256(join(work, name)) === sha256(join(checked, name))), "Download mismatch");
+replaceAssets({ tag, names, work, staged, checked, release });
 const finalDraft = draft();
 checkDraft(finalDraft, outputs);
 requireRelease(finalDraft.databaseId === original.databaseId && checkSource() === attempt, "Release changed");

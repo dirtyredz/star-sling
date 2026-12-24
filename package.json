@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint src/worker tests/worker scripts/cloudflare src/android/releases",
+    "lint": "oxlint src/worker tests/worker scripts/cloudflare src/android/releases tests/releases",
     "format:check": "prettier --check src/worker tests/worker scripts/cloudflare *.json",
     "check:unused": "knip",
-    "test": "node --experimental-strip-types --test tests/worker/*.test.ts",
+    "test": "node --experimental-strip-types --test tests/worker/*.test.ts tests/releases/*.test.mjs",
     "migrate:local": "wrangler d1 migrations apply star-sling --local",
     "deploy": "node scripts/cloudflare/deploy.mjs"
   },

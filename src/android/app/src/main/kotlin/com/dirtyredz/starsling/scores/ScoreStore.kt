@@ -32,7 +32,7 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
         db.execSQL("""CREATE TABLE bests (
             canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 999),
             pending INTEGER NOT NULL, recent INTEGER NOT NULL)""")
-        val legacy = AtomicFile(File(context.filesDir, "bests.json"))
+        val legacy = legacyFile()
         if (!legacy.baseFile.exists() && !File(context.filesDir, "bests.json.bak").exists()) return
         val rows = JSONArray(legacy.readFully().decodeToString())
         for (i in 0 until rows.length()) {
@@ -40,6 +40,11 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
             db.insertBest(Best(requireNotNull(PlayerName.parse(row.getString("name"))), row.getInt("score"), true, true))
         }
     }
+
+    // Runs only after onCreate has committed.
+    override fun onOpen(db: SQLiteDatabase) = legacyFile().delete()
+
+    private fun legacyFile() = AtomicFile(File(context.filesDir, "bests.json"))
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unknown schema")
 
