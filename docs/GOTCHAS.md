@@ -1,3 +1,3 @@
 # Gotchas
 
-- The FCC board app is native Compose with an owner "no WebView" rule and kiosk lock-task.
+- The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile).

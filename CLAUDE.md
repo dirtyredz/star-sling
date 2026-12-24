@@ -1,6 +1,6 @@
 # Star Sling
 
-Family timing game (balloon pop) for a phone and the family wall board, with one shared server-side leaderboard.
+Family timing game (balloon pop), a native Android app for a phone and the family wall board, with one shared server-side leaderboard.
 See `STRUCTURE.md`, `docs/`. Work items: Docket (`dk`, see AGENTS.md).
 
 - Original art, name, sounds, UI text and layout. Never copy another game's assets.
