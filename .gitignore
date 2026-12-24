@@ -6,3 +6,6 @@ dist/
 .wrangler/
 .dev.vars
 .docket/
+*.events.jsonl
+*.job.json
+*.stderr.log
