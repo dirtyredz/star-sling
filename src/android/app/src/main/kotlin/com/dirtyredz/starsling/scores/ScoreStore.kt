@@ -1,43 +1,74 @@
 package com.dirtyredz.starsling.scores
 
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
 import android.util.AtomicFile
 import com.dirtyredz.starsling.players.PlayerName
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 
-data class Best(val player: PlayerName, val score: Int)
+data class Best(val player: PlayerName, val score: Int, val pending: Boolean = false, val recent: Boolean = false) {
+    init { require(score in 0..999) }
+}
 
 fun List<Best>.record(player: PlayerName, score: Int): List<Best> {
     val previous = find { it.player.key == player.key }
-    return listOf(Best(player, maxOf(previous?.score ?: 0, score))) + filterNot { it.player.key == player.key }
+    val improved = previous == null || score > previous.score
+    val row = Best(player, maxOf(previous?.score ?: 0, score), improved || previous?.pending == true, true)
+    return listOf(row) + filterNot { it.player.key == player.key }
 }
 
 fun List<Best>.standings() = sortedWith(compareByDescending<Best> { it.score }.thenBy { it.player.key })
 fun List<Best>.rank(best: Int) = count { it.score > best } + 1
 
-class ScoreStore(directory: File) {
-    private val file = AtomicFile(File(directory, "bests.json"))
+interface ScoreCache {
+    fun read(): List<Best>
+    fun update(change: (List<Best>) -> List<Best>): List<Best>
+}
 
-    fun read(): List<Best> {
-        if (!file.baseFile.exists()) return emptyList()
-        val rows = JSONArray(file.readFully().decodeToString())
-        return List(rows.length()) {
-            val row = rows.getJSONObject(it)
-            Best(requireNotNull(PlayerName.parse(row.getString("name"))), row.getInt("score"))
+class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 1), ScoreCache {
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("""CREATE TABLE bests (
+            canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 999),
+            pending INTEGER NOT NULL, recent INTEGER NOT NULL)""")
+        val legacy = AtomicFile(File(context.filesDir, "bests.json"))
+        if (!legacy.baseFile.exists() && !File(context.filesDir, "bests.json.bak").exists()) return
+        val rows = JSONArray(legacy.readFully().decodeToString())
+        for (i in 0 until rows.length()) {
+            val row = rows.getJSONObject(i)
+            db.insertBest(Best(requireNotNull(PlayerName.parse(row.getString("name"))), row.getInt("score"), true, true))
         }
     }
 
-    fun save(scores: List<Best>) {
-        val rows = JSONArray()
-        scores.forEach { rows.put(JSONObject().put("name", it.player.display).put("score", it.score)) }
-        val stream = file.startWrite()
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unknown schema")
+
+    private fun SQLiteDatabase.insertBest(row: Best) {
+        execSQL("INSERT INTO bests VALUES (?,?,?,?,?)", arrayOf<Any>(
+            row.player.key, row.player.display, row.score, if (row.pending) 1 else 0, if (row.recent) 1 else 0
+        ))
+    }
+
+    override fun read(): List<Best> = readableDatabase.rawQuery(
+        "SELECT name, score, pending, recent FROM bests ORDER BY rowid", null
+    ).use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) add(Best(requireNotNull(PlayerName.parse(cursor.getString(0))),
+                cursor.getInt(1), cursor.getInt(2) != 0, cursor.getInt(3) != 0))
+        }
+    }
+
+    override fun update(change: (List<Best>) -> List<Best>): List<Best> {
+        val db = writableDatabase
+        db.beginTransaction()
         try {
-            stream.write(rows.toString().encodeToByteArray())
-            file.finishWrite(stream)
-        } catch (failure: Exception) {
-            file.failWrite(stream)
-            throw failure
+            val rows = change(read())
+            db.delete("bests", null, null)
+            rows.forEach { db.insertBest(it) }
+            db.setTransactionSuccessful()
+            return rows
+        } finally {
+            db.endTransaction()
         }
     }
 }

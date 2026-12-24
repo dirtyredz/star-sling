@@ -1,0 +1,64 @@
+package com.dirtyredz.starsling.scores
+
+import com.dirtyredz.starsling.players.PlayerName
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+enum class Sharing { Local, Refreshing, Cached, Shared, Rejected }
+
+class ScoreRepository(
+    private val cache: ScoreCache,
+    private val api: ScoreApi?,
+    private val display: (List<Best>) -> Unit
+) {
+    private val storage = Mutex()
+    private val sync = Mutex()
+    val connected get() = api != null
+
+    suspend fun load() = storage.withLock {
+        display(withContext(Dispatchers.IO) { cache.read() })
+    }
+
+    private suspend fun update(change: (List<Best>) -> List<Best>) = storage.withLock {
+        display(withContext(Dispatchers.IO) { cache.update(change) })
+    }
+
+    suspend fun record(player: PlayerName, score: Int) = update { it.record(player, score) }
+
+    private suspend fun merge(remote: List<Best>) = update { current ->
+        val rows = current.associateByTo(linkedMapOf()) { it.player.key }
+        for (row in remote) {
+            val old = rows[row.player.key]
+            if (old == null || row.score >= old.score) {
+                rows[row.player.key] = row.copy(pending = false, recent = old?.recent == true)
+            }
+        }
+        rows.values.toList()
+    }
+
+    suspend fun refresh(): Sharing = sync.withLock {
+        val server = api ?: return@withLock Sharing.Local
+        try {
+            val pending = withContext(Dispatchers.IO) { cache.read().filter { it.pending } }
+            var rejected = false
+            for (row in pending) {
+                try {
+                    val ack = withContext(Dispatchers.IO) { server.submit(row) }
+                    check(ack.player.key == row.player.key && ack.score >= row.score)
+                    merge(listOf(ack))
+                } catch (_: ScoreRejected) {
+                    rejected = true
+                }
+            }
+            merge(withContext(Dispatchers.IO) { server.standings() })
+            if (rejected) Sharing.Rejected else Sharing.Shared
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: ScoreRejected) {
+            Sharing.Rejected
+        } catch (_: Exception) {
+            Sharing.Cached
+        }
+    }
+}

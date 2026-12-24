@@ -20,13 +20,14 @@ import com.dirtyredz.starsling.session.GameViewModel
 fun NameScreen(model: GameViewModel) {
     var input by rememberSaveable { mutableStateOf("") }
     val player = PlayerName.parse(input)
+    val recent = model.scores.filter { it.recent }.take(3)
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Menu {
         if (!typing) Label("Star Sling", 45, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("Who’s playing?", 25, title = true)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                model.scores.take(3).forEachIndexed { i, row ->
+                recent.forEachIndexed { i, row ->
                     Panel(Modifier.weight(1f).clickable { input = row.player.display },
                         listOf(Cream, jewels[0], jewels[1])[i]) {
                         Animal(row.player.key, 38)
@@ -34,7 +35,7 @@ fun NameScreen(model: GameViewModel) {
                     }
                 }
             }
-            Label(if (model.scores.isEmpty()) "Type your first name" else "Or type your first name", 16)
+            Label(if (recent.isEmpty()) "Type your first name" else "Or type your first name", 16)
             OutlinedTextField(input, { input = it }, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
                 textStyle = TextStyle(color = Plum, fontSize = (19 * LocalZoom.current).sp),
                 singleLine = true, isError = input.isNotEmpty() && player == null,

@@ -32,4 +32,4 @@ Use ANU's `fastCheck` and `androidDebug` definitions in `anu.commands.json` for 
 .\gradlew.bat :app:assembleDebug -PfixtureMode=true --no-daemon
 ```
 
-The first compiles debug Kotlin, runs lint and executes headless JVM tests. On Valhalla limit this to one offline attempt with a warm cache. Keep APK assembly on ANU. The prototype always uses local scores and requires no credentials. Production deployment and release signing require separate owner authorization.
+The first compiles debug Kotlin, runs lint and executes headless JVM tests. On Valhalla limit this to one offline attempt with a warm cache. Keep APK assembly on ANU. Fixture mode always uses local scores and requires no credentials. Production deployment and release signing require separate owner authorization.

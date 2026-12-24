@@ -2,7 +2,7 @@
 id: dk-0b2c6c6e
 type: feature
 created: 2026-12-24
-status: todo
+status: wip
 since: 2026-12-24
 area:
 priority: P1

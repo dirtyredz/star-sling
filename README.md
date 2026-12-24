@@ -1,5 +1,5 @@
 # Star Sling
-Type a first name, wait for the sling to line up and tap to pop balloons, 30 to a level. The Android prototype saves each player's best on this device. The Worker is separate until S4.
+Type a first name, wait for the sling to line up and tap to pop balloons, 30 to a level. The app saves bests locally and synchronizes with the family Worker when both STAR_SLING_API_BASE (HTTPS origin without a path) and STAR_SLING_KEY are injected into Gradle's environment. Fixture mode ignores both. Use --no-configuration-cache --no-build-cache for connected builds and keep their outputs private.
 
 See the [chosen scope](docs/plans/star-sling-android.md), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
 
