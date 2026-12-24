@@ -12,6 +12,8 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 
 **Cut:** WorkManager background retry; `verify.mjs` and release tests (unless the signing broker requires them); `build.ps1` wrapper; separate create/migrate/deploy scripts; shared contract-case dir; FCC maintenance-plan and cleanup changes (FCC lead confirms); `VERIFY.md`/`DEPLOY.md` (gate goes in CLAUDE.md, deploy in README).
 
+**Amendment (owner row 4):** balloon size and hit half-width shrink with stack height (half-width about 9° at balloon 1 to 5° at balloon 30, visible size matching the hit geometry, same on every screen). Soften the top swing speed to about 70°/s (not 100°/s) so the last window stays near 140 ms; tune from play. Replaces the constant 9° in S1.
+
 **Deferred (Docket):** sounds and mute (after first play), 10 s leaderboard polling, FCC timeout passthrough, S7 tuning.
 
 **Validation change:** no staging Worker or extra devices. Real phone and board, real play; the validator reads the server's GET response through vault-injected read access. Same six steps (the offline step syncs when the game is reopened).
@@ -23,6 +25,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 | 1 | “Stand up a new lead and create this app game for me, it should scale to phone ore the board. Keep track of high scores and allow kids to put their name in to track their high score with a leaderboard soni can play on my phone and kida on the board” — owner, 12-24 ~3:30 PM CT | S1–S5 | Star Sling has its own lead and repository. Family members type their first names and play on both physical devices. Each person's best survives retries, another player's turn and reopening the app. | kept |
 | 2 | “Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa” — owner, 12-24 ~3:40 PM CT | S3–S4 | Earn a score on the board and read it on the phone. Beat it on the phone and read the new best on the board. Repeat across an offline interval. | kept |
 | 3 | “why not an android app that both can install” — owner, 12-24, answering how the board should show it | S1, S5–S6 | Install the identical signed APK on the owner's phone and the Android 16 board. Launch from the phone launcher and the FCC hub respectively. | kept |
+| 4 | “Remember the balloons get smaller the higher you go making it a challenge” — owner, 12-24, relayed by Skippy | S1 (follow-up after first build) | On both devices, each balloon higher in the stack is visibly smaller than the one below, and its hit window shrinks with it, through all 30. | kept |
 
 ## Goal
 
