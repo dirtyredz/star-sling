@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.players.NameScreen
@@ -27,6 +28,10 @@ val LocalZoom = staticCompositionLocalOf { 1f }
 
 @Composable
 fun StarSlingApp(model: GameViewModel = viewModel()) {
+    LifecycleStartEffect(model) {
+        model.refresh()
+        onStopOrDispose { }
+    }
     BackHandler(model.screen != Screen.Names) { model.back() }
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
