@@ -12,7 +12,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 
 **Cut:** WorkManager background retry; `verify.mjs` and release tests (unless the signing broker requires them); `build.ps1` wrapper; separate create/migrate/deploy scripts; shared contract-case dir; FCC maintenance-plan and cleanup changes (FCC lead confirms); `VERIFY.md`/`DEPLOY.md` (gate goes in CLAUDE.md, deploy in README).
 
-**Amendment (owner row 4):** balloon size and hit half-width shrink with stack height (half-width about 9° at balloon 1 to 5° at balloon 30, visible size matching the hit geometry, same on every screen). Soften the top swing speed to about 70°/s (not 100°/s) so the last window stays near 140 ms; tune from play. Replaces the constant 9° in S1.
+**Amendment (owner rows 4, 5):** balloon size and hit half-width shrink with stack height (about 9° at balloon 1 to 5° at balloon 30, visible size matching hit geometry, same on every screen). The swing speed is constant within a level. Clearing 30 starts the next level (fresh stack) with a faster swing: about 40°/s at level 1, +12°/s per level, tune from play. A miss ends the run. Score and leaderboard best = total balloons popped in the run (level 2, balloon 5 = 35), so the Worker/app allow 0..999, not 0..30. HUD shows level and n/30. This replaces the S1 six-band speed table and constant 9°.
 
 **Deferred (Docket):** sounds and mute (after first play), 10 s leaderboard polling, FCC timeout passthrough, S7 tuning.
 
@@ -26,6 +26,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 | 2 | “Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa” — owner, 12-24 ~3:40 PM CT | S3–S4 | Earn a score on the board and read it on the phone. Beat it on the phone and read the new best on the board. Repeat across an offline interval. | kept |
 | 3 | “why not an android app that both can install” — owner, 12-24, answering how the board should show it | S1, S5–S6 | Install the identical signed APK on the owner's phone and the Android 16 board. Launch from the phone launcher and the FCC hub respectively. | kept |
 | 4 | “Remember the balloons get smaller the higher you go making it a challenge” — owner, 12-24, relayed by Skippy | S1 (follow-up after first build) | On both devices, each balloon higher in the stack is visibly smaller than the one below, and its hit window shrinks with it, through all 30. | kept |
+| 5 | “It should be a steady swing, poddible levels make the swing faster” — owner, 12-24, relayed by Skippy | S1 (same follow-up) | The swing keeps one speed for all 30 balloons of a level. Clearing a level starts the next one with a visibly faster swing. | kept |
 
 ## Goal
 
