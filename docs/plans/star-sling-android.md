@@ -253,7 +253,7 @@ Use project-scoped vault injection for Cloudflare and build credentials. FCC's e
 - **Method:** Independent `validator` agent follows `agents/validator.md`. Use an isolated staging Worker and D1 with the release-equivalent APK configured for staging. Arrange two independently provisioned physical Android devices with separate app data. The validator never installs software or accesses production credentials. Coordinate real player interaction through the device operator and independently inspect the observed scores and authenticated staging responses. (1) Record both initial standings. (2) Have a player earn a new best on the board. Refresh the phone and confirm the exact name and score. (3) Earn a higher score under that name on the phone, then confirm it on the board. (4) Complete a lower run and confirm the best remains unchanged. (5) Disconnect the board, earn an improved score for another player, close and reopen the game, reconnect, and confirm the queued result reaches the phone. (6) Confirm one D1 row per participating name. Never insert synthetic scores or use a developer-supplied score report as evidence. If independent observation of the devices is unavailable, report INCONCLUSIVE and retain physical acceptance as outstanding.
 - **Runs:** One deterministic end-to-end sequence per SHA. The pre-change repository contains no application, so record capability absence on the baseline SHA before implementation.
 - **Target:** Both directions display the exact earned best on refresh, lower scores never replace it, offline progress survives reopening and synchronizes after reconnection, and no duplicate player rows occur.
-- **Baseline:** pending
+- **Baseline:** capability absent (no application existed at c9a826c).
 
 ## Docs
 
