@@ -7,14 +7,18 @@ import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.scores.*
-import kotlinx.coroutines.Dispatchers
+import com.dirtyredz.starsling.BuildConfig
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 enum class Screen { Names, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
-    private val store = ScoreStore(application.filesDir)
+    private val repository = ScoreRepository(ScoreStore(application),
+        if (BuildConfig.SCORE_BASE.isBlank()) null else WorkerScores(BuildConfig.SCORE_BASE, BuildConfig.SCORE_KEY)
+    ) { scores = it }
+    var sharing by mutableStateOf(if (repository.connected) Sharing.Cached else Sharing.Local)
+        private set
+    private var refreshAgain = false
     var screen by mutableStateOf(Screen.Loading)
         private set
     var scores by mutableStateOf(emptyList<Best>())
@@ -33,8 +37,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private fun load() = viewModelScope.launch {
         screen = Screen.Loading
         try {
-            scores = withContext(Dispatchers.IO) { store.read() }
+            repository.load()
             screen = Screen.Names
+            refresh()
         } catch (_: Exception) {
             screen = Screen.Error
         }
@@ -49,14 +54,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun finish() {
         val name = requireNotNull(player)
-        val updated = scores.record(name, run.score)
-        improved = run.score > best
+        val score = run.score.coerceAtMost(999)
+        improved = score > best
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { store.save(updated) }
-                scores = updated
+                repository.record(name, score)
                 screen = Screen.Results
+                refresh()
             } catch (_: Exception) {
                 screen = Screen.Error
             }
@@ -72,7 +77,26 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Names
     }
 
-    fun leaderboard() { screen = Screen.Scores }
+    fun leaderboard() {
+        screen = Screen.Scores
+        refresh()
+    }
+
+    fun refresh() {
+        if (!repository.connected || screen == Screen.Loading || screen == Screen.Error) return
+        if (sharing == Sharing.Refreshing) {
+            refreshAgain = true
+            return
+        }
+        sharing = Sharing.Refreshing
+        viewModelScope.launch {
+            do {
+                refreshAgain = false
+                val status = repository.refresh()
+                if (!refreshAgain) sharing = status
+            } while (refreshAgain)
+        }
+    }
 
     fun back() {
         when (screen) {

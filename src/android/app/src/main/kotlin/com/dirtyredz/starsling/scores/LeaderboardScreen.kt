@@ -14,7 +14,16 @@ fun LeaderboardScreen(model: GameViewModel) {
     val current = model.player
     Menu {
         Label("Family scores", 32, Cream, true)
-        Label("Best runs on this device", 16, Cream)
+        Label(when (model.sharing) {
+            Sharing.Local -> "Best runs on this device"
+            Sharing.Cached -> "Offline · Showing saved scores"
+            Sharing.Refreshing -> "Checking family scores…"
+            Sharing.Shared -> "Family scores updated"
+            Sharing.Rejected -> "Sharing denied · Showing saved scores"
+        }, 16, Cream, lines = 2)
+        if (model.sharing != Sharing.Local) {
+            Action("Refresh", Cream, model.sharing != Sharing.Refreshing) { model.refresh() }
+        }
         if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = 2) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             for (i in listOf(1, 0, 2)) {
@@ -24,6 +33,7 @@ fun LeaderboardScreen(model: GameViewModel) {
                     Label("#${rows.rank(row.score)}")
                     Label(row.player.display, 16, lines = 2)
                     Label(row.score.toString(), 30, title = true)
+                    if (row.pending && model.sharing != Sharing.Local) Label("Waiting to share", 13, lines = 3)
                     if (current?.key == row.player.key) Label("YOU", 13)
                 }
             }
@@ -34,7 +44,10 @@ fun LeaderboardScreen(model: GameViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label("#${rows.rank(row.score)}")
                     Animal(row.player.key, 40)
-                    Box(Modifier.weight(1f)) { Label(row.player.display) }
+                    Column(Modifier.weight(1f)) {
+                        Label(row.player.display)
+                        if (row.pending && model.sharing != Sharing.Local) Label("Waiting to share", 13, lines = 2)
+                    }
                     if (current?.key == row.player.key) Label("YOU", 13)
                     Label(row.score.toString(), 23, title = true)
                 }
