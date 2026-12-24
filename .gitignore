@@ -1,0 +1,8 @@
+.structure-review-pending*
+.structure-review-paused
+.tmp/
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.docket/
