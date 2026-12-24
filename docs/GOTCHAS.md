@@ -6,3 +6,4 @@
 
 - The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile).
 - No `local.properties` is committed. On Valhalla set `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk` before running Gradle.
+- Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
