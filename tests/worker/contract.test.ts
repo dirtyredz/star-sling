@@ -70,7 +70,7 @@ test("bounded JSON and first names", async (t) => {
     "a".repeat(25),
   ])
     assert.equal((await post(name, 1)).status, 400);
-  for (const score of [null, "1", true, -1, 31, 0.3])
+  for (const score of [null, "1", true, -1, 1000, 0.3])
     assert.equal((await post("A", score)).status, 400);
   for (const body of ["{", "null", '{"name":"A","score":1,"id":3}'])
     assert.equal((await send("POST", body)).status, 400);
@@ -78,7 +78,7 @@ test("bounded JSON and first names", async (t) => {
   assert.equal((await send("POST", "{}", undefined, "text/plain")).status, 415);
   assert.deepEqual(await (await send()).json(), { scores: [] });
   for (const name of ["a".repeat(24), "李", "O'Neil", "D’Arcy"])
-    assert.equal((await post(name, 30)).status, 200);
+    assert.equal((await post(name, 999)).status, 200);
 });
 
 test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
@@ -99,7 +99,7 @@ test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
       { name: "Pip", score: 0, rank: 4 },
     ],
   });
-  for (const score of [-1, 31, 1.5])
+  for (const score of [-1, 1000, 1.5])
     assert.throws(() =>
       sql.prepare("INSERT INTO scores VALUES('x','X',?)").run(score),
     );

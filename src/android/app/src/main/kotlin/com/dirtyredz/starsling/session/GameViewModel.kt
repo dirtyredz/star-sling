@@ -24,7 +24,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var run = RunEngine()
         private set
     var paused by mutableStateOf(false)
-        private set
     var improved = false
         private set
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0

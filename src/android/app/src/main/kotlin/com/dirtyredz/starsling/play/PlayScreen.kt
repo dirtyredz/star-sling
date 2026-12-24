@@ -39,7 +39,7 @@ fun PlayScreen(model: GameViewModel) {
                         pop = it
                     }
                 }
-                if (run.stage == Stage.Miss || run.stage == Stage.Won) {
+                if (run.stage == Stage.Miss) {
                     model.finish()
                     break
                 }
@@ -69,7 +69,8 @@ fun PlayScreen(model: GameViewModel) {
                 Panel(Modifier.fillMaxWidth()) {
                     Animal(player.key, 36)
                     Label(player.display, 16)
-                    Label("$score/30", 23, title = true)
+                    Label("Level ${score / Difficulty.count + 1}", 16)
+                    Label("${score % Difficulty.count}/${Difficulty.count}", 23, title = true)
                 }
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)

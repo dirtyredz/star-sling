@@ -1,5 +1,5 @@
 # Star Sling
-Type a first name, wait for the sling to line up and tap to pop 30 balloons. The Android prototype saves each player's best on this device. The Worker is separate until S4.
+Type a first name, wait for the sling to line up and tap to pop balloons, 30 to a level. The Android prototype saves each player's best on this device. The Worker is separate until S4.
 
 See the [chosen scope](docs/plans/star-sling-android.md), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
 

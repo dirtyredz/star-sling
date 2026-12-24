@@ -5,3 +5,4 @@
 - Keep the future connected APK private. A bundled bearer key can be extracted. Rotate it independently of FCC.
 
 - The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile).
+- No `local.properties` is committed. On Valhalla set `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk` before running Gradle.

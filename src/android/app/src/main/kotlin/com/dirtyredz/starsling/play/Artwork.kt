@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.game.Difficulty
 import kotlin.math.*
 
 val jewels = listOf(Color(0xffff4784), Color(0xff21decc), Color(0xffff9826),
@@ -69,13 +70,19 @@ fun Animal(key: String, dp: Int = 48) {
     }
 }
 
+private const val artRadius = 50f
+
+/** Draws balloon [index] of a level, shrunk as a whole to its hit radius. */
 fun DrawScope.balloon(index: Int) {
+    scale(Difficulty.radius(index) / artRadius, Offset.Zero) { balloonArt(index) }
+}
+
+private fun DrawScope.balloonArt(index: Int) {
     val color = jewels[index % jewels.size]
     drawLine(Plum, Offset(0f, 44f), Offset(0f, 60f), 9f)
-    val radius = com.dirtyredz.starsling.game.Difficulty.radius
     drawCircle(Brush.radialGradient(listOf(Cream, color, Color(0xff95206c)),
-        Offset(-19f, -25f), 97f), radius, Offset.Zero)
-    drawCircle(Plum, radius - 2f, Offset.Zero, style = Stroke(4f))
+        Offset(-19f, -25f), 97f), artRadius, Offset.Zero)
+    drawCircle(Plum, artRadius - 2f, Offset.Zero, style = Stroke(4f))
     drawArc(Color.White, 192f, 57f, false, Offset(-39f, -39f), Size(78f, 78f),
         style = Stroke(7f, cap = StrokeCap.Round))
     drawCircle(Color.White, 3f, Offset(-38f, 3f))
