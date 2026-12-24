@@ -7,8 +7,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
@@ -17,9 +20,9 @@ import com.dirtyredz.starsling.session.GameViewModel
 fun NameScreen(model: GameViewModel) {
     var input by rememberSaveable { mutableStateOf("") }
     val player = PlayerName.parse(input)
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Menu {
-        Label("Star", 45, Gold, true)
-        Label("Sling", 48, Cream, true)
+        if (!typing) Label("Star Sling", 45, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("Who’s playing?", 25, title = true)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -33,6 +36,7 @@ fun NameScreen(model: GameViewModel) {
             }
             Label(if (model.scores.isEmpty()) "Type your first name" else "Or type your first name", 16)
             OutlinedTextField(input, { input = it }, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
+                textStyle = TextStyle(color = Plum, fontSize = (19 * LocalZoom.current).sp),
                 singleLine = true, isError = input.isNotEmpty() && player == null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { player?.let(model::start) }))
@@ -42,6 +46,6 @@ fun NameScreen(model: GameViewModel) {
             Label("Same first name? You share a score.", 14, lines = 2)
             Action("Let’s play", enabled = player != null) { player?.let(model::start) }
         }
-        Action("Family scores", Cream) { model.leaderboard() }
+        if (!typing) Action("Family scores", Cream) { model.leaderboard() }
     }
 }

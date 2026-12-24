@@ -46,8 +46,10 @@ class RunEngine {
             stage = when {
                 stage == Stage.Advance -> Stage.Aim
                 !Difficulty.hits(shot) -> Stage.Miss
-                ++score == Difficulty.count -> Stage.Won
-                else -> Stage.Advance
+                else -> {
+                    score++
+                    if (score == Difficulty.count) Stage.Won else Stage.Advance
+                }
             }
         }
     }
