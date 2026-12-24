@@ -5,6 +5,8 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class ScoreRepositoryTest {
     private val ava = PlayerName.parse("Ava")!!
@@ -68,6 +70,27 @@ class ScoreRepositoryTest {
         repo.refresh()
         assertEquals(42, shown.single().score)
         assertFalse(shown.single().pending)
+    }
+
+    // A board exit cancels the ViewModel while a finished run may still be queued behind another write.
+    @Test fun cancelledRecordStillSavesTheBest() = runBlocking {
+        val writing = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val slow = object : ScoreCache by cache {
+            override fun update(change: (List<Best>) -> List<Best>): List<Best> {
+                writing.countDown()
+                release.await(5, TimeUnit.SECONDS)
+                return cache.update(change)
+            }
+        }
+        val repo = ScoreRepository(slow, null) { shown = it }
+        val busy = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(PlayerName.parse("Kim")!!, 1) }
+        assertTrue(writing.await(5, TimeUnit.SECONDS))
+        val save = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(ava, 35) }
+        save.cancel()
+        release.countDown()
+        joinAll(busy, save)
+        assertEquals(35, cache.read().single { it.player.key == ava.key }.score)
     }
 
     @Test fun localOnlyThenRejectedAndMismatchedAcknowledgements() = runBlocking {

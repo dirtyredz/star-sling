@@ -84,7 +84,7 @@ try {
         $secrets += $apiKey
         Save-VaultPassword $names[2] $apiKey
         Write-ProvisionStep 'Recording public certificate'
-        $json = @{ certificateSha256 = $pin; status = 'Provisioned' } | ConvertTo-Json
+        $json = @{ certificateSha256 = $pin } | ConvertTo-Json
         [IO.File]::WriteAllText($record, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
         Write-Output $pin
     }

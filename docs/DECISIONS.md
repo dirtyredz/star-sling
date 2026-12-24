@@ -9,3 +9,4 @@
 - 2026-12-24: Scores and leaderboard live server-side in one shared store (owner).
 - 2026-12-24: Owner chose one native Android app for phone and board ("why not an android app that both can install"); web-first dropped.
 - 2026-12-24: Mockups approved (relayed by Skippy), including the slingshot instead of a cannon.
+- 2026-12-24: Board mode is opt-in through an explicit launch extra set by FCC. Star Sling owns the fixed three-minute idle timeout; FCC does not pass or configure it. See the [board launch contract](ARCHITECTURE.md#board-launch-contract).
