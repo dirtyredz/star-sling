@@ -1,0 +1,47 @@
+package com.dirtyredz.starsling.players
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.*
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.*
+import androidx.compose.ui.unit.dp
+import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.session.GameViewModel
+
+@Composable
+fun NameScreen(model: GameViewModel) {
+    var input by rememberSaveable { mutableStateOf("") }
+    val player = PlayerName.parse(input)
+    Menu {
+        Label("Star", 45, Gold, true)
+        Label("Sling", 48, Cream, true)
+        Panel(Modifier.fillMaxWidth()) {
+            Label("Who’s playing?", 25, title = true)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                model.scores.take(3).forEachIndexed { i, row ->
+                    Panel(Modifier.weight(1f).clickable { input = row.player.display },
+                        listOf(Cream, jewels[0], jewels[1])[i]) {
+                        Animal(row.player.key, 38)
+                        Label(row.player.display, 14)
+                    }
+                }
+            }
+            Label(if (model.scores.isEmpty()) "Type your first name" else "Or type your first name", 16)
+            OutlinedTextField(input, { input = it }, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
+                singleLine = true, isError = input.isNotEmpty() && player == null,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { player?.let(model::start) }))
+            if (input.isNotEmpty() && player == null) {
+                Label("Use 1–24 letters. Hyphens and apostrophes go between letters.", 14, lines = 3)
+            }
+            Label("Same first name? You share a score.", 14, lines = 2)
+            Action("Let’s play", enabled = player != null) { player?.let(model::start) }
+        }
+        Action("Family scores", Cream) { model.leaderboard() }
+    }
+}
