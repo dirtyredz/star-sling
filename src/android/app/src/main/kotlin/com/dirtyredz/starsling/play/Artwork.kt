@@ -44,6 +44,17 @@ fun Animal(key: String, dp: Int = 48) {
         val fur = listOf(Cream, jewels[2], jewels[1])[kind]
         withTransform({ translate(center.x, center.y + size.height * .1f); scale(size.width / 100, size.width / 100, Offset.Zero) }) {
             for (side in listOf(-1f, 1f)) {
+                if (kind == 1) {
+                    val ear = Path().apply {
+                        moveTo(38 * side, -10f)
+                        lineTo(42 * side, -50f)
+                        lineTo(8 * side, -30f)
+                        close()
+                    }
+                    drawPath(ear, fur)
+                    drawPath(ear, Plum, style = Stroke(4f))
+                    continue
+                }
                 rotate(side * 14, Offset(side * 25, -20f)) {
                     val start = Offset(side * 25, if (kind == 0) -46f else -29f)
                     drawLine(Plum, start, Offset(side * 25, -12f), 24f, StrokeCap.Round)
@@ -61,9 +72,10 @@ fun Animal(key: String, dp: Int = 48) {
 fun DrawScope.balloon(index: Int) {
     val color = jewels[index % jewels.size]
     drawLine(Plum, Offset(0f, 44f), Offset(0f, 60f), 9f)
-    drawCircle(Plum, 52f, Offset.Zero)
-    drawCircle(Brush.radialGradient(listOf(Cream, color, Color(0xff95206c).copy(.55f)),
-        Offset(-19f, -25f), 87f), 50f, Offset.Zero)
+    val radius = com.dirtyredz.starsling.game.Difficulty.radius
+    drawCircle(Brush.radialGradient(listOf(Cream, color, Color(0xff95206c)),
+        Offset(-19f, -25f), 97f), radius, Offset.Zero)
+    drawCircle(Plum, radius - 2f, Offset.Zero, style = Stroke(4f))
     drawArc(Color.White, 192f, 57f, false, Offset(-39f, -39f), Size(78f, 78f),
         style = Stroke(7f, cap = StrokeCap.Round))
     drawCircle(Color.White, 3f, Offset(-38f, 3f))

@@ -20,7 +20,7 @@ fun PlayScreen(model: GameViewModel) {
     val run = model.run
     val player = requireNotNull(model.player)
     val owner = LocalLifecycleOwner.current
-    val display = remember(run) { Display() }
+    val display = remember(run) { Display().apply { angle = run.angle } }
     var tick by remember { mutableLongStateOf(0) }
     var score by remember { mutableIntStateOf(run.score) }
     var pop by remember { mutableLongStateOf(-1) }
