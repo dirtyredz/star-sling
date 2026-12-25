@@ -11,8 +11,8 @@ async function fixture(t: test.TestContext) {
   sql.exec(readFileSync("db/migrations/0001_scores.sql", "utf8"));
   sql.exec("INSERT INTO scores VALUES ('old','Old',17)");
   sql.exec(readFileSync("db/migrations/0002_devices.sql", "utf8"));
+  sql.exec(readFileSync("db/migrations/0003_shots.sql", "utf8"));
   assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
-  sql.exec("DELETE FROM scores");
   const DB = {
     prepare(query: string) {
       const statement = sql.prepare(query);
@@ -34,7 +34,7 @@ async function fixture(t: test.TestContext) {
     body?: string,
     auth = bearer,
     type = "application/json",
-    path = "/v1/scores",
+    path = "/v2/scores",
     ip = "192.0.2.1",
   ) {
     const request = new Request("https://example.invalid" + path, {
@@ -90,7 +90,7 @@ test("bounded JSON and first names", async (t) => {
     "a".repeat(25),
   ])
     assert.equal((await post(name, 1)).status, 400);
-  for (const score of [null, "1", true, -1, 1000, 0.3])
+  for (const score of [null, "1", true, -1, 31, 0.3])
     assert.equal((await post("A", score)).status, 400);
   for (const body of ["{", "null", '{"name":"A","score":1,"id":3}'])
     assert.equal((await send("POST", body)).status, 400);
@@ -98,7 +98,7 @@ test("bounded JSON and first names", async (t) => {
   assert.equal((await send("POST", "{}", undefined, "text/plain")).status, 415);
   assert.deepEqual(await (await send()).json(), { scores: [] });
   for (const name of ["a".repeat(24), "李", "O'Neil", "D’Arcy"])
-    assert.equal((await post(name, 999)).status, 200);
+    assert.equal((await post(name, 30)).status, 200);
 });
 
 test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
@@ -119,11 +119,11 @@ test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
       { name: "Pip", score: 0 },
     ],
   });
-  for (const score of [-1, 1000, 1.5])
+  for (const score of [-1, 31, 1.5])
     assert.throws(() =>
-      sql.prepare("INSERT INTO scores VALUES('x','X',?)").run(score),
+      sql.prepare("INSERT INTO shot_scores VALUES('x','X',?)").run(score),
     );
-  sql.exec("DROP TABLE scores");
+  sql.exec("DROP TABLE shot_scores");
   assert.equal((await send()).status, 503);
 });
 
@@ -177,16 +177,51 @@ test("registration, device and IP windows", async (t) => {
   assert.equal((await send()).status, 200);
 });
 
-test("run timing includes sweep, levels, flight and advance", async (t) => {
+test("one flight plus earliest launch for each hit window", async (t) => {
   const { post } = await fixture(t);
-  for (const duration of [null, "1095", 1094, 1095.5])
+  for (const duration of [null, "4200", 4200.5])
     assert.equal((await post("Ella", 1, duration)).status, 400);
-  assert.equal((await post("Ella", 1, 1095)).status, 200);
-  assert.equal((await post("Ella", 2, 1435)).status, 200);
-  assert.equal((await post("Ella", 30, 34794)).status, 400);
-  assert.equal((await post("Ella", 31, 35991)).status, 200);
-  assert.equal((await post("Ella", 999, 300000)).status, 400);
-  assert.equal((await post("Sh-?t", 0, 180)).status, 400);
+  for (const [score, min] of [
+    [0, 3600],
+    [1, 4175],
+    [10, 4352],
+    [20, 4378],
+    [30, 4387],
+  ] as const) {
+    assert.equal((await post("Ella", score, min - 1)).status, 400);
+    assert.equal((await post("Ella", score, min)).status, 200);
+  }
+  assert.equal((await post("Sh-?t", 0, 5000)).status, 400);
+});
+
+test("private transition keeps credentials, payloads and maxima separate", async (t) => {
+  const { env, send, post } = await fixture(t);
+  const key = "Bearer fixture";
+  const old = (auth = key, body?: string) =>
+    send(body ? "POST" : "GET", body, auth, undefined, "/v1/scores");
+  assert.equal((await old()).status, 503);
+  Object.assign(env, { STAR_SLING_KEY: "fixture" });
+  assert.equal((await old("")).status, 401);
+  assert.equal(
+    (await send("GET", undefined, undefined, undefined, "/v1/scores")).status,
+    401,
+  );
+  assert.equal((await send("GET", undefined, key)).status, 401);
+  const body = JSON.stringify({ name: "Old", score: 29 });
+  assert.equal((await send("POST", body)).status, 400);
+  assert.equal((await old(key, body)).status, 200);
+  assert.equal(
+    (await old(key, JSON.stringify({ name: "Old", score: 999 }))).status,
+    200,
+  );
+  assert.deepEqual(await (await send()).json(), { scores: [] });
+  await post("Old", 4);
+  assert.deepEqual(await (await send()).json(), {
+    scores: [{ name: "Old", score: 4 }],
+  });
+  assert.deepEqual(await (await old()).json(), {
+    scores: [{ name: "Old", score: 999 }],
+  });
 });
 
 test("moderation previews target one stable key and reject SQL input", () => {

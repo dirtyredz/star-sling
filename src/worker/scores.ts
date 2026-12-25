@@ -1,24 +1,30 @@
 const limit = 1024;
 
-// Unroll the triangular sweep into degrees travelled. Hit windows are
-// centred at 32 + 64k. Early balloons can share a pass, while later
-// levels can skip whole windows during flight and advance.
+// RunEngine flies for 3600 ms. The earliest scoring launch is tangent
+// to the highest circle reached on the first sweep.
 function minimumMs(score: number) {
-  const speed = (i: number) => 40 + 12 * Math.floor(i / 30);
-  let phase = 0;
-  let ms = 0;
-  for (let i = 0; i < score; i++) {
-    const half = 9 - (4 * (i % 30)) / 29;
-    const pass = Math.ceil((phase - 32 - half - 1e-8) / 64);
-    const waitDegrees = Math.max(0, 32 + 64 * pass - half - phase);
-    ms += (waitDegrees * 1000) / speed(i) + 340;
-    // RunEngine increments score between flight and advance.
-    phase += waitDegrees + 0.18 * speed(i) + 0.16 * speed(i + 1);
-  }
-  return Math.floor(ms + 180 + 1e-8);
+  if (!score) return 3600;
+  const i = score - 1;
+  const half =
+    (Math.asin((50 - (20 * i) / 29) / (320 + 112 * i)) * 180) / Math.PI;
+  return Math.floor(3600 + (32 - half) * 25);
 }
 
-export async function submission(request: Request) {
+export const shots = {
+  path: "/v2/scores",
+  table: "shot_scores",
+  valid(score: number, duration: unknown, fields: number) {
+    return (
+      fields === 3 &&
+      score <= 30 &&
+      typeof duration === "number" &&
+      Number.isSafeInteger(duration) &&
+      duration >= minimumMs(score)
+    );
+  },
+};
+
+export async function submission(request: Request, board: typeof shots) {
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -46,12 +52,9 @@ export async function submission(request: Request) {
     );
     if (
       typeof data?.name !== "string" ||
-      Object.keys(data).length !== 3 ||
       !Number.isInteger(data.score) ||
       data.score < 0 ||
-      data.score > 999 ||
-      !Number.isSafeInteger(data.durationMs) ||
-      data.durationMs < minimumMs(data.score)
+      !board.valid(data.score, data.durationMs, Object.keys(data).length)
     )
       return 400;
     const name = data.name
@@ -73,14 +76,18 @@ export async function submission(request: Request) {
 
 type Score = { name: string; score: number };
 
-export async function submit(db: D1Database, { name, score }: Score) {
+export async function submit(
+  db: D1Database,
+  table: string,
+  { name, score }: Score,
+) {
   const row = await db
     .prepare(
       `
-    INSERT INTO scores (canonical, name, score) VALUES (?, ?, ?)
+    INSERT INTO ${table} (canonical, name, score) VALUES (?, ?, ?)
     ON CONFLICT(canonical) DO UPDATE SET
-      name = CASE WHEN excluded.score > scores.score THEN excluded.name ELSE scores.name END,
-      score = max(scores.score, excluded.score)
+      name = CASE WHEN excluded.score > score THEN excluded.name ELSE name END,
+      score = max(score, excluded.score)
     RETURNING name, score
   `,
     )
@@ -90,12 +97,12 @@ export async function submit(db: D1Database, { name, score }: Score) {
   return row;
 }
 
-export async function standings(db: D1Database) {
+export async function standings(db: D1Database, table: string) {
   const { results } = await db
     .prepare(
       `
     SELECT name, score
-    FROM scores ORDER BY score DESC, canonical ASC
+    FROM ${table} ORDER BY score DESC, canonical ASC
   `,
     )
     .all<Score>();
