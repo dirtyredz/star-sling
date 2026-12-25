@@ -59,5 +59,5 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 - Balloons still shrink with height; the swing is steady within a level and faster each level.
 - Shots per game is undecided (owner being asked). Keep it one constant (`SHOTS_PER_GAME`, default 1); game score = sum over shots; each shot uses a fresh stack of 30 and one level of swing speed, so level advances per shot.
 - Server limit follows: score <= 30 x shots.
-- Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (pending owner confirmation).
+- Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion. Default is 1 shot per game until the owner answers.
 - Built as a second slice after the auth/defense build lands.
