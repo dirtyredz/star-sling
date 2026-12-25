@@ -14,6 +14,7 @@ async function fixture(t: test.TestContext, seed = "") {
   sql.exec(readFileSync("db/migrations/0003_shots.sql", "utf8"));
   sql.exec(seed);
   sql.exec(readFileSync("db/migrations/0004_level_scores.sql", "utf8"));
+  sql.exec(readFileSync("db/migrations/0005_player_pictures.sql", "utf8"));
   assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
   const DB = {
     prepare(query: string) {
@@ -41,7 +42,7 @@ async function fixture(t: test.TestContext, seed = "") {
   ) {
     const request = new Request("https://example.invalid" + path, {
       method,
-      ...(method === "POST" ? { body } : {}),
+      ...(method === "POST" || method === "PUT" ? { body } : {}),
       headers: {
         "CF-Connecting-IP": ip,
         Authorization: auth,
@@ -369,4 +370,75 @@ test("registration accepts an empty POST stream and rejects payloads", async (t)
     send("POST", body, "", undefined, "/v1/devices");
   assert.equal((await post("")).status, 201);
   assert.equal((await post("junk")).status, 400);
+});
+
+test("authenticated picture edits validate names, bounds and exact fields", async (t) => {
+  const { send } = await fixture(t);
+  const path = "/v2/picture";
+  const put = (data: unknown, auth?: string) =>
+    send("PUT", JSON.stringify(data), auth, undefined, path);
+  assert.equal((await put({}, "")).status, 401);
+  assert.equal(
+    (await send("GET", undefined, undefined, undefined, path)).status,
+    405,
+  );
+  for (const pictureId of [null, false, "1", -1, 12, 1.2, undefined])
+    assert.equal((await put({ name: "Ava", pictureId })).status, 400);
+  assert.equal((await put({ name: "A B", pictureId: 1 })).status, 400);
+  assert.equal(
+    (await put({ name: "Ava", pictureId: 1, score: 1 })).status,
+    400,
+  );
+  assert.equal((await put(" ".repeat(1025))).status, 413);
+});
+
+test("pictures survive every score protocol and never create a score", async (t) => {
+  const { send, sql } = await fixture(t);
+  const choose = (pictureId: number) =>
+    send(
+      "PUT",
+      JSON.stringify({ name: " E\u0301VA ", pictureId }),
+      undefined,
+      undefined,
+      "/v2/picture",
+    );
+  assert.deepEqual(await (await choose(0)).json(), {
+    name: "ÉVA",
+    pictureId: 0,
+  });
+  assert.deepEqual(await (await send()).json(), { scores: [] });
+  const name = "éva";
+  for (const timingVersion of [undefined, 3, 4, 5, 6]) {
+    const score = timingVersion && timingVersion >= 5 ? 60 : 30;
+    const body = JSON.stringify({
+      name,
+      score,
+      durationMs: 20000,
+      timingVersion,
+      startLevel: timingVersion === 6 ? 1 : undefined,
+    });
+    assert.deepEqual(await (await send("POST", body)).json(), {
+      name,
+      score: 30,
+    });
+    assert.deepEqual(await (await send()).json(), {
+      scores: [{ name, score: 30, pictureId: 0 }],
+    });
+  }
+  assert.equal((await choose(11)).status, 200);
+  const totals = await send(
+    "GET",
+    undefined,
+    undefined,
+    undefined,
+    "/v2/scores?totals=1",
+  );
+  assert.deepEqual(await totals.json(), {
+    scores: [{ name, score: 60, pictureId: 11 }],
+  });
+  assert.equal(
+    sql.prepare("SELECT count(*) AS n FROM player_pictures").get()?.n,
+    1,
+  );
+  assert.throws(() => sql.exec("UPDATE player_pictures SET picture_id = 12"));
 });
