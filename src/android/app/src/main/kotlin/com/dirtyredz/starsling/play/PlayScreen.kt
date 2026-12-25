@@ -1,7 +1,10 @@
 package com.dirtyredz.starsling.play
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -19,7 +22,7 @@ private class Display {
 }
 
 @Composable
-fun PlayScreen(model: GameViewModel) {
+fun PlayScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
     val run = model.run
     val player = requireNotNull(model.player)
     val owner = LocalLifecycleOwner.current
@@ -52,15 +55,17 @@ fun PlayScreen(model: GameViewModel) {
     }
 
     val unit = LocalZoom.current
-    BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp)) {
-        val wide = maxWidth > maxHeight
-        val side = if (wide) maxWidth * .23f else minOf(maxWidth * .30f, (130 * unit).dp)
-        Box(Modifier.fillMaxSize().pointerInput(run, model.paused) {
-            if (!model.paused) awaitEachGesture {
-                awaitFirstDown().consume()
-                run.fire(display.angle, display.level)
-            }
-        }) {
+    // The launch surface is the whole screen; buttons consume their own taps first.
+    Column(Modifier.fillMaxSize().pointerInput(run, model.paused) {
+        if (!model.paused) awaitEachGesture {
+            awaitFirstDown().consume()
+            run.fire(display.angle, display.level)
+        }
+    }.safeDrawingPadding()) {
+        if (exitToBoard != null) ReturnButton(exitToBoard)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(8.dp)) {
+            val wide = maxWidth > maxHeight
+            val side = if (wide) maxWidth * .23f else minOf(maxWidth * .30f, (130 * unit).dp)
             Box(Modifier.fillMaxSize().padding(horizontal = if (wide) side else 0.dp,
                 vertical = if (wide) 0.dp else (52 * unit).dp)) {
                 PlayfieldCanvas(run, { tick }) {
@@ -70,7 +75,7 @@ fun PlayScreen(model: GameViewModel) {
             }
             Column(Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopStart).width(side),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                if (wide) Label("Level $level", 21, Gold, true)
+                if (wide) Label("Level $level", 21, Gold, true, lines = 3)
                 Panel(Modifier.fillMaxWidth()) {
                     PlayerPictureArt(model.picture(player), 36)
                     Label(player.display, 16)
@@ -80,8 +85,8 @@ fun PlayScreen(model: GameViewModel) {
                 }
                 if (!wide) {
                     Spacer(Modifier.height(8.dp))
-                    Label("Level $level", if (level < 100) 18 else 15, Gold, true)
-                    Label("$popped/${Difficulty.count}", 16, Cream)
+                    Label("Level $level", if (level < 100) 18 else 15, Gold, true, lines = 3)
+                    Label("$popped/${Difficulty.count}", 16, Cream, lines = 2)
                 }
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)
@@ -95,17 +100,27 @@ fun PlayScreen(model: GameViewModel) {
                     Label(message, 16, lines = 2)
                 }
             }
-        }
-        Column(Modifier.align(Alignment.TopEnd).width(side), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Panel(Modifier.fillMaxWidth()) { Label("★ BEST", 14); Label(model.best.toString(), 21) }
-            if (!model.paused) Action("Ⅱ", Cream) { model.paused = true }
-        }
-        if (model.paused) {
-            Panel(Modifier.align(Alignment.Center).widthIn(max = (310 * unit).dp)) {
-                Label("Paused", 28, title = true)
-                Action("Resume") { model.paused = false }
-                Action("Switch player", Cream) { model.switchPlayer() }
+            Column(Modifier.align(Alignment.TopEnd).width(side), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Panel(Modifier.fillMaxWidth()) { Label("★ BEST", 14); Label(model.best.toString(), 21) }
+                if (!model.paused) Action("Ⅱ", Cream) { model.paused = true }
+            }
+            if (model.paused) {
+                Panel(Modifier.align(Alignment.Center).widthIn(max = (310 * unit).dp)) {
+                    Label("Paused", 28, title = true)
+                    Action("Resume") { model.paused = false }
+                    Action("Switch player", Cream) { model.switchPlayer() }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun ReturnButton(onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth(.30f).padding(start = 8.dp)
+        .heightIn(min = (56 * LocalZoom.current).dp),
+        contentPadding = PaddingValues(4.dp), border = BorderStroke(3.dp, Plum),
+        colors = ButtonDefaults.buttonColors(containerColor = Cream)) {
+        Label("Back to\nFamily HQ", 14, lines = 2)
     }
 }
