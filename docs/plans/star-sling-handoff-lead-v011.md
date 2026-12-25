@@ -80,3 +80,9 @@ Staging Worker stays up (synthetic data); tear down after device validation.
 - Headers (Settings and Family scores): **Approve**. Pictures, level skies, bow string: **Approve**. Visual builds are unblocked; the new lead builds v0.1.11.
 - Stars: the card said the star panel was being redrawn. That card text was stale. Build the owner's words ("a majority at the top and non at the bottom"), which `visual-stars.png` on the branch (ad1db88) shows.
 - Merge the mockup branches `headers-v011` (6b991fa) and `visual-v011` (ad1db88) before building from them.
+
+## Update: resume-level finished; Astra job stays running (overrides "Running now")
+
+- **Resume-level (`dk-65d7626c`): built**, `work/dk-65d7626c/s1` at 96551331a8a7d18ab11d31cc8e5aa20028e40c50. ANU `fastCheck` (`j-my3g98m14b13ffd1`) and `androidDebug` (`j-my3g99j70d1b7c42`) passed. Not merged, reviewed or device-checked. No Worker change or deploy. Picker is now `1..floor(best/30)+1` (best 30-59 offers 1-2); the perfect-shot tests' picker assertion must match. Open: a player who quits or is killed mid-run does not get that level remembered (saved only when a run ends); decide whether "where you left off" needs that.
+- **Perfect-shot tests (`dk-663e13a6`): the new lead picks this up.** Astra job in `W\perfect-tests`, resumable from `.tmp\report.md.job.json`; check `.tmp\report.md` first.
+- No subagents remain running.
