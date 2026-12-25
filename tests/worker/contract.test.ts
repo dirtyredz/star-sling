@@ -182,8 +182,9 @@ test("run timing includes sweep, levels, flight and advance", async (t) => {
   for (const duration of [null, "1095", 1094, 1095.5])
     assert.equal((await post("Ella", 1, duration)).status, 400);
   assert.equal((await post("Ella", 1, 1095)).status, 200);
-  assert.equal((await post("Ella", 30, 37000)).status, 400);
-  assert.equal((await post("Ella", 31, 39000)).status, 200);
+  assert.equal((await post("Ella", 2, 1435)).status, 200);
+  assert.equal((await post("Ella", 30, 34794)).status, 400);
+  assert.equal((await post("Ella", 31, 35991)).status, 200);
   assert.equal((await post("Ella", 999, 300000)).status, 400);
   assert.equal((await post("Sh-?t", 0, 180)).status, 400);
 });
@@ -205,4 +206,12 @@ test("moderation previews target one stable key and reject SQL input", () => {
   }
   assert.notEqual(preview("delete", "1 OR 1").status, 0);
   assert.notEqual(preview("revoke", "0;DELETE").status, 0);
+});
+
+test("registration accepts an empty POST stream and rejects payloads", async (t) => {
+  const { send } = await fixture(t);
+  const post = (body: string) =>
+    send("POST", body, "", undefined, "/v1/devices");
+  assert.equal((await post("")).status, 201);
+  assert.equal((await post("junk")).status, 400);
 });
