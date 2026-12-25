@@ -23,12 +23,8 @@ class RunEngine {
     // The last balloon this launch will hit; the camera never travels past it.
     private var hold = start
     val cameraTip get() = tip.coerceAtMost(hold)
-    private var view = PlayfieldGeometry.View(380f, 800f)
-
-    /** Canvas size, plus how far the screen extends beyond its sides and top. */
-    fun viewport(width: Float, height: Float, marginX: Float = 0f, marginY: Float = 0f) {
-        view = PlayfieldGeometry.View(width, height, marginX, marginY)
-    }
+    // The design size until the canvas first draws.
+    var view = PlayfieldGeometry.View(380f, 800f, 0f, 0f)
 
     fun pause() { previous = null }
 

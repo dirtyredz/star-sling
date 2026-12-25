@@ -111,7 +111,7 @@ class RunEngineTest {
             for (angle in listOf(0.0, -0.48, 1.88, -32.0)) {
                 val run = RunEngine()
                 val view = PlayfieldGeometry.View(w, h, 20f, 60f)
-                run.viewport(w, h, view.marginX, view.marginY)
+                run.view = view
                 run.fire(angle)
                 for (ms in 0..3600 step 16) {
                     val before = run.score

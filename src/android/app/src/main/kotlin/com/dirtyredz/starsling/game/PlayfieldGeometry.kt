@@ -3,7 +3,8 @@ package com.dirtyredz.starsling.game
 import kotlin.math.*
 
 class PlayfieldGeometry(private val view: View, run: RunEngine) {
-    class View(val width: Float, val height: Float, val marginX: Float = 0f, val marginY: Float = 0f)
+    /** Canvas size, plus how far the screen extends beyond its sides and top. */
+    class View(val width: Float, val height: Float, val marginX: Float, val marginY: Float)
 
     val scale = min(view.width / 380f, view.height / 800f)
     val pivotX = view.width / 2
@@ -15,7 +16,10 @@ class PlayfieldGeometry(private val view: View, run: RunEngine) {
         val tail = (tip - arrowLength) * scale
         val x = pivotX + tail * sin(radians).toFloat()
         val y = pivotY - tail * cos(radians).toFloat()
-        return y < -view.marginY || x < -view.marginX || x > view.width + view.marginX
+        val pastTop = y < -view.marginY
+        // A wide miss leaves by a side before it can reach the top.
+        val pastSide = x < -view.marginX || x > view.width + view.marginX
+        return pastTop || pastSide
     }
 
     companion object {

@@ -1,6 +1,6 @@
 # Decisions
 
-- One launch determines the whole score. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Aim within about +/-0.554 degrees for 30, +/-0.957 for at least 20 or +/-2.014 for at least 10.
+- One launch determines the whole score. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Hit timing and the Worker minimum do not depend on the viewport. The recorded duration includes the visible exit flight, which does. Aim within about +/-0.554 degrees for 30, +/-0.957 for at least 20 or +/-2.014 for at least 10.
 - Old totals and single shots are incomparable. Start fresh locally and on D1, retaining recent names for shared devices. Keep v0.1.0 isolated until both devices upgrade, then retire its route and key before going public.
 
 - First names use Unicode NFC and lowercase keys. Keep the display spelling. Sharing a name intentionally shares a best.
