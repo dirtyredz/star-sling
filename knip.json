@@ -1,6 +1,7 @@
 {
   "entry": [
-    "scripts/cloudflare/moderate.mjs",
+    "scripts/cloudflare/{moderate,staging}.mjs",
+    "tests/cloudflare/*.test.mjs",
     "tests/worker/*.test.ts",
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs"
@@ -9,6 +10,7 @@
     "src/worker/**/*.ts",
     "tests/worker/**/*.ts",
     "tests/releases/*.mjs",
+    "tests/cloudflare/*.mjs",
     "scripts/cloudflare/*.mjs",
     "src/android/releases/*.mjs"
   ]

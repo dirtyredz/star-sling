@@ -1,6 +1,10 @@
-import { namedBody } from "./scores.ts";
+import { namedBody, publish, type Member } from "./names.ts";
 
-export async function putPicture(db: D1Database, request: Request) {
+export async function putPicture(
+  db: D1Database,
+  member: Member,
+  request: Request,
+) {
   const input = await namedBody(request);
   if (typeof input === "number") return input;
   const { name, key, data } = input;
@@ -13,12 +17,15 @@ export async function putPicture(db: D1Database, request: Request) {
     pictureId > 11
   )
     return 400;
-  await db
-    .prepare(
-      `INSERT INTO player_pictures (canonical, picture_id) VALUES (?, ?)
-       ON CONFLICT(board, canonical) DO UPDATE SET picture_id = excluded.picture_id`,
-    )
-    .bind(key, pictureId)
-    .run();
-  return { name, pictureId };
+
+  const saved = await publish<{ pictureId: number }>(
+    db,
+    member,
+    name,
+    key,
+    "INSERT INTO player_pictures(board,canonical,picture_id) SELECT ?,?,?",
+    [member.board, key, pictureId],
+    "ON CONFLICT(board,canonical) DO UPDATE SET picture_id=excluded.picture_id RETURNING picture_id AS pictureId",
+  );
+  return typeof saved === "number" ? saved : { name, pictureId };
 }
