@@ -21,6 +21,22 @@ Sources: **A** = `docs/plans/star-sling-accounts.md`, matching row number. **P**
 | 15 | “Their entries leave the board; the board stays” — A15 | F1–F2, release 2 | Remove a played entry and its picture. Other entries remain. Verify account deletion later. | kept |
 | P1–3 | “leaderboards,” “security,” “how do devices/players have their own leaderboards with each other” — P1–3 | F1–F3 | Exchange earned scores within a board and verify isolation from another installation. | kept |
 
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-25. It overrides the sections below. No Owner asks row is cut or narrowed.
+
+**Kept**
+- Integrate `cb821ba` once onto the released v0.1.10, keeping its Settings, audio and updater.
+- Worker, no 0007: remove the owner-only checks and `owner` response fields (board 0 has no owner after migration); `BOARD_SHARING` is `off | family | on` (`family` allows join and invite, not create); add the non-consuming code check; tests for equal powers, creator departure, unjoined 403, create refused, single use.
+- Android: remove owner UI; approved join and privacy screens (the existing-name panel is guidance only, with no name lookup before joining); per-device age band; name-free unhide with a JVM test (`dk-963d16f1`, Diagnosis: none, the cause is visible in `LeaderboardScreen.kt` and the validator reproduced it).
+- Unreviewed devices are removed from board 0 by a small `unadmit` in `moderate.mjs`; reviewed devices are simply members.
+- Rehearsal: root and ANU gates; apply 0006 under the old Worker once; one in-place upgrade from v0.1.10; legacy sync for the versions installed on family devices; independent validator (candidate join time, three runs), review and sign-off.
+- Cutover: D1 bookmark and snapshot of devices and names; apply pinned 0006; compare members with the approved list (owner step; ask Skippy "ready" first); deploy in `family` mode; check one allowed and one denied path; then ship the APK and have the owner confirm the family data, including the `nolo` picture.
+
+**Cut** (nothing has failed that needs them): 0007 and membership generation; maintenance mode and drain; legacy bridge and retirement window; full historical-client device matrix; new name filter and error statuses; lifecycle-race test suite; rollback drill (keep the bookmark, never redeploy the unrestricted Worker over migrated data); FCC broker additions beyond 0006, member list and device removal.
+
+**Deferred to Docket:** picture-only roster sync; write blocking when sharing is off; module extractions; removal log and 30-day undo.
+
 ## Goal
 
 Ship the amended family boards from `work/dk-14706238/s2d` (`cb821ba`) on top of released v0.1.10, with invitation-based membership, equal powers, preserved family history and immediate private local play. Keep external board creation closed.
