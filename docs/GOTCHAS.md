@@ -4,6 +4,7 @@
 - Fixture builds and builds missing the API base URL stay local. Names differing only in case or composed accents share a score. Recent players appear after a completed turn.
 - Never replay retired v0.1.0 pending totals, even those below 31. Only shot_bests syncs to /v2/scores. Registration still uses /v1/devices. Remote-only names disappear on refresh after moderation.
 
+- Apply additive migration 0005 before the picture Worker. Keep pictureId out of score POSTs because each published timing version requires an exact field count. Save pictures outside shot_bests, which is replaced on score updates. Never create a zero score to publish a picture.
 - Deploy migration 0004 and the Worker before releasing v0.1.4. Public v0.1.1–v0.1.3 clients reject a whole response if any score exceeds 30. Preserve the projection for both reads and acknowledgements without `?totals=1`.
 - Timing 5 requires `durationMs >= floor(score / 30) * 2500`. Check the fastest full flight before changing geometry or cruise speed. Keep legacy timing vectors intact. All pending shot_bests upload with timing 6; rows migrated to schema 5 default to start level 1. A pending row must keep its start level, because a carried run is too short to pass as a run from level 1. A previously earned 30 already took more than 2,500 ms and smaller scores require no minimum.
 - The playfield canvas is not clipped for the arrow, so it can cross the padding and leave the screen; clip anything else that should stay inside.
