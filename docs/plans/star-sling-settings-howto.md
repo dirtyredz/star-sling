@@ -219,3 +219,9 @@ Independent `validator` agent only. The orchestrator records the baseline on the
 ## Score preservation gate (owner, 2026-12-25)
 
 "Its imperative that through these updates my family not lose its scores". v0.1.10 changes no scores.db schema or score write path (diff 7773129..bd8b732). The validator installs it over v0.1.9 with played data and requires every name, best, level and picture unchanged. No reinstall or clear-data step on any family device.
+
+## Validation result (2026-12-25, v0.1.10)
+
+Baseline 7773129, candidate bd8b732: **INCONCLUSIVE**, no failures. Upgrade without score loss measured PASS (phone rows and UI, wall rows; debug builds). Skippy accepted partial results on condition that this check passed.
+
+Check on the real board after install: every family score still there; wall navigation; 180 s idle exit; Back to Family HQ; unclipped last pop; pop lag (`SlingTiming`); music on every screen.
