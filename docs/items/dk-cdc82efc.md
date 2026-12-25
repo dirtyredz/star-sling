@@ -2,7 +2,7 @@
 id: dk-cdc82efc
 type: feature
 created: 2026-12-24
-status: wip
+status: done
 since: 2026-12-24
 area:
 priority: P1
