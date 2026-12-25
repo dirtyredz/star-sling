@@ -65,6 +65,7 @@ S1: `Validation: none (new feature with no comparative claim; the approved mocku
 | 3 | Names on new boards | Typed names (needs report, block, moderation) |
 | 4 | Worldwide board | Not ruled; owner asked whether it needs 13+. Stays deferred |
 | 5 | Audience and privacy check | Not ruled; public sharing stays off until it is |
+| 6 | Name system (2026-12-25) | Typed names on private join-code boards (filter, report/hide, board owner can remove names, parent switch); a themed word-builder on any worldwide board. See docs/research/typed-names-leaderboard.md |
 
 ## Goal
 
