@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Star Sling · Menu headers</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#1e1437; color:#fff9eb; font:700 18px "Segoe UI",sans-serif }
+main { width:1800px; padding:40px; display:grid; grid-template-columns:repeat(4,412px); gap:24px }
+h1 { margin:0; font:42px "Cooper Black",Georgia; color:#ffcf47 }
+aside { grid-column:span 4; display:flex; justify-content:space-between; align-items:center }
+aside span { font-weight:500; color:#e1d7fb }
+body > .board { zoom:2 }
+h2 { display:flex; align-items:center; gap:14px; margin:0 0 12px; font-size:22px }
+h2 b { font-size:14px; letter-spacing:1.5px; background:#493763; padding:5px 12px; border-radius:20px }
+h2 b.new { background:#61ead4; color:#302054 }
+section .board { zoom:calc(412 / 540) }
+section img { display:block; width:412px }
+article {
+ --z:1; --ink:#302054; --gold:#ffcf47; --milk:#fff9eb;
+ width:412px; height:915px; position:relative; isolation:isolate; overflow:hidden;
+ display:flex; flex-direction:column; align-items:center; padding:28px 0 48px;
+ color:var(--ink); text-align:center; background:linear-gradient(#4631ab,#8562ed,#f49acb,#ffbd9f);
+ font:800 calc(18px * var(--z))/1.15 "Segoe UI",sans-serif
+}
+.board { width:540px; height:960px; padding:0; --z:1.317 }
+.sky { position:absolute; inset:0; z-index:-1 }
+.system,nav { position:absolute; left:0; width:100%; display:flex; align-items:center }
+.system { top:0; height:28px; justify-content:space-between; padding:0 22px; color:white; font:600 14px "Segoe UI" }
+nav { height:48px; bottom:0; background:#302054eb; justify-content:space-evenly; color:white; font-size:18px }
+header,footer,.row,.podium,.group,.sync { display:flex; align-items:center; gap:10px }
+header { width:100%; padding:6px 16px; justify-content:space-between }
+button,.panel { border:3px solid var(--ink); background:var(--milk); color:var(--ink) }
+button,h3,strong,em { font:normal calc(19px * var(--z))/1.15 "Cooper Black",Georgia,serif }
+button { display:flex; position:relative; align-items:center; justify-content:center; border-radius:60px;
+ height:calc(56px * var(--z)); padding:0 14px; gap:8px; width:100%; white-space:nowrap }
+button svg { width:calc(24px * var(--z)); height:calc(24px * var(--z)) }
+header button { width:auto; height:48px; min-width:48px; font-size:calc(16px * var(--z)) }
+.board header button { height:64px; min-width:64px }
+.gold { background:var(--gold) }
+.panel,.stack,.menu,.list { display:flex; flex-direction:column; align-items:center; width:100% }
+.panel { padding:calc(12px * var(--z) - 3px); border-radius:calc(26px * var(--z)); gap:5px; box-shadow:0 4px 6px #28144844 }
+.panel button svg { position:absolute; left:calc(12px * var(--z)) }
+strong { font-size:calc(24px * var(--z)) }
+em { font-size:calc(30px * var(--z)) }
+h3 { margin:0; color:var(--gold); font-size:calc(36px * var(--z)) }
+.scores h3 { color:var(--milk); font-size:calc(32px * var(--z)) }
+.menu { padding:16px; max-width:calc(420px * var(--z)); gap:12px }
+.before .menu { margin:auto 0 }
+.before header { justify-content:flex-end }
+.before.board header { justify-content:space-between }
+.before.settings:not(.board) header { justify-content:flex-start }
+.before .viewport { display:flex; flex:1; min-height:0; overflow:hidden; width:100%; justify-content:center }
+.stack,footer { flex-direction:column; width:100%; gap:12px }
+small { font-size:calc(16px * var(--z)); color:var(--milk) }
+.podium { width:100%; align-items:flex-end; gap:0 }
+.podium .panel { flex:1; background:#d9daff; font-size:calc(16px * var(--z)) }
+.podium .panel:nth-child(2) { background:var(--gold) }
+.podium .panel:last-child { background:#ff9826 }
+.rank { font-size:calc(18px * var(--z)) }
+.you { font-size:calc(13px * var(--z)) }
+.row { width:100%; text-align:left }
+.row strong { margin-left:auto; font-size:calc(23px * var(--z)) }
+.after header { padding:12px 16px 6px; gap:8px }
+.after button { box-shadow:inset 0 4px #ffffff70,0 4px var(--ink) }
+.after h3 { text-shadow:0 3px var(--ink); -webkit-text-stroke:4px var(--ink); paint-order:stroke fill }
+.after header button.round { border-radius:50%; padding:0; flex:none }
+.round svg { width:60%; height:60% }
+.after h3 { margin-right:auto }
+.after.settings h3 { margin-left:6px }
+.after.scores h3 { font-size:26px; text-align:left }
+.sync { color:#fff9eb; font:700 14px "Segoe UI"; gap:5px; text-shadow:0 1px 2px #302054 }
+.sync svg { width:15px; height:15px; color:#7affdf }
+.after .menu { flex:1; max-width:none; gap:16px; padding-bottom:20px }
+.after .panel { gap:12px; padding:16px }
+.after .podium { gap:5px; padding-top:6px }
+.after .podium .panel { gap:6px; padding:12px 4px }
+.after .rank { background:var(--ink); color:var(--milk); padding:3px 11px; border-radius:18px; font-size:16px }
+.after .you { background:var(--milk); border-radius:12px; padding:2px 12px; letter-spacing:1px }
+.after .list { gap:0; padding:4px 16px }
+.after .row { min-height:76px }
+.phone.after .podium .panel { padding-block:20px }
+.phone.after .stack { gap:16px }
+.after .row + .row { border-top:2px solid #30205420 }
+.after footer { margin-top:auto; gap:14px }
+.after.board header { padding:18px 16px 6px; gap:12px }
+.after.board.settings h3 { font-size:42px }
+.after.board.scores h3 { font-size:34px }
+.board .sync { font-size:17px }
+.after.board header div:first-of-type { margin-right:auto }
+.after.board .menu { padding:14px 14px 30px; gap:20px }
+.after.board .stack { gap:16px }
+.after.board.settings .panel { gap:18px; padding:22px }
+.after.board .podium { gap:6px; padding:0 }
+.after.board .podium .panel { padding:14px 2px; gap:7px }
+.after.board .rank { font-size:20px }
+.after.board .row { min-height:65px }
+.after.board .list { padding:8px 16px }
+.after.board footer { gap:16px }
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<g id="Fox">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff7726" d="M-39 -42L-11 -26Q0 -29 11 -26L39 -42L35 -6L44 9L0 43L-44 9L-35 -6Z"/>
+  <path fill="#302054" d="M-32 -31L-15 -22L-30 -13ZM32 -31L15 -22L30 -13Z"/>
+  <path fill="#fff6db" d="M-41 9Q-14 3 0 27Q14 3 41 9L0 40Z"/>
+  <path fill="#302054" d="M-30 -7L-7 1Q-20 12 -30 -7M30 -7L7 1Q20 12 30 -7M-10 23Q0 19 10 23L0 34Z"/>
+</g>
+<g id="Orbit" transform="rotate(-25)">
+  <circle stroke="#302054" stroke-width="5.5" r="35" fill="#8052ed"/>
+  <path fill="#c59aff" d="M-31 -11Q-18 -41 13 -30L25 -21H-10Q-18 -21 -18 -16T-10 -11H7Q15 -11 15 -6T7 -1H-32Z"/>
+  <path fill="#5032ad" d="M-29 15H29Q5 48 -29 15"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffcb39" d="M-35 -11C-70 -4 -58 17 0 17S70 -4 35 -11L35 -2C66 7 -66 7 -35 -2Z"/>
+  <path fill="#ffcb39" stroke-width="3.5" d="M42 -37L46 -28L55 -24L46 -20L42 -11L38 -20L29 -24L38 -28Z"/>
+</g>
+<g id="DJ">
+  <path stroke="#302054" stroke-width="5.5" fill="#614297" d="M-41 40Q-38 21 0 21T41 40Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#b96243" d="M-12 16V28Q0 43 12 28V16Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#e99159" d="M-29 -15Q-26 -40 0 -40T29 -15L25 10Q0 46 -25 10Z"/>
+  <path fill="#302054" d="M-32 -3Q-47 -35 -25 -35Q-17 -50 0 -43Q24 -53 30 -32Q44 -26 31 -2L19 -21Q0 -12 -17 -20Z"/>
+  <path fill="#27e7cd" d="M-27 -8H27L21 7H6L0 0L-6 7H-21Z"/>
+  <path stroke="#fff6db" stroke-width="4" d="M-4 15L5 13"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbe28" d="M-30 -11H-36Q-43 -11 -43 -4V8Q-43 15 -36 15H-30ZM30 -11H36Q43 -11 43 -4V8Q43 15 36 15H30Z"/>
+</g>
+<g id="Arcade">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff437c" d="M-28 8H28L44 24V40H-44V24Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbc34" d="M-28 8H28L44 24H-44Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fff" d="M-18 -20H-7V14H-18Z"/>
+  <circle stroke="#302054" stroke-width="5.5" cx="-13" cy="-24" r="19" fill="#ff437c"/>
+  <path d="M-23 -26Q-21 -33 -15 -33" stroke="white" fill="none" stroke-width="5"/>
+  <path d="M12 11H22" stroke="#302054" stroke-width="9"/>
+  <path d="M12 9H22" stroke="#49ffdd" stroke-width="5"/>
+  <path d="M-31 32H-16" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Prism">
+  <path stroke="#302054" stroke-width="5.5" fill="#22d8cd" d="M-45 -12L-25 -35H25L45 -12L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#afffec" d="M-45 -12L-25 -35L-15 -12L0 -35L15 -12Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#148bcc" d="M15 -12H45L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#65ffec" d="M-15 -12H15L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffde43" d="M27 -46L32 -33L45 -28L32 -23L27 -10L22 -23L9 -28L22 -33Z"/>
+</g>
+<g id="Viper">
+  <path stroke="#302054" stroke-width="5.5" fill="#94dc39" d="M-14 41Q-10 28 -29 10C-69 -31 -18 -42 0 -40C18 -42 69 -31 29 10Q10 28 14 41Z"/>
+  <path fill="#268e61" d="M-38 -21L-18 -10L-23 0L-39 -11ZM38 -21L18 -10L23 0L39 -11Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffe45d" d="M-12 39V14H12V39Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#94dc39" d="M-28 -17Q0 -35 28 -17L17 10Q0 25 -17 10Z"/>
+  <path fill="#302054" d="M-23 -15L-5 -7Q-17 4 -23 -15M23 -15L5 -7Q17 4 23 -15M-12 6H12L0 14Z"/>
+  <path stroke-width="5.5" stroke="#ed225e" fill="none" d="M0 12V26L-6 32M0 26L6 32"/>
+</g>
+<g id="Racer">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff3958" d="M-40 19C-50 -55 30 -59 39 -13L35 7L43 26L4 39L-33 31Z"/>
+  <path fill="#ffdb31" d="M-38 1Q-36 -29 -8 -36L-20 -15L-9 -15L-33 15L-29 1Z"/>
+  <path fill="#302054" d="M-13 -14H41L36 7L12 13L-8 6Z"/>
+  <path fill="#32e0e4" d="M-7 -10H37L33 3L13 8L-3 3Z"/>
+  <path fill="#e3fffa" d="M15 -10H25L14 7L6 5Z"/>
+  <circle stroke="#302054" stroke-width="5.5" cx="-11" cy="-3" r="8" fill="#fff3db"/>
+  <path stroke="#302054" stroke-width="5.5" d="M23 21L35 17"/>
+</g>
+<g id="Shark" transform="rotate(-12)">
+  <path stroke="#302054" stroke-width="5.5" fill="#339aff" d="M-41 28Q-41 6 -24 -10Q-23 -27 -35 -39Q-8 -39 2 -22Q36 -25 47 -3L27 9L36 24Q27 35 -12 32L-32 40L-29 28Z"/>
+  <path fill="#e6ffff" d="M-24 27Q-5 -1 43 -3L24 8L33 23Q24 32 -11 29Z"/>
+  <path fill="#302054" d="M-3 7L44 -3L23 18Z"/>
+  <path fill="white" d="M5 7L14 4L12 11ZM17 4L27 2L22 10Z"/>
+  <path fill="#302054" d="M2 -17L23 -11Q7 -1 2 -17"/>
+  <path d="M-23 2L-26 12M-14 -3L-17 7" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Ninja">
+  <path stroke="#302054" stroke-width="5.5" fill="#fa365e" d="M-22 -16L-46 -31L-42 -13L-28 -8L-50 2L-32 10L-18 -4Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#4e419b" d="M-31 8Q-31 -41 4 -41T39 8Q39 28 4 43Q-31 28 -31 8Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fa365e" d="M-31 -16Q0 -25 38 -16L40 -3H-32Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffc185" d="M-26 -2H36L32 11L10 19L-20 12Z"/>
+  <path fill="#302054" d="M-14 1L4 4Q-4 16 -14 1M31 1L15 4Q25 16 31 1M-26 13L9 11L34 14Q32 26 4 40Z"/>
+</g>
+<g id="Storm">
+  <path stroke="#302054" stroke-width="5.5" fill="#9573fa" d="M-27 19C-54 19 -53 -17 -29 -17C-22 -49 20 -49 27 -18C54 -18 54 19 28 19Z"/>
+  <path d="M-19 -19Q-15 -30 -3 -30" stroke="#ded6ff" stroke-width="5" fill="none"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffda33" d="M-1 -11H22L7 7H24L-13 46L-6 20H-24Z"/>
+</g>
+</defs>
+</svg>
+<script>
+const paths = {
+ back:'M20 12H4 M11 5L4 12L11 19',
+ refresh:'M20 10a8 8 0 1 0 0 5 M20 4v6h-6',
+ gear:'M10 2h4l.7 2.5 2 .9 2.3-1.2 2.8 3-1.4 2.3.6 2.1 2 1-.9 4-2.6.1-1.5 1.7.2 2.4-3.8 1.5-1.6-2h-2l-1.7 2-3.6-1.6.3-2.5-1.5-1.7-2.5-.2-.7-4 2.2-1 .6-2-1.3-2.4 2.9-2.8 2.3 1.3 2-.9Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ check:'M3 12l6 6L21 5',
+ book:'M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21',
+ sound:'M2 9H6L11 5V19L6 15H2Z M15 8Q19 12 15 16 M18 5Q25 12 18 19',
+ music:'M8 17V6L20 3V14 M8 10L20 7 M8 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0 M20 14a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0'
+}
+function icon(name) {
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='back'||name==='check'?3.5:2}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`
+}
+function sky(w,h) {
+ const unit=Math.min(w,h)/410
+ let art=''
+ for(let i=0;i<84;i++){
+   const x=w*(i*37%89)/89,y=h*(i*67%97)/97
+   art+=i%7 ? `<circle cx="${x}" cy="${y}" r="${unit*(1+i%3*.35)}" fill="#fff9eb99"/>`
+     : `<path transform="translate(${x} ${y}) scale(${unit})" fill="${i%2?'#fff9eb':'#ffcf47'}" d="M0-7L2-2L7-2L3 1L4 6L0 3L-4 6L-3 1L-7-2L-2-2Z"/>`
+ }
+ for (const [layer,color] of ['#ffcdd0','#ffe4c8','#fff9eb'].entries()){
+   for(let i=0;i<15;i++) art+=`<circle cx="${w*i/14}" cy="${h+unit*(layer*42-65+(7-Math.abs(i-7))*10)}" r="${unit*(78+i*17%35)}" fill="${color}"/>`
+ }
+ return `<svg class="sky" width="${w}" height="${h}">${art}</svg>`
+}
+const players=[
+ ['Maya','Racer',94],['Milo','Orbit',78],['Ava','Fox',65],
+ ['Pip','DJ',58],['Luna','Prism',43],['Noah','Arcade',32],['Zoe','Viper',19]
+]
+const boardPlayers=[
+ ['Lorelei','Prism',244],['Graeme','DJ',190],['David','Arcade',167],
+ ['Ry','Shark',103],['Cay','Storm',67],['Theo','Racer',67],['Finn','Ninja',42],['Winnie','Prism',39]
+]
+function screen(page,device,after) {
+ if(device==='board' && page==='scores' && !after)
+   return '<img src="headers-scores-board-before.png" alt="Family scores on the wall board in v0.1.9">'
+ const board=device==='board', scores=page==='scores'
+ const rows=board?boardPlayers:players
+ const title=`<h3>${scores?'Family scores':'Settings'}</h3>`
+ const hq=board?'<button>Back to Family HQ</button>':''
+ const round=(name,label)=>`<button aria-label="${label}" class="round ${name==='back'?'gold':''}">${icon(name)}</button>`
+ const sync=`<div class="sync">${icon('check')}Family scores updated</div>`
+ const heading=after ?
+   round('back','Back')+(scores?`<div>${title}${sync}</div>${round('refresh','Refresh')}${round('gear','Settings')}`:title) :
+   hq+(scores?'<button>⚙ Settings</button>':'<button>← Back</button>')
+ const settings=`<div class="stack">
+   <div class="panel">
+     <button class="gold">${icon('book')}How to play</button>
+     <button>${icon('sound')}Sound: On</button>
+     <button>${icon('music')}Music: On</button>
+   </div>
+   <div class="panel"><strong>Star Sling</strong>Version 0.1.10 (11)
+     ${board?'':'<button class="gold">Check for updates</button>'}
+   </div>
+ </div>`
+ function player(i) {
+   const [name,art,score]=rows[i]
+   const size=(board?1.317:1)*(i===0?68:i<3?44:40)
+   const face=`<svg width="${size}" height="${size}" viewBox="-53 -53 106 106"><use href="#${art}"/></svg>`
+   const rank=`<span class="rank">#${rows.findIndex(row=>row[2]===score)+1}</span>`
+   if(i>2) return `<div class="row">${rank}${face}${name}<strong>${score}</strong></div>`
+   return `<div class="panel">${face}${rank}${name}<em>${score}</em>${board||i?'':'<span class="you">YOU</span>'}</div>`
+ }
+ const standings=`${after?'':'<small>Family scores updated</small><button>Refresh</button>'}
+   <div class="stack">
+     <div class="podium">${[1,0,2].map(player).join('')}</div>
+     <div class="list panel">${rows.slice(3).map((_,i)=>player(i+3)).join('')}</div>
+   </div>
+   <footer>${board?'<button class="gold">Switch player</button>'+hq:'<button class="gold">Play as Maya</button><button>Switch player</button>'}${after?'':'<button>Back</button>'}</footer>`
+ const menu=`<div class="menu">${after?'':title}${scores?standings:settings}${board&&after&&!scores?'<footer>'+hq+'</footer>':''}</div>`
+ return `<article class="${device} ${page} ${after?'after':'before'}">
+   ${board?sky(540,960):sky(412,915)+`<div class="system">2:33<svg width="52" height="14" fill="white"><path d="M0 2Q8-2 16 2L8 13Z M19 12L31 1V12Z M39 2H42V0H46V2H49V13H39Z"/></svg></div><nav><span>◀</span><span>●</span><span>■</span></nav>`}
+   <header>${heading}</header>
+   ${after?menu:'<div class="viewport">'+menu+'</div>'}
+ </article>`
+}
+const query=location.search.slice(1)
+if(query){
+ document.body.insertAdjacentHTML('beforeend',screen(...query.split('-'),true))
+} else {
+ const main=document.createElement('main')
+ main.innerHTML='<aside><h1>Star Sling · Menu headers</h1><span>Before · Board scores captured on v0.1.9 · Other views reconstructed from v0.1.10</span></aside>'
+ for(const device of ['phone','board']){
+   for(const page of ['settings','scores']){
+     for(const after of [false,true]){
+       main.innerHTML+=`<section><h2><b class="${after?'new':''}">${after?'AFTER':'BEFORE'}</b>${page==='settings'?'Settings':'Family scores'} · ${device}</h2>${screen(page,device,after)}</section>`
+     }
+   }
+ }
+ document.body.append(main)
+}
+</script>
+</body>
+</html>
