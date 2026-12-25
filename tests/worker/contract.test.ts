@@ -194,6 +194,27 @@ test("one flight plus earliest launch for each hit window", async (t) => {
   assert.equal((await post("Sh-?t", 0, 5000)).status, 400);
 });
 
+test("v0.1.2 requires swing and travel to the last hit", async (t) => {
+  const { send } = await fixture(t);
+  const shot = (score: number, durationMs: number, timingVersion = 3) =>
+    send(
+      "POST",
+      JSON.stringify({ name: "Ava", score, durationMs, timingVersion }),
+    );
+  for (const [score, min] of [
+    [0, 250],
+    [1, 435],
+    [10, 1334],
+    [20, 2181],
+    [30, 2959],
+  ] as const) {
+    assert.equal((await shot(score, min - 1)).status, 400);
+    assert.equal((await shot(score, min)).status, 200);
+  }
+  assert.equal((await shot(30, 5000, 4)).status, 400);
+  assert.equal((await shot(30, 5000)).status, 200);
+});
+
 test("private transition keeps credentials, payloads and maxima separate", async (t) => {
   const { env, send, post } = await fixture(t);
   const key = "Bearer fixture";

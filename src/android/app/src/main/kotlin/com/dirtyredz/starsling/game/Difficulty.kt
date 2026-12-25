@@ -5,9 +5,10 @@ import kotlin.math.*
 object Difficulty {
     const val count = 30
     const val limit = 32.0
-    const val speed = 40.0
+    const val speed = 70.0
 
-    fun distance(index: Int) = 320f + 112f * index
+    // Sum adjacent radii plus half the old edge-to-edge gaps.
+    fun distance(index: Int) = 320f + 106f * index - 10f * index * index / (count - 1)
     fun radius(index: Int) = 50f - 20f * index / (count - 1)
 
     /** Distance along the launch ray to the near edge of the circle. */
