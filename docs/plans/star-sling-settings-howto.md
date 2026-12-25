@@ -82,6 +82,17 @@ Lead decision after the plan trimmer, 2026-12-25. Owner chose design A. This ove
 - Cut: reopening A/B/C, waiting for private boards, mandatory `PausePanel`/`UpdateControls` extraction (extract only if a file would become tangled), alternate-orientation captures, extra doc essays.
 - Deferred to slice 2 (it merges this later): private-board screens, sharing warnings and membership handling.
 
+### Guide captures for 0.1.10 (11)
+
+Captured on ANU from the offline debug APK at `cea039b`, using two dedicated headless API 36 AVDs. Enter Nova, choose Fox and play normally. Tap Play again to repeat until the arrow is upright or pops are visible. The phone result is 6 and the board result is 10. The guide selects by launch extra, even after rotation.
+
+| Mode | Source PNGs in G:\star-sling-ci\settings-0110 | Crop (width × height, top) |
+| --- | --- | --- |
+| Phone, 824 × 1830, 320 dpi | phone-new3, phone-trial0a, phone-result0 | 824 × 1684, 96 |
+| BOARD_MODE, 1920 × 1080, 160 dpi | board-aim4, board-trial0a, board-trial0b | 1920 × 1024, 24 (960 high for result to omit the partly visible next button) |
+
+Use serial-targeted ADB screencap and pull, then FFmpeg libwebp quality 82 with proportional scaling to a 960 px long edge. The six WebPs total 140,094 bytes. Recapture when the playfield, HUD or results change.
+
 ## Goal
 
 Make Settings reachable from every app page, preserve the player's place when returning, and teach the actual timing and scoring rules through a short offline guide illustrated with genuine phone and board gameplay.

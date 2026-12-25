@@ -12,15 +12,15 @@ import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 
 private data class Step(val title: String, val instruction: String, val description: String,
-                        val phone: Int? = null, val board: Int? = null)
+                        val phone: Int, val board: Int)
 
 private val steps = listOf(
     Step("Watch the swing", "Wait until the sling points straight up. Tap to launch. You get one shot per level.",
-        "The sling pointing up at the stack of balloons"),
+        "The sling pointing up at the stack of balloons", R.drawable.howto_phone_aim, R.drawable.howto_board_aim),
     Step("Pop all 30", "The arrow pops every balloon it touches. Clear all 30 and the next level swings faster.",
-        "The arrow popping balloons in flight"),
+        "The arrow popping balloons in flight", R.drawable.howto_phone_flight, R.drawable.howto_board_flight),
     Step("Beat your best", "Miss a balloon and your turn ends. Every pop counts, even on your last shot.",
-        "Game complete showing the total and personal best")
+        "Game complete showing the total and personal best", R.drawable.howto_phone_result, R.drawable.howto_board_result)
 )
 
 @Composable
@@ -52,13 +52,13 @@ fun HowToPlayScreen(board: Boolean) {
 @Composable
 private fun GuideCard(index: Int, step: Step, board: Boolean, modifier: Modifier) {
     val zoom = LocalZoom.current
-    val image = if (board) step.board else step.phone
+    val image = painterResource(if (board) step.board else step.phone)
     Panel(modifier) {
-        if (board && image != null) Image(painterResource(image), step.description, Modifier.fillMaxWidth().aspectRatio(16f / 9))
+        if (board) Image(image, step.description, Modifier.fillMaxWidth().aspectRatio(1.875f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            if (!board && image != null) Image(painterResource(image), step.description,
-                Modifier.fillMaxWidth(.24f).aspectRatio(412f / 915))
+            if (!board) Image(image, step.description,
+                Modifier.fillMaxWidth(.24f).aspectRatio(image.intrinsicSize.width / image.intrinsicSize.height))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size((32 * zoom).dp).background(Gold, CircleShape).border(2.dp, Plum, CircleShape),
