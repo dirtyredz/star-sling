@@ -11,7 +11,7 @@ import java.io.File
 internal const val maxSharedScore = 9999
 
 data class Best(val player: PlayerName, val score: Int, val pending: Boolean = false, val recent: Boolean = false,
-    val durationMs: Long? = null, val startLevel: Int = 1, val picture: PlayerPicture? = null) {
+    val durationMs: Long? = null, val startLevel: Int = 1) {
     val pendingLabel get() = "Waiting to share"
     init { require(score >= 0) }
 }

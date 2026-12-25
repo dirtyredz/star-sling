@@ -102,7 +102,7 @@ export async function namedBody(request: Request) {
       .replace(/[^a-z]/g, "");
     if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
       return 400;
-    return { name, data };
+    return { name, key: name.toLowerCase(), data };
   } catch {
     return 400;
   }
@@ -111,7 +111,7 @@ export async function namedBody(request: Request) {
 export async function submission(request: Request) {
   const input = await namedBody(request);
   if (typeof input === "number") return input;
-  const { name, data } = input;
+  const { name, key, data } = input;
   if (
     !Number.isInteger(data.score) ||
     data.score < 0 ||
@@ -124,7 +124,7 @@ export async function submission(request: Request) {
     )
   )
     return 400;
-  return { name, score: data.score as number };
+  return { name, key, score: data.score as number };
 }
 
 type Score = { name: string; score: number };
@@ -135,7 +135,7 @@ function legacy(row: Score) {
 
 export async function submit(
   db: D1Database,
-  { name, score }: Score,
+  { name, key, score }: Score & { key: string },
   totals: boolean,
 ) {
   const row = await db
@@ -148,7 +148,7 @@ export async function submit(
     RETURNING name, score
   `,
     )
-    .bind(name.toLowerCase(), name, score)
+    .bind(key, name, score)
     .first<Score>();
   if (!row) throw new Error("Missing score");
   return totals ? row : legacy(row);

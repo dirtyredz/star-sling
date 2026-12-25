@@ -7,10 +7,13 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
+/** A shared score row and the picture chosen for that name, if any. */
+data class Standing(val best: Best, val picture: PlayerPicture? = null)
+
 interface ScoreApi {
     fun putPicture(choice: PictureChoice)
     fun submit(row: Best): Best
-    fun standings(): List<Best>
+    fun standings(): List<Standing>
 }
 
 class DeviceRevoked : IOException()
@@ -33,7 +36,7 @@ interface ScoreTransport {
     fun putPicture(token: String, choice: PictureChoice)
     fun register(): String
     fun submit(token: String, row: Best): Best
-    fun standings(token: String): List<Best>
+    fun standings(token: String): List<Standing>
 }
 
 class DeviceScores(private val worker: ScoreTransport, private val store: TokenStore) : ScoreApi {
@@ -67,15 +70,17 @@ class WorkerScores(private val base: String) : ScoreTransport {
         .put("timingVersion", 6).put("durationMs", requireNotNull(row.durationMs))
         .put("startLevel", row.startLevel)))
 
-    override fun standings(token: String): List<Best> {
+    override fun standings(token: String): List<Standing> {
         val rows = request(token, null).getJSONArray("scores")
-        return List(rows.length()) { parse(rows.getJSONObject(it)) }
+        return List(rows.length()) {
+            val row = rows.getJSONObject(it)
+            Standing(parse(row), PlayerPicture.fromId(row.opt("pictureId") as? Int))
+        }
     }
 
     private fun parse(row: JSONObject) = Best(
         requireNotNull(PlayerName.parse(row.get("name") as String)),
-        (row.get("score") as Int).also { require(it in 0..maxSharedScore) },
-        picture = PlayerPicture.fromId(row.opt("pictureId") as? Int)
+        (row.get("score") as Int).also { require(it in 0..maxSharedScore) }
     )
 
     private fun request(token: String?, body: JSONObject?, picture: Boolean = false): JSONObject {

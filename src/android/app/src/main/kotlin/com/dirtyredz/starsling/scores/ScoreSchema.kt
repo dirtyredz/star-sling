@@ -17,8 +17,11 @@ internal fun scoreSchemaChanges(from: Int): List<String> = buildList {
         0, 1, 2 -> {
             add(createRemembered)
             add(createBests)
-            // Retired totals and pending flags stay isolated from shot uploads.
-            if (from != 0) add("INSERT INTO remembered SELECT name FROM bests WHERE recent = 1 ORDER BY rowid")
+            // Retired totals and pending flags are dropped, never uploaded as shot scores.
+            if (from != 0) {
+                add("INSERT INTO remembered SELECT name FROM bests WHERE recent = 1 ORDER BY rowid")
+                add("DROP TABLE bests")
+            }
         }
         3 -> {
             add("ALTER TABLE shot_bests RENAME TO previous_bests")

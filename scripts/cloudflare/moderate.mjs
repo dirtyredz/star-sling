@@ -15,7 +15,9 @@ if (args.length === 1 && Object.hasOwn(list, action)) command = list[action];
 if (args.length === 2) {
   if (action === "delete" && /^(?:[A-F0-9]{2}){1,128}$/.test(id))
     command =
-      "DELETE FROM shot_scores WHERE hex(canonical)='" +
+      "DELETE FROM player_pictures WHERE board=0 AND hex(canonical)='" +
+      id +
+      "'; DELETE FROM shot_scores WHERE hex(canonical)='" +
       id +
       "' RETURNING name";
   if (

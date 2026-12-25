@@ -3,7 +3,7 @@ import { namedBody } from "./scores.ts";
 export async function putPicture(db: D1Database, request: Request) {
   const input = await namedBody(request);
   if (typeof input === "number") return input;
-  const { name, data } = input;
+  const { name, key, data } = input;
   const pictureId: unknown = data.pictureId;
   if (
     Object.keys(data).length !== 2 ||
@@ -18,7 +18,7 @@ export async function putPicture(db: D1Database, request: Request) {
       `INSERT INTO player_pictures (canonical, picture_id) VALUES (?, ?)
        ON CONFLICT(board, canonical) DO UPDATE SET picture_id = excluded.picture_id`,
     )
-    .bind(name.toLowerCase(), pictureId)
+    .bind(key, pictureId)
     .run();
   return { name, pictureId };
 }

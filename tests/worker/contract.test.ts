@@ -364,6 +364,26 @@ test("moderation previews target one stable key and reject SQL input", () => {
   assert.notEqual(preview("revoke", "0;DELETE").status, 0);
 });
 
+test("moderation delete removes only that name's score and picture", async (t) => {
+  const { sql } = await fixture(t);
+  sql.exec("INSERT INTO shot_scores VALUES ('ava','Ava',1),('kim','Kim',2)");
+  sql.exec("INSERT INTO player_pictures VALUES (0,'ava',1),(0,'kim',2)");
+  const { stdout } = spawnSync(
+    process.execPath,
+    ["scripts/cloudflare/moderate.mjs", "delete", "617661"],
+    { encoding: "utf8" },
+  );
+  sql.exec(stdout.replace("Dry run: ", ""));
+  for (const table of ["shot_scores", "player_pictures"])
+    assert.deepEqual(
+      sql
+        .prepare("SELECT canonical FROM " + table)
+        .all()
+        .map((row) => row.canonical),
+      ["kim"],
+    );
+});
+
 test("registration accepts an empty POST stream and rejects payloads", async (t) => {
   const { send } = await fixture(t);
   const post = (body: string) =>
