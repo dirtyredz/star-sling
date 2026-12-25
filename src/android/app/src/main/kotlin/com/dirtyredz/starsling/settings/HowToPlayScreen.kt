@@ -10,6 +10,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
 
 private data class Step(val title: String, val instruction: String, val description: String,
                         val phone: Int, val board: Int)
