@@ -71,6 +71,20 @@ class RunEngineTest {
         }
     }
 
+    @Test fun aChosenStartLevelSetsTheSpeedAndTotal() {
+        assertEquals(listOf(1, 1, 2, 2, 3), listOf(0, 29, 30, 59, 60).map(Difficulty::highestStart))
+        val run = RunEngine(2)
+        assertEquals(30, run.score)
+        run.frame(0)
+        run.frame(500_000_000)
+        assertEquals(3.0, run.angle, 1e-9)
+        run.fire(1.88, 2)
+        run.frame(5_000_000_000)
+        assertEquals(Stage.Finished, run.stage)
+        assertEquals(40, run.score)
+        assertEquals(2, run.startLevel)
+    }
+
     @Test fun steadySweepAndDisplayedAngleLock() {
         val run = RunEngine()
         run.frame(0)

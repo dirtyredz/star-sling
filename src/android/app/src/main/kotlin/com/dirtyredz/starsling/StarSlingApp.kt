@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.players.LevelScreen
 import com.dirtyredz.starsling.players.NameScreen
 import com.dirtyredz.starsling.results.ResultScreen
 import com.dirtyredz.starsling.scores.LeaderboardScreen
@@ -50,6 +51,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
+                            Screen.Levels -> LevelScreen(model)
                             Screen.Playing -> PlayScreen(model)
                             Screen.Results -> ResultScreen(model)
                             Screen.Scores -> LeaderboardScreen(model)

@@ -1,5 +1,5 @@
 # Star Sling
-Type a first name and tap when the sling points straight up. Every game starts at level 1 at 60 degrees per second. Clear all 30 balloons in one shot to advance and speed up by 10 degrees per second. A partial shot adds its pops and ends the game. Clear 30 and pop 10 more to score 40. Family scores keeps existing bests and shows each player's highest total.
+Type a first name and tap when the sling points straight up. Games start at level 1 at 60 degrees per second. A name that has passed a level gets a second screen to start at any level up to the next one; starting at level N begins the total at 30 x (N - 1). Clear all 30 balloons in one shot to advance and speed up by 10 degrees per second. A partial shot adds its pops and ends the game. Clear 30 and pop 10 more to score 40. Family scores keeps existing bests and shows each player's highest total.
 
 The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names and scores, so use only a first name or nickname.
 

@@ -48,6 +48,17 @@ class ScoreRepositoryTest {
         assertFalse(shown.first().pending)
     }
 
+    @Test fun aPendingUploadKeepsItsStartLevel() = runBlocking {
+        val repo = repository()
+        repo.record(ava, 40, 900L, startLevel = 2)
+        repo.record(ava, 30, 3000L)
+        var sent = 0
+        post = { sent = it.startLevel; it }
+        family = listOf(Best(ava, 40))
+        repo.refresh()
+        assertEquals(2, sent)
+    }
+
     @Test fun oldAcknowledgementCannotClearANewerBest() = runBlocking {
         val repo = repository()
         repo.record(ava, 5, 10200L)

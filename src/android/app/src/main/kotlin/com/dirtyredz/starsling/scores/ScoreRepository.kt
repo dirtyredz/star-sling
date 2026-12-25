@@ -25,8 +25,8 @@ class ScoreRepository(
     }
 
     // Leaving the activity cancels the caller, so a finished run's save must complete regardless.
-    suspend fun record(player: PlayerName, score: Int, durationMs: Long) = withContext(NonCancellable) {
-        update { it.record(player, score, durationMs) }
+    suspend fun record(player: PlayerName, score: Int, durationMs: Long, startLevel: Int = 1) = withContext(NonCancellable) {
+        update { it.record(player, score, durationMs, startLevel) }
     }
 
     private suspend fun merge(remote: List<Best>, snapshot: Boolean = false) = update { current ->

@@ -5,8 +5,8 @@ import kotlin.math.max
 
 enum class Stage { Aim, Flight, Finished }
 
-class RunEngine {
-    var level = 1
+class RunEngine(val startLevel: Int = 1) {
+    var level = startLevel
         private set
     val score get() = (level - 1) * Difficulty.count + popped
     var popped = 0

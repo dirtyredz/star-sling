@@ -10,7 +10,7 @@ import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.BuildConfig
 import kotlinx.coroutines.*
 
-enum class Screen { Names, Playing, Results, Scores, Saving, Loading, Error }
+enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val store = ScoreStore(application)
@@ -35,6 +35,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val recentPlayers get() = (scores.filter { it.recent }.map { it.player } + remembered)
         .distinctBy { it.key }.take(3)
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0
+    val highestStart get() = Difficulty.highestStart(best)
 
     init { load() }
 
@@ -52,7 +53,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun start(name: PlayerName) {
         player = name
-        run = RunEngine()
+        if (highestStart > 1) screen = Screen.Levels else play(1)
+    }
+
+    fun play(level: Int) {
+        run = RunEngine(level)
         paused = false
         screen = Screen.Playing
     }
@@ -64,7 +69,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                repository.record(name, score, run.durationMs)
+                repository.record(name, score, run.durationMs, run.startLevel)
                 screen = Screen.Results
                 refresh()
             } catch (_: Exception) {
@@ -107,7 +112,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         when (screen) {
             Screen.Playing -> paused = !paused
             Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
-            Screen.Results -> switchPlayer()
+            Screen.Levels, Screen.Results -> switchPlayer()
             else -> Unit
         }
     }

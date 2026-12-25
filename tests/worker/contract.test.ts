@@ -304,6 +304,37 @@ test("timing 5 requires 2500 ms per clear and limits totals to 9999", async (t) 
   assert.equal((await shot(10000, 1000000)).status, 400);
 });
 
+test("timing 6 times only the levels played from the start level", async (t) => {
+  const { send } = await fixture(t);
+  const shot = (score: number, durationMs: number, startLevel?: unknown) =>
+    send(
+      "POST",
+      JSON.stringify({
+        name: "Ava",
+        score,
+        durationMs,
+        timingVersion: 6,
+        startLevel,
+      }),
+    );
+  for (const [score, startLevel, min] of [
+    [0, 1, 0],
+    [30, 1, 2500],
+    [30, 2, 0],
+    [40, 2, 0],
+    [60, 2, 2500],
+    [9990, 334, 0],
+    [9999, 334, 0],
+  ] as const) {
+    assert.equal((await shot(score, min - 1, startLevel)).status, 400);
+    assert.equal((await shot(score, min, startLevel)).status, 200);
+  }
+  for (const start of [undefined, null, "2", 0, 1.5, 335])
+    assert.equal((await shot(9999, 2000000, start)).status, 400);
+  assert.equal((await shot(29, 2000000, 2)).status, 400);
+  assert.equal((await shot(10000, 2000000, 334)).status, 400);
+});
+
 test("the retired v0.1.0 route is gone", async (t) => {
   const { send } = await fixture(t);
   for (const method of ["GET", "POST"])
