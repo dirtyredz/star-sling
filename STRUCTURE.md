@@ -5,7 +5,7 @@
 .github/workflows/    CI and release workflows
 db/migrations/        D1 SQL
 docs/                 living docs
-scripts/android/      device install
+scripts/android/      device install and sound synthesis
 scripts/ci-runner/    ANU release runner install
 scripts/cloudflare/   API deploy and D1 moderation
 scripts/release/      credential provisioning
@@ -16,7 +16,7 @@ tests/releases/       publisher tests
 tests/worker/         API tests
 ```
 
-- `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing and input, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. Settings and the phone-only GitHub updater live in settings.
+- `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. Settings and the phone-only GitHub updater live in settings.
 - Android `players/` owns picture IDs, picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API and authenticated picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
@@ -25,7 +25,7 @@ tests/worker/         API tests
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
-- `scripts/android/` installs releases on devices.
+- `scripts/android/` installs releases on devices and synthesizes the original sound effects (no third-party audio).
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
 - `anu.commands.json` lists remote Android checks and artifacts.
