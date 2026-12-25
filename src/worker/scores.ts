@@ -1,8 +1,7 @@
 const limit = 1024;
 
-// RunEngine flies for 3600 ms. The earliest scoring launch is tangent
-// to the highest circle reached on the first sweep.
-function minimumMs(score: number) {
+// v0.1.1 posts unversioned scores after a full flight.
+function minimumMsV011(score: number) {
   if (!score) return 3600;
   const i = score - 1;
   const half =
@@ -10,17 +9,29 @@ function minimumMs(score: number) {
   return Math.floor(3600 + (32 - half) * 25);
 }
 
+// Bound swing and flight independently: earliest tangent and nearest edge.
+function minimumMsV012(score: number) {
+  if (!score) return 250;
+  const i = score - 1;
+  const distance = 320 + 106 * i - (10 * i * i) / 29;
+  const radius = 50 - (20 * i) / 29;
+  const half = (Math.asin(radius / distance) * 180) / Math.PI;
+  const swing = ((32 - half) * 1000) / 70;
+  return Math.floor(swing + ((distance - radius - 145) * 3600) / 4200);
+}
+
 export const shots = {
   path: "/v2/scores",
   table: "shot_scores",
   filterNames: true,
-  valid(score: number, duration: unknown, fields: number) {
+  valid(score: number, duration: unknown, fields: number, version: unknown) {
+    const current = version === 3;
     return (
-      fields === 3 &&
+      (current ? fields === 4 : version === undefined && fields === 3) &&
       score <= 30 &&
       typeof duration === "number" &&
       Number.isSafeInteger(duration) &&
-      duration >= minimumMs(score)
+      duration >= (current ? minimumMsV012(score) : minimumMsV011(score))
     );
   },
 };
@@ -55,7 +66,12 @@ export async function submission(request: Request, board: typeof shots) {
       typeof data?.name !== "string" ||
       !Number.isInteger(data.score) ||
       data.score < 0 ||
-      !board.valid(data.score, data.durationMs, Object.keys(data).length)
+      !board.valid(
+        data.score,
+        data.durationMs,
+        Object.keys(data).length,
+        data.timingVersion,
+      )
     )
       return 400;
     const name = data.name
