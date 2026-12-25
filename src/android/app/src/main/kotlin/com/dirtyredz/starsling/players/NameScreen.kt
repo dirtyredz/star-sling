@@ -31,7 +31,8 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     var picking by rememberSaveable { mutableStateOf(false) }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
     if (settings) {
-        BackHandler { settings = false }
+        // On the board, Back leaves for Family HQ, as everywhere else.
+        BackHandler(!boardMode) { settings = false }
         SettingsScreen(boardMode) { settings = false }
         return
     }
