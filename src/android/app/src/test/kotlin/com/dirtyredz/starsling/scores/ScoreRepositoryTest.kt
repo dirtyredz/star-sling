@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.scores
 
-import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.*
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -21,11 +21,73 @@ class ScoreRepositoryTest {
     private var shown = emptyList<Best>()
     private var post: (Best) -> Best = { it }
     private var family = emptyList<Best>()
+    private var familyPicture: PlayerPicture? = null
+    private var put: (PictureChoice) -> Unit = { error("Unexpected picture") }
     private val server = object : ScoreApi {
+        override fun putPicture(choice: PictureChoice) = put(choice)
         override fun submit(row: Best) = post(row)
-        override fun standings() = family
+        override fun standings() = family.map { Standing(it, familyPicture) }
     }
     private fun repository(api: ScoreApi? = server) = ScoreRepository(cache, api) { shown = it }
+
+    private val saved = mutableMapOf<String, PictureChoice>()
+    private val pictureCache = object : PictureCache {
+        override fun read() = saved.values.toList()
+        override fun save(rows: List<PictureChoice>) {
+            rows.forEach { saved[it.player.key] = it }
+        }
+    }
+
+    @Test fun editWithoutScoreSurvivesRestartAndMergesEvenWithLowerRemoteBest() = runBlocking {
+        val local = PictureRepository(pictureCache) {}
+        local.choose(ava, PlayerPicture.Fox)
+        put = { throw IOException() }
+        assertEquals(Sharing.Cached, ScoreRepository(cache, server, local) {}.refresh())
+        assertTrue(saved.getValue(ava.key).pending)
+        assertTrue(cache.read().isEmpty())
+
+        var visible = emptyMap<String, PlayerPicture>()
+        val reopened = PictureRepository(pictureCache) { visible = it }
+        reopened.load()
+        assertEquals(PlayerPicture.Fox, visible[ava.key])
+        val repo = ScoreRepository(cache, server, reopened) { shown = it }
+        put = { assertEquals(PlayerPicture.Fox, it.picture) }
+        post = { error("Picture edit posted a score") }
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertFalse(saved.getValue(ava.key).pending)
+        assertTrue(shown.isEmpty())
+        cache.update { listOf(Best(ava, 40, recent = true)) }
+        family = listOf(Best(PlayerName.parse("AVA")!!, 10))
+        familyPicture = PlayerPicture.Storm
+        put = { error("Replayed acknowledged edit") }
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(40, shown.single().score)
+        assertEquals(PlayerPicture.Storm, visible[ava.key])
+    }
+
+    @Test fun latePictureAckAndStandingsCannotOverwriteNewerLocalEdit() = runBlocking {
+        val pictures = PictureRepository(pictureCache) {}
+        val repo = ScoreRepository(cache, server, pictures) {}
+        pictures.choose(ava, PlayerPicture.DJ)
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        put = {
+            started.complete(Unit)
+            runBlocking { withTimeout(5000) { release.await() } }
+        }
+        family = listOf(Best(ava, 0))
+        familyPicture = PlayerPicture.DJ
+        val upload = async { repo.refresh() }
+        withTimeout(5000) { started.await() }
+        pictures.choose(ava, PlayerPicture.Orbit)
+        release.complete(Unit)
+        upload.await()
+        assertEquals(PictureChoice(ava, PlayerPicture.Orbit, true), saved[ava.key])
+        put = { assertEquals(PlayerPicture.Orbit, it.picture) }
+        familyPicture = PlayerPicture.Orbit
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertFalse(saved.getValue(ava.key).pending)
+    }
 
     @Test fun offlineRestartAndRecovery() = runBlocking {
         val first = repository()
@@ -121,6 +183,7 @@ class ScoreRepositoryTest {
         val calls = mutableListOf<String>()
         var failure: IOException? = null
         val transport = object : ScoreTransport {
+            override fun putPicture(token: String, choice: PictureChoice) = error("Unexpected picture")
             var serial = 0
             override fun register(): String {
                 calls.add("register")
@@ -131,11 +194,11 @@ class ScoreRepositoryTest {
                 calls.add("post $token " + row.durationMs)
                 return Best(row.player, row.score)
             }
-            override fun standings(token: String): List<Best> {
+            override fun standings(token: String): List<Standing> {
                 calls.add("read $token")
                 if (token == "token1") throw UnknownToken()
                 failure?.let { throw it }
-                return listOf(Best(ava, 7))
+                return listOf(Standing(Best(ava, 7)))
             }
         }
         val first = repository(DeviceScores(transport, store))
@@ -160,13 +223,14 @@ class ScoreRepositoryTest {
         val store = object : TokenStore { override var token: String? = null }
         val posts = mutableListOf<Pair<String, Int>>()
         val transport = object : ScoreTransport {
+            override fun putPicture(token: String, choice: PictureChoice) = error("Unexpected picture")
             override fun register() = "board"
             override fun submit(token: String, row: Best): Best {
                 assertEquals("board", token)
                 posts.add(row.player.key to row.score)
                 return Best(row.player, row.score)
             }
-            override fun standings(token: String) = emptyList<Best>()
+            override fun standings(token: String) = emptyList<Standing>()
         }
         val repo = repository(DeviceScores(transport, store))
         val kim = PlayerName.parse("Kim")!!

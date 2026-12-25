@@ -64,7 +64,7 @@ export const shots = {
   },
 };
 
-export async function submission(request: Request) {
+export async function namedBody(request: Request) {
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -90,19 +90,7 @@ export async function submission(request: Request) {
         bytes.subarray(0, used),
       ),
     );
-    if (
-      typeof data?.name !== "string" ||
-      !Number.isInteger(data.score) ||
-      data.score < 0 ||
-      !shots.valid(
-        data.score,
-        data.durationMs,
-        Object.keys(data).length,
-        data.timingVersion,
-        data.startLevel,
-      )
-    )
-      return 400;
+    if (typeof data?.name !== "string") return 400;
     const name = data.name
       .replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
       .normalize("NFC");
@@ -114,10 +102,29 @@ export async function submission(request: Request) {
       .replace(/[^a-z]/g, "");
     if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
       return 400;
-    return { name, score: data.score as number };
+    return { name, key: name.toLowerCase(), data };
   } catch {
     return 400;
   }
+}
+
+export async function submission(request: Request) {
+  const input = await namedBody(request);
+  if (typeof input === "number") return input;
+  const { name, key, data } = input;
+  if (
+    !Number.isInteger(data.score) ||
+    data.score < 0 ||
+    !shots.valid(
+      data.score,
+      data.durationMs,
+      Object.keys(data).length,
+      data.timingVersion,
+      data.startLevel,
+    )
+  )
+    return 400;
+  return { name, key, score: data.score as number };
 }
 
 type Score = { name: string; score: number };
@@ -128,7 +135,7 @@ function legacy(row: Score) {
 
 export async function submit(
   db: D1Database,
-  { name, score }: Score,
+  { name, key, score }: Score & { key: string },
   totals: boolean,
 ) {
   const row = await db
@@ -141,7 +148,7 @@ export async function submit(
     RETURNING name, score
   `,
     )
-    .bind(name.toLowerCase(), name, score)
+    .bind(key, name, score)
     .first<Score>();
   if (!row) throw new Error("Missing score");
   return totals ? row : legacy(row);
@@ -151,10 +158,15 @@ export async function standings(db: D1Database, totals: boolean) {
   const { results } = await db
     .prepare(
       `
-    SELECT name, score
-    FROM shot_scores ORDER BY score DESC, canonical ASC
+    SELECT s.name, s.score, p.picture_id AS pictureId
+    FROM shot_scores s LEFT JOIN player_pictures p
+      ON p.board = 0 AND p.canonical = s.canonical
+    ORDER BY s.score DESC, s.canonical ASC
   `,
     )
-    .all<Score>();
-  return totals ? results : results.map(legacy);
+    .all<Score & { pictureId: number | null }>();
+  return results.map(({ name, score, pictureId }) => {
+    const row = totals ? { name, score } : legacy({ name, score });
+    return pictureId === null ? row : { ...row, pictureId };
+  });
 }

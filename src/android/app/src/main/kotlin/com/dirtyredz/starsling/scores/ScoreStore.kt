@@ -4,7 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.AtomicFile
-import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.*
 import org.json.JSONArray
 import java.io.File
 
@@ -33,9 +33,9 @@ interface ScoreCache {
     fun update(change: (List<Best>) -> List<Best>): List<Best>
 }
 
-class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 5), ScoreCache {
+class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, scoreSchema), ScoreCache {
     override fun onCreate(db: SQLiteDatabase) {
-        createTables(db)
+        scoreSchemaChanges(0).forEach { db.execSQL(it) }
         val legacy = legacyFile()
         if (!legacy.baseFile.exists() && !File(context.filesDir, "bests.json.bak").exists()) return
         val rows = JSONArray(legacy.readFully().decodeToString())
@@ -45,41 +45,14 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
         }
     }
 
-    private fun createTables(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE remembered (name TEXT NOT NULL)")
-        createBests(db)
-    }
-
-    private fun createBests(db: SQLiteDatabase) {
-        db.execSQL("""CREATE TABLE shot_bests (
-            canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score >= 0),
-            pending INTEGER NOT NULL, recent INTEGER NOT NULL, durationMs INTEGER,
-            startLevel INTEGER NOT NULL DEFAULT 1)""")
-    }
-
     // Runs only after onCreate has committed.
     override fun onOpen(db: SQLiteDatabase) = legacyFile().delete()
 
     private fun legacyFile() = AtomicFile(File(context.filesDir, "bests.json"))
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion in 1..4 && newVersion == 5)
-        if (oldVersion == 4) {
-            db.execSQL("ALTER TABLE shot_bests ADD COLUMN startLevel INTEGER NOT NULL DEFAULT 1")
-            return
-        }
-        if (oldVersion == 3) {
-            db.execSQL("ALTER TABLE shot_bests RENAME TO previous_bests")
-            createBests(db)
-            db.execSQL("""INSERT INTO shot_bests (canonical, name, score, pending, recent, durationMs)
-                SELECT canonical, name, score, pending, recent, durationMs
-                FROM previous_bests ORDER BY rowid""")
-            db.execSQL("DROP TABLE previous_bests")
-            return
-        }
-        createTables(db)
-        db.execSQL("INSERT INTO remembered SELECT name FROM bests WHERE recent = 1 ORDER BY rowid")
-        db.execSQL("DROP TABLE bests")
+        check(newVersion == scoreSchema)
+        scoreSchemaChanges(oldVersion).forEach { db.execSQL(it) }
     }
 
     fun remembered(): List<PlayerName> = readableDatabase.rawQuery(

@@ -5,7 +5,7 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.game.*
-import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.BuildConfig
 import kotlinx.coroutines.*
@@ -14,8 +14,11 @@ enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Er
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val store = ScoreStore(application)
+    private var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
+    private val pictureRepository = PictureRepository(PictureStore(store)) { pictures = it }
     private val repository = ScoreRepository(store,
-        if (BuildConfig.SCORE_BASE.isBlank()) null else DeviceScores(WorkerScores(BuildConfig.SCORE_BASE), DeviceToken(application))
+        if (BuildConfig.SCORE_BASE.isBlank()) null else DeviceScores(WorkerScores(BuildConfig.SCORE_BASE), DeviceToken(application)),
+        pictureRepository
     ) { scores = it }
     var sharing by mutableStateOf(if (repository.connected) Sharing.Cached else Sharing.Local)
         private set
@@ -43,11 +46,30 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Loading
         try {
             remembered = withContext(Dispatchers.IO) { store.remembered() }
+            pictureRepository.load()
             repository.load()
             screen = Screen.Names
             refresh()
         } catch (_: Exception) {
             screen = Screen.Error
+        }
+    }
+
+    fun picture(name: PlayerName) = pictures[name.key] ?: PlayerPicture.fallback(name)
+
+    private var retryPicture: (() -> Unit)? = null
+
+    fun choosePicture(name: PlayerName, picture: PlayerPicture, playNow: Boolean) {
+        screen = Screen.Saving
+        viewModelScope.launch {
+            try {
+                pictureRepository.choose(name, picture)
+                if (playNow) start(name) else switchPlayer()
+                refresh()
+            } catch (_: Exception) {
+                retryPicture = { choosePicture(name, picture, playNow) }
+                screen = Screen.Error
+            }
         }
     }
 
@@ -79,6 +101,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun retryStorage() {
+        retryPicture?.let { retryPicture = null; it(); return }
         if (player == null) load() else finish()
     }
 

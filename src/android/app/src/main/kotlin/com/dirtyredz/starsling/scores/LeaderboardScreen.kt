@@ -29,7 +29,7 @@ fun LeaderboardScreen(model: GameViewModel) {
             for (i in listOf(1, 0, 2)) {
                 val row = rows.getOrNull(i) ?: continue
                 Panel(Modifier.weight(1f), listOf(Gold, androidx.compose.ui.graphics.Color(0xffd9daff), jewels[2])[i]) {
-                    Animal(row.player.key, if (i == 0) 68 else 44)
+                    PlayerPictureArt(model.picture(row.player), if (i == 0) 68 else 44)
                     Label("#${rows.rank(row.score)}")
                     Label(row.player.display, 16, lines = 2)
                     Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true)
@@ -43,7 +43,7 @@ fun LeaderboardScreen(model: GameViewModel) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label("#${rows.rank(row.score)}")
-                    Animal(row.player.key, 40)
+                    PlayerPictureArt(model.picture(row.player), 40)
                     Column(Modifier.weight(1f)) {
                         Label(row.player.display)
                         if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 2)
