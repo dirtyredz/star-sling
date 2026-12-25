@@ -55,7 +55,7 @@ class WorkerScores(private val base: String) : ScoreTransport {
 
     override fun submit(token: String, row: Best) = parse(request(token, JSONObject()
         .put("name", row.player.display).put("score", row.score)
-        .put("timingVersion", 4).put("durationMs", requireNotNull(row.durationMs))))
+        .put("timingVersion", 5).put("durationMs", requireNotNull(row.durationMs))))
 
     override fun standings(token: String): List<Best> {
         val rows = request(token, null).getJSONArray("scores")
@@ -63,11 +63,12 @@ class WorkerScores(private val base: String) : ScoreTransport {
     }
 
     private fun parse(row: JSONObject) = Best(
-        requireNotNull(PlayerName.parse(row.get("name") as String)), row.get("score") as Int
+        requireNotNull(PlayerName.parse(row.get("name") as String)),
+        (row.get("score") as Int).also { require(it in 0..maxSharedScore) }
     )
 
     private fun request(token: String?, body: JSONObject?): JSONObject {
-        val endpoint = URL(if (token == null) "$base/v1/devices" else "$base/v2/scores")
+        val endpoint = URL(if (token == null) "$base/v1/devices" else "$base/v2/scores?totals=1")
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             with(connection) {

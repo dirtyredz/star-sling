@@ -1,7 +1,7 @@
 # Decisions
 
-- One launch determines the whole score. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Hit timing and the Worker minimum do not depend on the viewport. The recorded duration includes the visible exit flight, which does. Aim within about +/-0.554 degrees for 30, +/-0.957 for at least 20 or +/-2.014 for at least 10.
-- Old totals and single shots are incomparable. Start fresh locally and on D1, retaining recent names for shared devices. The v0.1.0 route and shared key were retired before going public; the old D1 table stays.
+- The owner chose one launch per level. A perfect 30 earns another shot at 10 degrees per second more, starting at 60. A partial stack ends the game and counts toward the total. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Hit timing and the Worker minimum do not depend on the viewport. The recorded duration includes the visible exit flight, which does. Aim within about +/-0.554 degrees for 30, +/-0.957 for at least 20 or +/-2.014 for at least 10.
+- The owner kept public single-shot bests on the same board as level totals. Both count balloons popped. Legacy clients reject any score over 30, so only clients requesting totals receive larger values. The earlier v0.1.0 totals used incompatible rules, so that board and shared key remain retired. Its D1 table stays and local upgrades retain recent names only.
 
 - First names use Unicode NFC and lowercase keys. Keep the display spelling. Sharing a name intentionally shares a best.
 - A maximum upsert tolerates delayed or repeated posts. Store only canonical name, display name and best. Keep abuse controls separate from player data.

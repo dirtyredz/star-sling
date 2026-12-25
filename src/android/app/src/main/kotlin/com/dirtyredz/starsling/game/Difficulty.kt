@@ -5,7 +5,7 @@ import kotlin.math.*
 object Difficulty {
     const val count = 30
     const val limit = 32.0
-    const val speed = 80.0
+    fun speed(level: Int) = 60.0 + 10.0 * (level - 1)
 
     // Sum adjacent radii plus half the old edge-to-edge gaps.
     fun distance(index: Int) = 320f + 106f * index - 10f * index * index / (count - 1)

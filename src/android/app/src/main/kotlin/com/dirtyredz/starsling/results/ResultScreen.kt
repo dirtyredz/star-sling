@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.scores.Sharing
+import com.dirtyredz.starsling.scores.maxSharedScore
 import com.dirtyredz.starsling.scores.rank
 import com.dirtyredz.starsling.session.GameViewModel
 
@@ -15,11 +15,12 @@ fun ResultScreen(model: GameViewModel) {
     val player = requireNotNull(model.player)
     Menu {
         Animal(player.key, 88)
-        Label(if (model.run.score == Difficulty.count) "Perfect shot!" else "Shot complete!", 36, Gold, true)
+        Label("Game complete!", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("${player.display}’s score", 24, title = true, lines = 2)
             Label("★ ${model.run.score} ★", 52, jewels[0], true)
-            Label("Balloons popped out of ${Difficulty.count}", 16, lines = 2)
+            Label("Total balloons popped", 16, lines = 2)
+            if (model.run.score > maxSharedScore) Label("Above the sharing limit · Saved locally", 16, lines = 2)
             if (model.improved) Label("★ New personal best! ★", 21, jewels[0], true)
             Label("Your best    ${model.best}")
             val pending = model.scores.find { it.player.key == player.key && it.pending }
