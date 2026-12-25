@@ -8,7 +8,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 class UpdateInstaller(private val context: Context) {
-    fun install(file: File): Boolean {
+    fun ensurePermission(): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {
             context.startActivity(
                 Intent(
@@ -18,6 +18,10 @@ class UpdateInstaller(private val context: Context) {
             )
             return false
         }
+        return true
+    }
+
+    fun install(file: File) {
         val uri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.updates",
@@ -29,6 +33,5 @@ class UpdateInstaller(private val context: Context) {
                 "application/vnd.android.package-archive"
             ).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        return true
     }
 }

@@ -6,6 +6,6 @@
 
 - Changing stack spacing, radius, sweep or flight requires updating the versioned minima in src/worker/scores.ts and the timing tests. Roll out Worker support for timingVersion 3 before the 0.1.2 APK. At 70 degrees per second the perfect window lasts about 15.8 ms per pass.
 - The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile). FCC must send the board-mode extra (see the launch contract in `ARCHITECTURE.md`), or there is no return button or idle exit.
-- No `local.properties` is committed. On Valhalla set `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk` before running Gradle.
+- No `local.properties` is committed.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
 - anu-mcp owns `G:\star-sling-ci` on ANU and its project purge deletes the whole folder. The release runner lives in `G:\star-sling-runner`; keep it outside.
