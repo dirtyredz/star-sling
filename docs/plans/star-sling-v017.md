@@ -7,7 +7,7 @@ Diagnosis: none (two visible layout defects, circled by the owner on a screensho
 | # | Owner's words | Change | Check on the installed app | Status |
 |---|---|---|---|---|
 | 1 | "I circled two areas that need to be fixed in starsling" (top circle: cut-off balloon; bottom circle: stub under the bow's star hub) | Draw the balloon column to the screen edge; remove the stray grip lines | Level 1 before launch: no balloon cut off under the header; no stub below the hub | kept |
-| 2 | "The top the balloon should go to the top of the screen, move the level into to the side" | Level and progress move under the player card | The stack reaches the top edge and nothing but the device's own cutout can sit over it; Level and progress are at the side | kept |
+| 2 | "The top the balloon should go to the top of the screen, move the level into to the side" | Level and progress move to the side | The stack reaches the top edge and nothing but the device's own cutout can sit over it; Level and progress are at the side | kept |
 
 ## Plan
 
