@@ -31,17 +31,17 @@ class ScoreRepositoryTest {
         val first = repository()
         first.record(ava, 0, 200L)
         assertTrue(shown.single().pending)
-        first.record(ava, 30, 1998200L)
+        first.record(ava, 40, 1998200L)
         first.record(PlayerName.parse("AVA")!!, 25, 70200L)
         post = { throw IOException() }
         assertEquals(Sharing.Cached, first.refresh())
         val reopened = repository()
         reopened.load()
         assertTrue(shown.single().pending)
-        post = { assertEquals(30, it.score); assertEquals(1998200L, it.durationMs); it }
+        post = { assertEquals(40, it.score); assertEquals(1998200L, it.durationMs); it }
         family = listOf(Best(ava, 12), Best(PlayerName.parse("Kim")!!, 30))
         assertEquals(Sharing.Shared, reopened.refresh())
-        assertEquals(listOf(30, 30), shown.map { it.score })
+        assertEquals(listOf(40, 30), shown.map { it.score })
         assertTrue(shown.none { it.pending })
         assertFalse(shown.last().recent)
         reopened.record(ava, 1, 2200L)
@@ -66,9 +66,9 @@ class ScoreRepositoryTest {
         upload.await()
         assertEquals(25, shown.single().score)
         assertTrue(shown.single().pending)
-        post = { Best(ava, 28) }
+        post = { Best(ava, 70) }
         repo.refresh()
-        assertEquals(28, shown.single().score)
+        assertEquals(70, shown.single().score)
         assertFalse(shown.single().pending)
     }
 

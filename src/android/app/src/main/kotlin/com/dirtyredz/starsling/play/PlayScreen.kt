@@ -13,17 +13,22 @@ import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.session.GameViewModel
 
-private class Display { var angle = -Difficulty.limit }
+private class Display {
+    var level = 0
+    var angle = -Difficulty.limit
+}
 
 @Composable
 fun PlayScreen(model: GameViewModel) {
     val run = model.run
     val player = requireNotNull(model.player)
     val owner = LocalLifecycleOwner.current
-    val display = remember(run) { Display().apply { angle = run.angle } }
+    val display = remember(run) { Display() }
     var tick by remember { mutableLongStateOf(0) }
-    var score by remember { mutableIntStateOf(run.score) }
-    var aiming by remember { mutableStateOf(run.stage == Stage.Aim) }
+    var level by remember(run) { mutableIntStateOf(run.level) }
+    var popped by remember(run) { mutableIntStateOf(run.popped) }
+    var score by remember(run) { mutableIntStateOf(run.score) }
+    var aiming by remember(run) { mutableStateOf(run.stage == Stage.Aim) }
 
     LaunchedEffect(owner, run, model.paused) {
         if (model.paused) return@LaunchedEffect
@@ -33,6 +38,8 @@ fun PlayScreen(model: GameViewModel) {
                 withFrameNanos {
                     tick = it
                     run.frame(it)
+                    level = run.level
+                    popped = run.popped
                     score = run.score
                     aiming = run.stage == Stage.Aim
                 }
@@ -51,27 +58,42 @@ fun PlayScreen(model: GameViewModel) {
         Box(Modifier.fillMaxSize().pointerInput(run, model.paused) {
             if (!model.paused) awaitEachGesture {
                 awaitFirstDown().consume()
-                run.fire(display.angle)
+                run.fire(display.angle, display.level)
             }
         }) {
             Box(Modifier.fillMaxSize().padding(horizontal = if (wide) side else 0.dp,
                 vertical = if (wide) 0.dp else (52 * unit).dp)) {
                 PlayfieldCanvas(run, { tick }) {
                     display.angle = it
+                    display.level = if (run.stage == Stage.Aim) run.level else 0
                 }
             }
             Column(Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopStart).width(side),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                if (wide) Label("Star Sling", 23, Gold, true)
+                if (wide) Label("Level $level", 21, Gold, true)
                 Panel(Modifier.fillMaxWidth()) {
                     Animal(player.key, 36)
                     Label(player.display, 16)
-                    Label("$score/${Difficulty.count}", 23, title = true)
+                    Label("TOTAL", 14)
+                    Label(score.toString(), 21, title = true)
+                    if (wide) Label("$popped/${Difficulty.count}", 16)
                 }
+            }
+            if (!wide) Column(Modifier.align(Alignment.TopCenter),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Label("Level $level", 18, Gold, true)
+                Label("$popped/${Difficulty.count}", 16, Cream)
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)
                 .width(if (wide) side else (300 * unit).dp)) {
-                Panel(Modifier.fillMaxWidth(), Gold) { Label(if (aiming) "One shot! Tap to launch" else "$score popped", 16, lines = 2) }
+                Panel(Modifier.fillMaxWidth(), Gold) {
+                    val message = when {
+                        aiming -> "Tap to launch"
+                        popped == Difficulty.count -> "Level clear!"
+                        else -> "Pop all 30 to advance"
+                    }
+                    Label(message, 16, lines = 2)
+                }
             }
         }
         Column(Modifier.align(Alignment.TopEnd).width(side), verticalArrangement = Arrangement.spacedBy(8.dp)) {

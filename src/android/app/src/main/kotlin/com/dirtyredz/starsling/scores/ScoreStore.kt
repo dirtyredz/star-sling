@@ -4,21 +4,22 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.AtomicFile
-import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.players.PlayerName
 import org.json.JSONArray
 import java.io.File
 
+internal const val maxSharedScore = 9999
+
 data class Best(val player: PlayerName, val score: Int, val pending: Boolean = false, val recent: Boolean = false,
     val durationMs: Long? = null) {
     val pendingLabel get() = "Waiting to share"
-    init { require(score in 0..Difficulty.count) }
+    init { require(score >= 0) }
 }
 
 fun List<Best>.record(player: PlayerName, score: Int, durationMs: Long): List<Best> {
     val previous = find { it.player.key == player.key }
     val row = if (previous == null || score > previous.score) {
-        Best(player, score, pending = true, recent = true, durationMs = durationMs)
+        Best(player, score, pending = score <= maxSharedScore, recent = true, durationMs = durationMs)
     } else previous.copy(player = player, recent = true)
     return listOf(row) + filterNot { it.player.key == player.key }
 }
@@ -31,7 +32,7 @@ interface ScoreCache {
     fun update(change: (List<Best>) -> List<Best>): List<Best>
 }
 
-class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 3), ScoreCache {
+class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 4), ScoreCache {
     override fun onCreate(db: SQLiteDatabase) {
         createTables(db)
         val legacy = legacyFile()
@@ -45,8 +46,12 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
 
     private fun createTables(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE remembered (name TEXT NOT NULL)")
+        createBests(db)
+    }
+
+    private fun createBests(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE shot_bests (
-            canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND ${Difficulty.count}),
+            canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score >= 0),
             pending INTEGER NOT NULL, recent INTEGER NOT NULL, durationMs INTEGER)""")
     }
 
@@ -56,7 +61,16 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
     private fun legacyFile() = AtomicFile(File(context.filesDir, "bests.json"))
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        check(oldVersion in 1..2 && newVersion == 3)
+        check(oldVersion in 1..3 && newVersion == 4)
+        if (oldVersion == 3) {
+            db.execSQL("ALTER TABLE shot_bests RENAME TO previous_bests")
+            createBests(db)
+            db.execSQL("""INSERT INTO shot_bests
+                SELECT canonical, name, score, pending, recent, durationMs
+                FROM previous_bests ORDER BY rowid""")
+            db.execSQL("DROP TABLE previous_bests")
+            return
+        }
         createTables(db)
         db.execSQL("INSERT INTO remembered SELECT name FROM bests WHERE recent = 1 ORDER BY rowid")
         db.execSQL("DROP TABLE bests")
