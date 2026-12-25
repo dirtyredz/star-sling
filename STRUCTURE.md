@@ -16,7 +16,7 @@ tests/releases/       publisher tests
 tests/worker/         API tests
 ```
 
-- `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing and input, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data.
+- `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing and input, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. Settings and the phone-only GitHub updater live in settings.
 - `src/worker/` holds the TypeScript scores API. The temporary v0.1.0 contract lives in `legacy.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
 - `scripts/cloudflare/` holds the deployment and owner moderation commands.
