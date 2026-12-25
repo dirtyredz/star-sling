@@ -207,6 +207,7 @@ test("private transition keeps credentials, payloads and maxima separate", async
     401,
   );
   assert.equal((await send("GET", undefined, key)).status, 401);
+  assert.equal((await post("Old", 31)).status, 400);
   const body = JSON.stringify({ name: "Old", score: 29 });
   assert.equal((await send("POST", body)).status, 400);
   assert.equal((await old(key, body)).status, 200);

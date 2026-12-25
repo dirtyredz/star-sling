@@ -13,6 +13,7 @@ function minimumMs(score: number) {
 export const shots = {
   path: "/v2/scores",
   table: "shot_scores",
+  filterNames: true,
   valid(score: number, duration: unknown, fields: number) {
     return (
       fields === 3 &&
@@ -66,7 +67,10 @@ export async function submission(request: Request, board: typeof shots) {
       .normalize("NFKD")
       .toLowerCase()
       .replace(/[^a-z]/g, "");
-    if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
+    if (
+      board.filterNames &&
+      ["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters)
+    )
       return 400;
     return { name, score: data.score as number };
   } catch {
