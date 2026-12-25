@@ -44,7 +44,7 @@ fun HowToPlayScreen(board: Boolean) {
                 steps.forEachIndexed { i, step -> GuideCard(i, step, board, Modifier.fillMaxWidth()) }
             }
             Panel(Modifier.fillMaxWidth(), Gold) {
-                Label("Start on any level you’ve cleared. Earlier levels still count toward your score.", 16, lines = 8)
+                Label("Start on any level you’ve reached. Earlier levels still count toward your score.", 16, lines = 8)
             }
         }
     }

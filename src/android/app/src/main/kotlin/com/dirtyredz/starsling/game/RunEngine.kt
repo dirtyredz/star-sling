@@ -5,7 +5,7 @@ import kotlin.math.max
 
 enum class Stage { Aim, Flight, Finished }
 
-class RunEngine(val startLevel: Int = 1) {
+class RunEngine(val startLevel: Int = 1, private val reached: (Int) -> Unit = {}) {
     var level = startLevel
         private set
     val score get() = (level - 1) * Difficulty.count + popped
@@ -74,6 +74,7 @@ class RunEngine(val startLevel: Int = 1) {
         aimNanos = activeNanos
         angle = -Difficulty.limit
         stage = Stage.Aim
+        reached(level)
     }
 
     private companion object {
