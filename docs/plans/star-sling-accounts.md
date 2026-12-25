@@ -37,9 +37,9 @@ Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner app
 
 **Owner decisions**
 
-1. Row 2: **working default (2026-12-25, pending owner objection):** create or recover an account with Google **or** a recovery key. Google-only conflicts with Play policy for a game that includes children.
-2. Rows 4 and 5: **working default (2026-12-25, pending owner objection):** a device not yet on a board cannot take over an existing player by typing the name. Once it joins with a member's code it is a member and plays like any member device (rows 5, 12, 14). No hand-approved family links. This default overrides the refusal and grant rules in A1, A3, A4, Validation and the mockup list wherever they restrict a member device.
-   **Flag:** a device that has joined the board can still be recognized as an existing player by typing the name, which narrows row 4 (`dk-a46cb855`). Row 4 needs the owner's OK before it counts as settled.
+1. Row 2: **settled by the owner (2026-12-25):** create or recover an account with Google **or** a recovery key. Google-only conflicts with Play policy for a game that includes children.
+2. Rows 4 and 5: **settled by the owner (2026-12-25):** a device not yet on a board cannot take over an existing player by typing the name. Once it joins with a member's code it is a member and plays like any member device (rows 5, 12, 14). No hand-approved family links. This default overrides the refusal and grant rules in A1, A3, A4, Validation and the mockup list wherever they restrict a member device.
+   The owner accepted that a joined device can play any name, which limits row 4 (`dk-a46cb855`) to devices not on the board.
 3. Settled by the owner on 12-25 (rows 7–10), replacing "kids offline-only": age applies to the device, never to a player name; an under-13 device may join private family boards but never World, signed in or not; World needs sign-in; local play needs none; a device holds several players and recovery restores all of them.
 
 4. Settled by the owner on 12-25 (row 11): a private board belongs to all its members, accounts and local-only players alike. The server keeps the shared board data, and any authorized member can recover it even if the creator is unavailable. This covers shared board data only, never a player's personal account data.
@@ -221,7 +221,7 @@ Retain event-driven synchronization. No background polling or dependency on netw
 
 ### A3 — Resolve `dk-a46cb855`: refuse existing names — essential
 
-Working default (decision 2, pending owner objection): only a device that is not on the board is refused an existing name. A joined member device plays any name; the grant rules below apply to non-members only.
+Settled (decision 2, owner 2026-12-25): only a device that is not on the board is refused an existing name. A joined member device plays any name; the grant rules below apply to non-members only.
 
 - An invitation gives board membership only. Keep S2's eight-character, hashed, single-use, 15-minute invitations and 32-player cap.
 - Creating a genuinely new private player gives the creating installation an initial grant. Resolve concurrent same-name creation atomically.
@@ -542,8 +542,8 @@ Retain the approved S2 visual language where possible. Include landscape preview
 
 | Owner decision | Recommendation used in this plan |
 |---|---|
-| **1. Google-exclusive account requirement** (working default) | Google sign-in or an equivalent recovery key, pending owner objection. |
-| **2. Private player collision** (working default) | A non-member cannot take over a player by typing the name; a joined member device plays any name. Pending owner objection. |
+| **1. Google-exclusive account requirement** (settled) | Google sign-in or an equivalent recovery key. |
+| **2. Private player collision** (settled) | A non-member cannot take over a player by typing the name; a joined member device plays any name. |
 | **3. Existing family links** | Confirm the owner phone, Lorelei's current installation, authorized household player/device pairs, wall roster and handling of ambiguous or previously shared names before cutover. |
 | **4. Child participation** (settled, rows 7–10) | Age applies to the device; under 13 may use family boards, never World. Open: parental-consent duty for typed names on family boards. |
 | **5. Historical score eligibility** | Preserve and recover all compatible family and personal bests. Start World competition from independently accepted competitive runs. |
