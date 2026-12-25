@@ -18,8 +18,9 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Un
     var origin by remember { mutableStateOf(Offset.Zero) }
     Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         frame()
-        run.viewport(size.width, size.height, origin.x, origin.y)
-        val lane = PlayfieldGeometry(PlayfieldGeometry.View(size.width, size.height), run)
+        val view = PlayfieldGeometry.View(size.width, size.height, origin.x, origin.y)
+        run.view = view
+        val lane = PlayfieldGeometry(view, run)
         val angle = run.angle
         displayed(angle)
         fun inLane(draw: DrawScope.() -> Unit) = withTransform({
