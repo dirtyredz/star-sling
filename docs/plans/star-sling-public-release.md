@@ -30,7 +30,7 @@ Written by the lead after `plan-trimmer`. **This section overrides everything be
 - All current devices and rows become the family board; `shot_scores` stays where it is, so no import, no lost score and published clients keep working. Other boards use a new additive table.
 - Before that migration, the owner reviews `moderate.mjs devices` and revokes anything that is not family (registration has been open and the repo is public).
 - A new install is on no board and makes no server call until someone taps Create or Join. An existing stored token means sharing stays on. Devices on a board are exempt from the 90-day purge.
-- New boards use typed names (owner ruling), as the family board does. So S2 also needs: terms accepted before posting, a stronger name filter, in-app report and block, and owner moderation by board. No board is opened to anyone outside the family until S3's check is done.
+- New boards use typed names (owner ruling: "Typed on private boards, word-builder worldwide"), as the family board does: a server-side filter that discards rejects, report/hide, a board owner who can remove names, a safety reminder and a parent switch. A later worldwide board uses a word-builder (themed banks, re-roll, unlockable words), never typed names. So S2 also needs: terms accepted before posting, a stronger name filter, in-app report and block, and owner moderation by board. No board is opened to anyone outside the family until S3's check is done.
 - Before planning S2, read `docs/research/typed-names-leaderboard.md` (commissioned by Skippy). It recommends, pending the owner's choice: typed names on private join-code boards with a server-side filter, report/hide, a board owner who can remove names and a parent switch; a word-builder for any worldwide board. It finds typed nicknames need no parental consent if personal information is stripped before display, which softens the consent concern in S3.
 - Play build variant: no install-packages permission, no updater provider or updater UI. The family's direct builds keep the updater.
 
@@ -38,6 +38,7 @@ Written by the lead after `plan-trimmer`. **This section overrides everything be
 - Privacy page on the Worker (data, retention, contact), linked from phone and board.
 - "Delete player" and "Leave and delete"; email contact for a lost device.
 - `moderate.mjs`: delete by board and close a board, dry run by default.
+- Audience: a game that includes kids; no 13+ declaration.
 - A check of child-privacy (COPPA) and Play Families duties for the real data flow, including what typed names from children require (they likely count as personal information and may need parental consent). Public sharing stays off until it is done.
 
 ### Deferred (in Docket, with the trigger that brings it back)
@@ -63,8 +64,8 @@ S1: `Validation: none (new feature with no comparative claim; the approved mocku
 | 1 | Redrawn picture set | Approved, build it |
 | 2 | Private boards | Join code per board; anyone on it can play any name on it |
 | 3 | Names on new boards | Typed names (needs report, block, moderation) |
-| 4 | Worldwide board | Not ruled; owner asked whether it needs 13+. Stays deferred |
-| 5 | Audience and privacy check | Not ruled; public sharing stays off until it is |
+| 4 | Worldwide board | Not scheduled; if built it uses the word-builder. 13+ is not the route. Stays deferred |
+| 5 | Audience and privacy check | Treat it as a game that includes kids, no 13+ declaration, privacy check before strangers (Skippy, 2026-12-25, from the name-system answer) |
 | 6 | Name system (2026-12-25) | Typed names on private join-code boards (filter, report/hide, board owner can remove names, parent switch); a themed word-builder on any worldwide board. See docs/research/typed-names-leaderboard.md |
 
 ## Goal
