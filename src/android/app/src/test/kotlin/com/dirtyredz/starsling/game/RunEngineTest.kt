@@ -8,13 +8,13 @@ class RunEngineTest {
     @Test fun oneLaunchPiercesInOrderEvenAcrossSkippedFrames() {
         val run = RunEngine()
         run.frame(0)
-        run.frame(457_142_857)
+        run.frame(400_000_000)
         assertEquals(0.0, run.angle, 1e-7)
         run.fire(run.angle)
         run.fire(32.0)
-        run.frame(557_142_857)
+        run.frame(500_000_000)
         assertEquals(0, run.score)
-        run.frame(577_142_857)
+        run.frame(520_000_000)
         assertEquals(1, run.score)
         run.frame(2_000_000_000)
         assertTrue(run.score in 2..29)
@@ -33,26 +33,26 @@ class RunEngineTest {
     @Test fun steadySweepAndDisplayedAngleLock() {
         val run = RunEngine()
         run.frame(0)
-        run.frame(400_000_000)
+        run.frame(350_000_000)
         assertEquals(-4.0, run.angle, 1e-9)
         run.frame(900_000_000)
         val drawn = run.angle
-        run.frame(1_200_000_000)
+        run.frame(1_050_000_000)
         assertEquals(12.0, run.angle, 1e-9)
         run.fire(drawn)
         run.frame(5_600_000_000)
-        assertEquals(31.0, run.angle, 1e-9)
+        assertEquals(24.0, run.angle, 1e-9)
         assertEquals(0, run.score)
         assertEquals(Stage.Finished, run.stage)
     }
 
-    @Test fun missStopsAt250msAndSingleHitEndsOnContact() {
+    @Test fun missAndSingleHitEndOnlyOnceTheArrowLeaves() {
         val miss = RunEngine()
         miss.frame(0)
         miss.fire(miss.angle)
-        miss.frame(249_000_000)
+        miss.frame(100_000_000)
         assertEquals(Stage.Flight, miss.stage)
-        miss.frame(250_000_000)
+        miss.frame(500_000_000)
         assertEquals(Stage.Finished, miss.stage)
         val hit = RunEngine()
         hit.frame(0)
@@ -61,7 +61,24 @@ class RunEngineTest {
         assertEquals(Stage.Flight, hit.stage)
         hit.frame(131_000_000)
         assertEquals(1, hit.score)
+        assertEquals(Stage.Flight, hit.stage)
+        hit.frame(1_000_000_000)
+        assertEquals(1, hit.score)
         assertEquals(Stage.Finished, hit.stage)
+    }
+
+    @Test fun cameraHoldsAtTheLastHitWhileTheArrowAccelerates() {
+        val run = RunEngine()
+        run.frame(0)
+        run.fire(8.0)
+        run.frame(200_000_000)
+        val camera = run.cameraTip
+        val first = run.tip
+        run.frame(250_000_000)
+        val second = run.tip
+        run.frame(300_000_000)
+        assertEquals(camera, run.cameraTip, 0f)
+        assertTrue(run.tip - second > second - first)
     }
 
     @Test fun everyGapIsHalfTheOriginal() {
@@ -89,24 +106,30 @@ class RunEngineTest {
         }
     }
 
-    @Test fun tipAndEachPopStayVisibleOnPhonesAndBoards() {
+    @Test fun popsStayVisibleAndTheArrowLeavesPhonesAndBoards() {
         for ((w, h) in listOf(360f to 620f, 1080f to 1600f, 980f to 720f, 380f to 300f)) {
             for (angle in listOf(0.0, -0.48, 1.88, -32.0)) {
                 val run = RunEngine()
+                val view = PlayfieldGeometry.View(w, h, 20f, 60f)
+                run.viewport(w, h, view.marginX, view.marginY)
                 run.fire(angle)
                 for (ms in 0..3600 step 16) {
                     val before = run.score
                     run.frame(ms * 1_000_000L)
-                    val lane = PlayfieldGeometry(w, h, run)
-                    val tip = run.tip * lane.scale
-                    assertTrue(lane.pivotX + tip * sin(Math.toRadians(angle)) in 0.0..w.toDouble())
-                    assertTrue(lane.pivotY - tip * cos(Math.toRadians(angle)) in 0.0..h.toDouble())
+                    val lane = PlayfieldGeometry(view, run)
+                    if (run.tip == run.cameraTip) {
+                        val tip = run.tip * lane.scale
+                        assertTrue(lane.pivotX + tip * sin(Math.toRadians(angle)) in 0.0..w.toDouble())
+                        assertTrue(lane.pivotY - tip * cos(Math.toRadians(angle)) in 0.0..h.toDouble())
+                    }
                     for (i in before until run.score) {
                         val r = Difficulty.radius(i) * lane.scale
                         assertTrue(lane.pivotX in r..(w - r))
                         assertTrue(lane.pivotY - Difficulty.distance(i) * lane.scale in r..(h - r))
                     }
                 }
+                assertEquals(Stage.Finished, run.stage)
+                assertTrue(PlayfieldGeometry(view, run).cleared(run.tip, run.angle))
             }
         }
     }
