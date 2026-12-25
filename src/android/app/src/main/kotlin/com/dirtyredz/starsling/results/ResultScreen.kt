@@ -15,11 +15,11 @@ fun ResultScreen(model: GameViewModel) {
     val player = requireNotNull(model.player)
     Menu {
         Animal(player.key, 88)
-        Label("So close!", 36, Gold, true)
+        Label(if (model.run.score == Difficulty.count) "Perfect shot!" else "Shot complete!", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("${player.display}’s score", 24, title = true, lines = 2)
             Label("★ ${model.run.score} ★", 52, jewels[0], true)
-            Label("Level ${model.run.level} · missed balloon ${model.run.balloon + 1} of ${Difficulty.count}", 16, lines = 2)
+            Label("Balloons popped out of ${Difficulty.count}", 16, lines = 2)
             if (model.improved) Label("★ New personal best! ★", 21, jewels[0], true)
             Label("Your best    ${model.best}")
             val pending = model.scores.find { it.player.key == player.key && it.pending }

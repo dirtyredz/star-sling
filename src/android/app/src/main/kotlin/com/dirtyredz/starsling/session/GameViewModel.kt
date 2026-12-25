@@ -8,12 +8,13 @@ import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.BuildConfig
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 
 enum class Screen { Names, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = ScoreRepository(ScoreStore(application),
+    private val store = ScoreStore(application)
+    private val repository = ScoreRepository(store,
         if (BuildConfig.SCORE_BASE.isBlank()) null else DeviceScores(WorkerScores(BuildConfig.SCORE_BASE), DeviceToken(application))
     ) { scores = it }
     var sharing by mutableStateOf(if (repository.connected) Sharing.Cached else Sharing.Local)
@@ -30,6 +31,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var paused by mutableStateOf(false)
     var improved = false
         private set
+    private var remembered = emptyList<PlayerName>()
+    val recentPlayers get() = (scores.filter { it.recent }.map { it.player } + remembered)
+        .distinctBy { it.key }.take(3)
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0
 
     init { load() }
@@ -37,6 +41,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private fun load() = viewModelScope.launch {
         screen = Screen.Loading
         try {
+            remembered = withContext(Dispatchers.IO) { store.remembered() }
             repository.load()
             screen = Screen.Names
             refresh()
@@ -54,7 +59,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun finish() {
         val name = requireNotNull(player)
-        val score = run.score.coerceAtMost(999)
+        val score = run.score
         improved = score > best
         screen = Screen.Saving
         viewModelScope.launch {

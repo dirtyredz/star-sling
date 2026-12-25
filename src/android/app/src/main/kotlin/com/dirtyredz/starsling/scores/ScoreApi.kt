@@ -67,7 +67,7 @@ class WorkerScores(private val base: String) : ScoreTransport {
     )
 
     private fun request(token: String?, body: JSONObject?): JSONObject {
-        val endpoint = URL(if (token == null) "$base/v1/devices" else "$base/v1/scores")
+        val endpoint = URL(if (token == null) "$base/v1/devices" else "$base/v2/scores")
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             with(connection) {
