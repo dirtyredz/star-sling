@@ -25,20 +25,18 @@ function minimumMsTimed(score: number, version: 3 | 4) {
 export const shots = {
   path: "/v2/scores",
   valid(score: number, duration: unknown, fields: number, version: unknown) {
+    if (typeof duration !== "number" || !Number.isSafeInteger(duration))
+      return false;
     if (version === 5)
       return (
         fields === 4 &&
         score <= 9999 &&
-        typeof duration === "number" &&
-        Number.isSafeInteger(duration) &&
         duration >= Math.floor(score / 30) * 2500
       );
     const timed = version === 3 || version === 4;
     return (
       (timed ? fields === 4 : version === undefined && fields === 3) &&
       score <= 30 &&
-      typeof duration === "number" &&
-      Number.isSafeInteger(duration) &&
       duration >=
         (timed ? minimumMsTimed(score, version) : minimumMsV011(score))
     );
