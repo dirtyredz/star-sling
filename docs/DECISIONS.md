@@ -21,3 +21,4 @@
 - 2026-12-24: Phone updates read public GitHub releases without a token, so no device holds a credential. The app verifies the download against the pinned signer before handing it to Android.
 - The owner lets a player start at any level they have completed (highest start = max(1, floor(best / 30)), so the picker appears from a best of 60). The unlock derives from the name's best, so it needs no new storage or D1 migration, and the total starts at 30 x (N - 1), which cannot raise a best without new pops. The Worker trusts the claimed start level, which lowers the time floor for a forged post. Accepted for a family game.
 - 2026-12-25: Owner chose Level and progress at the side so balloons reach the top of the screen.
+- 2026-12-25: The owner chose a Settings button on menus and a Settings action inside Pause. This keeps launch taps and the playfield unchanged.
