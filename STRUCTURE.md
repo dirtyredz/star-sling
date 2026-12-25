@@ -20,7 +20,7 @@ tests/worker/         API tests
 - `src/worker/` holds the TypeScript scores API. The temporary v0.1.0 contract lives in `legacy.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
 - `scripts/cloudflare/` holds the deployment and owner moderation commands.
-- `scripts/ci-runner/` installs the ANU release runner and its job-started capacity hook.
+- `scripts/ci-runner/` installs the ANU release runner (in `G:\star-sling-runner` on ANU) and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.

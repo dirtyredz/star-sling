@@ -4,11 +4,11 @@
 .DESCRIPTION
   Dry run unless -Apply. Creates the standard account ss-ci, copies the toolchain from Family HQ's pinned
   folder (read only), verifies and unpacks the runner, and registers it as an automatic Windows service.
-  Writes only under G:\star-sling-ci, in subfolders separate from anu-mcp's work, cache, tmp and logs.
+  Writes only under G:\star-sling-runner, outside anu-mcp's G:\star-sling-ci, which its project purge deletes.
   The registration token is read from stdin; the account password lives only in memory.
   ssh stdin does not reach a nested powershell on its own, so forward it (from Git Bash):
     gh api -X POST repos/dirtyredz/star-sling/actions/runners/registration-token --jq .token |
-      ssh anu '[Console]::In.ReadLine() | powershell -NoProfile -ExecutionPolicy Bypass -File G:\star-sling-ci\stage\setup-runner.ps1 -Apply -TokenFromStdin'
+      ssh anu '[Console]::In.ReadLine() | powershell -NoProfile -ExecutionPolicy Bypass -File G:\star-sling-runner\stage\setup-runner.ps1 -Apply -TokenFromStdin'
   (Copy this folder's .ps1 files to its stage\ first.)
 #>
 [CmdletBinding()]
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$root = 'G:\star-sling-ci'
+$root = 'G:\star-sling-runner'
 $account = 'ss-ci'
 $service = 'actions.runner.dirtyredz-star-sling.anu-star-sling'
 $source = 'C:\Tools\family-hq-ci'
@@ -51,7 +51,8 @@ try {
         }
     } else { Stop-Service $service }
 
-    & icacls.exe $root /grant "${account}:(RX)" /Q | Out-Null
+    Set-Content "$root\README.txt" 'Star Sling GitHub Actions runner anu-star-sling (account ss-ci). Installed by scripts/ci-runner/setup-runner.ps1 in dirtyredz/star-sling.'
+    & icacls.exe $root /inheritance:r /grant 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' "${account}:(RX)" /Q | Out-Null
     if ($LASTEXITCODE) { throw "icacls failed on $root" }
     # Own ACLs: anu-mcp build jobs (anu-jobs) must not be able to change the runner that holds secrets.
     $rights = [ordered]@{ runner = 'M'; w = 'M'; 'gha-temp' = 'M'; 'gha-cache' = 'M'; 'gha-tools' = 'RX'; 'gha-hooks' = 'RX'; 'gha-logs' = 'RX' }

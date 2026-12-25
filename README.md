@@ -1,7 +1,7 @@
 # Star Sling
-Type a first name, wait for the sling to line up and tap to pop balloons, 30 to a level. The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names and scores, so use only a first name or nickname.
+Type a first name, wait for the sling to line up and tap once: the arrow flies on through a stack of 30 balloons, and your score is the number it pops. The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names and scores, so use only a first name or nickname.
 
-See the [chosen scope](docs/plans/star-sling-android.md), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
+See the [chosen scope](docs/plans/star-sling-public-safe.md), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
 
 ## Worker deployment
 
@@ -43,7 +43,7 @@ Keep signing material off ANU. Limit tag creation and workflow changes to truste
 
 ## ANU release runner
 
-`anu-star-sling` (label `star-sling-ci`) is an automatic Windows service on ANU running as the standard account `ss-ci`, so it returns after a reboot. `scripts/ci-runner/setup-runner.ps1` installs it; it previews unless given `-Apply`, and its header holds the command. Toolchain (copied from Family HQ's pinned tools), runner, work, caches, hook and setup log are in the `runner`, `w` and `gha-*` folders of `G:\\star-sling-ci`. The rest of that folder belongs to anu-mcp, whose purge of this project would remove the runner too. A job waits until ANU has spare capacity and then runs at BelowNormal.
+`anu-star-sling` (label `star-sling-ci`) is an automatic Windows service on ANU running as the standard account `ss-ci`, so it returns after a reboot. `scripts/ci-runner/setup-runner.ps1` installs it; it previews unless given `-Apply`, and its header holds the command. Toolchain (copied from Family HQ's pinned tools), runner, work, caches, hook and setup log are in the `runner`, `w` and `gha-*` folders of `G:\star-sling-runner`. It sits outside anu-mcp's `G:\star-sling-ci`, so purging that project leaves the runner in place. A job waits until ANU has spare capacity and then runs at BelowNormal.
 
 ## Android release and update
 

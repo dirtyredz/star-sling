@@ -15,4 +15,4 @@ relates: []
 # Verify the anu-star-sling runner survives an ANU reboot
 
 
-The runner is an automatic service on ANU under the account ss-ci, files under G:\star-sling-ci\. Check it is online after ANU's next restart for some other reason. Do not reboot ANU just to test it.
+The runner is an automatic service on ANU under the account ss-ci, files under G:\star-sling-runner\. Check it is online after ANU's next restart for some other reason. Do not reboot ANU just to test it.
