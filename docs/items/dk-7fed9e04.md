@@ -23,3 +23,7 @@ Reading to verify: worldwide audience and worldwide board. Plan: docs/plans/star
 ### 2026-12-25T19:10:38.352Z · open · agent
 
 Owner approved the account mockups as shown (2026-12-25, Mailbox); age groups and 30-day deletion target OK. Next: slice the family boards release.
+
+### 2026-12-25T20:41:01.916Z · open · agent
+
+The approved account mockups drew the wall board landscape; the real board is portrait 1080x1920. Redo the four wall-board screens in portrait before building them.
