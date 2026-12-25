@@ -15,6 +15,7 @@ enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Er
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val store = ScoreStore(application)
+    private val levels = ReachedLevels(application)
     private var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
     private val pictureRepository = PictureRepository(PictureStore(store)) { pictures = it }
     private val repository = ScoreRepository(store,
@@ -40,7 +41,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val recentPlayers get() = (scores.filter { it.recent }.map { it.player } + remembered)
         .distinctBy { it.key }.take(3)
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0
-    val highestStart get() = Difficulty.highestStart(best)
+    val highestStart get() = player?.let { levels.highestStart(it, best) } ?: 1
 
     init { load() }
 
@@ -81,7 +82,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun play(level: Int) {
-        run = RunEngine(level)
+        val name = requireNotNull(player)
+        run = RunEngine(level) { levels.record(name, it) }
         paused = settings.covered
         screen = Screen.Playing
     }
