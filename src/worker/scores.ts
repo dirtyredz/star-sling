@@ -10,13 +10,15 @@ function minimumMsV011(score: number) {
 }
 
 // Bound swing and flight independently: earliest tangent and nearest edge.
-function minimumMsV012(score: number) {
-  if (!score) return 250;
+// Timing 3 is v0.1.2 (70 degrees per second); timing 4 is v0.1.3 (80).
+// Only v0.1.2 held a miss for 250 ms; v0.1.3 ends when the arrow leaves.
+function minimumMsTimed(score: number, version: 3 | 4) {
+  if (!score) return version === 3 ? 250 : 0;
   const i = score - 1;
   const distance = 320 + 106 * i - (10 * i * i) / 29;
   const radius = 50 - (20 * i) / 29;
   const half = (Math.asin(radius / distance) * 180) / Math.PI;
-  const swing = ((32 - half) * 1000) / 70;
+  const swing = ((32 - half) * 1000) / (version === 3 ? 70 : 80);
   return Math.floor(swing + ((distance - radius - 145) * 3600) / 4200);
 }
 
@@ -25,13 +27,14 @@ export const shots = {
   table: "shot_scores",
   filterNames: true,
   valid(score: number, duration: unknown, fields: number, version: unknown) {
-    const current = version === 3;
+    const timed = version === 3 || version === 4;
     return (
-      (current ? fields === 4 : version === undefined && fields === 3) &&
+      (timed ? fields === 4 : version === undefined && fields === 3) &&
       score <= 30 &&
       typeof duration === "number" &&
       Number.isSafeInteger(duration) &&
-      duration >= (current ? minimumMsV012(score) : minimumMsV011(score))
+      duration >=
+        (timed ? minimumMsTimed(score, version) : minimumMsV011(score))
     );
   },
 };

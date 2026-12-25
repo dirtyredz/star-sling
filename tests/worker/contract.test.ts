@@ -211,8 +211,28 @@ test("v0.1.2 requires swing and travel to the last hit", async (t) => {
     assert.equal((await shot(score, min - 1)).status, 400);
     assert.equal((await shot(score, min)).status, 200);
   }
-  assert.equal((await shot(30, 5000, 4)).status, 400);
+  assert.equal((await shot(30, 5000, 5)).status, 400);
   assert.equal((await shot(30, 5000)).status, 200);
+});
+
+test("v0.1.3 uses the faster swing and no miss delay", async (t) => {
+  const { send } = await fixture(t);
+  const shot = (score: number, durationMs: number) =>
+    send(
+      "POST",
+      JSON.stringify({ name: "Ava", score, durationMs, timingVersion: 4 }),
+    );
+  assert.equal((await shot(0, -1)).status, 400);
+  assert.equal((await shot(0, 0)).status, 200);
+  for (const [score, min] of [
+    [1, 394],
+    [10, 1281],
+    [20, 2126],
+    [30, 2903],
+  ] as const) {
+    assert.equal((await shot(score, min - 1)).status, 400);
+    assert.equal((await shot(score, min)).status, 200);
+  }
 });
 
 test("private transition keeps credentials, payloads and maxima separate", async (t) => {
