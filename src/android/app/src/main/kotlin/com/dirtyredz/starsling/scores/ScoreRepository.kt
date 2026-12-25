@@ -1,7 +1,8 @@
 package com.dirtyredz.starsling.scores
 
-import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.PictureChoice
 import com.dirtyredz.starsling.players.PictureRepository
+import com.dirtyredz.starsling.players.PlayerName
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,7 +37,7 @@ class ScoreRepository(
         for (row in remote) {
             val old = rows[row.player.key]
             if (old == null || row.score >= old.score) {
-                rows[row.player.key] = row.copy(picture = null, pending = false, recent = old?.recent == true)
+                rows[row.player.key] = row.copy(pending = false, recent = old?.recent == true)
             }
         }
         rows.values.toList()
@@ -56,10 +57,20 @@ class ScoreRepository(
                     rejected = true
                 }
             }
-            if (pictures?.upload(server) == false) rejected = true
+            val accepted = pictures?.upload { choice ->
+                try {
+                    server.putPicture(choice)
+                    true
+                } catch (_: ScoreRejected) {
+                    false
+                }
+            }
+            if (accepted == false) rejected = true
             val standings = withContext(Dispatchers.IO) { server.standings() }
-            pictures?.merge(standings)
-            merge(standings, snapshot = true)
+            pictures?.merge(standings.mapNotNull { row ->
+                row.picture?.let { PictureChoice(row.best.player, it, pending = false) }
+            })
+            merge(standings.map { it.best }, snapshot = true)
             if (rejected) Sharing.Rejected else Sharing.Shared
         } catch (_: DeviceRevoked) {
             Sharing.Rejected

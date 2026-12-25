@@ -9,9 +9,12 @@ class ScoreSchemaTest {
         for (from in 0..5) {
             val changes = scoreSchemaChanges(from)
             assertEquals(1, changes.count { it == createPictures })
-            assertFalse(changes.any { it.startsWith("DROP TABLE bests") })
+            assertEquals(from == 1 || from == 2, "DROP TABLE bests" in changes)
             when (from) {
-                1, 2 -> assertTrue(changes.any { it.contains("FROM bests WHERE recent = 1") })
+                1, 2 -> {
+                    val copy = changes.single { it.contains("FROM bests WHERE recent = 1") }
+                    assertTrue(changes.indexOf(copy) < changes.indexOf("DROP TABLE bests"))
+                }
                 3 -> {
                     val copy = changes.single { it.startsWith("INSERT INTO shot_bests") }
                     assertTrue(copy.contains("SELECT canonical, name, score, pending, recent, durationMs"))

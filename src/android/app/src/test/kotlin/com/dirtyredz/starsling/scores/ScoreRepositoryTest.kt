@@ -21,11 +21,12 @@ class ScoreRepositoryTest {
     private var shown = emptyList<Best>()
     private var post: (Best) -> Best = { it }
     private var family = emptyList<Best>()
+    private var familyPicture: PlayerPicture? = null
     private var put: (PictureChoice) -> Unit = { error("Unexpected picture") }
     private val server = object : ScoreApi {
         override fun putPicture(choice: PictureChoice) = put(choice)
         override fun submit(row: Best) = post(row)
-        override fun standings() = family
+        override fun standings() = family.map { Standing(it, familyPicture) }
     }
     private fun repository(api: ScoreApi? = server) = ScoreRepository(cache, api) { shown = it }
 
@@ -56,7 +57,8 @@ class ScoreRepositoryTest {
         assertFalse(saved.getValue(ava.key).pending)
         assertTrue(shown.isEmpty())
         cache.update { listOf(Best(ava, 40, recent = true)) }
-        family = listOf(Best(PlayerName.parse("AVA")!!, 10, picture = PlayerPicture.Storm))
+        family = listOf(Best(PlayerName.parse("AVA")!!, 10))
+        familyPicture = PlayerPicture.Storm
         put = { error("Replayed acknowledged edit") }
         assertEquals(Sharing.Shared, repo.refresh())
         assertEquals(40, shown.single().score)
@@ -73,7 +75,8 @@ class ScoreRepositoryTest {
             started.complete(Unit)
             runBlocking { withTimeout(5000) { release.await() } }
         }
-        family = listOf(Best(ava, 0, picture = PlayerPicture.DJ))
+        family = listOf(Best(ava, 0))
+        familyPicture = PlayerPicture.DJ
         val upload = async { repo.refresh() }
         withTimeout(5000) { started.await() }
         pictures.choose(ava, PlayerPicture.Orbit)
@@ -81,7 +84,7 @@ class ScoreRepositoryTest {
         upload.await()
         assertEquals(PictureChoice(ava, PlayerPicture.Orbit, true), saved[ava.key])
         put = { assertEquals(PlayerPicture.Orbit, it.picture) }
-        family = listOf(Best(ava, 0, picture = PlayerPicture.Orbit))
+        familyPicture = PlayerPicture.Orbit
         assertEquals(Sharing.Shared, repo.refresh())
         assertFalse(saved.getValue(ava.key).pending)
     }
@@ -191,11 +194,11 @@ class ScoreRepositoryTest {
                 calls.add("post $token " + row.durationMs)
                 return Best(row.player, row.score)
             }
-            override fun standings(token: String): List<Best> {
+            override fun standings(token: String): List<Standing> {
                 calls.add("read $token")
                 if (token == "token1") throw UnknownToken()
                 failure?.let { throw it }
-                return listOf(Best(ava, 7))
+                return listOf(Standing(Best(ava, 7)))
             }
         }
         val first = repository(DeviceScores(transport, store))
@@ -227,7 +230,7 @@ class ScoreRepositoryTest {
                 posts.add(row.player.key to row.score)
                 return Best(row.player, row.score)
             }
-            override fun standings(token: String) = emptyList<Best>()
+            override fun standings(token: String) = emptyList<Standing>()
         }
         val repo = repository(DeviceScores(transport, store))
         val kim = PlayerName.parse("Kim")!!
