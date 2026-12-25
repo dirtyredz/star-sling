@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -8,6 +9,12 @@ plugins {
 }
 
 val appVersion = Properties().apply { file("version.properties").inputStream().use { load(it) } }
+
+val certificate = JsonSlurper().parseText(
+    providers.fileContents(rootProject.layout.projectDirectory.file("releases/signing-certificate.json")).asText.get()
+) as Map<*, *>
+val signer = certificate["certificateSha256"].toString()
+require(signer.matches(Regex("[0-9a-f]{64}")))
 
 val fixture = providers.gradleProperty("fixtureMode").orNull.toBoolean()
 val scoreBase = if (fixture) "" else providers.environmentVariable("STAR_SLING_API_BASE").orNull.orEmpty().trimEnd('/')
@@ -22,6 +29,7 @@ android {
     defaultConfig {
         applicationId = "com.dirtyredz.starsling"
         buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
+        buildConfigField("String", "SIGNER_SHA256", "\"$signer\"")
         minSdk = 26
         targetSdk = 36
         versionCode = appVersion.getProperty("versionCode").toInt()

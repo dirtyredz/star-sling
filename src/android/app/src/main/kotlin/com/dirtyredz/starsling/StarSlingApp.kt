@@ -49,7 +49,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     }
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         when (model.screen) {
-                            Screen.Names -> NameScreen(model, onTextInput)
+                            Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Playing -> PlayScreen(model)
                             Screen.Results -> ResultScreen(model)
                             Screen.Scores -> LeaderboardScreen(model)

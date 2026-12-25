@@ -78,7 +78,7 @@ fun DrawScope.balloon(index: Int) {
 
 private fun DrawScope.balloonArt(index: Int) {
     val color = jewels[index % jewels.size]
-    drawLine(Plum, Offset(0f, 44f), Offset(0f, 60f), 9f)
+    drawLine(Plum, Offset(0f, 44f), Offset(0f, 54f), 9f)
     drawCircle(Brush.radialGradient(listOf(Cream, color, Color(0xff95206c)),
         Offset(-19f, -25f), 97f), artRadius, Offset.Zero)
     drawCircle(Plum, artRadius - 2f, Offset.Zero, style = Stroke(4f))

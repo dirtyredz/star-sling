@@ -4,7 +4,7 @@
 - Fixture builds and builds missing the API base URL stay local. Names differing only in case or composed accents share a score. Recent players appear after a completed turn.
 - Never replay old pending totals, even those below 31. Only shot_bests syncs to /v2/scores. Registration still uses /v1/devices. Remote-only names disappear on refresh after moderation.
 
-- Changing stack spacing, radius, sweep or flight requires updating minimumMs in src/worker/scores.ts and the timing tests. At 40 degrees per second the perfect window lasts about 24 ms per pass.
+- Changing stack spacing, radius, sweep or flight requires updating the versioned minima in src/worker/scores.ts and the timing tests. Roll out Worker support for timingVersion 3 before the 0.1.2 APK. At 70 degrees per second the perfect window lasts about 15.8 ms per pass.
 - The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile). FCC must send the board-mode extra (see the launch contract in `ARCHITECTURE.md`), or there is no return button or idle exit.
 - No `local.properties` is committed. On Valhalla set `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk` before running Gradle.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
