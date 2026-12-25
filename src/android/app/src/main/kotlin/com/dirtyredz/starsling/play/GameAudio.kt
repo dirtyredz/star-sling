@@ -88,7 +88,7 @@ fun rememberGameAudio(screen: Screen, improved: Boolean, paused: Boolean): GameA
             onPauseOrDispose { audio.stopPops() }
         }
     }
-    BackgroundMusic(screen == Screen.Playing, paused)
+    BackgroundMusic()
     var shown by remember { mutableStateOf(screen) }
     LaunchedEffect(screen) {
         if (screen != shown) {
