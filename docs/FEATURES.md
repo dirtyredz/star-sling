@@ -7,6 +7,6 @@ Pause or switch players. Each first name has its own best, even on a shared boar
 
 Open Settings from the name screen to toggle Sound and Music independently and see the installed version. On a phone it also checks for updates. When a newer release is available, tap Install update and follow Android's prompts.
 
-Short sound effects play for the launch, each pop (rising slightly along a shot), a miss, a cleared level and a new best. Music loops during gameplay, pauses with the game or app, and stops when play ends. Both controls default to on, follow media volume and remember your choices on each phone or board.
+Short sound effects play for the launch, each pop (rising slightly along a shot), a miss, a cleared level and a new best. Music continues across every screen, including pause, results, scores and settings. It goes silent when you turn Music off, leave the app or return to Family HQ. Both controls default to on, follow media volume and remember your choices on each phone or board.
 
 Launched from the family board, "Back to Family HQ" stays on every screen. It, Android Back or three minutes without input close the game, and the screen stays on until then.
