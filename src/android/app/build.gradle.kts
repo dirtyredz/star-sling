@@ -30,6 +30,7 @@ android {
         applicationId = "com.dirtyredz.starsling"
         buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
         buildConfigField("String", "SIGNER_SHA256", "\"$signer\"")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersion.getProperty("versionCode").toInt()
@@ -59,5 +60,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.test)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.core)
+    androidTestImplementation(libs.test.ext.junit)
     testImplementation(libs.junit)
 }
