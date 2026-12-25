@@ -13,8 +13,8 @@ async function create(db: D1Database, { id, minute }: Device) {
     return 429;
   const [, membership] = await db.batch<{ board: number }>([
     db
-      .prepare(`INSERT INTO boards(owner_device) SELECT ? WHERE ${available}`)
-      .bind(id, id),
+      .prepare(`INSERT INTO boards(id) SELECT NULL WHERE ${available}`)
+      .bind(id),
     db
       .prepare(
         `INSERT INTO board_members(device_id,board,terms_version)
@@ -23,19 +23,13 @@ async function create(db: D1Database, { id, minute }: Device) {
       .bind(id, termsVersion),
   ]);
   const row = membership.results[0];
-  return row ? { board: row.board, owner: true, termsVersion } : 409;
+  return row ? { board: row.board, termsVersion } : 409;
 }
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-async function invite(db: D1Database, { id, board, minute }: Device) {
+async function invite(db: D1Database, { id, board, minute, terms }: Device) {
   if (board === null) return 403;
-  const owner = await db
-    .prepare(
-      "SELECT 1 FROM boards b JOIN board_members m ON m.board=b.id AND m.device_id=b.owner_device WHERE b.id=? AND b.owner_device=? AND m.terms_version=?",
-    )
-    .bind(board, id, termsVersion)
-    .first();
-  if (!owner) return 403;
+  if (terms !== termsVersion) return 403;
   if (!(await allowed(db, "invite:" + board, minute, 3))) return 429;
   const code = Array.from(
     crypto.getRandomValues(new Uint8Array(8)),
@@ -45,9 +39,9 @@ async function invite(db: D1Database, { id, board, minute }: Device) {
   const updated = await db
     .prepare(
       `UPDATE boards SET invite_digest=?, invite_expires=?
- WHERE id=? AND owner_device=? AND EXISTS (${memberSql} AND m.terms_version=?) RETURNING id`,
+ WHERE id=? AND EXISTS (${memberSql} AND m.terms_version=?) RETURNING id`,
     )
-    .bind(await hash(code), expires, board, id, id, board, termsVersion)
+    .bind(await hash(code), expires, board, id, board, termsVersion)
     .first();
   return updated ? { code, expires } : 403;
 }
@@ -65,6 +59,7 @@ async function join(
   db: D1Database,
   { id, minute, ip }: Device,
   request: Request,
+  check: boolean,
 ) {
   if (
     !(await allowed(db, "join:" + id, minute, 5)) ||
@@ -74,22 +69,30 @@ async function join(
   const data = await jsonBody(request);
   if (
     typeof data === "number" ||
-    Object.keys(data).length !== 2 ||
-    data.termsVersion !== termsVersion ||
+    Object.keys(data).length !== (check ? 1 : 2) ||
+    (!check && data.termsVersion !== termsVersion) ||
     typeof data.code !== "string" ||
     !/^[a-hj-np-z2-9]{4}[- ]?[a-hj-np-z2-9]{4}$/i.test(data.code)
   )
     return 400;
   const digest = await hash(data.code.toUpperCase().replace(/[- ]/, ""));
+  const valid = `b.invite_digest=? AND b.invite_expires>? AND ${available}`;
+  const now = Math.floor(Date.now() / 1000);
+  if (check) {
+    const match = await db
+      .prepare(`SELECT 1 FROM boards b WHERE ${valid}`)
+      .bind(digest, now, id)
+      .first();
+    return match ? { requiredTermsVersion: termsVersion } : 400;
+  }
   const [membership] = await db.batch<{ board: number }>([
     db
       .prepare(
         `INSERT INTO board_members(device_id,board,terms_version)
- SELECT ?,b.id,? FROM boards b JOIN devices owner ON owner.id=b.owner_device
- WHERE owner.revoked=0 AND b.invite_digest=? AND b.invite_expires>? AND ${available}
+ SELECT ?,b.id,? FROM boards b WHERE ${valid}
  RETURNING board`,
       )
-      .bind(id, termsVersion, digest, Math.floor(Date.now() / 1000), id),
+      .bind(id, termsVersion, digest, now, id),
     db
       .prepare(
         "UPDATE boards SET invite_digest=NULL,invite_expires=NULL WHERE invite_digest=? AND changes()=1",
@@ -97,7 +100,7 @@ async function join(
       .bind(digest),
   ]);
   const row = membership.results[0];
-  return row ? { board: row.board, owner: false, termsVersion } : 400;
+  return row ? { board: row.board, termsVersion } : 400;
 }
 
 async function leave(db: D1Database, { id, board }: Device) {
@@ -110,10 +113,10 @@ async function leave(db: D1Database, { id, board }: Device) {
       .bind(id, board),
     db
       .prepare(
-        `UPDATE boards SET owner_device=NULL,invite_digest=NULL,invite_expires=NULL
- WHERE id=? AND owner_device=? AND changes()=1`,
+        `UPDATE boards SET invite_digest=NULL,invite_expires=NULL
+ WHERE id=? AND changes()=1 AND NOT EXISTS (SELECT 1 FROM board_members WHERE board=?)`,
       )
-      .bind(board, id),
+      .bind(board, board),
   ]);
   return deleted.results.length ? { board: null } : 403;
 }
@@ -123,31 +126,34 @@ export async function boardRequest(
   device: Device,
   request: Request,
   path: string,
-  sharingEnabled: boolean,
+  mode: string | undefined,
 ) {
   const { id, board } = device;
+  const createEnabled = mode === "on";
+  const sharingEnabled = createEnabled || mode === "family";
   if (path === "/v2/board" && request.method === "GET") {
     const row = await db
       .prepare(
-        `SELECT board,terms_version AS termsVersion,owner_device IS device_id AS owner
- FROM board_members JOIN boards ON boards.id=board WHERE device_id=?`,
+        `SELECT board,terms_version AS termsVersion
+ FROM board_members WHERE device_id=?`,
       )
       .bind(id)
-      .first<{ board: number; termsVersion: number; owner: number }>();
+      .first<{ board: number; termsVersion: number }>();
     return {
       board: row?.board ?? null,
-      owner: !!row?.owner,
       termsVersion: row?.termsVersion ?? 0,
       requiredTermsVersion: termsVersion,
       sharingEnabled,
+      createEnabled,
     };
   }
   if (path === "/v2/board" && request.method === "DELETE")
     return leave(db, device);
   if (request.method !== "POST") return 405;
-  // Create, invite and join admit devices beyond the family.
   if (path !== "/v2/terms" && !sharingEnabled) return 403;
-  if (path === "/v2/board/join") return join(db, device, request);
+  if (path === "/v2/board" && !createEnabled) return 403;
+  if (path === "/v2/board/join" || path === "/v2/board/check")
+    return join(db, device, request, path === "/v2/board/check");
   if (path === "/v2/board/invite") return invite(db, device);
   const data = await jsonBody(request);
   if (typeof data === "number") return data;

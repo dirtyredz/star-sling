@@ -78,6 +78,7 @@ export async function access(
 export type Device = {
   id: number;
   board: number | null;
+  terms: number | null;
   minute: number;
   ip: string;
 };

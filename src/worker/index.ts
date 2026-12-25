@@ -8,6 +8,7 @@ type Env = { DB: D1Database; BOARD_SHARING?: string };
 const boardPaths = [
   "/v2/board",
   "/v2/board/join",
+  "/v2/board/check",
   "/v2/board/invite",
   "/v2/terms",
 ];
@@ -48,6 +49,7 @@ export default {
       if (register && request.method !== "POST") return reply(405);
       if (
         path !== "/v2/board/join" &&
+        path !== "/v2/board/check" &&
         Number(request.headers.get("Content-Length")) > 1024
       )
         return reply(413);
@@ -68,13 +70,7 @@ export default {
       if (url.searchParams.has("board")) return reply(403);
       if (boardPaths.includes(path))
         return respond(
-          await boardRequest(
-            env.DB,
-            result,
-            request,
-            path,
-            env.BOARD_SHARING === "on",
-          ),
+          await boardRequest(env.DB, result, request, path, env.BOARD_SHARING),
         );
       if (
         result.board === null ||

@@ -9,8 +9,7 @@ const number = (value) =>
   /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
 const boardArg =
   action === "remove" ||
-  (["names", "members", "reports", "owner"].includes(action) &&
-    params.length > (action === "owner" ? 1 : 0));
+  (["names", "members", "reports"].includes(action) && params.length > 0);
 const board = boardArg ? params.shift() : "0";
 if (!number(board)) throw new Error("Invalid board");
 const [id] = params;
@@ -26,10 +25,9 @@ const list = {
  ${boardArg ? "WHERE board=" + board : ""} ORDER BY board,canonical`,
   devices:
     "SELECT id,datetime(last_seen,'unixepoch') AS last_seen,revoked FROM devices ORDER BY id",
-  members: `SELECT d.id, datetime(d.last_seen,'unixepoch') AS last_seen, d.revoked,
-    b.owner_device IS d.id AS is_owner
+  members: `SELECT d.id, datetime(d.last_seen,'unixepoch') AS last_seen, d.revoked
     FROM board_members m JOIN devices d ON d.id=m.device_id
-    JOIN boards b ON b.id=m.board WHERE m.board=${board} ORDER BY d.id`,
+    WHERE m.board=${board} ORDER BY d.id`,
 };
 let command;
 
@@ -49,16 +47,13 @@ if (params.length === 1) {
       command = `INSERT INTO board_members(device_id, board)
         SELECT id, 0 FROM devices WHERE id=${id} AND revoked=0
         ON CONFLICT(device_id) DO NOTHING RETURNING device_id`;
-    if (action === "owner")
-      command = `UPDATE boards SET owner_device=${id},invite_digest=NULL,invite_expires=NULL WHERE id=${board} AND EXISTS (
-        SELECT 1 FROM board_members m JOIN devices d ON d.id=m.device_id
-        WHERE m.board=${board} AND d.id=${id} AND d.revoked=0
-      ) RETURNING owner_device`;
+    if (action === "unadmit")
+      command = `DELETE FROM board_members WHERE board=0 AND device_id=${id} RETURNING device_id`;
   }
 }
 if (!command)
   throw new Error(
-    "Expected names [board] | reports [board] | devices | members [board] | remove <board> <hex> | revoke <id> | admit <id> | owner [board] <id> [--live]",
+    "Expected names [board] | reports [board] | devices | members [board] | remove <board> <hex> | revoke <id> | admit <id> | unadmit <id> [--live]",
   );
 if (!live) console.log("Dry run:", command);
 else {
