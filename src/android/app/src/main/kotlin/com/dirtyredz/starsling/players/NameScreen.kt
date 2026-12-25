@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.players
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.*
@@ -15,10 +16,17 @@ import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.settings.SettingsScreen
 
 @Composable
-fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
+fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     var input by rememberSaveable { mutableStateOf("") }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    if (!boardMode && settings) {
+        BackHandler { settings = false }
+        SettingsScreen { settings = false }
+        return
+    }
     val player = PlayerName.parse(input)
     val recent = model.recentPlayers
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -28,7 +36,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
             Label("Who’s playing?", 25, title = true)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 recent.forEachIndexed { i, row ->
-                    Panel(Modifier.weight(1f).clickable { input = row.display },
+                    Panel(Modifier.weight(1f).clickable { model.start(row) },
                         listOf(Cream, jewels[0], jewels[1])[i]) {
                         Animal(row.key, 38)
                         Label(row.display, 14)
@@ -48,5 +56,6 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
             Action("Let’s play", enabled = player != null) { player?.let(model::start) }
         }
         if (!typing) Action("Family scores", Cream) { model.leaderboard() }
+        if (!typing && !boardMode) Action("Settings", Cream) { settings = true }
     }
 }

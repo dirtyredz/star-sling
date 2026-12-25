@@ -13,6 +13,7 @@ class RunEngine {
     val durationMs get() = activeNanos / 1_000_000
     private var previous: Long? = null
     private var launchNanos = 0L
+    private var target = 0
     private val entries = DoubleArray(Difficulty.count) { Double.POSITIVE_INFINITY }
 
     var angle = -Difficulty.limit
@@ -27,6 +28,7 @@ class RunEngine {
         angle = displayedAngle
         launchNanos = activeNanos
         for (i in entries.indices) entries[i] = Difficulty.entry(angle, i)
+        target = entries.count { it.isFinite() }
         stage = Stage.Flight
     }
 
@@ -44,7 +46,7 @@ class RunEngine {
         val elapsed = activeNanos - launchNanos
         tip = 145f + 4200f * (elapsed.toDouble() / flightNanos).coerceAtMost(1.0).toFloat()
         score = entries.count { it <= tip }
-        if (elapsed >= flightNanos) stage = Stage.Finished
+        if (score == target && (target > 0 || elapsed >= 250_000_000L)) stage = Stage.Finished
     }
 
     private companion object {

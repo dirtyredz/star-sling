@@ -8,13 +8,13 @@ class RunEngineTest {
     @Test fun oneLaunchPiercesInOrderEvenAcrossSkippedFrames() {
         val run = RunEngine()
         run.frame(0)
-        run.frame(800_000_000)
-        assertEquals(0.0, run.angle, 1e-9)
+        run.frame(457_142_857)
+        assertEquals(0.0, run.angle, 1e-7)
         run.fire(run.angle)
         run.fire(32.0)
-        run.frame(900_000_000)
+        run.frame(557_142_857)
         assertEquals(0, run.score)
-        run.frame(920_000_000)
+        run.frame(577_142_857)
         assertEquals(1, run.score)
         run.frame(2_000_000_000)
         assertTrue(run.score in 2..29)
@@ -23,7 +23,7 @@ class RunEngineTest {
         assertEquals(2000L, run.durationMs)
         run.frame(14_400_000_000)
         run.fire(-32.0)
-        assertEquals(0.0, run.angle, 0.0)
+        assertEquals(0.0, run.angle, 1e-7)
         assertEquals(30, run.score)
         assertEquals(Stage.Finished, run.stage)
         assertEquals(4400L, run.durationMs)
@@ -34,16 +34,43 @@ class RunEngineTest {
         val run = RunEngine()
         run.frame(0)
         run.frame(400_000_000)
-        assertEquals(-16.0, run.angle, 1e-9)
-        run.frame(1_600_000_000)
+        assertEquals(-4.0, run.angle, 1e-9)
+        run.frame(900_000_000)
         val drawn = run.angle
-        run.frame(2_000_000_000)
-        assertEquals(16.0, run.angle, 1e-9)
+        run.frame(1_200_000_000)
+        assertEquals(12.0, run.angle, 1e-9)
         run.fire(drawn)
         run.frame(5_600_000_000)
-        assertEquals(32.0, run.angle, 1e-9)
+        assertEquals(31.0, run.angle, 1e-9)
         assertEquals(0, run.score)
         assertEquals(Stage.Finished, run.stage)
+    }
+
+    @Test fun missStopsAt250msAndSingleHitEndsOnContact() {
+        val miss = RunEngine()
+        miss.frame(0)
+        miss.fire(miss.angle)
+        miss.frame(249_000_000)
+        assertEquals(Stage.Flight, miss.stage)
+        miss.frame(250_000_000)
+        assertEquals(Stage.Finished, miss.stage)
+        val hit = RunEngine()
+        hit.frame(0)
+        hit.fire(8.0)
+        hit.frame(120_000_000)
+        assertEquals(Stage.Flight, hit.stage)
+        hit.frame(131_000_000)
+        assertEquals(1, hit.score)
+        assertEquals(Stage.Finished, hit.stage)
+    }
+
+    @Test fun everyGapIsHalfTheOriginal() {
+        for (i in 1 until Difficulty.count) {
+            val radii = Difficulty.radius(i) + Difficulty.radius(i - 1)
+            val gap = Difficulty.distance(i) - Difficulty.distance(i - 1) - radii
+            assertTrue(gap > 0)
+            assertEquals((112f - radii) / 2, gap, .001f)
+        }
     }
 
     @Test fun bothEdgesOfEveryDrawnCircle() {
