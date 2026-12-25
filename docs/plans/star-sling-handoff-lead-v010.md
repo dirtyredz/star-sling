@@ -42,6 +42,15 @@ Plan `docs/plans/star-sling-accounts.md` with its Chosen scope; trimmer done; we
 - `dk-e0deeb76` (settings, v0.1.10), `dk-14706238` (slice 2), `dk-a46cb855`, `dk-7fed9e04`.
 - Earlier follow-ups: `dk-ccdcfd57`, `dk-3c696bf9`, `dk-ee45c819`, `dk-670a5bf9` (slice 2 branches), `dk-673750e1` (main).
 
+## Next visual work
+
+Owner feedback, 2026-12-25 12:29 PM CT (the items quote it in full). Astra visual lane (`decide visual`); mockups for the new pictures come before building.
+
+- `dk-d8996140`: big background stars mostly at the top, none at the bottom.
+- `dk-b1803cba`: a different background on each level.
+- `dk-eb0adb32`: picture icons show the image only; add cute pictures such as hearts.
+- `dk-af495c90`: the bow string becomes one curved line that animates on the shot.
+
 ## Branches and worktrees
 
 Main is d1b599e plus the accounts scope and this handoff, ahead of origin (7773129) by docs, Docket notes and the ANU `androidStaging` command; not pushed.
