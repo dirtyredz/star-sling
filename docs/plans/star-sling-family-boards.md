@@ -33,7 +33,12 @@ Lead decision after the plan trimmer, 2026-12-25. It overrides the sections belo
 - Rehearsal: root and ANU gates; apply 0006 under the old Worker once; one in-place upgrade from v0.1.10; legacy sync for the versions installed on family devices; independent validator (candidate join time, three runs), review and sign-off.
 - Cutover: D1 bookmark and snapshot of devices and names; apply pinned 0006; compare members with the approved list (owner step; ask Skippy "ready" first); deploy in `family` mode; check one allowed and one denied path; then ship the APK and have the owner confirm the family data, including the `nolo` picture.
 
-**Cut** (nothing has failed that needs them): 0007 and membership generation; maintenance mode and drain; legacy bridge and retirement window; full historical-client device matrix; new name filter and error statuses; lifecycle-race test suite; rollback drill (keep the bookmark, never redeploy the unrestricted Worker over migrated data); FCC broker additions beyond 0006, member list and device removal.
+**Score preservation gate (row 16; overrides the cuts below on rollback)**
+- Before the live 0006: D1 Time Travel bookmark plus a full production export to a private gitignored location (`.tmp/private/`), never to staging. Record row counts and per-name bests and pictures before and after. Any mismatch means immediate rollback.
+- Rollback is tested in the rehearsal. Cut over in a quiet window; after any restore, compare against the export and re-apply any higher best written in between.
+- App upgrades install over the old app on every family device, wall board included. No reinstall or clear-data steps.
+
+**Cut** (nothing has failed that needs them): 0007 and membership generation; maintenance mode and drain; legacy bridge and retirement window; full historical-client device matrix; new name filter and error statuses; lifecycle-race test suite; extra closure drills (rollback itself is tested; never redeploy the unrestricted Worker over migrated data); FCC broker additions beyond 0006, member list and device removal.
 
 **Deferred to Docket:** picture-only roster sync; write blocking when sharing is off; module extractions; removal log and 30-day undo.
 
