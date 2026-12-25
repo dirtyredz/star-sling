@@ -72,6 +72,16 @@ One consistent control replaces Pause during play. It leaves the shooting area a
 
 **Decision requested before any build** — A, B or C. The implementation below assumes A. All three retain the wall board's dedicated exit, three-minute idle timeout and phone-only updater.
 
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-25. Owner chose design A. This overrides the sections below.
+
+- Kept: Settings in a shared header on every non-playing screen (board keeps Back to Family HQ), Settings between Resume and Switch player in the pause panel, input isolation, Back precedence, idle handling, paused run unchanged, pause a run that starts while Settings covers it (a save can finish behind it), no install during an unfinished turn.
+- Kept: Sound and Music toggles (`AudioChoice.entries`), phone updater, How to play with three steps and six real emulator screenshots (phone and board), guide resources at most 512 KiB, offline.
+- Kept: version 0.1.10 (11), JVM tests for the route and pause, ANU builds, one independent validator comparison against v0.1.9 (`7773129`), owner device check.
+- Cut: reopening A/B/C, waiting for private boards, mandatory `PausePanel`/`UpdateControls` extraction (extract only if a file would become tangled), alternate-orientation captures, extra doc essays.
+- Deferred to slice 2 (it merges this later): private-board screens, sharing warnings and membership handling.
+
 ## Goal
 
 Make Settings reachable from every app page, preserve the player's place when returning, and teach the actual timing and scoring rules through a short offline guide illustrated with genuine phone and board gameplay.
