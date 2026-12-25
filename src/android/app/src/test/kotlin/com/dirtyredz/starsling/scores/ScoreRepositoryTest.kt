@@ -31,17 +31,17 @@ class ScoreRepositoryTest {
         val first = repository()
         first.record(ava, 0, 200L)
         assertTrue(shown.single().pending)
-        first.record(ava, 999, 1998200L)
-        first.record(PlayerName.parse("AVA")!!, 35, 70200L)
+        first.record(ava, 30, 1998200L)
+        first.record(PlayerName.parse("AVA")!!, 25, 70200L)
         post = { throw IOException() }
         assertEquals(Sharing.Cached, first.refresh())
         val reopened = repository()
         reopened.load()
         assertTrue(shown.single().pending)
-        post = { assertEquals(999, it.score); assertEquals(1998200L, it.durationMs); it }
-        family = listOf(Best(ava, 12), Best(PlayerName.parse("Kim")!!, 999))
+        post = { assertEquals(30, it.score); assertEquals(1998200L, it.durationMs); it }
+        family = listOf(Best(ava, 12), Best(PlayerName.parse("Kim")!!, 30))
         assertEquals(Sharing.Shared, reopened.refresh())
-        assertEquals(listOf(999, 999), shown.map { it.score })
+        assertEquals(listOf(30, 30), shown.map { it.score })
         assertTrue(shown.none { it.pending })
         assertFalse(shown.last().recent)
         reopened.record(ava, 1, 2200L)
@@ -60,15 +60,15 @@ class ScoreRepositoryTest {
         }
         val upload = async { repo.refresh() }
         withTimeout(5000) { started.await() }
-        repo.record(ava, 35, 70200L)
+        repo.record(ava, 25, 70200L)
         family = listOf(Best(ava, 6))
         resume.complete(Unit)
         upload.await()
-        assertEquals(35, shown.single().score)
+        assertEquals(25, shown.single().score)
         assertTrue(shown.single().pending)
-        post = { Best(ava, 42) }
+        post = { Best(ava, 28) }
         repo.refresh()
-        assertEquals(42, shown.single().score)
+        assertEquals(28, shown.single().score)
         assertFalse(shown.single().pending)
     }
 
@@ -86,11 +86,11 @@ class ScoreRepositoryTest {
         val repo = ScoreRepository(slow, null) { shown = it }
         val busy = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(PlayerName.parse("Kim")!!, 1, 2200L) }
         assertTrue(writing.await(5, TimeUnit.SECONDS))
-        val save = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(ava, 35, 70200L) }
+        val save = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(ava, 25, 70200L) }
         save.cancel()
         release.countDown()
         joinAll(busy, save)
-        assertEquals(35, cache.read().single { it.player.key == ava.key }.score)
+        assertEquals(25, cache.read().single { it.player.key == ava.key }.score)
     }
 
     @Test fun localOnlyThenRejectedAndMismatchedAcknowledgements() = runBlocking {
@@ -100,7 +100,7 @@ class ScoreRepositoryTest {
         val repo = repository()
         post = { throw ScoreRejected() }
         assertEquals(Sharing.Rejected, repo.refresh())
-        post = { Best(PlayerName.parse("Kim")!!, 90) }
+        post = { Best(PlayerName.parse("Kim")!!, 19) }
         assertEquals(Sharing.Cached, repo.refresh())
         assertTrue(cache.read().single().pending)
     }
@@ -145,15 +145,27 @@ class ScoreRepositoryTest {
         assertEquals(listOf("read token2", "register", "read token3"), calls)
     }
 
-    @Test fun legacyBestNeedsATimedTieAndDeletedRemotePlayersDisappear() = runBlocking {
-        cache.update { listOf(Best(ava, 3, true, true), Best(PlayerName.parse("Kim")!!, 5)) }
-        val repo = repository()
-        post = { error("Untimed upload") }
+    @Test fun oneDeviceSharesSeparateBestsForTwoRecentPlayers() = runBlocking {
+        val store = object : TokenStore { override var token: String? = null }
+        val posts = mutableListOf<Pair<String, Int>>()
+        val transport = object : ScoreTransport {
+            override fun register() = "board"
+            override fun submit(token: String, row: Best): Best {
+                assertEquals("board", token)
+                posts.add(row.player.key to row.score)
+                return Best(row.player, row.score)
+            }
+            override fun standings(token: String) = emptyList<Best>()
+        }
+        val repo = repository(DeviceScores(transport, store))
+        val kim = PlayerName.parse("Kim")!!
+        cache.update { listOf(Best(PlayerName.parse("Remote")!!, 7)) }
+        repo.record(ava, 22, 5000L)
+        repo.record(kim, 0, 3600L)
+        repo.record(ava, 3, 4800L)
         assertEquals(Sharing.Shared, repo.refresh())
-        assertTrue(shown.single().pending)
-        repo.record(ava, 3, 5000L)
-        post = { assertEquals(5000L, it.durationMs); it }
-        assertEquals(Sharing.Shared, repo.refresh())
-        assertFalse(shown.single().pending)
+        assertEquals(listOf("ava" to 22, "kim" to 0), posts)
+        assertEquals(listOf(Best(ava, 22, recent = true), Best(kim, 0, recent = true)), shown)
+        assertEquals("board", store.token)
     }
 }

@@ -1,76 +1,86 @@
 package com.dirtyredz.starsling.game
 
+import kotlin.math.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class RunEngineTest {
-    @Test fun clearingALevelStartsAFasterOne() {
-        val run = RunEngine()
-        var tick = 0L
-        while (run.score < 65 && tick < 20_000) {
-            run.frame(tick++ * 16_666_667)
-            if (run.stage == Stage.Aim && kotlin.math.abs(run.angle) < 1) {
-                run.fire(run.angle)
-                run.fire(32.0)
-            }
-        }
-        assertEquals(65, run.score)
-        assertEquals(3, run.level)
-        assertEquals(5, run.balloon)
-    }
-
-    @Test fun missAndRetry() {
+    @Test fun oneLaunchPiercesInOrderEvenAcrossSkippedFrames() {
         val run = RunEngine()
         run.frame(0)
+        run.frame(800_000_000)
+        assertEquals(0.0, run.angle, 1e-9)
         run.fire(run.angle)
-        run.frame(200_000_000)
-        assertEquals(Stage.Miss, run.stage)
+        run.fire(32.0)
+        run.frame(900_000_000)
         assertEquals(0, run.score)
+        run.frame(920_000_000)
+        assertEquals(1, run.score)
+        run.frame(2_000_000_000)
+        assertTrue(run.score in 2..29)
+        run.pause()
+        run.frame(12_000_000_000)
+        assertEquals(2000L, run.durationMs)
+        run.frame(14_400_000_000)
+        run.fire(-32.0)
+        assertEquals(0.0, run.angle, 0.0)
+        assertEquals(30, run.score)
+        assertEquals(Stage.Finished, run.stage)
+        assertEquals(4400L, run.durationMs)
         assertEquals(Stage.Aim, RunEngine().stage)
     }
 
-    @Test fun pauseAndDifferentFrameRates() {
-        val a = RunEngine()
-        val b = RunEngine()
-        a.frame(0)
-        a.frame(2_000_000_000)
-        for (i in 0L..200L) b.frame(i * 10_000_000)
-        b.pause()
-        b.frame(99_000_000_000)
-        assertEquals(16.0, a.angle, 1e-8)
-        assertEquals(a.angle, b.angle, 1e-8)
-        b.fire(9.0)
-        b.frame(99_180_000_000)
-        assertEquals(2180L, b.durationMs)
-        assertEquals(1, b.score)
-        assertEquals(8.8, b.angle, 1e-8)
+    @Test fun steadySweepAndDisplayedAngleLock() {
+        val run = RunEngine()
+        run.frame(0)
+        run.frame(400_000_000)
+        assertEquals(-16.0, run.angle, 1e-9)
+        run.frame(1_600_000_000)
+        val drawn = run.angle
+        run.frame(2_000_000_000)
+        assertEquals(16.0, run.angle, 1e-9)
+        run.fire(drawn)
+        run.frame(5_600_000_000)
+        assertEquals(32.0, run.angle, 1e-9)
+        assertEquals(0, run.score)
+        assertEquals(Stage.Finished, run.stage)
     }
 
-    @Test fun balloonsShrinkAndSpeedStepsByLevel() {
-        assertEquals(listOf(40, 52, 64), (1..3).map(Difficulty::speed))
-        assertEquals(9.0, Difficulty.halfWindow(0), 1e-9)
-        assertEquals(5.0, Difficulty.halfWindow(29), 1e-9)
-        for (i in 0 until Difficulty.count) {
+    @Test fun bothEdgesOfEveryDrawnCircle() {
+        repeat(Difficulty.count) { i ->
             if (i > 0) assertTrue(Difficulty.radius(i) < Difficulty.radius(i - 1))
-            val half = Difficulty.halfWindow(i)
-            val drawn = kotlin.math.asin((Difficulty.radius(i) / Difficulty.distance).toDouble())
-            assertEquals(half, Math.toDegrees(drawn), 1e-5)
+            val half = Math.toDegrees(asin(Difficulty.radius(i).toDouble() / Difficulty.distance(i)))
             for (sign in listOf(-1, 1)) {
-                assertTrue(Difficulty.hits(sign * half, i))
-                assertFalse(Difficulty.hits(sign * (half + .001), i))
+                for (delta in listOf(-.0001, .0001)) {
+                    val run = RunEngine()
+                    run.frame(0)
+                    run.fire(sign * (half + delta))
+                    run.frame(3_600_000_000)
+                    assertEquals(if (delta < 0) i + 1 else i, run.score)
+                }
             }
         }
     }
 
-    /** Screen sizes from the mockups. The lane runs from the top balloon down to the sling. */
-    @Test fun laneFitsPhoneBoardAndLandscape() {
-        for ((w, h) in listOf(412 to 915, 1080 to 1920, 1920 to 1080)) {
-            val lane = PlayfieldGeometry(w.toFloat(), h.toFloat())
-            val top = -Difficulty.distance - 3 * 114f - Difficulty.radius(3)
-            assertTrue(lane.pivotY + top * lane.scale >= 0f)
-            assertTrue(lane.pivotY + 62f * lane.scale <= h)
-            assertTrue(lane.pivotX - 190f * lane.scale >= 0f)
-            assertTrue(lane.pivotX + 190f * lane.scale <= w)
+    @Test fun tipAndEachPopStayVisibleOnPhonesAndBoards() {
+        for ((w, h) in listOf(360f to 620f, 1080f to 1600f, 980f to 720f, 380f to 300f)) {
+            for (angle in listOf(0.0, -0.48, 1.88, -32.0)) {
+                val run = RunEngine()
+                run.fire(angle)
+                for (ms in 0..3600 step 16) {
+                    val before = run.score
+                    run.frame(ms * 1_000_000L)
+                    val lane = PlayfieldGeometry(w, h, run)
+                    val tip = run.tip * lane.scale
+                    assertTrue(lane.pivotX + tip * sin(Math.toRadians(angle)) in 0.0..w.toDouble())
+                    assertTrue(lane.pivotY - tip * cos(Math.toRadians(angle)) in 0.0..h.toDouble())
+                    for (i in before until run.score) {
+                        val r = Difficulty.radius(i) * lane.scale
+                        assertTrue(lane.pivotX in r..(w - r))
+                        assertTrue(lane.pivotY - Difficulty.distance(i) * lane.scale in r..(h - r))
+                    }
+                }
+            }
         }
     }
 }

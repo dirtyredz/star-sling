@@ -20,7 +20,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val player = PlayerName.parse(input)
-    val recent = model.scores.filter { it.recent }.take(3)
+    val recent = model.recentPlayers
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Menu {
         if (!typing) Label("Star Sling", 45, Gold, true)
@@ -28,10 +28,10 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit) {
             Label("Who’s playing?", 25, title = true)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 recent.forEachIndexed { i, row ->
-                    Panel(Modifier.weight(1f).clickable { input = row.player.display },
+                    Panel(Modifier.weight(1f).clickable { input = row.display },
                         listOf(Cream, jewels[0], jewels[1])[i]) {
-                        Animal(row.player.key, 38)
-                        Label(row.player.display, 14)
+                        Animal(row.key, 38)
+                        Label(row.display, 14)
                     }
                 }
             }
