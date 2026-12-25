@@ -5,6 +5,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RunEngineTest {
+    @Test fun slingTimesFollowAcceptedLaunchPauseAndLevelReset() {
+        val run = RunEngine()
+        run.frame(0)
+        run.fire(0.0, 2)
+        run.frame(100_000_000)
+        assertEquals(100_000_000L, run.aimElapsedNanos)
+        run.fire(0.0, 1)
+        run.frame(130_000_000)
+        run.fire(32.0, 1)
+        run.pause()
+        run.frame(2_000_000_000)
+        assertEquals(100_000_000L, run.aimElapsedNanos)
+        assertEquals(30_000_000L, run.flightElapsedNanos)
+        run.frame(7_000_000_000)
+        assertEquals(2, run.level)
+        assertEquals(30, run.score)
+        assertEquals(0L, run.aimElapsedNanos)
+        assertEquals(0L, run.flightElapsedNanos)
+    }
+
     @Test fun oneLaunchPiercesInOrderEvenAcrossSkippedFrames() {
         val run = RunEngine()
         run.frame(0)

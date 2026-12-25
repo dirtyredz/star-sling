@@ -18,6 +18,8 @@ class RunEngine(val startLevel: Int = 1, private val reached: (Int) -> Unit = {}
     private var previous: Long? = null
     private var aimNanos = 0L
     private var launchNanos = 0L
+    val aimElapsedNanos get() = (if (stage == Stage.Aim) activeNanos else launchNanos) - aimNanos
+    val flightElapsedNanos get() = if (stage == Stage.Aim) 0L else activeNanos - launchNanos
     private val entries = DoubleArray(Difficulty.count) { Double.POSITIVE_INFINITY }
 
     var angle = -Difficulty.limit
@@ -77,9 +79,9 @@ class RunEngine(val startLevel: Int = 1, private val reached: (Int) -> Unit = {}
         reached(level)
     }
 
-    private companion object {
-        const val start = 145f
-        const val cruise = 4200 / 3.6
-        const val thrust = 4000.0
+    companion object {
+        internal const val start = 145f
+        private const val cruise = 4200 / 3.6
+        private const val thrust = 4000.0
     }
 }

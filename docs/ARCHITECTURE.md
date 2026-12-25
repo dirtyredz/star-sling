@@ -5,6 +5,8 @@ One activity hosts Compose. GameViewModel retains the player and engine over rot
 
 PlayScreen draws the current level?s sky behind the padded playfield. StarSlingApp draws sunset on menus and whenever SettingsHost hides the game.
 
+SlingArt samples the active aim and flight times from RunEngine. Aim time freezes at launch so an early shot starts from the current draw. Only the drawn tail adjusts during release. The tip and exit geometry stay on the engine trajectory.
+
 GameViewModel keeps SettingsRoute separate from the session screen. SettingsHost keeps covered menus composed but removes them from layout placement, focus and accessibility. This preserves the picker, input and scroll positions while saves finish. A run started under either page begins paused. On phones Back steps from the guide to Settings and then to the current screen. Board Back always exits.
 
 ScoreStore schema 7 accepts picture IDs 0–17. SQLiteOpenHelper upgrades schema 6 in one transaction by renaming only player_pictures, creating the wider table and copying every key, name, ID and pending flag before dropping the old table. Fresh installs and versions 1–5 create the wider table directly. PictureRepository saves by canonical key before play or return to recents. Refresh uploads pending choices after score posts and merges pictures from standings independently of score maxima. A late acknowledgement clears only the matching choice. A pending local edit wins over a refresh.
