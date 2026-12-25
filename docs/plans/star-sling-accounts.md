@@ -10,6 +10,10 @@
 | 4 | “I had lorelei install star sling and typed her name in and it recognized her previos account. Which I am glad it did but it needs to not do that in the future” — owner, 2026-12-25, `dk-a46cb855` | A1–A4 | The owner confirms Lorelei's present link survives the approved upgrade. Another installation typing the same spelling cannot assume her player, edit her picture or acquire her unlocks. | kept |
 | 5 | “Join code per board; anyone on it can play any name on it” — public-release plan, owner ruling 2 | A3–A4 | Join a real occupied private board by invitation. An existing player's use requires explicit authorization, including when selected through standings. | needs owner OK |
 | 6 | “Typed names on private join-code boards (filter, report/hide, board owner can remove names, parent switch); a themed word-builder on any worldwide board.” — public-release plan, owner ruling 6 | A3–A4, A8 | Publish a typed private nickname and a separately chosen worldwide name. Inspect both boards from another device and exercise report, hide, removal and parent controls. | kept |
+| 7 | “Age restrictions apply to the device. Player names have no age classification. Adding a child's name on an adult's device leaves the device's status unchanged.” — owner via Skippy relay 12-25 | A5 | Add a child's name on an adult's device; the device keeps adult access. | kept |
+| 8 | “A device identified as under 13 may join private family boards, but is excluded from the worldwide leaderboard, even when signed in.” — owner via Skippy relay 12-25 | A4, A5, A8 | An under-13 device joins a family board and is refused World, signed out and signed in. | kept |
+| 9 | “World access requires sign-in. Local play works immediately without sign-in.” — owner via Skippy relay 12-25 | A2, A8 | A fresh device plays at once; World refuses it until sign-in. | kept |
+| 10 | “Each device supports multiple players. Account recovery restores all players on that account, with their scores and progress.” — owner via Skippy relay 12-25 | A6, A7 | Recover an account with several players onto a clean device; all return with scores and progress. | kept |
 
 ## Chosen scope
 
@@ -22,13 +26,15 @@ Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner app
 3. **World (A8, A9 reduced).** Opt-in, themed word-builder, separate competitive best, one bounded leading page plus own rank, server-checked start level. A ranked start unlocks only after acknowledgement.
 4. **Public Play release (A11, A12).** Play artifact, privacy and SDK review, consent, closed pilot, controlled rollout.
 
-**Cut or deferred (Docket when work starts):** owner-phone approval flow (A3 option C), independent web sign-in portal for deletion, earned word unlocks, ordered dependent-run queue, Play Integrity (revisit on pilot abuse evidence, before broad promotion), pagination and shared caching, scale infrastructure, multi-profile management unless child participation needs it, standalone module refactors, A13.
+**Cut or deferred (Docket when work starts):** owner-phone approval flow (A3 option C), independent web sign-in portal for deletion, earned word unlocks, ordered dependent-run queue, Play Integrity (revisit on pilot abuse evidence, before broad promotion), pagination and shared caching, scale infrastructure, parent-managed child profiles, standalone module refactors, A13.
 
 **Owner decisions**
 
 1. Row 2 (needs owner OK): approve "Google or recovery key" for World and cloud saves. Google-only conflicts with Play policy for a game that includes children.
 2. Rows 4 and 5 (needs owner OK): an existing name is refused on a new phone and family links are approved by hand at first; this narrows "anyone on a board can play any name". Confirm the family roster. This settles dk-a46cb855.
-3. Child participation and launch countries: approve a consent approach and its cost, or children stay offline-only at first.
+3. Settled by the owner on 12-25 (rows 7–10), replacing "kids offline-only": age applies to the device, never to a player name; an under-13 device may join private family boards but never World, signed in or not; World needs sign-in; local play needs none; a device holds several players and recovery restores all of them.
+
+**Flag, not decided:** under-13 devices on private family boards send typed names to the server. Whether that still needs verifiable parental consent under COPPA, and the lightest compliant way, is open and must be answered before that path ships. Launch countries are also open.
 
 Phone mockups (list at the end) come before the owner approves any UI.
 
@@ -193,26 +199,16 @@ Integrate the S2d Android changes into main without regressing v0.1.9.
 
 Retain event-driven synchronization. No background polling or dependency on network availability to finish a guest turn.
 
-### A3 — Resolve `dk-a46cb855` with owner-phone approval — essential
+### A3 — Resolve `dk-a46cb855`: refuse existing names — essential
 
-Recommend **C**, with a simple refusal until approval arrives.
-
-| Choice | Consequence |
-|---|---|
-| A. “Is that you?” and a grown-up check | Prevents accidental selection, but anyone who can pass the check can claim another player's scores. |
-| B. Refuse | Safe and inexpensive, but gives a legitimate returning family player no self-service route to another approved device. |
-| C. Owner-phone approval | Separates board access from player access and permits legitimate family links without a Google account. Requires owner availability for a new grant. |
-
-Implement C using the sibling enrollment pattern.
+Proposed (decision 2, still open): a new device that types an existing name is refused and picks another. Family links are set by hand by the operator at first. Owner-phone approval is deferred.
 
 - An invitation gives board membership only. Keep S2's eight-character, hashed, single-use, 15-minute invitations and 32-player cap.
-- Creating a genuinely new private player gives the creating installation an initial grant. Resolve concurrent same-name creation atomically. A collision offers a new name or a request to use the existing player.
-- An existing name offers **Ask the board owner**. The owner sees the requested player and a matching short challenge on their phone. Approval creates a short-lived, single-use grant bound to the requesting installation, board and player. Refusal or expiry conveys no authority.
-- A surviving account holder can authorize another personal installation through recovery. Private-board access still requires valid membership and any applicable board-owner authorization.
+- Creating a genuinely new private player gives the creating installation an initial grant. Resolve concurrent same-name creation atomically.
 - Enforce grants on the server inside score and picture mutations, including picture-only players and legacy routes. Invalidate grants when membership ends, authority changes or a player is removed.
-- Enforce the same check before typed submission, keyboard Done, recent selection, Edit, picture selection before first play, standings “Play as”, level selection, replay and retry. Refresh queued writes only under current authorization.
+- Enforce the same check on every client path: typed submission, keyboard Done, recent selection, Edit, picture selection, standings “Play as”, level selection, replay and retry.
 
-The new device may see an existing player's private standing after joining. It cannot become that player by tapping it.
+A joining device may see an existing player's standing. It cannot become that player by tapping it.
 
 ### A4 — Finish private-board safety and conduct family cutover — essential
 
@@ -238,8 +234,8 @@ Before any new online collection, present a neutral, local age screen with no su
 |---|---|
 | Guest, unknown age or declined screen | Local gameplay and local scores. No automatic online SDK initialization. |
 | Eligible older player | Optional account protection and separate private/World opt-ins. |
-| Child below the applicable threshold | Parent-managed flow. Keep online collection and public participation closed until the reviewed consent and SDK conditions are satisfied. |
-| Parent managing a child | Separate child profile, scoped device grants and independent controls for backup, private sharing and public display. |
+| Device identified as under 13 | Local play and private family boards (subject to the open consent question above). Never World, even when signed in. |
+| Adult's device with a child's name added | Device status unchanged; player names carry no age classification. |
 
 Treat the product as including children. Do not use a 13+ declaration to sidestep review.
 
@@ -271,10 +267,10 @@ Provide **Settings → Account & recovery** on phones, with a signed-out recover
 
 | Situation | Required behavior |
 |---|---|
-| New phone or reinstall | Choose the same Google account or enter the recovery key. Show the available protected profiles, last sync and picture. Explicitly select which to restore. |
+| New phone or reinstall | Choose the same Google account or enter the recovery key. Restore all players on the account, with their scores and progress; show each with last sync and picture. |
 | Lost or stolen phone | Recover from another device, inspect linked installations and revoke the lost one. Offer sign-out everywhere and recovery-key rotation. |
 | Wrong Google account | Show that no existing save was found for that credential. Offer switching accounts before creating anything. Never replace local progress silently. |
-| Child uses a parent's account | Parent selects the correct child profile and grants that profile to the phone. The child's session cannot switch siblings, export recovery credentials or exercise parent controls. |
+| Child's name on a parent's account | It is one of the account's players. Age rules follow the device in use, not the name. |
 | Google access lost or revoked | Use the previously saved recovery key or an authenticated surviving account-management session. Follow Google's own recovery process for the Google account. Star Sling cannot reset it. |
 | No remaining credential | Explain the limit and provide a reviewed support route. Do not restore account ownership from a name, score, screenshot or board invitation. A board owner may restore private playing permission independently. |
 | Local-only player | Clearly explain what is still on this device and what was never backed up. |
@@ -509,13 +505,13 @@ Use `docs/mockups/accounts-*.html` and corresponding PNG previews.
 
 1. First launch with immediate local play and optional online entry.
 2. Device, Family and World standings navigation.
-3. Existing-name collision, request approval and pending/refused states.
-4. Owner-phone player approval and device management.
+3. Existing-name refusal.
+4. Device management.
 5. Account protection and credential choice.
-6. Neutral age screen, parent handoff and sharing permissions.
+6. Neutral device age screen and sharing permissions.
 7. Local-to-account claim preview, picture conflict and successful save state.
 8. Account & recovery home, new phone, reinstall, wrong account, key recovery and lost device.
-9. Parent-managed child profile selection and scoped device access.
+9. Several players on one device and restoring them all.
 10. World opt-in, curated word-builder, competitive level picker and ranked/offline Results.
 11. Worldwide standings, personal rank, pending verification, report, block and withdrawal.
 12. Delete player, leave board, delete account and completed deletion.
@@ -527,9 +523,9 @@ Retain the approved S2 visual language where possible. Include landscape preview
 | Owner decision | Recommendation used in this plan |
 |---|---|
 | **1. Google-exclusive account requirement** | Approve a required Star Sling account with Google sign-in and equivalent recovery-key access. Keep Google-exclusive World access closed unless policy permits it. |
-| **2. Private player collision** | Approve C, owner-phone authorization. Retain account-free private boards and revoke the earlier automatic shared-name permission. |
+| **2. Private player collision** (open) | Refuse an existing name on a new device; set family links by hand. Owner-phone approval deferred. |
 | **3. Existing family links** | Confirm the owner phone, Lorelei's current installation, authorized household player/device pairs, wall roster and handling of ambiguous or previously shared names before cutover. |
-| **4. Child participation** | Support parent-managed profiles. Approve a reviewed consent method and its operating cost before enabling child online features. Preserve immediate local play throughout. |
+| **4. Child participation** (settled, rows 7–10) | Age applies to the device; under 13 may use family boards, never World. Open: parental-consent duty for typed names on family boards. |
 | **5. Historical score eligibility** | Preserve and recover all compatible family and personal bests. Start World competition from independently accepted competitive runs. |
 | **6. Legacy compatibility** | Approve a bounded upgrade window with restricted legacy writes and eventual retirement of name-only remote operations. |
 | **7. Public launch and spending** | Approve a closed Play pilot, paid Worker capacity before promotion, quota increases and an operating budget for verification and moderation. |
