@@ -14,6 +14,7 @@
 | 8 | “A device identified as under 13 may join private family boards, but is excluded from the worldwide leaderboard, even when signed in.” — owner via Skippy relay 12-25 | A4, A5, A8 | An under-13 device joins a family board and is refused World, signed out and signed in. | kept |
 | 9 | “World access requires sign-in. Local play works immediately without sign-in.” — owner via Skippy relay 12-25 | A2, A8 | A fresh device plays at once; World refuses it until sign-in. | kept |
 | 10 | “Each device supports multiple players. Account recovery restores all players on that account, with their scores and progress.” — owner via Skippy relay 12-25 | A6, A7 | Recover an account with several players onto a clean device; all return with scores and progress. | kept |
+| 11 | “A private board belongs to all its members. Multiple accounts and local-only players can share it. The server should retain the shared board data so any authorized member can recover it, even when the original creator is unavailable. This applies to shared board data only.” — owner via Skippy relay 12-25 | A1, A4, A6, A7 | With the creator's device and account gone, another authorized member recovers the shared board data; no personal player data comes with it. | kept |
 
 ## Chosen scope
 
@@ -33,6 +34,14 @@ Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner app
 1. Row 2 (needs owner OK): approve "Google or recovery key" for World and cloud saves. Google-only conflicts with Play policy for a game that includes children.
 2. Rows 4 and 5 (needs owner OK): an existing name is refused on a new phone and family links are approved by hand at first; this narrows "anyone on a board can play any name". Confirm the family roster. This settles dk-a46cb855.
 3. Settled by the owner on 12-25 (rows 7–10), replacing "kids offline-only": age applies to the device, never to a player name; an under-13 device may join private family boards but never World, signed in or not; World needs sign-in; local play needs none; a device holds several players and recovery restores all of them.
+
+4. Settled by the owner on 12-25 (row 11): a private board belongs to all its members, accounts and local-only players alike. The server keeps the shared board data, and any authorized member can recover it even if the creator is unavailable. This covers shared board data only, never a player's personal account data.
+
+**Conflicts with row 11, flagged, not decided:**
+- A single board owner (the owner phone owns board 0; S2 lets only the owner invite, remove names and manage the board) versus a board belonging to all members: who holds those powers when the creator is gone?
+- Account deletion and leaving currently resolve board ownership by "handoff or closure". Closure would destroy data members are entitled to recover.
+- What makes a member "authorized" to recover, for a local-only player with no account?
+- Deletion and erasure duties: what stays on the shared board when the player who earned it deletes their account or player.
 
 **Flag, not decided:** under-13 devices on private family boards send typed names to the server. Whether that still needs verifiable parental consent under COPPA, and the lightest compliant way, is open and must be answered before that path ships. Launch countries are also open.
 
@@ -176,7 +185,7 @@ Integrate the S2 Worker and migration into a staging candidate without enabling 
 2. Have the owner identify trusted family installations, including Lorelei's existing installation, the wall board and the owner phone. Resolve ambiguous entries explicitly.
 3. Apply the exact pinned 0006 followed by 0007 under closure. Reconcile membership against the approved list before reopening anything.
 4. Create immutable player mappings from the union of board-0 `shot_scores` and `player_pictures` keys. Preserve spelling, canonical key, exact best, selected picture and picture-only entries. Retain existing storage so historical totals remain intact.
-5. Establish explicit grants for each confirmed installation/player pair. The owner phone owns board 0. Give the wall board the approved household roster without account-management privileges.
+5. Establish explicit grants for each confirmed installation/player pair. The owner phone holds board 0's management powers as S2 builds it (see the row 11 conflict in Chosen scope). Give the wall board the approved household roster without account-management privileges.
 6. Keep unresolved players intact and unclaimed. Do not assign ownership from a remembered name, recent row, cached standings, shared spelling or possession of an invitation.
 
 The current installation token proves possession of an installation. It provides no historical proof about which human used a particular name. **Owner confirmation is indispensable for Lorelei's current link.**
@@ -272,7 +281,7 @@ Provide **Settings → Account & recovery** on phones, with a signed-out recover
 | Wrong Google account | Show that no existing save was found for that credential. Offer switching accounts before creating anything. Never replace local progress silently. |
 | Child's name on a parent's account | It is one of the account's players. Age rules follow the device in use, not the name. |
 | Google access lost or revoked | Use the previously saved recovery key or an authenticated surviving account-management session. Follow Google's own recovery process for the Google account. Star Sling cannot reset it. |
-| No remaining credential | Explain the limit and provide a reviewed support route. Do not restore account ownership from a name, score, screenshot or board invitation. A board owner may restore private playing permission independently. |
+| No remaining credential | Explain the limit and provide a reviewed support route. Do not restore account ownership from a name, score, screenshot or board invitation. A board owner may restore private playing permission independently. Shared board data is recoverable by any authorized member (row 11). |
 | Local-only player | Clearly explain what is still on this device and what was never backed up. |
 | Delete account | Explain affected profiles, worldwide entries, devices and permanent consequences before fresh authentication and confirmation. |
 
@@ -280,7 +289,7 @@ Provide distinct actions for **Sign out**, **Leave board**, **Hide my worldwide 
 
 Implement both in-app deletion and a public, mobile-friendly `/delete-account` page on the existing Worker origin. The browser flow must work without reinstalling the game, support both credential routes, identify Star Sling, explain retention, allow an authenticated request and provide confirmation or status. Protect browser sessions and sensitive submissions appropriately. Include the URL in Play Console as required by [Google's account deletion policy](https://support.google.com/googleplay/android-developer/answer/13327111).
 
-On deletion, immediately revoke sessions, credentials and grants, remove public visibility and prevent stale uploads from restoring deleted entries. Process associated profile, score, picture, moderation and consent data under the reviewed erasure policy. Preserve unrelated household members. Resolve board ownership by an approved handoff or closure process. Distinguish intentionally retained local-only saves from synchronized caches.
+On deletion, immediately revoke sessions, credentials and grants, remove public visibility and prevent stale uploads from restoring deleted entries. Process associated profile, score, picture, moderation and consent data under the reviewed erasure policy. Preserve unrelated household members. Keep the shared board data for the remaining authorized members (row 11); deleting the creator's account must not close the board. Who takes over the creator's powers is a flagged conflict in Chosen scope. Distinguish intentionally retained local-only saves from synchronized caches.
 
 Proposed operational target is removal from active systems within 30 days, with immediate access revocation and public suppression. Declare precise backup expiry and justified security or legal exceptions before launch. Do not retain raw deleted names indefinitely as tombstones.
 
@@ -529,7 +538,7 @@ Retain the approved S2 visual language where possible. Include landscape preview
 | **5. Historical score eligibility** | Preserve and recover all compatible family and personal bests. Start World competition from independently accepted competitive runs. |
 | **6. Legacy compatibility** | Approve a bounded upgrade window with restricted legacy writes and eventual retirement of name-only remote operations. |
 | **7. Public launch and spending** | Approve a closed Play pilot, paid Worker capacity before promotion, quota increases and an operating budget for verification and moderation. |
-| **8. Deletion and retention** | Approve the reviewed retention schedule, board-owner succession and the proposed 30-day active-system erasure target. |
+| **8. Deletion and retention** | Approve the reviewed retention schedule, what happens to the creator's management powers (shared board data stays with its members, row 11), and the proposed 30-day active-system erasure target. |
 | **9. Launch territories** | Select initial territories after child-privacy, consent, age-assurance and SDK review. Keep worldwide identity and ranking architecture independent of that rollout decision. |
 
 Assume “work wide” means worldwide and “world eye” means the worldwide leaderboard. Assume preserving scores means recoverable personal progress across devices, with guest saves remaining available locally and private family history surviving the migration.
