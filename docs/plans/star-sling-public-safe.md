@@ -4,6 +4,9 @@
 
 | # | Owner's words | Real-data acceptance check | Status |
 |---|---|---|---|
+| 0 (top) | "Ok failed to get across how the game is suppose to play. You launch and the arrow and it keeps flying popping every balloon it hits and your score is the number of ballons you hit" (owner, 12-24, relayed by Skippy) | On a real device one launch flies on through the stack, pops every balloon in its path, and the score equals the number popped. | kept |
+| 0b | "Single" (owner, 12-24, answering one shot or several per game) | One launch is the whole game; its pop count is what lands on the leaderboard. | kept |
+| 5 | "It should be a steady swing, poddible levels make the swing faster" (owner, 12-24) | Levels part: none. The steady swing stays. | levels dropped with owner OK (12-24, choice card); steady swing kept |
 | 1 | "I dont want to hassle with one time setups, but want to assume this could be public" (owner, 12-24, relayed by Skippy) | Install the public release on a phone and the board with no setup step; scores sync both ways; no shared secret exists in the APK, repo or releases. | kept |
 | 2 | "Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa" (owner, 12-24) | A board score shows on the phone and the reverse. | kept |
 
@@ -33,3 +36,31 @@ Validation: after deploy and release, on the real phone and board: install with 
 2. Delete the v0.1.0 release and every Actions artifact and workflow run log that contains the old build.
 3. Scan git history again.
 4. Flip, then set fork-PR approval to all_external_contributors and read it back. Never approve fork runs.
+
+## Amendment (relayed by Skippy, 12-24)
+
+| # | Owner's words / ruling | Real-data acceptance check | Status |
+|---|---|---|---|
+| 3 | Owner asked whether the board still allows multiple players (relayed by Skippy) | A device token identifies the device only. Several players on one device each keep their own name and best ("Who's playing" and "Switch player"), shared across phone and board. | kept |
+
+- The owner accepts that first names and scores are readable.
+- Transition: while the repo is private, the new Worker also accepts v0.1.0's shared key (existing `STAR_SLING_KEY` secret) until the phone and board are on v0.1.1. No new build carries the key. Remove the secret and this path before any flip.
+- Do not deploy until Skippy sends the approved cloudflare-run command.
+
+## Release runner on a public repo (decided 12-24)
+
+Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building outside Actions with `anu_run`, would break the signing broker, which requires a successful CI run id.
+
+- The only workflow stays triggered by `v*` tags; no `pull_request` or `pull_request_target` workflow is added.
+- Immediately after the flip: set fork-PR approval to `all_external_contributors` and read it back. Never approve a fork run.
+- Remaining risk: a fork PR can add a workflow that targets the runner; the approval setting is the only guard. `ss-ci` is a standard account limited to its own folders.
+
+## Piercing shot (owner correction; replaces the one-balloon hit rule in star-sling-android.md)
+
+- The arrow does not stop. It flies straight along the aim at launch and pops every balloon whose hit circle it crosses. Score for a shot = balloons popped.
+- Balloons still shrink with height; the swing is steady.
+- A game is ONE shot (owner: "Single"). Score = balloons that arrow pops, 0..30; that goes on the leaderboard. No multi-shot, level-sum or level-advance code. One steady swing speed (the current level-1 speed) until the owner says otherwise.
+- Server limit follows: 0 <= score <= 30.
+- Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion.
+- Built as a second slice after the auth/defense build lands.
+- Speed: one steady swing speed for everyone, held in a single constant (owner chose this, 12-24, choice card).
