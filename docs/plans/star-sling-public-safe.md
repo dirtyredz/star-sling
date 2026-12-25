@@ -62,3 +62,4 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 - Server limit follows: 0 <= score <= 30.
 - Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion.
 - Built as a second slice after the auth/defense build lands.
+- Speed: build one steady swing speed, held in a single constant. Dropping the earlier ask "possible levels make the swing faster" is PROVISIONAL until the owner OKs it (Skippy is asking).
