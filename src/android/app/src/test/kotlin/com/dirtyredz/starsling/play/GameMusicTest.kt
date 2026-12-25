@@ -6,16 +6,16 @@ import org.junit.Test
 class GameMusicTest {
     private class Player : MusicPlayer {
         val calls = mutableListOf<String>()
-        lateinit var loaded: (Int) -> Unit
-        var streamId = 17
-        override fun load(ready: (Int) -> Unit) { loaded = ready }
-        override fun loop(sample: Int): Int {
-            calls.add("loop $sample")
-            return streamId
+        lateinit var loaded: () -> Unit
+        var starts = true
+        override fun load(ready: () -> Unit) { loaded = ready }
+        override fun start(): Boolean {
+            calls.add("start")
+            return starts
         }
-        override fun pause(stream: Int) { calls.add("pause $stream") }
-        override fun resume(stream: Int) { calls.add("resume $stream") }
-        override fun stop(stream: Int) { calls.add("stop $stream") }
+        override fun pause() { calls.add("pause") }
+        override fun resume() { calls.add("resume") }
+        override fun stop() { calls.add("stop") }
         override fun release() { calls.add("release") }
     }
 
@@ -30,56 +30,56 @@ class GameMusicTest {
     @Test fun lateLoadStartsOnceAndDepartureStopsTheStream() {
         music.setForeground(true)
         expect()
-        player.loaded(3)
+        player.loaded()
         music.setForeground(true)
         music.setPausedByPlayer(false)
-        expect("loop 3")
+        expect("start")
         music.release()
         music.setForeground(false)
         music.release()
-        expect("loop 3", "stop 17", "release")
+        expect("start", "stop", "release")
     }
 
     @Test fun earlyLoadAndOverlappingPausesInBothOrders() {
-        player.loaded(3)
+        player.loaded()
         expect()
         music.setForeground(true)
         music.setPausedByPlayer(true)
         music.setForeground(false)
         music.setForeground(true)
-        expect("loop 3", "pause 17")
+        expect("start", "pause")
         music.setPausedByPlayer(false)
         music.setForeground(false)
         music.setPausedByPlayer(true)
         music.setPausedByPlayer(false)
-        expect("loop 3", "pause 17", "resume 17", "pause 17")
+        expect("start", "pause", "resume", "pause")
         music.setForeground(true)
-        expect("loop 3", "pause 17", "resume 17", "pause 17", "resume 17")
+        expect("start", "pause", "resume", "pause", "resume")
     }
 
     @Test fun pauseWhileLoadingDefersStart() {
         music.setForeground(true)
         music.setPausedByPlayer(true)
-        player.loaded(3)
+        player.loaded()
         expect()
         music.setPausedByPlayer(false)
-        expect("loop 3")
+        expect("start")
     }
 
     @Test fun disposedRunIgnoresLateLoad() {
         music.setForeground(true)
         music.release()
-        player.loaded(3)
+        player.loaded()
         expect("release")
     }
 
     @Test fun failedStartStaysSilent() {
-        player.streamId = 0
+        player.starts = false
         music.setForeground(true)
-        player.loaded(3)
+        player.loaded()
         music.setForeground(false)
         music.setForeground(true)
         music.release()
-        expect("loop 3", "release")
+        expect("start", "release")
     }
 }

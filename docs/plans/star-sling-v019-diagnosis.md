@@ -17,8 +17,8 @@ On signed v0.1.8 the owner reports that pops sound late relative to the picture 
 
 ## What ran
 
-See [evidence.md](evidence.md) for commands, paths, waveform table, environment and controls. HEAD 42864af3663c3a86fac6abd5ef8b9024107d6ad7 matches tag v0.1.8 080707ac6297ed5159f68602a05a83de1a7ef6bf for src/android and scripts/android. Five copied-generator outputs were byte-identical and 17 isolated JVM tests passed. No Gradle, emulator, device, window or new worktree. No production changes. Docket claims temporarily set both statuses to wip. Claims released, both original todo revisions restored via dk and git diff clean.
+HEAD 42864af3663c3a86fac6abd5ef8b9024107d6ad7 matches tag v0.1.8 080707ac6297ed5159f68602a05a83de1a7ef6bf for src/android and scripts/android. Five copied-generator outputs were byte-identical and 17 isolated JVM tests passed. No Gradle, emulator, device, window or new worktree. No production changes. Docket claims temporarily set both statuses to wip. Claims released, both original todo revisions restored via dk and git diff clean.
 
 ## Challenge status
 
-Lead handoff is evidence.md plus this path. No independent verdict yet. Record the actual challenge report before advancing a pop remedy. The missing observations are cold/warm readiness, hit to play timing, return codes, frame gaps and calibrated visible-to-acoustic offset on the reported route.
+No independent verdict. The missing observations are cold/warm readiness, hit to play timing, return codes, frame gaps and calibrated visible-to-acoustic offset on the reported route.
