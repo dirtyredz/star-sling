@@ -27,3 +27,8 @@ Out of scope: levels, multi-shot, sounds, FCC changes.
 ## Validation
 
 Baseline (v0.1.1, 54275c9, from source): 40 deg/s; the shot flies the whole stack; current gap; no settings or update check; tapping a saved tile only fills the name. After: the owner repeats the five checks on the phone after installing v0.1.2.
+
+## Compatibility and closure
+
+- The ticket stays open until each Owner asks row has a recorded phone result. Row 4 can only be shown once the repo is public and a newer release exists.
+- Worker compatibility check (before deploy): an independent validator runs one driver against the Worker at `54275c9` and at the candidate, locally: valid v0.1.1 `/v2` and `/v1` submissions are accepted by both; valid v0.1.2 submissions are accepted by the candidate.
