@@ -10,7 +10,7 @@ import kotlin.math.*
 val jewels = listOf(Color(0xffff4784), Color(0xff21decc), Color(0xffff9826),
     Color(0xffb27aff), Color(0xff45bdff), Color(0xffff705d), Color(0xff98dd50))
 
-fun DrawScope.star(center: Offset, radius: Float, color: Color) {
+internal fun starPath(center: Offset, radius: Float): Path {
     val path = Path()
     repeat(10) {
         val r = if (it % 2 == 0) radius else radius * .52f
@@ -19,6 +19,11 @@ fun DrawScope.star(center: Offset, radius: Float, color: Color) {
         if (it == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
     path.close()
+    return path
+}
+
+fun DrawScope.star(center: Offset, radius: Float, color: Color) {
+    val path = starPath(center, radius)
     drawPath(path, color)
     drawPath(path, Plum, style = Stroke(radius * .12f))
 }
