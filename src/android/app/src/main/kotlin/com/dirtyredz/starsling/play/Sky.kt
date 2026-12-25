@@ -18,7 +18,7 @@ private val highStars = listOf(
 )
 
 @Composable
-internal fun Sky() {
+internal fun Sky(scene: Scene) {
     Spacer(Modifier.fillMaxSize().graphicsLayer().drawWithCache {
         val sx = size.width / 412f
         val sy = size.height / 915f
@@ -28,13 +28,8 @@ internal fun Sky() {
         ).toPath()
         val outline = Stroke(1.3f, join = StrokeJoin.Round)
         val cream = Color(0xfffff9ec)
-        val gradient = Brush.verticalGradient(
-            0f to Color(0xff4631ab), .333f to Color(0xff8562ed),
-            .667f to Color(0xfff49acb), 1f to Color(0xffffbd9f)
-        )
-        val clouds = PathParser().parsePathString(
-            "M-5 760Q52 752 75 804Q120 793 148 836Q214 811 254 842Q277 792 328 807Q353 750 417 760V920H-5Z"
-        ).toPath()
+        val gradient = scene.gradient()
+        val landscape = scene.scenery()
         onDrawBehind {
             drawRect(gradient)
             repeat(84) { i ->
@@ -51,11 +46,7 @@ internal fun Sky() {
                     }
                 }
             }
-            scale(sx, sy, Offset.Zero) {
-                drawPath(clouds, Color(0xffffcdd0))
-                translate(top = 42f) { drawPath(clouds, Color(0xffffe4c8)) }
-                translate(top = 84f) { drawPath(clouds, cream) }
-            }
+            scale(sx, sy, Offset.Zero, landscape)
         }
     })
 }
