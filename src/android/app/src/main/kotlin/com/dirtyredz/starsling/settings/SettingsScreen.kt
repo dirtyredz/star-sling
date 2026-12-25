@@ -15,17 +15,19 @@ fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var available by remember { mutableStateOf<String?>(null) }
-    val sound = remember(context) { SoundSetting(context) }
-    var soundOn by remember { mutableStateOf(sound.enabled) }
 
     Menu {
         Label("Settings", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("Star Sling", 24, title = true)
             Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-            Action(if (soundOn) "Sound: On" else "Sound: Off", Cream) {
-                soundOn = !soundOn
-                sound.enabled = soundOn
+            for (choice in AudioChoice.entries) {
+                val setting = remember(context, choice) { SoundSetting(context, choice) }
+                var enabled by remember(setting) { mutableStateOf(setting.enabled) }
+                Action("${choice.name}: ${if (enabled) "On" else "Off"}", Cream) {
+                    enabled = !enabled
+                    setting.enabled = enabled
+                }
             }
             // The board is updated by hand.
             if (!boardMode) {
