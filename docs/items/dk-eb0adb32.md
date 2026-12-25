@@ -2,7 +2,7 @@
 id: dk-eb0adb32
 type: feature
 created: 2026-12-25
-status: wip
+status: todo
 since: 2026-12-25
 area:
 priority: P2
