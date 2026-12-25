@@ -15,6 +15,7 @@ export type LegacyEnv = { STAR_SLING_KEY?: string };
 export const legacy = {
   path: "/v1/scores",
   table: "scores",
+  filterNames: false,
   async access(request: Request, env: LegacyEnv) {
     const key = env.STAR_SLING_KEY;
     if (!key?.trim()) return 503;
