@@ -55,7 +55,7 @@ class WorkerScores(private val base: String) : ScoreTransport {
 
     override fun submit(token: String, row: Best) = parse(request(token, JSONObject()
         .put("name", row.player.display).put("score", row.score)
-        .put("timingVersion", 3).put("durationMs", requireNotNull(row.durationMs))))
+        .put("timingVersion", 4).put("durationMs", requireNotNull(row.durationMs))))
 
     override fun standings(token: String): List<Best> {
         val rows = request(token, null).getJSONArray("scores")
