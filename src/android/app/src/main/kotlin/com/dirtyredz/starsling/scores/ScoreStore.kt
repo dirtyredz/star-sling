@@ -59,6 +59,7 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
         check(oldVersion in 1..2 && newVersion == 3)
         createTables(db)
         db.execSQL("INSERT INTO remembered SELECT name FROM bests WHERE recent = 1 ORDER BY rowid")
+        db.execSQL("DROP TABLE bests")
     }
 
     fun remembered(): List<PlayerName> = readableDatabase.rawQuery(
