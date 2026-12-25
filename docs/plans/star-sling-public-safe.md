@@ -33,3 +33,13 @@ Validation: after deploy and release, on the real phone and board: install with 
 2. Delete the v0.1.0 release and every Actions artifact and workflow run log that contains the old build.
 3. Scan git history again.
 4. Flip, then set fork-PR approval to all_external_contributors and read it back. Never approve fork runs.
+
+## Amendment (relayed by Skippy, 12-24)
+
+| # | Owner's words / ruling | Real-data acceptance check | Status |
+|---|---|---|---|
+| 3 | Owner asked whether the board still allows multiple players (relayed by Skippy) | A device token identifies the device only. Several players on one device each keep their own name and best ("Who's playing" and "Switch player"), shared across phone and board. | kept |
+
+- The owner accepts that first names and scores are readable.
+- Transition: while the repo is private, the new Worker also accepts v0.1.0's shared key (existing `STAR_SLING_KEY` secret) until the phone and board are on v0.1.1. No new build carries the key. Remove the secret and this path before any flip.
+- Do not deploy until Skippy sends the approved cloudflare-run command.
