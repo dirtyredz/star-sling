@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   unsigned:
-    if: github.repository == 'dirtyredz/star-sling' && github.event.repository.private
+    if: github.repository == 'dirtyredz/star-sling'
     runs-on: [self-hosted, windows, star-sling-ci]
     timeout-minutes: 35
     defaults:
@@ -34,8 +34,7 @@ jobs:
       - name: Build connected unsigned APK
         working-directory: src/android
         env:
-          STAR_SLING_API_BASE: ${{ secrets.STAR_SLING_API_BASE }}
-          STAR_SLING_KEY: ${{ secrets.STAR_SLING_KEY }}
+          STAR_SLING_API_BASE: https://starsling.dirtyredz.com
         run: .\gradlew.bat :app:assembleRelease -PunsignedRelease=true --no-daemon --no-configuration-cache --no-build-cache
       - name: Stage run-specific APK and provenance
         run: node src/android/releases/stage.mjs
@@ -46,13 +45,13 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
-      - name: Create private unsigned draft
+      - name: Create unsigned draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = (Get-ChildItem ".tmp/stage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -File).FullName
           gh release create $env:GITHUB_REF_NAME --repo dirtyredz/star-sling --verify-tag --draft --title "Star Sling $env:GITHUB_REF_NAME (unsigned)" --notes "Awaiting vault signing for $env:GITHUB_SHA" @files
-      - name: Clear private build outputs
+      - name: Clear build outputs
         if: always()
         run: |
           foreach ($path in @('src/android/app/build', ".tmp/stage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT")) {

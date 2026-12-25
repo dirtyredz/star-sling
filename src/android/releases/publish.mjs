@@ -53,8 +53,8 @@ function verified(file) {
 const commit = run("git", ["rev-parse", "HEAD"]);
 requireRelease(!run("git", ["status", "--porcelain"]), "Dirty checkout");
 function checkSource() {
-  requireRelease(api("").private && api("/commits/" + tag).sha === commit &&
-    ["ahead", "identical"].includes(api("/compare/" + commit + "...main").status), "Private main ancestry required");
+  requireRelease(api("/commits/" + tag).sha === commit &&
+    ["ahead", "identical"].includes(api("/compare/" + commit + "...main").status), "Main ancestry required");
   const runInfo = api("/actions/runs/" + runId);
   requireRelease(runInfo.status === "completed" && runInfo.conclusion === "success" &&
     runInfo.path === ".github/workflows/android-release.yml" && runInfo.event === "push" &&
