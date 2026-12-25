@@ -9,11 +9,12 @@ main { width:1800px; padding:40px; display:grid; grid-template-columns:repeat(4,
 h1 { margin:0; font:42px "Cooper Black",Georgia; color:#ffcf47 }
 aside { grid-column:span 4; display:flex; justify-content:space-between; align-items:center }
 aside span { font-weight:500; color:#e1d7fb }
-section.wide { grid-column:span 2 }
+body > .board { zoom:2 }
 h2 { display:flex; align-items:center; gap:14px; margin:0 0 12px; font-size:22px }
 h2 b { font-size:14px; letter-spacing:1.5px; background:#493763; padding:5px 12px; border-radius:20px }
 h2 b.new { background:#61ead4; color:#302054 }
-.wide article { zoom:.8833333333 }
+section .board { zoom:calc(412 / 540) }
+section img { display:block; width:412px }
 article {
  --z:1; --ink:#302054; --gold:#ffcf47; --milk:#fff9eb;
  width:412px; height:915px; position:relative; isolation:isolate; overflow:hidden;
@@ -21,7 +22,7 @@ article {
  color:var(--ink); text-align:center; background:linear-gradient(#4631ab,#8562ed,#f49acb,#ffbd9f);
  font:800 calc(18px * var(--z))/1.15 "Segoe UI",sans-serif
 }
-.board { width:960px; height:540px; padding:0; --z:1.317 }
+.board { width:540px; height:960px; padding:0; --z:1.317 }
 .sky { position:absolute; inset:0; z-index:-1 }
 .system,nav { position:absolute; left:0; width:100%; display:flex; align-items:center }
 .system { top:0; height:28px; justify-content:space-between; padding:0 22px; color:white; font:600 14px "Segoe UI" }
@@ -81,20 +82,20 @@ small { font-size:calc(16px * var(--z)); color:var(--milk) }
 .phone.after .stack { gap:16px }
 .after .row + .row { border-top:2px solid #30205420 }
 .after footer { margin-top:auto; gap:14px }
-.after.board header { padding:14px 24px 6px; gap:14px }
-.after.board h3 { font-size:39px }
+.after.board header { padding:18px 16px 6px; gap:12px }
+.after.board.settings h3 { font-size:42px }
+.after.board.scores h3 { font-size:34px }
 .board .sync { font-size:17px }
 .after.board header div:first-of-type { margin-right:auto }
-.after.board .menu { padding:18px 24px 24px; gap:20px }
-.after.board .stack { flex-direction:row; gap:20px }
-.after.board.settings .panel { gap:18px; padding:24px }
-.after.board.settings .panel:first-child { width:57%; flex:none }
-.after.board.settings .panel:last-child { align-self:stretch; justify-content:center }
-.after.board .podium { width:54%; flex:none; gap:6px; padding:0 }
-.after.board .podium .panel { padding:16px 2px; gap:7px }
-.after.board .list { align-self:flex-end }
-.after.board .row { min-height:66px }
-.after.board footer { flex-direction:row; gap:20px }
+.after.board .menu { padding:14px 14px 30px; gap:20px }
+.after.board .stack { gap:16px }
+.after.board.settings .panel { gap:18px; padding:22px }
+.after.board .podium { gap:6px; padding:0 }
+.after.board .podium .panel { padding:14px 2px; gap:7px }
+.after.board .rank { font-size:20px }
+.after.board .row { min-height:65px }
+.after.board .list { padding:8px 16px }
+.after.board footer { gap:16px }
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" stroke-linecap="round" stroke-linejoin="round">
@@ -155,6 +156,26 @@ small { font-size:calc(16px * var(--z)); color:var(--milk) }
   <circle stroke="#302054" stroke-width="5.5" cx="-11" cy="-3" r="8" fill="#fff3db"/>
   <path stroke="#302054" stroke-width="5.5" d="M23 21L35 17"/>
 </g>
+<g id="Shark" transform="rotate(-12)">
+  <path stroke="#302054" stroke-width="5.5" fill="#339aff" d="M-41 28Q-41 6 -24 -10Q-23 -27 -35 -39Q-8 -39 2 -22Q36 -25 47 -3L27 9L36 24Q27 35 -12 32L-32 40L-29 28Z"/>
+  <path fill="#e6ffff" d="M-24 27Q-5 -1 43 -3L24 8L33 23Q24 32 -11 29Z"/>
+  <path fill="#302054" d="M-3 7L44 -3L23 18Z"/>
+  <path fill="white" d="M5 7L14 4L12 11ZM17 4L27 2L22 10Z"/>
+  <path fill="#302054" d="M2 -17L23 -11Q7 -1 2 -17"/>
+  <path d="M-23 2L-26 12M-14 -3L-17 7" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Ninja">
+  <path stroke="#302054" stroke-width="5.5" fill="#fa365e" d="M-22 -16L-46 -31L-42 -13L-28 -8L-50 2L-32 10L-18 -4Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#4e419b" d="M-31 8Q-31 -41 4 -41T39 8Q39 28 4 43Q-31 28 -31 8Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fa365e" d="M-31 -16Q0 -25 38 -16L40 -3H-32Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffc185" d="M-26 -2H36L32 11L10 19L-20 12Z"/>
+  <path fill="#302054" d="M-14 1L4 4Q-4 16 -14 1M31 1L15 4Q25 16 31 1M-26 13L9 11L34 14Q32 26 4 40Z"/>
+</g>
+<g id="Storm">
+  <path stroke="#302054" stroke-width="5.5" fill="#9573fa" d="M-27 19C-54 19 -53 -17 -29 -17C-22 -49 20 -49 27 -18C54 -18 54 19 28 19Z"/>
+  <path d="M-19 -19Q-15 -30 -3 -30" stroke="#ded6ff" stroke-width="5" fill="none"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffda33" d="M-1 -11H22L7 7H24L-13 46L-6 20H-24Z"/>
+</g>
 </defs>
 </svg>
 <script>
@@ -187,14 +208,21 @@ const players=[
  ['Maya','Racer',94],['Milo','Orbit',78],['Ava','Fox',65],
  ['Pip','DJ',58],['Luna','Prism',43],['Noah','Arcade',32],['Zoe','Viper',19]
 ]
+const boardPlayers=[
+ ['Lorelei','Prism',244],['Graeme','DJ',190],['David','Arcade',167],
+ ['Ry','Shark',103],['Cay','Storm',67],['Theo','Racer',67],['Finn','Ninja',42],['Winnie','Prism',39]
+]
 function screen(page,device,after) {
+ if(device==='board' && page==='scores' && !after)
+   return '<img src="headers-scores-board-before.png" alt="Family scores on the wall board in v0.1.9">'
  const board=device==='board', scores=page==='scores'
+ const rows=board?boardPlayers:players
  const title=`<h3>${scores?'Family scores':'Settings'}</h3>`
  const hq=board?'<button>Back to Family HQ</button>':''
  const round=(name,label)=>`<button aria-label="${label}" class="round ${name==='back'?'gold':''}">${icon(name)}</button>`
  const sync=`<div class="sync">${icon('check')}Family scores updated</div>`
  const heading=after ?
-   round('back','Back')+(scores?`<div>${title}${sync}</div>${round('refresh','Refresh')}${round('gear','Settings')}`:title)+hq :
+   round('back','Back')+(scores?`<div>${title}${sync}</div>${round('refresh','Refresh')}${round('gear','Settings')}`:title) :
    hq+(scores?'<button>⚙ Settings</button>':'<button>← Back</button>')
  const settings=`<div class="stack">
    <div class="panel">
@@ -207,22 +235,22 @@ function screen(page,device,after) {
    </div>
  </div>`
  function player(i) {
-   const [name,art,score]=players[i]
+   const [name,art,score]=rows[i]
    const size=(board?1.317:1)*(i===0?68:i<3?44:40)
    const face=`<svg width="${size}" height="${size}" viewBox="-53 -53 106 106"><use href="#${art}"/></svg>`
-   const rank=`<span class="rank">#${i+1}</span>`
+   const rank=`<span class="rank">#${rows.findIndex(row=>row[2]===score)+1}</span>`
    if(i>2) return `<div class="row">${rank}${face}${name}<strong>${score}</strong></div>`
-   return `<div class="panel">${face}${rank}${name}<em>${score}</em>${i?'':'<span class="you">YOU</span>'}</div>`
+   return `<div class="panel">${face}${rank}${name}<em>${score}</em>${board||i?'':'<span class="you">YOU</span>'}</div>`
  }
  const standings=`${after?'':'<small>Family scores updated</small><button>Refresh</button>'}
    <div class="stack">
      <div class="podium">${[1,0,2].map(player).join('')}</div>
-     <div class="list panel">${[3,4,5,6].map(player).join('')}</div>
+     <div class="list panel">${rows.slice(3).map((_,i)=>player(i+3)).join('')}</div>
    </div>
-   <footer><button class="gold">Play as Maya</button><button>Switch player</button>${after?'':'<button>Back</button>'}</footer>`
- const menu=`<div class="menu">${after?'':title}${scores?standings:settings}</div>`
+   <footer>${board?'<button class="gold">Switch player</button>'+hq:'<button class="gold">Play as Maya</button><button>Switch player</button>'}${after?'':'<button>Back</button>'}</footer>`
+ const menu=`<div class="menu">${after?'':title}${scores?standings:settings}${board&&after&&!scores?'<footer>'+hq+'</footer>':''}</div>`
  return `<article class="${device} ${page} ${after?'after':'before'}">
-   ${board?sky(960,540):sky(412,915)+`<div class="system">2:33<svg width="52" height="14" fill="white"><path d="M0 2Q8-2 16 2L8 13Z M19 12L31 1V12Z M39 2H42V0H46V2H49V13H39Z"/></svg></div><nav><span>◀</span><span>●</span><span>■</span></nav>`}
+   ${board?sky(540,960):sky(412,915)+`<div class="system">2:33<svg width="52" height="14" fill="white"><path d="M0 2Q8-2 16 2L8 13Z M19 12L31 1V12Z M39 2H42V0H46V2H49V13H39Z"/></svg></div><nav><span>◀</span><span>●</span><span>■</span></nav>`}
    <header>${heading}</header>
    ${after?menu:'<div class="viewport">'+menu+'</div>'}
  </article>`
@@ -232,11 +260,11 @@ if(query){
  document.body.insertAdjacentHTML('beforeend',screen(...query.split('-'),true))
 } else {
  const main=document.createElement('main')
- main.innerHTML='<aside><h1>Star Sling · Menu headers</h1><span>Before views reconstructed from v0.1.10 Compose layouts</span></aside>'
+ main.innerHTML='<aside><h1>Star Sling · Menu headers</h1><span>Before · Board scores captured on v0.1.9 · Other views reconstructed from v0.1.10</span></aside>'
  for(const device of ['phone','board']){
    for(const page of ['settings','scores']){
      for(const after of [false,true]){
-       main.innerHTML+=`<section class="${device==='board'?'wide':''}"><h2><b class="${after?'new':''}">${after?'AFTER':'BEFORE'}</b>${page==='settings'?'Settings':'Family scores'} · ${device}</h2>${screen(page,device,after)}</section>`
+       main.innerHTML+=`<section><h2><b class="${after?'new':''}">${after?'AFTER':'BEFORE'}</b>${page==='settings'?'Settings':'Family scores'} · ${device}</h2>${screen(page,device,after)}</section>`
      }
    }
  }
