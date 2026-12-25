@@ -9,6 +9,8 @@ The lead reports to Skippy only. Never run Gradle or an emulator on Valhalla (AN
 - **After it finishes:** delete `G:\star-sling-ci\tmp\s2-android` (~16 GB emulator disks, our CI folder only) on ANU with no emulator running. That clears the disk hold on the queued audio `fastCheck`.
 - **Accounts plan** now carries the owner's rulings through 2c84adb: device-level age, World needs sign-in, multi-player recovery, members' equal board powers, board survives its creator, plus flagged items (COPPA consent, abuse guard, a board with no member device left, decisions 1 and 2).
 
+**Final state (supersedes the Settings and disk bullets above):** no jobs of the previous lead are still running. The Settings build is done at 53af8c8 on `work/dk-e0deeb76/s1` (version 0.1.10, code 11; six real captures, 140 KB; ANU `assembleDebug` passed). Still to do for it: ANU `fastCheck` and `androidDebug` via the MCP, merge the audio branch `work/dk-0ffd8daa/s2`, lenses, sign-off, validator against 7773129, merge, tag. The emulator disks are deleted (G: 45.1 GB free), so the queued audio `fastCheck` `j-my3bp1vg710003fe` can run; check it. The accounts decisions card was answered only "this is old card": decisions 1 and 2 stay open.
+
 ## Acceptance checks for the amended family boards
 
 From the slice 2 validator (`dk-14706238`, `dk-7fed9e04`):
