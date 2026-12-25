@@ -74,3 +74,9 @@ Main is 98ef179 plus this handoff, ahead of `origin/main` by docs and Docket com
 | `diag-pop`, `diag-sound` | | deleted |
 
 Staging Worker stays up (synthetic data); tear down after device validation.
+
+## Update: owner approved the v0.1.11 mockups (Mailbox, 2026-12-25; overrides "Waiting on the owner")
+
+- Headers (Settings and Family scores): **Approve**. Pictures, level skies, bow string: **Approve**. Visual builds are unblocked; the new lead builds v0.1.11.
+- Stars: the card said the star panel was being redrawn. That card text was stale. Build the owner's words ("a majority at the top and non at the bottom"), which `visual-stars.png` on the branch (ad1db88) shows.
+- Merge the mockup branches `headers-v011` (6b991fa) and `visual-v011` (ad1db88) before building from them.
