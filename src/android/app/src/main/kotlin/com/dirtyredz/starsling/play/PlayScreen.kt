@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.play
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
@@ -23,7 +23,7 @@ private class Display(run: RunEngine) {
 }
 
 @Composable
-fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)?) {
+fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
     val run = model.run
     val player = requireNotNull(model.player)
     val owner = LocalLifecycleOwner.current
@@ -109,9 +109,11 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
                 if (!model.paused) Action("Ⅱ", Cream) { model.paused = true }
             }
             if (model.paused) {
-                Panel(Modifier.align(Alignment.Center).widthIn(max = (310 * unit).dp)) {
+                Panel(Modifier.align(Alignment.Center).widthIn(max = (310 * unit).dp)
+                    .verticalScroll(rememberScrollState())) {
                     Label("Paused", 28, title = true)
                     Action("Resume") { model.paused = false }
+                    Action("⚙  Settings", Cream, onClick = openSettings)
                     Action("Switch player", Cream) { model.switchPlayer() }
                 }
             }

@@ -22,20 +22,12 @@ import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.session.GameViewModel
-import com.dirtyredz.starsling.settings.SettingsScreen
 
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     var input by rememberSaveable { mutableStateOf("") }
-    var settings by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
-    if (settings) {
-        // On the board, Back leaves for Family HQ, as everywhere else.
-        BackHandler(!boardMode) { settings = false }
-        SettingsScreen(boardMode) { settings = false }
-        return
-    }
     val player = PlayerName.parse(input)
     val editing = editName?.let { PlayerName.parse(it) }
     val cancel = {
@@ -43,7 +35,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
         editName = null
     }
     val choosing = picking || editing != null
-    BackHandler(!boardMode && choosing, onBack = cancel)
+    BackHandler(!boardMode && !model.settings.covered && choosing, onBack = cancel)
     val recent = model.recentPlayers
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     key(choosing) {
@@ -72,7 +64,6 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }
             if (!typing && !choosing) {
                 Action("Family scores", Cream) { model.leaderboard() }
-                Action("Settings", Cream) { settings = true }
             }
         }
     }

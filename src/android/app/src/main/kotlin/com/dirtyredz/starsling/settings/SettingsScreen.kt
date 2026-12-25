@@ -8,7 +8,7 @@ import com.dirtyredz.starsling.*
 import kotlinx.coroutines.*
 
 @Composable
-fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
+fun SettingsScreen(boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val updater = remember(context) { ReleaseUpdater(context) }
@@ -19,8 +19,7 @@ fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
     Menu {
         Label("Settings", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
-            Label("Star Sling", 24, title = true)
-            Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            Action("How to play", onClick = guide)
             for (choice in AudioChoice.entries) {
                 val setting = remember(context, choice) { SoundSetting(context, choice) }
                 var enabled by remember(setting) { mutableStateOf(setting.enabled) }
@@ -29,8 +28,13 @@ fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
                     setting.enabled = enabled
                 }
             }
+        }
+        Panel(Modifier.fillMaxWidth()) {
+            Label("Star Sling", 24, title = true)
+            Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             // The board is updated by hand.
             if (!boardMode) {
+                if (!canInstall) Label("Finish your turn before installing an update.", 16, lines = 3)
                 if (message.isNotEmpty()) Label(message, 16, lines = 5)
                 Action("Check for updates", enabled = !busy) {
                     busy = true
@@ -57,7 +61,7 @@ fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
                     }
                 }
                 available?.let { tag ->
-                    Action("Install update", enabled = !busy) {
+                    Action("Install update", enabled = canInstall && !busy) {
                         busy = true
                         scope.launch {
                             try {
@@ -81,6 +85,5 @@ fun SettingsScreen(boardMode: Boolean, back: () -> Unit) {
                 }
             }
         }
-        Action("Back", Cream, onClick = back)
     }
 }
