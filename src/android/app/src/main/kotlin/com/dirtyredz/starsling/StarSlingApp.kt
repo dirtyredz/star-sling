@@ -41,17 +41,11 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
             Sky()
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
-                Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Outside the screen area, so tapping it never slings.
+                // Play takes the whole screen so a tap anywhere on the balloon stack launches.
+                if (model.screen == Screen.Playing) PlayScreen(model, exitToBoard)
+                else Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (exitToBoard != null) {
-                        if (model.screen == Screen.Playing) {
-                            Button(onClick = exitToBoard, modifier = Modifier.align(Alignment.Start)
-                                .fillMaxWidth(.30f).padding(start = 8.dp).height((56 * zoom).dp),
-                                contentPadding = PaddingValues(4.dp), border = BorderStroke(3.dp, Plum),
-                                colors = ButtonDefaults.buttonColors(containerColor = Cream)) {
-                                Label("Back to\nFamily HQ", 14, lines = 2)
-                            }
-                        } else Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
+                        Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
                             Action("Back to Family HQ", Cream, onClick = exitToBoard)
                         }
                     }
@@ -59,7 +53,6 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
-                            Screen.Playing -> PlayScreen(model)
                             Screen.Results -> ResultScreen(model)
                             Screen.Scores -> LeaderboardScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
