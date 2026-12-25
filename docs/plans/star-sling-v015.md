@@ -17,3 +17,4 @@ Plan (light):
 - Fast gate: npm gate with dry runs, ANU fastCheck (no local Gradle), dk check.
 - Validation: independent validator runs the Worker compatibility driver on the pre-change and built SHAs (old versions still accepted, version 6 boundaries); picker and totals are the owner's phone check.
 - Release: version 0.1.5 (code 6), Worker deploy before signing.
+- Baseline: `56c7f59` (v0.1.4), from source: every game starts at level 1 with total 0, there is no picker, and the Worker accepts timing versions unversioned/3/4/5 and rejects 6. The validator measures its driver on this SHA.
