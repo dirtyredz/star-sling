@@ -49,6 +49,8 @@ Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner app
 
 This changes S2 as built (only the owner invites, removes names and manages the board), so A1–A4 must implement it. Not covered by these answers: a board whose last member device is gone has nobody to issue a code.
 
+**Flag, not decided (abuse risk of equal powers):** any one member can remove names and act on reports, so one person (or one lost or borrowed device) could wipe the others' entries or bury a report about themselves. Lightest guard proposed: removal hides rather than erases, with a removal log every member can see and any member able to undo for 30 days. Player-requested data deletion (row 15) stays immediate and is not undoable. Operator reports are kept even when a member hides a name.
+
 **Flag, not decided:** under-13 devices on private family boards send typed names to the server. Whether that still needs verifiable parental consent under COPPA, and the lightest compliant way, is open and must be answered before that path ships. Launch countries are also open.
 
 Phone mockups (list at the end) come before the owner approves any UI.
