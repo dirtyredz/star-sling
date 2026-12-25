@@ -6,7 +6,6 @@ import com.dirtyredz.starsling.players.PlayerName
 import org.junit.Assert.*
 import org.junit.Test
 import java.lang.reflect.Proxy
-import java.util.concurrent.Executor
 
 class ReachedLevelsTest {
     private val ava = PlayerName.parse("Ava")!!
@@ -33,12 +32,16 @@ class ReachedLevelsTest {
     }
 
     // apply() only reaches memory before a kill, so the fake puts nothing on disk until commit().
-    @Test fun aReachedLevelIsCommittedOffTheCallingThread() {
+    @Test fun aReachedLevelIsOnDiskBeforeRecordReturns() {
         val staged = mutableMapOf<String, Int>()
+        var committedOn: Thread? = null
         val editor = fake<SharedPreferences.Editor> { self, method, args ->
             when (method) {
                 "putInt" -> self.also { staged[args[0] as String] = args[1] as Int }
-                "commit" -> true.also { saved.putAll(staged) }
+                "commit" -> true.also {
+                    committedOn = Thread.currentThread()
+                    saved.putAll(staged)
+                }
                 "apply" -> Unit
                 else -> error(method)
             }
@@ -50,10 +53,8 @@ class ReachedLevelsTest {
                 else -> error(method)
             }
         }
-        val queued = mutableListOf<Runnable>()
-        ReachedLevels(preferences, Executor { queued.add(it) }).record(ava, 2)
-        assertTrue(saved.isEmpty())
-        queued.forEach { it.run() }
+        ReachedLevels(preferences).record(ava, 2)
+        assertSame(Thread.currentThread(), committedOn)
         assertEquals(mapOf(ava.key to 2), saved)
     }
 

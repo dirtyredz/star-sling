@@ -3,6 +3,8 @@ Type a first name, pick one of eighteen pictures in an image-only grid (change i
 
 The sky changes each level and repeats every six levels. Level 7 returns to sunset clouds.
 
+The curved bow string releases as soon as you tap, then rebounds.
+
 The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names, chosen pictures and scores, so use only a first name or nickname.
 
 See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
