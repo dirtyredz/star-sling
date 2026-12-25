@@ -25,4 +25,9 @@
 
 Validation: none (new feature, no comparative claim).
 
-Post-apply check (open until done): the owner listens to the signed v0.1.8 on the phone and the family board and records the row above. Nothing has been heard yet, on any device or emulator. `dk-3afeab5c` stays open until this check passes.
+Post-apply check (open until done), on the phone and the family board:
+
+- Before: installed v0.1.7 (`4a04d7b`). Launch a shot and pop a balloon; no sound is heard. The v0.1.7 source has no audio code or sound resources, and the owner reported "We also have no sound in the game".
+- After: signed v0.1.8. The same launch and pop are heard, as are the other effects during a run. Then Sound: Off silences them and stays off after reopening the app.
+
+Nothing has been heard yet, on any device or emulator. `dk-3afeab5c` stays open until this check passes.
