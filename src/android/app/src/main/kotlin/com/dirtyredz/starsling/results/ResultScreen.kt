@@ -14,7 +14,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 fun ResultScreen(model: GameViewModel) {
     val player = requireNotNull(model.player)
     Menu {
-        Animal(player.key, 88)
+        PlayerPictureArt(model.picture(player), 88)
         Label("Game complete!", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
             Label("${player.display}’s score", 24, title = true, lines = 2)

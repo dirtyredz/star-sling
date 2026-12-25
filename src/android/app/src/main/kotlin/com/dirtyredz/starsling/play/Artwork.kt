@@ -1,13 +1,8 @@
 package com.dirtyredz.starsling.play
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.game.Difficulty
 import kotlin.math.*
@@ -36,38 +31,6 @@ private fun DrawScope.face() {
         drawCircle(Color(0x99ff6589), 6f, Offset(23 * side, 13f))
     }
     drawArc(Plum, 15f, 150f, false, Offset(-8f, 2f), Size(16f, 15f), style = Stroke(3.5f))
-}
-
-@Composable
-fun Animal(key: String, dp: Int = 48) {
-    Canvas(Modifier.size((dp * LocalZoom.current).dp)) {
-        val kind = Math.floorMod(key.hashCode(), 3)
-        val fur = listOf(Cream, jewels[2], jewels[1])[kind]
-        withTransform({ translate(center.x, center.y + size.height * .1f); scale(size.width / 100, size.width / 100, Offset.Zero) }) {
-            for (side in listOf(-1f, 1f)) {
-                if (kind == 1) {
-                    val ear = Path().apply {
-                        moveTo(38 * side, -10f)
-                        lineTo(42 * side, -50f)
-                        lineTo(8 * side, -30f)
-                        close()
-                    }
-                    drawPath(ear, fur)
-                    drawPath(ear, Plum, style = Stroke(4f))
-                    continue
-                }
-                rotate(side * 14, Offset(side * 25, -20f)) {
-                    val start = Offset(side * 25, if (kind == 0) -46f else -29f)
-                    drawLine(Plum, start, Offset(side * 25, -12f), 24f, StrokeCap.Round)
-                    drawLine(fur, start, Offset(side * 25, -12f), 16f, StrokeCap.Round)
-                    drawLine(Color(0xffff9aad), start, Offset(side * 25, -12f), 7f, StrokeCap.Round)
-                }
-            }
-            drawRoundRect(Plum, Offset(-45f, -33f), Size(90f, 72f), CornerRadius(32f))
-            drawRoundRect(fur, Offset(-41f, -29f), Size(82f, 64f), CornerRadius(28f))
-            face()
-        }
-    }
 }
 
 private const val artRadius = 50f
