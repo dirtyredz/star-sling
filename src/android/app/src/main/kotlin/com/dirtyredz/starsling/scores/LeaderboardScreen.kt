@@ -33,7 +33,7 @@ fun LeaderboardScreen(model: GameViewModel) {
                     Label("#${rows.rank(row.score)}")
                     Label(row.player.display, 16, lines = 2)
                     Label(row.score.toString(), 30, title = true)
-                    if (row.pending && model.sharing != Sharing.Local) Label("Waiting to share", 13, lines = 3)
+                    if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 3)
                     if (current?.key == row.player.key) Label("YOU", 13)
                 }
             }
@@ -46,7 +46,7 @@ fun LeaderboardScreen(model: GameViewModel) {
                     Animal(row.player.key, 40)
                     Column(Modifier.weight(1f)) {
                         Label(row.player.display)
-                        if (row.pending && model.sharing != Sharing.Local) Label("Waiting to share", 13, lines = 2)
+                        if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 2)
                     }
                     if (current?.key == row.player.key) Label("YOU", 13)
                     Label(row.score.toString(), 23, title = true)

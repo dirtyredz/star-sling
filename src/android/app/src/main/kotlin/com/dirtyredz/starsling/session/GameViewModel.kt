@@ -14,7 +14,7 @@ enum class Screen { Names, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ScoreRepository(ScoreStore(application),
-        if (BuildConfig.SCORE_BASE.isBlank()) null else WorkerScores(BuildConfig.SCORE_BASE, BuildConfig.SCORE_KEY)
+        if (BuildConfig.SCORE_BASE.isBlank()) null else DeviceScores(WorkerScores(BuildConfig.SCORE_BASE), DeviceToken(application))
     ) { scores = it }
     var sharing by mutableStateOf(if (repository.connected) Sharing.Cached else Sharing.Local)
         private set
@@ -59,7 +59,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                repository.record(name, score)
+                repository.record(name, score, run.durationMs)
                 screen = Screen.Results
                 refresh()
             } catch (_: Exception) {

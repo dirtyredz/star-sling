@@ -8,14 +8,18 @@ import com.dirtyredz.starsling.players.PlayerName
 import org.json.JSONArray
 import java.io.File
 
-data class Best(val player: PlayerName, val score: Int, val pending: Boolean = false, val recent: Boolean = false) {
+data class Best(val player: PlayerName, val score: Int, val pending: Boolean = false, val recent: Boolean = false,
+    val durationMs: Long? = null) {
+    val pendingLabel get() = if (durationMs == null) "Match best to share" else "Waiting to share"
     init { require(score in 0..999) }
 }
 
-fun List<Best>.record(player: PlayerName, score: Int): List<Best> {
+fun List<Best>.record(player: PlayerName, score: Int, durationMs: Long): List<Best> {
     val previous = find { it.player.key == player.key }
-    val improved = previous == null || score > previous.score
-    val row = Best(player, maxOf(previous?.score ?: 0, score), improved || previous?.pending == true, true)
+    val row = if (previous == null || score > previous.score ||
+        (score == previous.score && previous.pending && previous.durationMs == null)) {
+        Best(player, score, pending = true, recent = true, durationMs = durationMs)
+    } else previous.copy(player = player, recent = true)
     return listOf(row) + filterNot { it.player.key == player.key }
 }
 
@@ -27,11 +31,11 @@ interface ScoreCache {
     fun update(change: (List<Best>) -> List<Best>): List<Best>
 }
 
-class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 1), ScoreCache {
+class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, 2), ScoreCache {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE bests (
             canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 999),
-            pending INTEGER NOT NULL, recent INTEGER NOT NULL)""")
+            pending INTEGER NOT NULL, recent INTEGER NOT NULL, durationMs INTEGER)""")
         val legacy = legacyFile()
         if (!legacy.baseFile.exists() && !File(context.filesDir, "bests.json.bak").exists()) return
         val rows = JSONArray(legacy.readFully().decodeToString())
@@ -46,20 +50,24 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
 
     private fun legacyFile() = AtomicFile(File(context.filesDir, "bests.json"))
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unknown schema")
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        check(oldVersion == 1 && newVersion == 2)
+        db.execSQL("ALTER TABLE bests ADD COLUMN durationMs INTEGER")
+    }
 
     private fun SQLiteDatabase.insertBest(row: Best) {
-        execSQL("INSERT INTO bests VALUES (?,?,?,?,?)", arrayOf<Any>(
-            row.player.key, row.player.display, row.score, if (row.pending) 1 else 0, if (row.recent) 1 else 0
+        execSQL("INSERT INTO bests VALUES (?,?,?,?,?,?)", arrayOf<Any?>(
+            row.player.key, row.player.display, row.score, if (row.pending) 1 else 0, if (row.recent) 1 else 0, row.durationMs
         ))
     }
 
     override fun read(): List<Best> = readableDatabase.rawQuery(
-        "SELECT name, score, pending, recent FROM bests ORDER BY rowid", null
+        "SELECT name, score, pending, recent, durationMs FROM bests ORDER BY rowid", null
     ).use { cursor ->
         buildList {
             while (cursor.moveToNext()) add(Best(requireNotNull(PlayerName.parse(cursor.getString(0))),
-                cursor.getInt(1), cursor.getInt(2) != 0, cursor.getInt(3) != 0))
+                cursor.getInt(1), cursor.getInt(2) != 0, cursor.getInt(3) != 0,
+                if (cursor.isNull(4)) null else cursor.getLong(4)))
         }
     }
 

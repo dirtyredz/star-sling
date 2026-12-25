@@ -41,6 +41,7 @@ class RunEngineTest {
         assertEquals(a.angle, b.angle, 1e-8)
         b.fire(9.0)
         b.frame(99_180_000_000)
+        assertEquals(2180L, b.durationMs)
         assertEquals(1, b.score)
         assertEquals(8.8, b.angle, 1e-8)
     }
