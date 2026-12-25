@@ -11,3 +11,4 @@
 - No `local.properties` is committed.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
 - anu-mcp owns `G:\star-sling-ci` on ANU and its project purge deletes the whole folder. The release runner lives in `G:\star-sling-runner`; keep it outside.
+- `cloudflare-run -- star-sling deploy` uploads the Worker only; run `star-sling migrate` for pending D1 migrations. It refuses a table rebuild unless family-command-center pins the exact file by hash (0004 was pinned with owner OK, 2026-12-24).
