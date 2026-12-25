@@ -64,6 +64,8 @@ dependencies {
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.test.core)
+    androidTestImplementation(libs.test.monitor)
+    androidTestImplementation(libs.test.idling)
     androidTestImplementation(libs.test.ext.junit)
     testImplementation(libs.junit)
 }
