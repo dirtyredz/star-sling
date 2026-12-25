@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.game
 
 import kotlin.math.abs
+import kotlin.math.max
 
 enum class Stage { Aim, Flight, Finished }
 
@@ -13,13 +14,21 @@ class RunEngine {
     val durationMs get() = activeNanos / 1_000_000
     private var previous: Long? = null
     private var launchNanos = 0L
-    private var target = 0
     private val entries = DoubleArray(Difficulty.count) { Double.POSITIVE_INFINITY }
 
     var angle = -Difficulty.limit
         private set
-    var tip = 145f
+    var tip = start
         private set
+    // The last balloon this launch will hit; the camera never travels past it.
+    private var hold = start
+    val cameraTip get() = tip.coerceAtMost(hold)
+    private var view = PlayfieldGeometry.View(380f, 800f)
+
+    /** Canvas size, plus how far the screen extends beyond its sides and top. */
+    fun viewport(width: Float, height: Float, marginX: Float = 0f, marginY: Float = 0f) {
+        view = PlayfieldGeometry.View(width, height, marginX, marginY)
+    }
 
     fun pause() { previous = null }
 
@@ -28,7 +37,7 @@ class RunEngine {
         angle = displayedAngle
         launchNanos = activeNanos
         for (i in entries.indices) entries[i] = Difficulty.entry(angle, i)
-        target = entries.count { it.isFinite() }
+        hold = entries.filter { it.isFinite() }.fold(start) { last, entry -> max(last, entry.toFloat()) }
         stage = Stage.Flight
     }
 
@@ -43,13 +52,18 @@ class RunEngine {
             angle = Difficulty.limit - abs(phase - 2 * Difficulty.limit)
             return
         }
-        val elapsed = activeNanos - launchNanos
-        tip = 145f + 4200f * (elapsed.toDouble() / flightNanos).coerceAtMost(1.0).toFloat()
+        val seconds = (activeNanos - launchNanos) / 1e9
+        // Cruise to the last hit, then accelerate away while the camera holds there.
+        val exit = seconds - (hold - start) / cruise
+        tip = if (exit <= 0) (start + cruise * seconds).toFloat()
+            else (hold + cruise * exit + thrust * exit * exit / 2).toFloat()
         score = entries.count { it <= tip }
-        if (score == target && (target > 0 || elapsed >= 250_000_000L)) stage = Stage.Finished
+        if (exit > 0 && PlayfieldGeometry(view, this).cleared(tip, angle)) stage = Stage.Finished
     }
 
     private companion object {
-        const val flightNanos = 3_600_000_000L
+        const val start = 145f
+        const val cruise = 4200 / 3.6
+        const val thrust = 4000.0
     }
 }
