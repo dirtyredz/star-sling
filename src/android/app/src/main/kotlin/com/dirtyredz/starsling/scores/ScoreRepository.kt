@@ -1,5 +1,7 @@
 package com.dirtyredz.starsling.scores
 
+import com.dirtyredz.starsling.players.PictureChoice
+import com.dirtyredz.starsling.players.PictureRepository
 import com.dirtyredz.starsling.players.PlayerName
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -10,6 +12,7 @@ enum class Sharing { Local, Refreshing, Cached, Shared, Rejected }
 class ScoreRepository(
     private val cache: ScoreCache,
     private val api: ScoreApi?,
+    private val pictures: PictureRepository? = null,
     private val display: (List<Best>) -> Unit
 ) {
     private val storage = Mutex()
@@ -54,7 +57,20 @@ class ScoreRepository(
                     rejected = true
                 }
             }
-            merge(withContext(Dispatchers.IO) { server.standings() }, snapshot = true)
+            val accepted = pictures?.upload { choice ->
+                try {
+                    server.putPicture(choice)
+                    true
+                } catch (_: ScoreRejected) {
+                    false
+                }
+            }
+            if (accepted == false) rejected = true
+            val standings = withContext(Dispatchers.IO) { server.standings() }
+            pictures?.merge(standings.mapNotNull { row ->
+                row.picture?.let { PictureChoice(row.best.player, it, pending = false) }
+            })
+            merge(standings.map { it.best }, snapshot = true)
             if (rejected) Sharing.Rejected else Sharing.Shared
         } catch (_: DeviceRevoked) {
             Sharing.Rejected
