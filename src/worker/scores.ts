@@ -1,7 +1,20 @@
 const limit = 1024;
 
+// RunEngine starts at -32 degrees. After each hit the sweep must leave
+// the window, turn around, and re-enter it, even across a level change.
+function minimumMs(score: number) {
+  if (!score) return 180;
+  const window = (i: number) => 9 - (4 * (i % 30)) / 29;
+  let ms = ((32 - window(0)) * 1000) / 40;
+  for (let i = 1; i < score; i++) {
+    const speed = 40 + 12 * Math.floor(i / 30);
+    ms += Math.max(340, ((64 - window(i - 1) - window(i)) * 1000) / speed);
+  }
+  // Last hit's flight and advance, then the miss's flight.
+  return Math.floor(ms + 340 + 180);
+}
+
 export async function submission(request: Request) {
-  if (Number(request.headers.get("Content-Length")) > limit) return 413;
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -29,16 +42,24 @@ export async function submission(request: Request) {
     );
     if (
       typeof data?.name !== "string" ||
-      Object.keys(data).length !== 2 ||
+      Object.keys(data).length !== 3 ||
       !Number.isInteger(data.score) ||
       data.score < 0 ||
-      data.score > 999
+      data.score > 999 ||
+      !Number.isSafeInteger(data.durationMs) ||
+      data.durationMs < minimumMs(data.score)
     )
       return 400;
     const name = data.name
       .replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
       .normalize("NFC");
     if ([...name].length > 24 || !/^\p{L}+(?:['’-]\p{L}+)*$/u.test(name))
+      return 400;
+    const letters = name
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z]/g, "");
+    if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
       return 400;
     return { name, score: data.score as number };
   } catch {
@@ -69,10 +90,10 @@ export async function standings(db: D1Database) {
   const { results } = await db
     .prepare(
       `
-    SELECT name, score, rank() OVER (ORDER BY score DESC) AS rank
+    SELECT name, score
     FROM scores ORDER BY score DESC, canonical ASC
   `,
     )
-    .all<Score & { rank: number }>();
+    .all<Score>();
   return results;
 }
