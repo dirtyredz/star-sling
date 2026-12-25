@@ -10,7 +10,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.*
 
@@ -64,7 +64,11 @@ fun MenuPage(exitToBoard: (() -> Unit)?, route: SettingsRoute, navigate: () -> U
     val target = if (exitToBoard == null) 48.dp else 64.dp
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = if (exitToBoard != null) Arrangement.SpaceBetween else if (route.covered) Arrangement.Start else Arrangement.End,
+            horizontalArrangement = when {
+                exitToBoard != null -> Arrangement.SpaceBetween
+                route.covered -> Arrangement.Start
+                else -> Arrangement.End
+            },
             verticalAlignment = Alignment.CenterVertically) {
             if (exitToBoard != null) {
                 Box(Modifier.weight(1f, fill = false)) {
@@ -77,8 +81,9 @@ fun MenuPage(exitToBoard: (() -> Unit)?, route: SettingsRoute, navigate: () -> U
                 SettingsRoute.Settings -> "←  Back"
                 SettingsRoute.HowToPlay -> "←  Back to Settings"
             }
-            Box(Modifier.weight(1f, fill = false)) {
-                HeaderButton(label, target, navigate)
+            BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+                val compact = !route.covered && maxWidth < (130 * LocalZoom.current).dp
+                HeaderButton(if (compact) "⚙" else label, target, navigate)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { content() }
@@ -86,11 +91,11 @@ fun MenuPage(exitToBoard: (() -> Unit)?, route: SettingsRoute, navigate: () -> U
 }
 
 @Composable
-private fun HeaderButton(label: String, target: androidx.compose.ui.unit.Dp, click: () -> Unit) {
+private fun HeaderButton(label: String, target: Dp, click: () -> Unit) {
     Button(click, Modifier.sizeIn(minWidth = target, minHeight = target),
         border = BorderStroke(3.dp, Plum), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Cream)) {
-        Box(Modifier.clearAndSetSemantics { contentDescription = label.substringAfter("  ") }) {
+        Box(Modifier.clearAndSetSemantics { contentDescription = if (label == "⚙") "Settings" else label.substringAfter("  ") }) {
             Label(label, 16, title = true, lines = 2)
         }
     }

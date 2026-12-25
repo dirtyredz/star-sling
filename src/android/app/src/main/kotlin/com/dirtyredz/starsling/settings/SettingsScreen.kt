@@ -1,9 +1,14 @@
 package com.dirtyredz.starsling.settings
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import kotlinx.coroutines.*
 
@@ -19,11 +24,15 @@ fun SettingsScreen(boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
     Menu {
         Label("Settings", 36, Gold, true)
         Panel(Modifier.fillMaxWidth()) {
-            Action("How to play", onClick = guide)
+            SettingsAction("How to play", R.drawable.settings_book, Gold, guide)
             for (choice in AudioChoice.entries) {
                 val setting = remember(context, choice) { SoundSetting(context, choice) }
                 var enabled by remember(setting) { mutableStateOf(setting.enabled) }
-                Action("${choice.name}: ${if (enabled) "On" else "Off"}", Cream) {
+                val icon = when (choice) {
+                    AudioChoice.Sound -> R.drawable.settings_speaker
+                    AudioChoice.Music -> R.drawable.settings_notes
+                }
+                SettingsAction("${choice.name}: ${if (enabled) "On" else "Off"}", icon, Cream) {
                     enabled = !enabled
                     setting.enabled = enabled
                 }
@@ -84,6 +93,19 @@ fun SettingsScreen(boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsAction(text: String, icon: Int, color: Color, click: () -> Unit) {
+    val zoom = LocalZoom.current
+    Button(click, Modifier.fillMaxWidth().heightIn(min = (56 * zoom).dp),
+        contentPadding = PaddingValues(horizontal = (14 * zoom).dp, vertical = 8.dp),
+        border = BorderStroke(3.dp, Plum), colors = ButtonDefaults.buttonColors(containerColor = color)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Image(painterResource(icon), null, Modifier.align(Alignment.CenterStart).size((24 * zoom).dp))
+            Box(Modifier.padding(horizontal = (26 * zoom).dp)) { Label(text, 19, title = true, lines = 2) }
         }
     }
 }
