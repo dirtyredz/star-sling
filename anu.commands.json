@@ -13,6 +13,11 @@
           "description": "Compile, lint and run Android JVM tests",
           "timeoutSeconds": 1800
         },
+        "androidInstrumented": {
+          "tasks": [":app:connectedDebugAndroidTest"],
+          "description": "Run fixture tests inside scripts/android/perfect-tests.ps1 on ANU",
+          "timeoutSeconds": 600
+        },
         "androidDebug": {
           "tasks": [":app:assembleDebug"],
           "description": "Build the offline Star Sling debug APK",
@@ -20,6 +25,7 @@
         }
       },
       "reportPaths": [
+        "src/android/app/build/outputs/androidTest-results/connected",
         "src/android/app/build/test-results",
         "src/android/app/build/reports",
         "src/android/app/build/outputs/apk/debug"
