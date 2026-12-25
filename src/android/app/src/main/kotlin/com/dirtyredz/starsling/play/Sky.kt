@@ -20,9 +20,9 @@ private val highStars = listOf(
 @Composable
 internal fun Sky(scene: Scene) {
     Spacer(Modifier.fillMaxSize().graphicsLayer().drawWithCache {
-        val sx = size.width / 412f
-        val sy = size.height / 915f
-        val unit = size.minDimension / 412f
+        val sx = size.width / sceneWidth
+        val sy = size.height / sceneHeight
+        val unit = size.minDimension / sceneWidth
         val star = PathParser().parsePathString(
             "M0 -10L3 -4 9.5 -3 5 2 6 8 0 5 -6 8 -5 2 -9.5 -3 -3 -4Z"
         ).toPath()

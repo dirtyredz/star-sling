@@ -5,6 +5,10 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.PathParser
 
+// The size the sky and landscapes are drawn for; viewports scale from it.
+internal const val sceneWidth = 412f
+internal const val sceneHeight = 915f
+
 internal enum class Scene(val top: Long, val upper: Long, val lower: Long, val bottom: Long) {
     SunsetClouds(0xff4631ab, 0xff8562ed, 0xfff49acb, 0xffffbd9f),
     GlacierLake(0xff102d74, 0xff236abc, 0xff53d6d3, 0xffffe8ac),
@@ -43,8 +47,8 @@ private fun sunsetClouds(): DrawScope.() -> Unit {
 
 // Landscapes stretch with the viewport. Cancel that stretch around each celestial body.
 private fun DrawScope.roundAt(center: Offset, draw: DrawScope.() -> Unit) {
-    val fit = minOf(size.width / 412f, size.height / 915f)
-    scale(fit * 412f / size.width, fit * 915f / size.height, center, draw)
+    val fit = minOf(size.width / sceneWidth, size.height / sceneHeight)
+    scale(fit * sceneWidth / size.width, fit * sceneHeight / size.height, center, draw)
 }
 
 private fun DrawScope.sun(center: Offset, radius: Float) = roundAt(center) {

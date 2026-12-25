@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.players.PlayerName
-import java.util.concurrent.Executor
-import java.util.concurrent.Executors
 
 // Saved as soon as a level opens, so quitting mid-run keeps it. Bests are stored separately and stay untouched.
 class ReachedLevels(private val read: (String) -> Int, private val write: (String, Int) -> Unit) {
@@ -17,15 +15,10 @@ class ReachedLevels(private val read: (String) -> Int, private val write: (Strin
     }
 }
 
-// One thread keeps writes in order and off the frame loop.
-private val writer = Executors.newSingleThreadExecutor()
+fun ReachedLevels(context: Context) = ReachedLevels(context.getSharedPreferences("levels", Context.MODE_PRIVATE))
 
-fun ReachedLevels(context: Context) =
-    ReachedLevels(context.getSharedPreferences("levels", Context.MODE_PRIVATE), writer)
-
-// commit, not apply: the level must reach disk even if the process is killed next.
+// A synchronous commit, so a newly opened level is on disk before it can be played, even if the process is killed.
+// It runs once per cleared level, between shots, on a preferences file holding only these levels.
 @SuppressLint("ApplySharedPref")
-internal fun ReachedLevels(preferences: SharedPreferences, disk: Executor) =
-    ReachedLevels({ preferences.getInt(it, 1) }) { key, level ->
-        disk.execute { preferences.edit().putInt(key, level).commit() }
-    }
+internal fun ReachedLevels(preferences: SharedPreferences) =
+    ReachedLevels({ preferences.getInt(it, 1) }) { key, level -> preferences.edit().putInt(key, level).commit() }
