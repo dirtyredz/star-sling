@@ -216,3 +216,6 @@ Independent `validator` agent only. The orchestrator records the baseline on the
 - The six-image budget and three-step guide are proposed implementation choices. A representative phone and board orientation each keep the initial APK contribution small.
 - The existing v0.1.8 handoff predates the sound merge. Main already contains sound and the full-screen HUD. The inspected s2d worktree contains the combined Android implementation, although the private-board work remains unmerged.
 - This is a read-only proposal. No files were changed, builds run, screenshots produced or validation completed. Docket's CLI reported `DOCKET_NOT_A_REPO` despite Git recognizing the worktree. The checked-in `dk-e0deeb76` body confirms owner review is required before building.
+## Score preservation gate (owner, 2026-12-25)
+
+"Its imperative that through these updates my family not lose its scores". v0.1.10 changes no scores.db schema or score write path (diff 7773129..bd8b732). The validator installs it over v0.1.9 with played data and requires every name, best, level and picture unchanged. No reinstall or clear-data step on any family device.
