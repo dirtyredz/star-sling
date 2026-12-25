@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.play
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -13,12 +14,12 @@ import com.dirtyredz.starsling.settings.SoundSetting
 
 private const val voices = 6
 
-class GameAudio(context: Context) {
+class GameAudio(private val context: Context) {
     private val setting = SoundSetting(context, AudioChoice.Sound)
-    private val pool = SoundPool.Builder().setMaxStreams(voices).setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    ).build()
+    private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+    private val pool = SoundPool.Builder().setMaxStreams(voices).setAudioAttributes(attributes).build()
+    private var pops: PopTrack? = null
     private val sounds = Cue.entries.associateWith { cue ->
         val resource = when (cue) {
             Cue.Launch -> R.raw.launch
@@ -33,11 +34,27 @@ class GameAudio(context: Context) {
     private val streams = mutableListOf<Int>()
     var resumed = false
 
-    fun play(cue: Cue, rate: Float = 1f) {
+    internal fun warmPops() {
+        if (setting.enabled) pops = PopTrack(context, attributes)
+    }
+
+    internal fun stopPops() {
+        pops?.close()
+        pops = null
+    }
+
+    fun play(cue: Cue, rate: Float = 1f, frame: Long = 0L) {
+        val trigger = System.nanoTime()
         if (!resumed || !setting.enabled) return
-        // Jingles outrank pops when every voice is busy.
+        if (cue == Cue.Pop && pops?.submit(rate, frame, trigger) == true) return
         val priority = if (cue == Cue.LevelClear || cue == Cue.NewBest) 2 else 1
+        val call = System.nanoTime()
         val stream = pool.play(sounds.getValue(cue), 1f, 1f, priority, 0, rate)
+        val returned = System.nanoTime()
+        if (cue == Cue.Pop) {
+            Log.i(timingTag, "path=SoundPool frame=$frame trigger=$trigger pitch=$rate " +
+                "play=$call return=$returned stream=$stream ts=na")
+        }
         if (stream != 0) streams.add(stream)
     }
 
@@ -46,7 +63,10 @@ class GameAudio(context: Context) {
         streams.clear()
     }
 
-    fun release() = pool.release()
+    fun release() {
+        stopPops()
+        pool.release()
+    }
 }
 
 /** One sound player for the app, silent while it is in the background. */
@@ -60,6 +80,12 @@ fun rememberGameAudio(screen: Screen, improved: Boolean, paused: Boolean): GameA
         onPauseOrDispose {
             audio.resumed = false
             audio.stop()
+        }
+    }
+    if (screen == Screen.Playing && !paused) {
+        LifecycleResumeEffect(audio) {
+            audio.warmPops()
+            onPauseOrDispose { audio.stopPops() }
         }
     }
     BackgroundMusic(screen == Screen.Playing, paused)

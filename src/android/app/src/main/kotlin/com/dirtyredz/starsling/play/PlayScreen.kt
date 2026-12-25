@@ -39,11 +39,11 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             run.pause()
             while (true) {
-                withFrameNanos {
-                    tick = it
-                    run.frame(it)
+                withFrameNanos { frame ->
+                    tick = frame
+                    run.frame(frame)
                     val heard = Heard(run)
-                    runCues(display.heard, heard).forEach { audio.play(it.cue, it.rate) }
+                    runCues(display.heard, heard).forEach { audio.play(it.cue, it.rate, frame) }
                     display.heard = heard
                     level = run.level
                     popped = run.popped
