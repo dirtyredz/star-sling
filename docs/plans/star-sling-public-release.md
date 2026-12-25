@@ -39,6 +39,7 @@ Written by the lead after `plan-trimmer`. **This section overrides everything be
 - "Delete player" and "Leave and delete"; email contact for a lost device.
 - `moderate.mjs`: delete by board and close a board, dry run by default.
 - Audience: a game that includes kids; no 13+ declaration.
+- Cache the worldwide leaderboard read at the edge (30-60 s), and keep all database access behind the Worker API so the database can be swapped without an app update.
 - A check of child-privacy (COPPA) and Play Families duties for the real data flow, including what typed names from children require (they likely count as personal information and may need parental consent). Public sharing stays off until it is done.
 
 ### Deferred (in Docket, with the trigger that brings it back)
