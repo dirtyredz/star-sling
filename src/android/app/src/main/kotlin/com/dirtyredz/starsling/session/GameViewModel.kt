@@ -8,6 +8,7 @@ import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.BuildConfig
+import com.dirtyredz.starsling.settings.SettingsRoute
 import kotlinx.coroutines.*
 
 enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Error }
@@ -31,6 +32,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var run = RunEngine()
         private set
+    var settings by mutableStateOf(SettingsRoute.Closed)
     var paused by mutableStateOf(false)
     var improved = false
         private set
@@ -80,7 +82,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun play(level: Int) {
         run = RunEngine(level)
-        paused = false
+        paused = settings.covered
         screen = Screen.Playing
     }
 
