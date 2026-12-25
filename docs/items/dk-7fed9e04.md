@@ -1,0 +1,19 @@
+---
+id: dk-7fed9e04
+type: feature
+created: 2026-12-25
+status: todo
+since: 2026-12-25
+area:
+priority: P0
+rank: n
+parent:
+fixes: []
+blocked_by: []
+relates: []
+---
+# Plan accounts for a worldwide audience: Google Play sign-in, worldwide board, recovery
+
+Owner, 2026-12-25 12:15 (relayed verbatim by Skippy): "This acct thing needs to be planned properly assuming a work wide audience. A person can play locally but needs an acct Google play to join the world eye and preserve their scores, an acct recovery section is needed."
+
+Reading to verify: worldwide audience and worldwide board. Plan: docs/plans/star-sling-accounts.md. Until it rules on slice 2, hold the live 0006 migration/deploy and the slice 2 APK. It probably settles dk-a46cb855.

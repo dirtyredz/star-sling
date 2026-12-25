@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.settings.AudioChoice
-import com.dirtyredz.starsling.settings.SoundSetting
+import com.dirtyredz.starsling.settings.observeAudioChoice
 
 /** The one music loop. */
 internal interface MusicPlayer {
@@ -56,7 +56,7 @@ internal class GameMusic(private val player: MusicPlayer) {
     private var playing = false
     private var released = false
     private var resumed = false
-    private var paused = true
+    private var enabled = false
 
     fun load() {
         player.load {
@@ -72,14 +72,14 @@ internal class GameMusic(private val player: MusicPlayer) {
         reconcile()
     }
 
-    fun setPausedByPlayer(value: Boolean) {
-        paused = value
+    fun setMusicEnabled(value: Boolean) {
+        enabled = value
         reconcile()
     }
 
     private fun reconcile() {
         if (released) return
-        val wanted = resumed && !paused
+        val wanted = resumed && enabled
         if (wanted == playing) return
         when {
             !wanted -> player.pause()
@@ -100,20 +100,20 @@ internal class GameMusic(private val player: MusicPlayer) {
     }
 }
 
-/** Loops the music while a run is on screen, if the player left Music on. */
 @Composable
-internal fun BackgroundMusic(playing: Boolean, paused: Boolean) {
+internal fun BackgroundMusic() {
     val context = LocalContext.current.applicationContext
-    if (playing && remember(context) { SoundSetting(context, AudioChoice.Music).enabled }) {
-        val music = remember(context) { GameMusic(MusicPool(context)) }
-        DisposableEffect(music) {
-            music.load()
-            onDispose { music.release() }
+    val music = remember(context) { GameMusic(MusicPool(context)) }
+    DisposableEffect(music) {
+        val unsubscribe = observeAudioChoice(context, AudioChoice.Music, music::setMusicEnabled)
+        music.load()
+        onDispose {
+            unsubscribe()
+            music.release()
         }
-        LifecycleResumeEffect(music) {
-            music.setForeground(true)
-            onPauseOrDispose { music.setForeground(false) }
-        }
-        SideEffect { music.setPausedByPlayer(paused) }
+    }
+    LifecycleResumeEffect(music) {
+        music.setForeground(true)
+        onPauseOrDispose { music.setForeground(false) }
     }
 }

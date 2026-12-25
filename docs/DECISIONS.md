@@ -11,6 +11,7 @@
 
 - 2026-12-25: Sound effects are synthesized by a checked-in script and committed as WAV files, with no third-party audio and no music (dk-3afeab5c).
 - v0.1.9 adds independently switchable original gameplay music in a separate pool to preserve effect voices. Rendering effects at 48 kHz is a precaution. Pop latency remains unmeasured, especially at rising playback rates.
+- v0.1.10 requests low latency on one warm AudioTrack after the owner still heard lag. Precomputing the pitch steps keeps the output rate fixed. Log output timing in release builds and leave the visual timing unchanged. The owner wants music on every screen.
 - 2026-12-24: Balloon theme kept; art, name, sounds, text and layout are original (Skippy steer).
 - 2026-12-24: Scores and leaderboard live server-side in one shared store (owner).
 - 2026-12-24: Owner chose one native Android app for phone and board ("why not an android app that both can install"); web-first dropped.
