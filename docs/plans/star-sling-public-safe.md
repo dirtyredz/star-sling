@@ -37,6 +37,8 @@ Validation: after deploy and release, on the real phone and board: install with 
 3. Scan git history again.
 4. Flip, then set fork-PR approval to all_external_contributors and read it back. Never approve fork runs.
 
+Step 1 device check, amended (Skippy, 12-24, dk-5f166a41): the owner's phone is on v0.1.2 or later (they confirmed the v0.1.2 checks at 8:40 PM CT) and the board has never had Star Sling; its first install will be v0.1.3 or later. No installed client uses /v1 or the shared key, so the two-device sharing check is not a precondition for removing them. It stays open as a post-board-install check. Skippy approved the removal on this basis. After deploy the lead verifies that GET and POST /v1/scores return 404.
+
 ## Amendment (relayed by Skippy, 12-24)
 
 | # | Owner's words / ruling | Real-data acceptance check | Status |
