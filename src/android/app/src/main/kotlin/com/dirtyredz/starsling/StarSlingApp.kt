@@ -41,12 +41,12 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
             CompositionLocalProvider(LocalZoom provides zoom) {
                 SettingsHost(model, exitToBoard) { openSettings ->
                     if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard, openSettings)
-                    else MenuPage(exitToBoard, SettingsRoute.Closed, openSettings) {
+                    else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
+                    else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
-                            Screen.Scores -> LeaderboardScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
                             else -> CircularProgressIndicator(color = Cream)
                         }
@@ -95,11 +95,13 @@ fun Action(text: String, color: Color = Gold, enabled: Boolean = true, onClick: 
 }
 
 @Composable
-fun Panel(modifier: Modifier = Modifier, color: Color = Cream, content: @Composable ColumnScope.() -> Unit) {
+fun Panel(modifier: Modifier = Modifier, color: Color = Cream,
+          padding: PaddingValues = PaddingValues((12 * LocalZoom.current).dp), gap: Dp = 5.dp,
+          content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape((26 * LocalZoom.current).dp)
     Column(modifier.shadow(5.dp, shape).background(color, shape).border(3.dp, Plum, shape)
-        .padding((12 * LocalZoom.current).dp), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
+        .padding(padding), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
 @Composable
