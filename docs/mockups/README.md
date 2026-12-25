@@ -1,6 +1,6 @@
-﻿# Star Sling design comps
+# Star Sling design comps
 
-A violet sunset, plum outlines and glossy balloons carry through all seven screens. Animal faces help children recognize a first name on either device. All names and scores are examples.
+A violet sunset, plum outlines and glossy balloons carry through the screens. Player pictures help players recognize their names on either device. All names and scores are examples.
 
 | Screen | Pixels | Design direction |
 | --- | --- | --- |
@@ -11,5 +11,10 @@ A violet sunset, plum outlines and glossy balloons carry through all seven scree
 | [Board gameplay](gameplay-board.html) · [PNG](gameplay-board.png) | 1080 × 1920 | Oversized corner controls leave the central aiming path clear for a standing player. |
 | [Board leaderboard](leaderboard-board.html) · [PNG](leaderboard-board.png) | 1080 × 1920 | Shared rankings use wide rows, large numerals and a broad replay button. |
 | [Landscape gameplay](gameplay-landscape.html) · [PNG](gameplay-landscape.png) | 1920 × 1080 | Praise and confetti move beside the balloons to preserve vertical aiming space. |
+| [Player pictures](avatar-set-phone.html) · [PNG](avatar-set-phone.png) | 412 × 915 | Fox, Orbit, DJ, Shark, Arcade, Hawk, Rocket, Ninja, Prism, Viper, Racer and Storm at 68 dp and 38 dp. |
+| [New player](avatar-new-player-phone.html) · [PNG](avatar-new-player-phone.png) | 412 × 915 | Done dismisses the keyboard and reveals the grid below the typed name. Let’s play confirms the picture. |
+| [Change picture](avatar-change-phone.html) · [PNG](avatar-change-phone.png) | 412 × 915 | Tap Edit under a recent name, then tap a picture to save and close. Tapping the name still starts play. |
+| [Chosen pictures](avatar-leaderboard-phone.html) · [PNG](avatar-leaderboard-phone.png) | 412 × 915 | Maya’s Racer helmet follows her to the podium. Smaller pictures identify players in the list. |
+| [Board picker](avatar-picker-board.html) · [PNG](avatar-picker-board.png) | 1080 × 1920 | Four columns keep all twelve large targets and Back to Family HQ on one screen. |
 
 Each HTML file contains static inline SVG. The PNGs capture Chromium headless at the listed sizes with Cooper Black and Segoe UI installed. Use the PNGs for typography reference if those fonts are unavailable.
