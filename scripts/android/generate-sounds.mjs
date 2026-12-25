@@ -1,9 +1,11 @@
-// Synthesizes the game's original sound effects into res/raw. No third-party audio.
+// Synthesizes the game's original effects and music into res/raw. No third-party audio.
 // Usage: node scripts/android/generate-sounds.mjs (from anywhere)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const rate = 22050;
+import { music, musicRate } from "./music.mjs";
+
+const rate = 48000;
 const out = fileURLToPath(new URL("../../src/android/app/src/main/res/raw/", import.meta.url));
 
 // A sine tone gliding from one pitch to another, with a soft attack and a fade to silence.
@@ -27,7 +29,7 @@ function mix(...parts) {
   return samples;
 }
 
-function wav(samples) {
+function wav(samples, sampleRate) {
   const file = Buffer.alloc(44 + samples.length * 2);
   file.write("RIFF", 0);
   file.writeUInt32LE(36 + samples.length * 2, 4);
@@ -35,8 +37,8 @@ function wav(samples) {
   file.writeUInt32LE(16, 16);
   file.writeUInt16LE(1, 20); // PCM
   file.writeUInt16LE(1, 22); // mono
-  file.writeUInt32LE(rate, 24);
-  file.writeUInt32LE(rate * 2, 28);
+  file.writeUInt32LE(sampleRate, 24);
+  file.writeUInt32LE(sampleRate * 2, 28);
   file.writeUInt16LE(2, 32);
   file.writeUInt16LE(16, 34);
   file.write("data", 36);
@@ -70,15 +72,19 @@ const sounds = {
   new_best: notes([783.99, 783.99, 783.99, 1046.5, 880, 1318.51], 0.11, 0.5),
 };
 
-try {
-  mkdirSync(out, { recursive: true });
+export function renderSounds() {
+  const files = new Map();
   for (const [name, samples] of Object.entries(sounds)) {
-    writeFileSync(`${out}${name}.wav`, wav(samples));
-    console.log(`${name}.wav ${(samples.length / rate).toFixed(2)}s`);
+    files.set(name, wav(samples, rate));
   }
-  console.log("OK");
-} catch (error) {
-  console.error(error);
-  console.log("FAILED");
-  process.exitCode = 1;
+  files.set("music", wav(music(), musicRate));
+  return files;
+}
+
+if (import.meta.main) {
+  mkdirSync(out, { recursive: true });
+  for (const [name, file] of renderSounds()) {
+    writeFileSync(`${out}${name}.wav`, file);
+    console.log(`${name}.wav ${file.length} bytes`);
+  }
 }
