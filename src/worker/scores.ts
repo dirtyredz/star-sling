@@ -24,9 +24,7 @@ function minimumMsTimed(score: number, version: 3 | 4) {
 
 // Timings 5 and 6: the shared ceiling, and 2500 ms per stack actually played.
 function validTotal(score: number, duration: number, carried = 0) {
-  return (
-    score <= 9999 && duration >= Math.floor((score - carried) / 30) * 2500
-  );
+  return score <= 9999 && duration >= Math.floor((score - carried) / 30) * 2500;
 }
 
 // Timing 6 (v0.1.5) may start above level 1; only levels played take time.
