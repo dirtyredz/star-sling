@@ -72,7 +72,7 @@ fun PlayScreen(model: GameViewModel) {
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 if (wide) Label("Level $level", 21, Gold, true)
                 Panel(Modifier.fillMaxWidth()) {
-                    Animal(player.key, 36)
+                    PlayerPictureArt(model.picture(player), 36)
                     Label(player.display, 16)
                     Label("TOTAL", 14)
                     Label(score.toString(), 21, title = true)
