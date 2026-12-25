@@ -1,48 +1,68 @@
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../../src/worker/index.ts";
 
-function fixture(t: test.TestContext) {
+async function fixture(t: test.TestContext) {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   sql.exec(readFileSync("db/migrations/0001_scores.sql", "utf8"));
+  sql.exec("INSERT INTO scores VALUES ('old','Old',17)");
+  sql.exec(readFileSync("db/migrations/0002_devices.sql", "utf8"));
+  sql.exec(readFileSync("db/migrations/0003_shots.sql", "utf8"));
+  assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
   const DB = {
     prepare(query: string) {
       const statement = sql.prepare(query);
       return {
         bind(...args: (string | number)[]) {
-          return { first: () => statement.get(...args) };
+          return {
+            first: () => statement.get(...args),
+            run: () => statement.run(...args),
+          };
         },
         all: () => ({ results: statement.all() }),
       };
     },
   } as unknown as D1Database;
-  const env = { DB, STAR_SLING_KEY: "local-test" };
+  const env = { DB };
+  let bearer = "";
   async function send(
     method = "GET",
     body?: string,
-    auth = "Bearer local-test",
+    auth = bearer,
     type = "application/json",
-    path = "/v1/scores",
+    path = "/v2/scores",
+    ip = "192.0.2.1",
   ) {
     const request = new Request("https://example.invalid" + path, {
       method,
       ...(method === "POST" ? { body } : {}),
-      headers: { Authorization: auth, "Content-Type": type },
+      headers: {
+        "CF-Connecting-IP": ip,
+        Authorization: auth,
+        "Content-Type": type,
+      },
     });
     const res = await worker.fetch(request, env);
     assert.equal(res.headers.get("Cache-Control"), "no-store");
     return res;
   }
-  const post = (name: unknown, score: unknown) =>
-    send("POST", JSON.stringify({ name, score }));
-  return { sql, env, send, post };
+  const register = (ip?: string) =>
+    send("POST", undefined, "", undefined, "/v1/devices", ip);
+  const response = await register();
+  assert.equal(response.status, 201);
+  const { token } = (await response.json()) as { token: string };
+  bearer = "Bearer " + token;
+  const post = (name: unknown, score: unknown, durationMs: unknown = 2000000) =>
+    send("POST", JSON.stringify({ name, score, durationMs }));
+  return { sql, env, send, post, register, token };
 }
 
 test("both methods fail closed, including unavailable bindings", async (t) => {
-  const { env, send } = fixture(t);
+  const { env, send } = await fixture(t);
   for (const method of ["GET", "POST"]) {
     for (const key of ["", "Bearer other", "local-test"])
       assert.equal((await send(method, undefined, key)).status, 401);
@@ -52,12 +72,12 @@ test("both methods fail closed, including unavailable bindings", async (t) => {
     (await send("GET", undefined, undefined, undefined, "/")).status,
     404,
   );
-  env.STAR_SLING_KEY = "";
+  Reflect.deleteProperty(env, "DB");
   assert.equal((await send()).status, 503);
 });
 
 test("bounded JSON and first names", async (t) => {
-  const { post, send } = fixture(t);
+  const { post, send } = await fixture(t);
   for (const name of [
     null,
     4,
@@ -70,7 +90,7 @@ test("bounded JSON and first names", async (t) => {
     "a".repeat(25),
   ])
     assert.equal((await post(name, 1)).status, 400);
-  for (const score of [null, "1", true, -1, 1000, 0.3])
+  for (const score of [null, "1", true, -1, 31, 0.3])
     assert.equal((await post("A", score)).status, 400);
   for (const body of ["{", "null", '{"name":"A","score":1,"id":3}'])
     assert.equal((await send("POST", body)).status, 400);
@@ -78,11 +98,11 @@ test("bounded JSON and first names", async (t) => {
   assert.equal((await send("POST", "{}", undefined, "text/plain")).status, 415);
   assert.deepEqual(await (await send()).json(), { scores: [] });
   for (const name of ["a".repeat(24), "李", "O'Neil", "D’Arcy"])
-    assert.equal((await post(name, 999)).status, 200);
+    assert.equal((await post(name, 30)).status, 200);
 });
 
 test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
-  const { post, send, sql } = fixture(t);
+  const { post, send, sql } = await fixture(t);
   await post("Pip", 0);
   await post(" E\u0301va-Rose ", 15);
   await Promise.all([8, 30, 30, 17].map((score) => post("Milo", score)));
@@ -93,16 +113,141 @@ test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
   });
   assert.deepEqual(await (await send()).json(), {
     scores: [
-      { name: "Milo", score: 30, rank: 1 },
-      { name: "Ava", score: 15, rank: 2 },
-      { name: "Éva-Rose", score: 15, rank: 2 },
-      { name: "Pip", score: 0, rank: 4 },
+      { name: "Milo", score: 30 },
+      { name: "Ava", score: 15 },
+      { name: "Éva-Rose", score: 15 },
+      { name: "Pip", score: 0 },
     ],
   });
-  for (const score of [-1, 1000, 1.5])
+  for (const score of [-1, 31, 1.5])
     assert.throws(() =>
-      sql.prepare("INSERT INTO scores VALUES('x','X',?)").run(score),
+      sql.prepare("INSERT INTO shot_scores VALUES('x','X',?)").run(score),
     );
-  sql.exec("DROP TABLE scores");
+  sql.exec("DROP TABLE shot_scores");
   assert.equal((await send()).status, 503);
+});
+
+test("hashed registration, revocation, expiry and capacity", async (t) => {
+  const { sql, send, register, token, env } = await fixture(t);
+  const device = sql.prepare("SELECT * FROM devices").get()!;
+  assert.match(String(device.token_hash), /^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(device).includes(token));
+  assert.ok(
+    !JSON.stringify(
+      sql.prepare("SELECT * FROM limits_by_window").all(),
+    ).includes("192.0.2.1"),
+  );
+  sql.exec("UPDATE devices SET revoked=1,last_seen=0");
+  for (const method of ["GET", "POST"])
+    assert.equal((await send(method)).status, 403);
+  await register();
+  sql.exec(
+    "UPDATE devices SET last_seen=0; UPDATE limits_by_window SET expires=0",
+  );
+  await worker.scheduled({} as ScheduledController, env);
+  assert.equal(
+    sql.prepare("SELECT count(*) n FROM limits_by_window").get()?.n,
+    0,
+  );
+  assert.equal((await send()).status, 403);
+  sql.exec("DELETE FROM devices");
+  assert.equal((await send()).status, 401);
+  sql.exec(
+    "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<10000) INSERT INTO devices(token_hash,last_seen) SELECT n,0 FROM seq",
+  );
+  assert.equal((await register()).status, 503);
+});
+
+test("registration, device and IP windows", async (t) => {
+  t.mock.method(Date, "now", () => 1800000000000);
+  const { register, send } = await fixture(t);
+  for (let i = 1; i < 5; i++) assert.equal((await register()).status, 201);
+  assert.equal((await register()).status, 429);
+  assert.equal((await register("192.0.2.2")).status, 201);
+  for (let i = 0; i < 40; i++) assert.equal((await send()).status, 200);
+  assert.equal(
+    (await send("GET", undefined, undefined, undefined, undefined, "192.0.2.2"))
+      .status,
+    429,
+  );
+  for (let i = 46; i < 120; i++)
+    assert.equal((await send("GET", undefined, "")).status, 401);
+  assert.equal((await send("GET", undefined, "")).status, 429);
+  t.mock.restoreAll();
+  assert.equal((await send()).status, 200);
+});
+
+test("one flight plus earliest launch for each hit window", async (t) => {
+  const { post } = await fixture(t);
+  for (const duration of [null, "4200", 4200.5])
+    assert.equal((await post("Ella", 1, duration)).status, 400);
+  for (const [score, min] of [
+    [0, 3600],
+    [1, 4175],
+    [10, 4352],
+    [20, 4378],
+    [30, 4387],
+  ] as const) {
+    assert.equal((await post("Ella", score, min - 1)).status, 400);
+    assert.equal((await post("Ella", score, min)).status, 200);
+  }
+  assert.equal((await post("Sh-?t", 0, 5000)).status, 400);
+});
+
+test("private transition keeps credentials, payloads and maxima separate", async (t) => {
+  const { env, send, post } = await fixture(t);
+  const key = "Bearer fixture";
+  const old = (auth = key, body?: string) =>
+    send(body ? "POST" : "GET", body, auth, undefined, "/v1/scores");
+  assert.equal((await old()).status, 503);
+  Object.assign(env, { STAR_SLING_KEY: "fixture" });
+  assert.equal((await old("")).status, 401);
+  assert.equal(
+    (await send("GET", undefined, undefined, undefined, "/v1/scores")).status,
+    401,
+  );
+  assert.equal((await send("GET", undefined, key)).status, 401);
+  assert.equal((await post("Old", 31)).status, 400);
+  const body = JSON.stringify({ name: "Old", score: 29 });
+  assert.equal((await send("POST", body)).status, 400);
+  assert.equal((await old(key, body)).status, 200);
+  assert.equal(
+    (await old(key, JSON.stringify({ name: "Old", score: 999 }))).status,
+    200,
+  );
+  assert.deepEqual(await (await send()).json(), { scores: [] });
+  await post("Old", 4);
+  assert.deepEqual(await (await send()).json(), {
+    scores: [{ name: "Old", score: 4 }],
+  });
+  assert.deepEqual(await (await old()).json(), {
+    scores: [{ name: "Old", score: 999 }],
+  });
+});
+
+test("moderation previews target one stable key and reject SQL input", () => {
+  const preview = (...args: string[]) =>
+    spawnSync(process.execPath, ["scripts/cloudflare/moderate.mjs", ...args], {
+      encoding: "utf8",
+    });
+  for (const args of [
+    ["devices"],
+    ["names"],
+    ["delete", "617661"],
+    ["revoke", "1"],
+  ]) {
+    const result = preview(...args);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /^Dry run:/);
+  }
+  assert.notEqual(preview("delete", "1 OR 1").status, 0);
+  assert.notEqual(preview("revoke", "0;DELETE").status, 0);
+});
+
+test("registration accepts an empty POST stream and rejects payloads", async (t) => {
+  const { send } = await fixture(t);
+  const post = (body: string) =>
+    send("POST", body, "", undefined, "/v1/devices");
+  assert.equal((await post("")).status, 201);
+  assert.equal((await post("junk")).status, 400);
 });

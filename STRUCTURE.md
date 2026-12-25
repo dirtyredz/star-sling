@@ -6,7 +6,8 @@
 db/migrations/        D1 SQL
 docs/                 living docs
 scripts/android/      device install
-scripts/cloudflare/   API deploy
+scripts/ci-runner/    ANU release runner install
+scripts/cloudflare/   API deploy and D1 moderation
 scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
@@ -16,11 +17,12 @@ tests/worker/         API tests
 ```
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing and input, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data.
-- `src/worker/` holds the TypeScript scores API. Root package and Wrangler files configure its tools and binding.
+- `src/worker/` holds the TypeScript scores API. The temporary v0.1.0 contract lives in `legacy.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
-- `scripts/cloudflare/` holds the deployment entry point.
+- `scripts/cloudflare/` holds the deployment and owner moderation commands.
+- `scripts/ci-runner/` installs the ANU release runner and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
-- `.github/workflows/` holds CI workflows. `android-release.yml` stages private drafts on ANU.
+- `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
 - `scripts/android/` installs releases on devices.
 - `tests/releases/` tests the publisher's draft handling.

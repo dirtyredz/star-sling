@@ -1,3 +1,5 @@
+See [Public-safe leaderboard](star-sling-public-safe.md) for the current API, device registration and release requirements. This plan governs gameplay.
+
 ## Chosen scope
 
 Written by the lead 2026-12-24. Where this and the draft below disagree, this wins. All three Owner asks rows are kept.
@@ -5,9 +7,9 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 **Build order**
 1. **S1 playable core** (debug APK on the owner's phone first): layout, FCC Gradle setup, engine, canvas, 30 balloons, difficulty table, retry.
 2. **S2 family play:** name entry + recent names, local best per name, phone/board/both orientations, original art per `docs/mockups/`.
-3. **S3 Worker + D1:** one table, GET/POST, max-score upsert, bearer key, `starsling.dirtyredz.com`, one deploy script (dry-run default).
+3. **S3 Worker + D1:** one table, GET/POST, max-score upsert, device token, `starsling.dirtyredz.com`, one deploy script (dry-run default).
 4. **S4 sync:** SQLite cache + pending bests; upload at run end; flush + refresh on app foreground, leaderboard entry and refresh button; "Waiting to share".
-5. **S5 signed APK:** private repo, release workflow/draft, `publish.mjs`, vault signing profile, `install.ps1`.
+5. **S5 signed APK:** release workflow/draft, `publish.mjs`, vault signing profile, `install.ps1`.
 6. **S6 FCC handoff** (FCC lead builds): allowlist reconcile fix, hub tile + launcher + `<queries>`; in game "Back to Family HQ", Back, fixed 3-minute idle exit.
 
 **Cut:** WorkManager background retry; `verify.mjs` and release tests (unless the signing broker requires them); `build.ps1` wrapper; separate create/migrate/deploy scripts; shared contract-case dir; FCC maintenance-plan and cleanup changes (FCC lead confirms); `VERIFY.md`/`DEPLOY.md` (gate goes in CLAUDE.md, deploy in README).
@@ -16,7 +18,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 
 **Deferred (Docket):** sounds and mute (after first play), 10 s leaderboard polling, FCC timeout passthrough, S7 tuning.
 
-**Validation change:** no staging Worker or extra devices. Real phone and board, real play; the validator reads the server's GET response through vault-injected read access. Same six steps (the offline step syncs when the game is reopened).
+**Validation change:** no staging Worker or extra devices. Real phone and board, real play; the validator reads the server's GET response through a device token. Same six steps (the offline step syncs when the game is reopened).
 
 ## Owner asks (verbatim)
 
@@ -74,7 +76,7 @@ Keep the engine independent of Android. A single application module is sufficien
 | Path | Responsibility |
 |---|---|
 | `src/worker/index.ts` | HTTP dispatch and bounded error responses. |
-| `src/worker/access.ts` | Shared application-key verification. |
+| `src/worker/access.ts` | Device registration and access controls. |
 | `src/worker/scores.ts` | Request validation, canonical names, D1 maximum-score writes and ordered reads. |
 | `db/migrations/0001_scores.sql` | Initial leaderboard schema and constraints. |
 | `wrangler.toml` | Worker entry, dedicated hostname and D1 binding. |
@@ -137,14 +139,14 @@ The felt target is **“I can get a few straight away, I nearly had that one, le
 
 ### S3 — essential — Establish the shared leaderboard
 
-1. Create a dedicated `star-sling` D1 database. Store only canonical first name, display first name and best score, constrained to integers from 0 through 30. No run history, device IDs, accounts or player timestamps.
-2. Expose `GET /v1/scores` and `POST /v1/scores`. POST accepts a first name and score and returns the authoritative personal best. GET returns all family rows ordered by descending score, then canonical name. Equal scores share rank.
+1. Create a dedicated `star-sling` D1 database. Store only canonical first name, display first name and best score, constrained to integers from 0 through 999. Keep device registrations separate.
+2. Expose `GET /v1/scores` and `POST /v1/scores`. POST accepts a first name, score and run duration and returns the authoritative personal best. GET returns all family rows ordered by descending score, then canonical name. Equal scores share rank.
 3. Use one parameterized atomic maximum-score upsert. Duplicate submissions, delayed lower scores and simultaneous finishes must preserve the highest score.
-4. Require a dedicated application bearer key on both routes. Inject the same vault-managed value into the Worker secret and APK build. Reject missing configuration, invalid credentials, malformed input and oversized requests. Keep names and keys out of application logs. Return `Cache-Control: no-store`.
+4. Require a device token on both score routes. Reject invalid credentials, malformed input and oversized requests. Keep names and tokens out of logs. Return `Cache-Control: no-store`.
 5. Use `starsling.dirtyredz.com` as the proposed custom domain, disable `workers_dev` and preview URLs, and retain primary-only D1 reads for straightforward cross-device visibility. [Cloudflare D1 consistency guidance](https://developers.cloudflare.com/d1/best-practices/read-replication/).
 6. Give the deployment scripts explicit dry-run and live operation. Create D1 once, record its returned nonsecret ID in Wrangler configuration, migrate before deployment and check authenticated and unauthenticated behavior afterward.
 
-**Tradeoff.** A shared APK key keeps play login-free but can be extracted from the application. Anyone with it could read names or submit invented scores. Keep distribution private, use a dedicated revocable key and accept family-trust scoring for the prototype. Do not reuse FCC credentials.
+**Tradeoff.** Anyone can register and see the shared standings.
 
 ### S4 — essential — Connect both devices and survive offline play
 
@@ -159,8 +161,8 @@ This deliberately avoids WebSockets, per-run event storage and conflict-resoluti
 
 ### S5 — essential — Deliver one signed APK
 
-1. Establish a private GitHub remote and register Star Sling's ANU build commands. Neither a remote nor a Star Sling registration was present during inspection.
-2. Follow FCC's versioned unsigned build and private release handoff. Run the gate and unsigned release assembly on ANU. Stage the APK, commit SHA, version and digest in a private draft and a run-specific ANU artifact location.
+1. Establish a GitHub remote and register Star Sling's ANU build commands. Neither a remote nor a Star Sling registration was present during inspection.
+2. Follow FCC's versioned unsigned build and release handoff. Run the gate and unsigned release assembly on ANU. Stage the APK, commit SHA, version and digest in a private draft and a run-specific ANU artifact location.
 3. Use Household Remote's `src/android/releases/publish.mjs` as the general signing-profile precedent. Its public-repository requirement is unsuitable here. Configure a dedicated `star-sling` profile in the external `onepassword-vault-mcp` registry, with its own permanent signing identity and matching committed public certificate fingerprint.
 4. Invoke `sign_android_release_profile` with `profile`, `tag` and successful `runId`. The broker invokes the checked-in publisher. Verify repository, workflow, tag ancestry, SHA, draft, artifact digest, package, increasing version and signer. Publish the verified signed APK and checksums after download verification. Never expose signing secrets or use the Command Deck-specific tools.
 5. `install.ps1` requires an explicit device serial, defaults to dry-run, verifies the APK and installed identity and performs an in-place `adb install -r` in live mode. Recheck package, version and signer afterward. Install exactly the same release on both devices.
@@ -263,9 +265,9 @@ Use project-scoped vault injection for Cloudflare and build credentials. FCC's e
 | `CLAUDE.md` | Add the fast gate, ANU boundary, release authority and FCC ownership boundary. |
 | `README.md` | Project purpose, development entry points and link to the adopted plan. |
 | `docs/ARCHITECTURE.md` | Android game loop, local score queue, Worker/D1 contract and device ownership boundary. |
-| `docs/DECISIONS.md` | One APK, original presentation, first-name identity, shared-key tradeoff, maximum-score reconciliation and scripted updates. |
+| `docs/DECISIONS.md` | One APK, original presentation, first-name identity, open registration, maximum-score reconciliation and scripted updates. |
 | `docs/FEATURES.md` | Play rules, difficulty, personal bests, shared standings and offline behavior. |
-| `docs/GOTCHAS.md` | Duplicate first names, extractable key, board call interruption, allowlist reconciliation and maintenance installation. |
+| `docs/GOTCHAS.md` | Duplicate first names, device revocation, board call interruption, allowlist reconciliation and maintenance installation. |
 | `docs/VERIFY.md` | Exact gates, device checks and independent validation procedure. |
 | `docs/DEPLOY.md` | Vault profile provisioning, ANU registration, D1 creation, migration, domain, signing, installation and forward-version recovery. |
 | `docs/mockups/README.md` | Screen inventory, original visual direction and approved responsive references. |
@@ -278,6 +280,6 @@ The existing `STRUCTURE.md`, `README.md` and architecture stub reference `docs/p
 - **Web build.** It would incur meaningful additional work for rendering, input, persistence, authentication, distribution and testing. Only the Worker contract and some game mathematics would transfer directly. Omit it.
 - **Public identity.** Proceed with Star Sling, `com.dirtyredz.starsling` and `starsling.dirtyredz.com`, subject to availability before permanent signing and deployment.
 - **Household identity.** Identical normalized first names intentionally share a row. No PIN, surname, account or device identity is collected.
-- **Release prerequisites.** The inspected signing registry currently supports Command Deck and Household Remote. Star Sling needs its own approved profile, permanent certificate, private remote and ANU registration. These dependencies can proceed alongside prototype development.
+- **Release prerequisites.** The inspected signing registry currently supports Command Deck and Household Remote. Star Sling needs its own approved profile, permanent certificate, remote and ANU registration. These dependencies can proceed alongside prototype development.
 - **Validation environment.** Independent physical-device observation needs arrangement under the validator's staging and no-install restrictions. Headless unit results alone cannot establish the owner's cross-device outcome.
 - **Docket.** The filtered `dk list --json` lookup reported `DOCKET_NOT_A_REPO` despite Git recognizing the worktree. Resolve that tooling discrepancy before the first implementation item write. No work-item IDs or ranks were invented.

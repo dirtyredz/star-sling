@@ -72,7 +72,6 @@ fun Animal(key: String, dp: Int = 48) {
 
 private const val artRadius = 50f
 
-/** Draws balloon [index] of a level, shrunk as a whole to its hit radius. */
 fun DrawScope.balloon(index: Int) {
     scale(Difficulty.radius(index) / artRadius, Offset.Zero) { balloonArt(index) }
 }

@@ -16,10 +16,10 @@ Goal: the app and repo can be public with no shared secret and no per-device set
 
 - Device identity: the app registers on first use with `POST /v1/devices` and stores its own token (app-private storage, backup stays off). The Worker stores only a hash. A revoked or unknown token (401) is re-registered once; a revoked device (403) is not.
 - Reads and writes need a device token. Reads return first names and scores only.
-- Defenses in the Worker: reject impossible scores (score = total balloons over levels of 30; submit the run's duration and reject runs faster than the game allows, from Difficulty.kt), rate limits per device and per IP (including registration), name length cap (existing 1-24), a small bad-word filter, request size cap. Stored IPs are hashed and expire. Device rows are bounded.
+- Defenses in the Worker: accept 0..30 on /v2/scores and check active time against the swing and flight, rate limits per device and per IP (including registration), name length cap (existing 1-24), a small bad-word filter, request size cap. Stored IPs are hashed and expire. Device rows are bounded.
 - Owner tools (scripts, no UI), dry-run by default, through `wrangler d1 execute`: list and delete junk names; list and revoke a device.
-- Migration 0002; existing scores are kept.
-- Remove STAR_SLING_KEY everywhere: Worker secret, Gradle injection, workflow, deploy script, docs, provision.ps1. Only the API base URL (not secret) is built in.
+- Migration 0002 adds defenses. Migration 0003 starts shot_scores empty and preserves scores for v0.1.0.
+- Before the public flip, remove STAR_SLING_KEY everywhere including the Worker secret, Gradle injection, workflow, deploy script, docs, provision.ps1. Only the API base URL (not secret) is built in.
 - Release: version 0.1.1 (code 2). android-release.yml and publish.mjs must work on a public repo: drop the private-repo gate, keep tag-only trigger on the self-hosted runner, and check nothing assumes privacy.
 
 Out of scope: per-device setup, admin HTTP endpoints, accounts, UI for moderation, sounds, difficulty tuning.
@@ -32,7 +32,7 @@ Validation: after deploy and release, on the real phone and board: install with 
 
 ## Before flipping the repo to public (lead, in order)
 
-1. Deploy the new Worker (needs Skippy's OK, dk-fa15e1bf); delete the old Worker secret and the GitHub STAR_SLING_KEY secret. The old key is then dead everywhere.
+1. With Skippy approval (dk-fa15e1bf), deploy the transition Worker. Upgrade both devices and verify sharing. Then remove src/worker/legacy.ts, its dispatch in index.ts and its transition test. Redeploy with approval, delete the Worker and GitHub STAR_SLING_KEY secrets and verify /v1/scores is gone. Keep the old table until the owner approves deletion.
 2. Delete the v0.1.0 release and every Actions artifact and workflow run log that contains the old build.
 3. Scan git history again.
 4. Flip, then set fork-PR approval to all_external_contributors and read it back. Never approve fork runs.
