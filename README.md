@@ -1,6 +1,8 @@
 # Star Sling
 Type a first name, pick one of eighteen pictures in an image-only grid (change it later with Edit under a recent name), then tap when the sling points straight up. Games start at level 1 at 60 degrees per second. Once a name has reached level 2 or higher, a second screen offers any reached level to start at; starting at level N begins the total at 30 x (N - 1). Clear all 30 balloons in one shot to advance and speed up by 10 degrees per second. A partial shot adds its pops and ends the game. Clear 30 and pop 10 more to score 40. Family scores keeps existing bests and shows each player's highest total.
 
+The sky changes each level and repeats every six levels. Level 7 returns to sunset clouds.
+
 The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names, chosen pictures and scores, so use only a first name or nickname.
 
 See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
