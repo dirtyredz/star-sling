@@ -235,35 +235,13 @@ test("v0.1.3 uses the faster swing and no miss delay", async (t) => {
   }
 });
 
-test("private transition keeps credentials, payloads and maxima separate", async (t) => {
-  const { env, send, post } = await fixture(t);
-  const key = "Bearer fixture";
-  const old = (auth = key, body?: string) =>
-    send(body ? "POST" : "GET", body, auth, undefined, "/v1/scores");
-  assert.equal((await old()).status, 503);
-  Object.assign(env, { STAR_SLING_KEY: "fixture" });
-  assert.equal((await old("")).status, 401);
-  assert.equal(
-    (await send("GET", undefined, undefined, undefined, "/v1/scores")).status,
-    401,
-  );
-  assert.equal((await send("GET", undefined, key)).status, 401);
-  assert.equal((await post("Old", 31)).status, 400);
-  const body = JSON.stringify({ name: "Old", score: 29 });
-  assert.equal((await send("POST", body)).status, 400);
-  assert.equal((await old(key, body)).status, 200);
-  assert.equal(
-    (await old(key, JSON.stringify({ name: "Old", score: 999 }))).status,
-    200,
-  );
-  assert.deepEqual(await (await send()).json(), { scores: [] });
-  await post("Old", 4);
-  assert.deepEqual(await (await send()).json(), {
-    scores: [{ name: "Old", score: 4 }],
-  });
-  assert.deepEqual(await (await old()).json(), {
-    scores: [{ name: "Old", score: 999 }],
-  });
+test("the retired v0.1.0 route is gone", async (t) => {
+  const { send } = await fixture(t);
+  for (const method of ["GET", "POST"])
+    assert.equal(
+      (await send(method, "{}", undefined, undefined, "/v1/scores")).status,
+      404,
+    );
 });
 
 test("moderation previews target one stable key and reject SQL input", () => {
