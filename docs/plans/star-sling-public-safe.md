@@ -43,3 +43,11 @@ Validation: after deploy and release, on the real phone and board: install with 
 - The owner accepts that first names and scores are readable.
 - Transition: while the repo is private, the new Worker also accepts v0.1.0's shared key (existing `STAR_SLING_KEY` secret) until the phone and board are on v0.1.1. No new build carries the key. Remove the secret and this path before any flip.
 - Do not deploy until Skippy sends the approved cloudflare-run command.
+
+## Release runner on a public repo (decided 12-24)
+
+Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building outside Actions with `anu_run`, would break the signing broker, which requires a successful CI run id.
+
+- The only workflow stays triggered by `v*` tags; no `pull_request` or `pull_request_target` workflow is added.
+- Immediately after the flip: set fork-PR approval to `all_external_contributors` and read it back. Never approve a fork run.
+- Remaining risk: a fork PR can add a workflow that targets the runner; the approval setting is the only guard. `ss-ci` is a standard account limited to its own folders.
