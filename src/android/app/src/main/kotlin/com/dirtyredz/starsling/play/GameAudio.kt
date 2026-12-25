@@ -8,12 +8,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.session.Screen
+import com.dirtyredz.starsling.settings.AudioChoice
 import com.dirtyredz.starsling.settings.SoundSetting
 
 private const val voices = 6
 
 class GameAudio(context: Context) {
-    private val setting = SoundSetting(context)
+    private val setting = SoundSetting(context, AudioChoice.Sound)
     private val pool = SoundPool.Builder().setMaxStreams(voices).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -50,7 +51,7 @@ class GameAudio(context: Context) {
 
 /** One sound player for the app, silent while it is in the background. */
 @Composable
-fun rememberGameAudio(screen: Screen, improved: Boolean): GameAudio {
+fun rememberGameAudio(screen: Screen, improved: Boolean, paused: Boolean): GameAudio {
     val context = LocalContext.current.applicationContext
     val audio = remember(context) { GameAudio(context) }
     DisposableEffect(audio) { onDispose { audio.release() } }
@@ -60,6 +61,18 @@ fun rememberGameAudio(screen: Screen, improved: Boolean): GameAudio {
             audio.resumed = false
             audio.stop()
         }
+    }
+    if (screen == Screen.Playing && remember(context) { SoundSetting(context, AudioChoice.Music).enabled }) {
+        val music = remember(context) { GameMusic(MusicPool(context)) }
+        DisposableEffect(music) {
+            music.load()
+            onDispose { music.release() }
+        }
+        LifecycleResumeEffect(music) {
+            music.setForeground(true)
+            onPauseOrDispose { music.setForeground(false) }
+        }
+        SideEffect { music.setPausedByPlayer(paused) }
     }
     var shown by remember { mutableStateOf(screen) }
     LaunchedEffect(screen) {
