@@ -57,7 +57,7 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 ## Piercing shot (owner correction; replaces the one-balloon hit rule in star-sling-android.md)
 
 - The arrow does not stop. It flies straight along the aim at launch and pops every balloon whose hit circle it crosses. Score for a shot = balloons popped.
-- Balloons still shrink with height; the swing is steady within a level and faster each level.
+- Balloons still shrink with height; the swing is steady.
 - A game is ONE shot (owner: "Single"). Score = balloons that arrow pops, 0..30; that goes on the leaderboard. No multi-shot, level-sum or level-advance code. One steady swing speed (the current level-1 speed) until the owner says otherwise.
 - Server limit follows: 0 <= score <= 30.
 - Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion.
