@@ -27,14 +27,11 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Un
             translate(lane.pivotX, lane.pivotY)
             scale(lane.scale, lane.scale, Offset.Zero)
         }, draw)
-        clipRect {
+        clipRect(top = lane.stackTop) {
             inLane {
                 for (i in 0 until Difficulty.count) {
-                    val y = Difficulty.distance(i)
-                    val screenY = lane.pivotY - y * lane.scale
-                    val margin = 110f * lane.scale
-                    if (screenY !in -margin..(size.height + margin)) continue
-                    translate(0f, -y) {
+                    if (!lane.shouldDrawBalloon(i)) continue
+                    translate(0f, -Difficulty.distance(i)) {
                         val travel = run.travelSinceHit(i)
                         if (travel < 0f) balloon(i)
                         else if (travel < 240f) burst(i, travel / 240f)
@@ -62,7 +59,6 @@ private fun DrawScope.burst(index: Int, progress: Float) {
 
 private fun DrawScope.sling() {
     for ((width, color) in listOf(32f to Plum, 22f to Color(0xff7850e8), 9f to jewels[1])) {
-        drawLine(color, Offset.Zero, Offset(0f, 46f), width)
         drawArc(color, 0f, 180f, false, Offset(-65f, -127f), Size(130f, 130f), style = Stroke(width))
     }
     for (x in listOf(-65f, 65f)) {
