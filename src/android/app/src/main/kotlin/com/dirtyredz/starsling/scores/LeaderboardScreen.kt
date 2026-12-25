@@ -1,60 +1,122 @@
 package com.dirtyredz.starsling.scores
 
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.settings.*
 
 @Composable
-fun LeaderboardScreen(model: GameViewModel) {
+fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
     val rows = model.scores.standings()
     val current = model.player
-    Menu {
-        Label("Family scores", 32, Cream, true)
-        Label(when (model.sharing) {
-            Sharing.Local -> "Best runs on this device"
-            Sharing.Cached -> "Offline · Showing saved scores"
-            Sharing.Refreshing -> "Checking family scores…"
-            Sharing.Shared -> "Family scores updated"
-            Sharing.Rejected -> "Sharing denied · Showing saved scores"
-        }, 16, Cream, lines = 2)
-        if (model.sharing != Sharing.Local) {
-            Action("Refresh", Cream, model.sharing != Sharing.Refreshing) { model.refresh() }
+    val board = exitToBoard != null
+    val sharing = model.sharing
+    TitledMenu("Family scores", model::back, exitToBoard,
+        status = { SharingStatus(sharing, board) },
+        actions = {
+            if (sharing != Sharing.Local) {
+                MenuControl("Refresh", R.drawable.menu_refresh, board,
+                    enabled = sharing != Sharing.Refreshing, click = model::refresh)
+            }
+            MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
+        },
+        footer = {
+            if (current != null) MenuAction("Play as ${current.display}") { model.start(current) }
+            MenuAction("Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
         }
-        if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = 2) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+    ) {
+        if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
+        else Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (board) 6.dp else 5.dp),
+            verticalAlignment = Alignment.Bottom) {
+            val colors = listOf(Gold, Color(0xffd9daff), jewels[2])
             for (i in listOf(1, 0, 2)) {
                 val row = rows.getOrNull(i) ?: continue
-                Panel(Modifier.weight(1f), listOf(Gold, androidx.compose.ui.graphics.Color(0xffd9daff), jewels[2])[i]) {
+                Panel(Modifier.weight(1f), colors[i],
+                    PaddingValues(horizontal = 4.dp, vertical = if (board) 14.dp else 20.dp), 6.dp) {
                     PlayerPictureArt(model.picture(row.player), if (i == 0) 68 else 44)
-                    Label("#${rows.rank(row.score)}")
-                    Label(row.player.display, 16, lines = 2)
-                    Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true)
-                    if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 3)
-                    if (current?.key == row.player.key) Label("YOU", 13)
+                    Rank(rows.rank(row.score))
+                    Label(row.player.display, 16, lines = Int.MAX_VALUE)
+                    Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true, lines = Int.MAX_VALUE)
+                    PlayerFlags(row, sharing, current?.key == row.player.key)
                 }
             }
         }
-        if (rows.size > 3) Panel(Modifier.fillMaxWidth()) {
-            rows.drop(3).forEach { row ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Label("#${rows.rank(row.score)}")
-                    PlayerPictureArt(model.picture(row.player), 40)
-                    Column(Modifier.weight(1f)) {
-                        Label(row.player.display)
-                        if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 2)
+        if (rows.size > 3) BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
+            Panel(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp,
+                vertical = if (board) 8.dp else 4.dp), gap = 0.dp) {
+                rows.drop(3).forEachIndexed { i, row ->
+                    if (i > 0) HorizontalDivider(thickness = 2.dp, color = Plum.copy(alpha = .12f))
+                    Row(Modifier.fillMaxWidth().heightIn(min = if (board) 65.dp else 76.dp)
+                        .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Rank(rows.rank(row.score))
+                        PlayerPictureArt(model.picture(row.player), 40)
+                        Column(Modifier.weight(1f)) {
+                            Label(row.player.display, lines = Int.MAX_VALUE)
+                            if (stacked) Label(row.score.toString(), 23, title = true, lines = Int.MAX_VALUE)
+                            PlayerFlags(row, sharing, current?.key == row.player.key)
+                        }
+                        if (!stacked) Label(row.score.toString(), 23, title = true, lines = Int.MAX_VALUE)
                     }
-                    if (current?.key == row.player.key) Label("YOU", 13)
-                    Label(row.score.toString(), 23, title = true)
                 }
             }
         }
-        if (current != null) Action("Play as ${current.display}") { model.start(current) }
-        Action("Switch player", Cream) { model.switchPlayer() }
-        Action("Back", Cream) { model.back() }
+    }
+}
+
+internal fun stackScore(width: Float, zoom: Float, fontScale: Float): Boolean {
+    val paddingAndGaps = 32 + 3 * 10 + 22
+    val portrait = 40 * zoom
+    val rankNameAndScore = (40 + 100 + 64) * zoom * fontScale
+    return width < paddingAndGaps + portrait + rankNameAndScore
+}
+
+@Composable
+private fun Rank(rank: Int) {
+    Box(Modifier.background(Plum, CircleShape).padding(horizontal = 11.dp, vertical = 3.dp)) {
+        Label("#$rank", 16, Cream, lines = Int.MAX_VALUE)
+    }
+}
+
+@Composable
+private fun PlayerFlags(row: Best, sharing: Sharing, current: Boolean) {
+    if (row.pending && sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = Int.MAX_VALUE)
+    if (current) Box(Modifier.background(Cream, CircleShape).padding(horizontal = 12.dp, vertical = 2.dp)) {
+        Label("YOU", 13, lines = Int.MAX_VALUE)
+    }
+}
+
+@Composable
+private fun SharingStatus(sharing: Sharing, board: Boolean) {
+    val message = when (sharing) {
+        Sharing.Local -> "Best runs on this device"
+        Sharing.Cached -> "Offline · Showing saved scores"
+        Sharing.Refreshing -> "Checking family scores…"
+        Sharing.Shared -> "Family scores updated"
+        Sharing.Rejected -> "Sharing denied · Showing saved scores"
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (sharing == Sharing.Shared) Image(painterResource(R.drawable.menu_check), null, Modifier.size(15.dp))
+        val size = if (board) 17.sp else 14.sp
+        Text(message, color = Cream, fontSize = size, lineHeight = size * 1.2f, fontWeight = FontWeight.Bold,
+            style = TextStyle(shadow = Shadow(Plum, Offset(0f, 2f), 3f)))
     }
 }

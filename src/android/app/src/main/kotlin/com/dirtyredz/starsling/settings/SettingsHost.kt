@@ -28,14 +28,14 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
     }
     if (route.covered) {
         Layer(route == SettingsRoute.Settings) {
-            MenuPage(exitToBoard, SettingsRoute.Settings, back) {
+            TitledMenu("Settings", back, exitToBoard) {
                 SettingsScreen(board, route.canInstall(model.screen)) {
                     model.settings = SettingsRoute.HowToPlay
                 }
             }
         }
         if (route == SettingsRoute.HowToPlay) {
-            MenuPage(exitToBoard, route, back) { HowToPlayScreen(board) }
+            MenuPage(exitToBoard, back, guide = true) { HowToPlayScreen(board) }
         }
     }
     BackHandler(board || route.covered || model.screen != Screen.Names) {
@@ -59,14 +59,14 @@ private fun Layer(visible: Boolean, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun MenuPage(exitToBoard: (() -> Unit)?, route: SettingsRoute, navigate: () -> Unit,
+fun MenuPage(exitToBoard: (() -> Unit)?, navigate: () -> Unit, guide: Boolean = false,
              content: @Composable () -> Unit) {
     val target = if (exitToBoard == null) 48.dp else 64.dp
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = when {
                 exitToBoard != null -> Arrangement.SpaceBetween
-                route.covered -> Arrangement.Start
+                guide -> Arrangement.Start
                 else -> Arrangement.End
             },
             verticalAlignment = Alignment.CenterVertically) {
@@ -76,14 +76,10 @@ fun MenuPage(exitToBoard: (() -> Unit)?, route: SettingsRoute, navigate: () -> U
                 }
             }
             if (exitToBoard != null) Spacer(Modifier.width(6.dp))
-            val label = when (route) {
-                SettingsRoute.Closed -> "⚙  Settings"
-                SettingsRoute.Settings -> "←  Back"
-                SettingsRoute.HowToPlay -> "←  Back to Settings"
-            }
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-                val compact = !route.covered && maxWidth < (130 * LocalZoom.current).dp
-                HeaderButton(if (compact) "⚙" else label, target, navigate)
+                val compact = maxWidth < (130 * LocalZoom.current).dp
+                if (guide) HeaderButton("←  Back to Settings", target, navigate)
+                else HeaderButton(if (compact) "⚙" else "⚙  Settings", target, navigate)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { content() }
