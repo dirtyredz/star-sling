@@ -11,6 +11,27 @@
 | 5 | “Join code per board; anyone on it can play any name on it” — public-release plan, owner ruling 2 | A3–A4 | Join a real occupied private board by invitation. An existing player's use requires explicit authorization, including when selected through standings. | needs owner OK |
 | 6 | “Typed names on private join-code boards (filter, report/hide, board owner can remove names, parent switch); a themed word-builder on any worldwide board.” — public-release plan, owner ruling 6 | A3–A4, A8 | Publish a typed private nickname and a separately chosen worldwide name. Inspect both boards from another device and exercise report, hide, removal and parent controls. | kept |
 
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner approves it; nothing is built yet. It overrides the sections below.
+
+**Releases, in order**
+
+1. **Family private boards, amended (A1, A2, A4; A3 reduced).** S2 does not ship as built: 0006 admits every non-revoked installation, the sharing switch does not cover score and picture writes, and existing names can be played by any member. Reconcile the trusted family installations before reopening; keep Lorelei's link and the wall board roster; refuse unauthorized use of an existing name (family links set by hand). External admission stays closed.
+2. **Protected saves and recovery (A5–A7).** Optional account, Google sign-in plus an equal recovery-key route, Settings recovery, lost-device revocation, in-app deletion and a public deletion request form.
+3. **World (A8, A9 reduced).** Opt-in, themed word-builder, separate competitive best, one bounded leading page plus own rank, server-checked start level. A ranked start unlocks only after acknowledgement.
+4. **Public Play release (A11, A12).** Play artifact, privacy and SDK review, consent, closed pilot, controlled rollout.
+
+**Cut or deferred (Docket when work starts):** owner-phone approval flow (A3 option C), independent web sign-in portal for deletion, earned word unlocks, ordered dependent-run queue, Play Integrity (revisit on pilot abuse evidence, before broad promotion), pagination and shared caching, scale infrastructure, multi-profile management unless child participation needs it, standalone module refactors, A13.
+
+**Owner decisions**
+
+1. Row 2 (needs owner OK): approve "Google or recovery key" for World and cloud saves. Google-only conflicts with Play policy for a game that includes children.
+2. Rows 4 and 5 (needs owner OK): an existing name is refused on a new phone and family links are approved by hand at first; this narrows "anyone on a board can play any name". Confirm the family roster. This settles dk-a46cb855.
+3. Child participation and launch countries: approve a consent approach and its cost, or children stay offline-only at first.
+
+Phone mockups (list at the end) come before the owner approves any UI.
+
 ## Goal
 
 Keep Star Sling immediately playable offline, preserve the existing family's players, and add recoverable personal accounts with an explicitly joined worldwide leaderboard. A player's identity survives a phone change, while knowing their name or joining their private board never gives another installation control of their progress.
