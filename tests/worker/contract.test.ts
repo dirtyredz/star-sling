@@ -305,7 +305,7 @@ test("moderation previews target one stable key and reject SQL input", () => {
   }
   assert.notEqual(preview("remove", "0", "1 OR 1").status, 0);
   assert.notEqual(preview("revoke", "0;DELETE").status, 0);
-  for (const action of ["admit", "owner"])
+  for (const action of ["admit", "unadmit"])
     for (const id of ["0", "9007199254740992", "1 OR 1"])
       assert.notEqual(preview(action, id).status, 0);
 });
@@ -335,6 +335,10 @@ test("0006 preserves family data and admits legacy devices only once", async (t)
       .all()
       .map((row) => row.device_id);
   assert.deepEqual(members(), [1, 2]);
+  sql.exec(moderation("unadmit", "2"));
+  sql.exec(boards);
+  assert.deepEqual(members(), [1]);
+  sql.exec(moderation("admit", "2"));
   assert.deepEqual(
     await (
       await send("GET", undefined, undefined, undefined, "/v2/scores?totals=1")
@@ -367,6 +371,7 @@ test("only active family members can read or change family data", async (t) => {
   const auth = "Bearer " + token;
   async function denied(key: string, status: number) {
     for (const [method, path, data] of [
+      ["GET", "/v2/scores", undefined],
       ["GET", "/v2/scores?board=0", undefined],
       ["POST", "/v2/scores", { name: "Ava", score: 17, durationMs: 5000 }],
       ["PUT", "/v2/picture", { name: "Ava", pictureId: 1 }],
@@ -384,37 +389,36 @@ test("only active family members can read or change family data", async (t) => {
   }
   await denied("Bearer " + "x".repeat(72), 401);
   await denied(auth, 403);
-  const owner = moderation("owner", "2");
+  const unadmit = moderation("unadmit", "2");
   const admit = moderation("admit", "2");
   const members = moderation("members");
-  sql.exec(owner);
-  assert.equal(sql.prepare(members).get()?.is_owner, 0);
   sql.exec(
     "INSERT INTO boards(id) VALUES (1); INSERT INTO board_members VALUES (2,1,3)",
   );
   sql.exec(admit);
-  sql.exec(owner);
   await denied(auth, 403);
+  sql.exec(unadmit);
   assert.equal(
-    sql.prepare("SELECT owner_device FROM boards WHERE id=0").get()
-      ?.owner_device,
-    null,
+    sql.prepare("SELECT board FROM board_members WHERE device_id=2").get()
+      ?.board,
+    1,
   );
   sql.exec("DELETE FROM board_members WHERE device_id=2");
   sql.exec(admit);
-  sql.exec(owner);
   sql.exec(boards);
   sql.exec(admit);
   assert.deepEqual(
     sql
       .prepare(members)
       .all()
-      .map((row) => [row.id, row.is_owner]),
-    [
-      [1, 0],
-      [2, 1],
-    ],
+      .map((row) => row.id),
+    [1, 2],
   );
+  assert.equal((await send("GET", undefined, auth)).status, 200);
+  sql.exec(unadmit);
+  sql.exec(boards);
+  await denied(auth, 403);
+  sql.exec(admit);
   assert.equal((await send("GET", undefined, auth)).status, 200);
   sql.exec(moderation("revoke", "2"));
   await denied(auth, 403);

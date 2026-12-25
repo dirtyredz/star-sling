@@ -42,10 +42,9 @@ export async function moderate(
       .prepare(
         `INSERT INTO removed_names(board,canonical) SELECT ?,?
  WHERE EXISTS (${memberSql} AND m.terms_version=?)
- AND EXISTS (SELECT 1 FROM boards WHERE id=? AND owner_device=?)
  AND ${active} RETURNING board`,
       )
-      .bind(board, key, id, board, termsVersion, board, id, key),
+      .bind(board, key, id, board, termsVersion, key),
     db
       .prepare(
         `DELETE FROM player_pictures WHERE board=? AND canonical=? AND ${removed}`,
