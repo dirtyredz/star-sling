@@ -44,8 +44,21 @@ private class Layer(val shape: Path, val fill: Color?, val outline: Color?, val 
 private fun path(data: String, fill: Color?, outline: Color? = null, width: Float = 5.5f) =
     Layer(PathParser().parsePathString(data).toPath(), fill, outline, width)
 
-private fun disc(x: Float, y: Float, radius: Float, fill: Color, outline: Color? = null) =
-    Layer(Path().apply { addOval(Rect(Offset(x, y), radius)) }, fill, outline, 5.5f)
+private fun disc(x: Float, y: Float, radius: Float, fill: Color, outline: Color? = null, width: Float = 5.5f) =
+    Layer(Path().apply { addOval(Rect(Offset(x, y), radius)) }, fill, outline, width)
+
+private fun MutableList<Layer>.smile(x: Float, y: Float, scale: Float) {
+    for (side in listOf(-1, 1)) {
+        add(disc(x + side * 20 * scale, y + 9 * scale, 5 * scale, Color(0xffff7797)))
+        add(disc(x + side * 13 * scale, y, 4.6f * scale, Plum))
+        add(disc(x + (side * 13 - 1) * scale, y - 1.5f * scale, 1.5f * scale, Color.White))
+    }
+    val mouth = Path().apply {
+        moveTo(x - 5 * scale, y + 6 * scale)
+        quadraticTo(x, y + 14 * scale, x + 5 * scale, y + 6 * scale)
+    }
+    add(Layer(mouth, null, Plum, 3.3f * scale))
+}
 
 // The approved mockups use a 100-unit coordinate system centered on each badge.
 private fun drawingFor(picture: PlayerPicture) = when (picture) {
@@ -141,4 +154,42 @@ private fun drawingFor(picture: PlayerPicture) = when (picture) {
         path("M-19 -19Q-15 -30 -3 -30", null, Color(0xffded6ff), 5f),
         path("M-1 -11H22L7 7H24L-13 46L-6 20H-24Z", Color(0xffffda33), Plum),
     ))
+    PlayerPicture.Heart -> Drawing(0f, buildList {
+        add(path("M0 40C-77 -8 -32 -59 0 -24C32 -59 77 -8 0 40Z", Color(0xffff5082), Plum, 5.5f))
+        add(path("M-31 -15Q-30 -25 -20 -25", null, Color(0xfffff6ec), 6f))
+        smile(0f, -3f, 1f)
+    })
+    PlayerPicture.Bunny -> Drawing(0f, buildList {
+        add(path("M-27 -14C-53 -61 -14 -60 -9 -20H9C14 -60 53 -61 27 -14C50 2 42 37 0 37S-50 2 -27 -14Z", Color(0xfffff9ec), Plum, 5.5f))
+        add(path("M-24 -34L-19 -22M24 -34L19 -22", null, Color(0xffff93ab), 7f))
+        smile(0f, 6f, 1f)
+    })
+    PlayerPicture.Bloom -> Drawing(0f, buildList {
+        repeat(6) { i ->
+            val angle = Math.toRadians(i * 60.0)
+            add(disc(26f * kotlin.math.sin(angle).toFloat(), -26f * kotlin.math.cos(angle).toFloat(),
+                17f, Color(0xffff99cf), Plum, 5f))
+        }
+        add(disc(0f, 0f, 24f, Color(0xffffcf45), Plum, 5f))
+        smile(0f, -2f, 0.76f)
+    })
+    PlayerPicture.Kitten -> Drawing(0f, buildList {
+        add(path("M-36 2L-37 -34L-13 -21Q0 -24 13 -21L37 -34L36 2Q46 36 0 36T-36 2Z", Color(0xffbca0ff), Plum, 5.5f))
+        add(path("M-30 -24L-19 -17L-30 -11ZM30 -24L19 -17L30 -11Z", Color(0xffff85a8)))
+        smile(0f, 4f, 1f)
+        add(path("M-28 8L-46 5M-27 15L-44 19M28 8L46 5M27 15L44 19", null, Plum, 4f))
+    })
+    PlayerPicture.Berry -> Drawing(0f, buildList {
+        add(path("M0 42C-24 41 -73 -33 0 -27C73 -33 24 41 0 42Z", Color(0xffff596c), Plum, 5.5f))
+        add(path("M0 -15Q-34 -5 -26 -30L-10 -28Q0 -56 10 -28L26 -30Q34 -5 0 -15Z", Color(0xff83e677), Plum, 5.5f))
+        smile(0f, 1f, 1f)
+        add(path("M-10 21V24M10 21V24M0 27V30", null, Color(0xffffe897), 4f))
+    })
+    PlayerPicture.Bee -> Drawing(-12f, buildList {
+        add(disc(-13f, -23f, 16f, Color(0xffacffff), Plum, 5f))
+        add(disc(13f, -23f, 16f, Color(0xffacffff), Plum, 5f))
+        add(path("M-42 3Q-42 -18 -6 -18H11C55 -18 54 34 11 34H-6Q-42 34 -42 3Z", Color(0xffffcf45), Plum, 5.5f))
+        add(path("M-19 -13Q-30 9 -17 28M-3 -12Q-12 8 -1 30", null, Plum, 8f))
+        smile(18f, 4f, 0.72f)
+    })
 }

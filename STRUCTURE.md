@@ -18,7 +18,7 @@ tests/worker/         API tests
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
 - Android `play/GameAudio.kt` routes cues. `PopTrack.kt` owns streaming output and timing, `PopMixer.kt` owns pitch and overlap, and `GameMusic.kt` owns the app-wide loop.
-- Android `players/` owns picture IDs, picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
+- Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API and authenticated picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
 - `scripts/cloudflare/` holds the deployment and owner moderation commands.

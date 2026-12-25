@@ -5,7 +5,7 @@
 
 - First names use Unicode NFC and lowercase keys. Keep the display spelling. Sharing a name intentionally shares a best and picture.
 - A maximum upsert tolerates delayed or repeated posts. Store canonical name, display name and best in the score row. Keep abuse controls separate from player data.
-- The owner approved the redrawn flat pictures in docs/mockups/avatar-*.html. Permanent IDs 0–11 are Fox, Orbit, DJ, Shark, Arcade, Hawk, Rocket, Ninja, Prism, Viper, Racer and Storm. Unchosen names use a canonical name hash. A separate last-write-wins PUT lets players change a picture without beating a score and keeps published score formats intact.
+- The owner approved the redrawn flat pictures in docs/mockups/avatar-*.html. Permanent IDs 0–11 are Fox, Orbit, DJ, Shark, Arcade, Hawk, Rocket, Ninja, Prism, Viper, Racer and Storm. IDs 12–17 append Heart, Bunny, Bloom, Kitten, Berry and Bee from visual-picker.html. Unchosen names keep the canonical name hash modulo twelve so adding art never changes their pictures. A separate last-write-wins PUT lets players change a picture without beating a score and keeps published score formats intact.
 - Open registration avoids device setup. A token identifies an installation. Anyone can register, and clearing app data creates a new identity. Duration checks reject implausible claims but cannot prove a run happened.
 - Use Android's built-in SQLite for transactional cache and pending maxima without a new runtime dependency. Local-only runs remain eligible for sharing after a configured update. Remote-only players stay out of the recent picker.
 
