@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -12,42 +13,45 @@ import com.dirtyredz.starsling.game.*
 import kotlin.math.*
 
 @Composable
-fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, praise: () -> Float, displayed: (Double) -> Unit) {
-    Canvas(Modifier.fillMaxSize()) {
+fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Unit) {
+    Canvas(Modifier.fillMaxSize().clipToBounds()) {
         frame()
-        val lane = PlayfieldGeometry(size.width, size.height)
+        val lane = PlayfieldGeometry(size.width, size.height, run)
         val angle = run.angle
         displayed(angle)
         withTransform({
             translate(lane.pivotX, lane.pivotY)
             scale(lane.scale, lane.scale, Offset.Zero)
         }) {
-            val target = -Difficulty.distance
-            for (i in 0 until min(4, Difficulty.count - run.balloon)) {
-                translate(0f, target - (i + 1 - run.advance) * 114f) { balloon(run.balloon + i) }
-            }
-            val t = praise()
-            if (t < 1f) {
-                repeat(24) { i ->
-                    val direction = i * PI / 12
-                    val r = (60 + i % 5 * 22) * t
-                    star(Offset((cos(direction) * r).toFloat(), target + (sin(direction) * r).toFloat() + 110 * t * t),
-                        13 * (1 - t), jewels[i % jewels.size])
+            for (i in 0 until Difficulty.count) {
+                val y = Difficulty.distance(i)
+                val screenY = lane.pivotY - y * lane.scale
+                val margin = 110f * lane.scale
+                if (screenY !in -margin..(size.height + margin)) continue
+                translate(0f, -y) {
+                    val travel = run.travelSinceHit(i)
+                    if (travel < 0f) balloon(i)
+                    else if (travel < 240f) burst(i, travel / 240f)
                 }
             }
             drawArc(Cream.copy(.7f), -122f, 64f, false, Offset(-158f, -158f), Size(316f, 316f), style = Stroke(4f))
             rotate(angle.toFloat(), Offset.Zero) {
                 if (run.stage == Stage.Aim) {
                     repeat(5) { drawCircle(Cream, 3f, Offset(0f, -167f - 19 * it)) }
-                    needle(145f)
                 }
                 sling()
-            }
-            if (run.stage == Stage.Flight) rotate(run.shot.toFloat(), Offset.Zero) {
-                val end = if (Difficulty.hits(run.shot, run.balloon)) Difficulty.distance else Difficulty.distance + 70
-                needle(145 + (end - 145) * run.flight)
+                needle(run.tip)
             }
         }
+    }
+}
+
+private fun DrawScope.burst(index: Int, progress: Float) {
+    repeat(8) { i ->
+        val angle = i * PI / 4
+        val r = Difficulty.radius(index) + 48f * progress
+        star(Offset(cos(angle).toFloat() * r, sin(angle).toFloat() * r),
+            13f * (1 - progress), if (i % 2 == 0) Gold else jewels[index % jewels.size])
     }
 }
 

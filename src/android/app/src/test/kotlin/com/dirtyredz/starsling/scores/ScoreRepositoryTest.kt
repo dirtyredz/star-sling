@@ -29,28 +29,28 @@ class ScoreRepositoryTest {
 
     @Test fun offlineRestartAndRecovery() = runBlocking {
         val first = repository()
-        first.record(ava, 0)
+        first.record(ava, 0, 200L)
         assertTrue(shown.single().pending)
-        first.record(ava, 999)
-        first.record(PlayerName.parse("AVA")!!, 35)
+        first.record(ava, 30, 1998200L)
+        first.record(PlayerName.parse("AVA")!!, 25, 70200L)
         post = { throw IOException() }
         assertEquals(Sharing.Cached, first.refresh())
         val reopened = repository()
         reopened.load()
         assertTrue(shown.single().pending)
-        post = { assertEquals(999, it.score); it }
-        family = listOf(Best(ava, 12), Best(PlayerName.parse("Kim")!!, 999))
+        post = { assertEquals(30, it.score); assertEquals(1998200L, it.durationMs); it }
+        family = listOf(Best(ava, 12), Best(PlayerName.parse("Kim")!!, 30))
         assertEquals(Sharing.Shared, reopened.refresh())
-        assertEquals(listOf(999, 999), shown.map { it.score })
+        assertEquals(listOf(30, 30), shown.map { it.score })
         assertTrue(shown.none { it.pending })
         assertFalse(shown.last().recent)
-        reopened.record(ava, 1)
+        reopened.record(ava, 1, 2200L)
         assertFalse(shown.first().pending)
     }
 
     @Test fun oldAcknowledgementCannotClearANewerBest() = runBlocking {
         val repo = repository()
-        repo.record(ava, 5)
+        repo.record(ava, 5, 10200L)
         val started = CompletableDeferred<Unit>()
         val resume = CompletableDeferred<Unit>()
         post = { row ->
@@ -60,15 +60,15 @@ class ScoreRepositoryTest {
         }
         val upload = async { repo.refresh() }
         withTimeout(5000) { started.await() }
-        repo.record(ava, 35)
+        repo.record(ava, 25, 70200L)
         family = listOf(Best(ava, 6))
         resume.complete(Unit)
         upload.await()
-        assertEquals(35, shown.single().score)
+        assertEquals(25, shown.single().score)
         assertTrue(shown.single().pending)
-        post = { Best(ava, 42) }
+        post = { Best(ava, 28) }
         repo.refresh()
-        assertEquals(42, shown.single().score)
+        assertEquals(28, shown.single().score)
         assertFalse(shown.single().pending)
     }
 
@@ -84,24 +84,88 @@ class ScoreRepositoryTest {
             }
         }
         val repo = ScoreRepository(slow, null) { shown = it }
-        val busy = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(PlayerName.parse("Kim")!!, 1) }
+        val busy = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(PlayerName.parse("Kim")!!, 1, 2200L) }
         assertTrue(writing.await(5, TimeUnit.SECONDS))
-        val save = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(ava, 35) }
+        val save = launch(start = CoroutineStart.UNDISPATCHED) { repo.record(ava, 25, 70200L) }
         save.cancel()
         release.countDown()
         joinAll(busy, save)
-        assertEquals(35, cache.read().single { it.player.key == ava.key }.score)
+        assertEquals(25, cache.read().single { it.player.key == ava.key }.score)
     }
 
     @Test fun localOnlyThenRejectedAndMismatchedAcknowledgements() = runBlocking {
         val local = repository(null)
-        local.record(ava, 3)
+        local.record(ava, 3, 6200L)
         assertEquals(Sharing.Local, local.refresh())
         val repo = repository()
         post = { throw ScoreRejected() }
         assertEquals(Sharing.Rejected, repo.refresh())
-        post = { Best(PlayerName.parse("Kim")!!, 90) }
+        post = { Best(PlayerName.parse("Kim")!!, 19) }
         assertEquals(Sharing.Cached, repo.refresh())
         assertTrue(cache.read().single().pending)
+    }
+
+    @Test fun registerThenSyncAndRecoverOnlyUnknownTokens() = runBlocking {
+        val store = object : TokenStore { override var token: String? = null }
+        val calls = mutableListOf<String>()
+        var failure: IOException? = null
+        val transport = object : ScoreTransport {
+            var serial = 0
+            override fun register(): String {
+                calls.add("register")
+                serial++
+                return "token$serial"
+            }
+            override fun submit(token: String, row: Best): Best {
+                calls.add("post $token " + row.durationMs)
+                return Best(row.player, row.score)
+            }
+            override fun standings(token: String): List<Best> {
+                calls.add("read $token")
+                if (token == "token1") throw UnknownToken()
+                failure?.let { throw it }
+                return listOf(Best(ava, 7))
+            }
+        }
+        val first = repository(DeviceScores(transport, store))
+        first.record(ava, 5, 11000L)
+        assertEquals(Sharing.Shared, first.refresh())
+        assertEquals(listOf("register", "post token1 11000", "read token1", "register", "read token2"), calls)
+        assertEquals(7, shown.single().score)
+        assertFalse(shown.single().pending)
+
+        val reopened = repository(DeviceScores(transport, store))
+        calls.clear()
+        failure = DeviceRevoked()
+        assertEquals(Sharing.Rejected, reopened.refresh())
+        assertEquals(listOf("read token2"), calls)
+        calls.clear()
+        failure = UnknownToken()
+        assertEquals(Sharing.Cached, reopened.refresh())
+        assertEquals(listOf("read token2", "register", "read token3"), calls)
+    }
+
+    @Test fun oneDeviceSharesSeparateBestsForTwoRecentPlayers() = runBlocking {
+        val store = object : TokenStore { override var token: String? = null }
+        val posts = mutableListOf<Pair<String, Int>>()
+        val transport = object : ScoreTransport {
+            override fun register() = "board"
+            override fun submit(token: String, row: Best): Best {
+                assertEquals("board", token)
+                posts.add(row.player.key to row.score)
+                return Best(row.player, row.score)
+            }
+            override fun standings(token: String) = emptyList<Best>()
+        }
+        val repo = repository(DeviceScores(transport, store))
+        val kim = PlayerName.parse("Kim")!!
+        cache.update { listOf(Best(PlayerName.parse("Remote")!!, 7)) }
+        repo.record(ava, 22, 5000L)
+        repo.record(kim, 0, 3600L)
+        repo.record(ava, 3, 4800L)
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(listOf("ava" to 22, "kim" to 0), posts)
+        assertEquals(listOf(Best(ava, 22, recent = true), Best(kim, 0, recent = true)), shown)
+        assertEquals("board", store.token)
     }
 }

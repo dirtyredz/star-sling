@@ -1,8 +1,11 @@
 # Decisions
 
+- One launch determines the whole score. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Aim within about +/-0.482 degrees for 30, +/-0.864 for at least 20 or +/-1.890 for at least 10.
+- Old totals and single shots are incomparable. Start fresh locally and on D1, retaining recent names for shared devices. Keep v0.1.0 isolated until both devices upgrade, then retire its route and key before going public.
+
 - First names use Unicode NFC and lowercase keys. Keep the display spelling. Sharing a name intentionally shares a best.
-- A maximum upsert tolerates delayed or repeated posts. Store only canonical name, display name and best. No history, device identifiers or timestamps.
-- A dedicated revocable bearer key suits a private family game. Anyone with the key can read or submit scores.
+- A maximum upsert tolerates delayed or repeated posts. Store only canonical name, display name and best. Keep abuse controls separate from player data.
+- Open registration avoids device setup. A token identifies an installation. Anyone can register, and clearing app data creates a new identity. Duration checks reject implausible claims but cannot prove a run happened.
 - Use Android's built-in SQLite for transactional cache and pending maxima without a new runtime dependency. Local-only runs remain eligible for sharing after a configured update. Remote-only players stay out of the recent picker.
 
 - 2026-12-24: Balloon theme kept; art, name, sounds, text and layout are original (Skippy steer).

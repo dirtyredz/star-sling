@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Creates the Star Sling signing identity and leaderboard key in the vault. Owner-run.
+Creates the Star Sling signing identity in the vault. Owner-run.
 .DESCRIPTION
 Dry run by default (-DryRun also accepted); -Live performs the vault writes. Logs to .tmp and ends OK or FAILED.
 #>
@@ -50,12 +50,12 @@ try {
     [void][IO.Directory]::CreateDirectory($tmp)
     Write-Output "Log: $log"
     if ($DryRun -or !$Live) {
-        Write-ProvisionStep 'Dry run. Would create signing password, PKCS12 document and independent leaderboard key in Agents, then record public certificate.'
+        Write-ProvisionStep 'Dry run. Would create signing password and PKCS12 document in Agents, then record public certificate.'
         Write-Output 'Dry run: nothing was written to the vault. Pass -Live to provision.'
     } else {
         Write-ProvisionStep 'Checking local pin and Agents inventory'
         if ((Get-Content -LiteralPath $record -Raw | ConvertFrom-Json).certificateSha256) { throw 'Already pinned' }
-        $names = @('Star Sling signing password', 'Star Sling signing key', 'Star Sling leaderboard API key')
+        $names = @('Star Sling signing password', 'Star Sling signing key')
         $inventory = Invoke-Native 'Vault unavailable' { & op item list --vault Agents --format json }
         if (!$inventory) { throw 'Vault unavailable: empty inventory' }
         foreach ($item in ($inventory | ConvertFrom-Json)) {
@@ -79,10 +79,6 @@ try {
         Save-VaultPassword $names[0] $env:STAR_SLING_SIGN_PASSWORD
         Write-ProvisionStep 'Storing keystore document'
         $null = Invoke-Native 'Document storage failed' { & op document create $key --title $names[1] --vault Agents --format json }
-        Write-ProvisionStep 'Storing independent leaderboard key'
-        $apiKey = New-VaultPassword
-        $secrets += $apiKey
-        Save-VaultPassword $names[2] $apiKey
         Write-ProvisionStep 'Recording public certificate'
         $json = @{ certificateSha256 = $pin } | ConvertTo-Json
         [IO.File]::WriteAllText($record, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))

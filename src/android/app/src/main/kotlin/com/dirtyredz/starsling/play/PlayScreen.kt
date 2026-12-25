@@ -23,10 +23,7 @@ fun PlayScreen(model: GameViewModel) {
     val display = remember(run) { Display().apply { angle = run.angle } }
     var tick by remember { mutableLongStateOf(0) }
     var score by remember { mutableIntStateOf(run.score) }
-    var level by remember { mutableIntStateOf(run.level) }
-    var balloon by remember { mutableIntStateOf(run.balloon) }
-    var pop by remember { mutableLongStateOf(-1) }
-    val praise by remember { derivedStateOf { pop >= 0 && tick - pop < 600_000_000 } }
+    var aiming by remember { mutableStateOf(run.stage == Stage.Aim) }
 
     LaunchedEffect(owner, run, model.paused) {
         if (model.paused) return@LaunchedEffect
@@ -36,14 +33,10 @@ fun PlayScreen(model: GameViewModel) {
                 withFrameNanos {
                     tick = it
                     run.frame(it)
-                    if (run.score != score) {
-                        score = run.score
-                        level = run.level
-                        balloon = run.balloon
-                        pop = it
-                    }
+                    score = run.score
+                    aiming = run.stage == Stage.Aim
                 }
-                if (run.stage == Stage.Miss) {
+                if (run.stage == Stage.Finished) {
                     model.finish()
                     break
                 }
@@ -63,7 +56,7 @@ fun PlayScreen(model: GameViewModel) {
         }) {
             Box(Modifier.fillMaxSize().padding(horizontal = if (wide) side else 0.dp,
                 vertical = if (wide) 0.dp else (52 * unit).dp)) {
-                PlayfieldCanvas(run, { tick }, { if (praise) (tick - pop) / 600_000_000f else 1f }) {
+                PlayfieldCanvas(run, { tick }) {
                     display.angle = it
                 }
             }
@@ -73,17 +66,12 @@ fun PlayScreen(model: GameViewModel) {
                 Panel(Modifier.fillMaxWidth()) {
                     Animal(player.key, 36)
                     Label(player.display, 16)
-                    Label("Level $level", 16)
-                    Label("$balloon/${Difficulty.count}", 23, title = true)
+                    Label("$score/${Difficulty.count}", 23, title = true)
                 }
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)
                 .width(if (wide) side else (300 * unit).dp)) {
-                Panel(Modifier.fillMaxWidth(), Gold) { Label("Tap anywhere to sling", 16, lines = 2) }
-            }
-            if (praise) Box(Modifier.align(if (wide) Alignment.CenterEnd else Alignment.Center)
-                .width(if (wide) side else (200 * unit).dp), contentAlignment = Alignment.Center) {
-                Label("+1  Star shot!", 23, Gold, true, 2)
+                Panel(Modifier.fillMaxWidth(), Gold) { Label(if (aiming) "One shot! Tap to launch" else "$score popped", 16, lines = 2) }
             }
         }
         Column(Modifier.align(Alignment.TopEnd).width(side), verticalArrangement = Arrangement.spacedBy(8.dp)) {
