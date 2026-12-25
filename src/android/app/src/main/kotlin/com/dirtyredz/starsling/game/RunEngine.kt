@@ -13,6 +13,8 @@ class RunEngine {
     var stage = Stage.Aim
         private set
     private var phase = 0.0
+    private var activeNanos = 0L
+    val durationMs get() = activeNanos / 1_000_000
     private var previous: Long? = null
     private var elapsed = 0.0
     var shot = 0.0
@@ -32,7 +34,9 @@ class RunEngine {
     }
 
     fun frame(nanos: Long) {
-        var remaining = (nanos - (previous ?: nanos)) / 1e9
+        val delta = nanos - (previous ?: nanos)
+        activeNanos += delta
+        var remaining = delta / 1e9
         previous = nanos
         while (remaining > 0 && stage != Stage.Miss) {
             val duration = when (stage) {

@@ -25,12 +25,12 @@ class ScoreRepository(
     }
 
     // Leaving the activity cancels the caller, so a finished run's save must complete regardless.
-    suspend fun record(player: PlayerName, score: Int) = withContext(NonCancellable) {
-        update { it.record(player, score) }
+    suspend fun record(player: PlayerName, score: Int, durationMs: Long) = withContext(NonCancellable) {
+        update { it.record(player, score, durationMs) }
     }
 
-    private suspend fun merge(remote: List<Best>) = update { current ->
-        val rows = current.associateByTo(linkedMapOf()) { it.player.key }
+    private suspend fun merge(remote: List<Best>, snapshot: Boolean = false) = update { current ->
+        val rows = current.filter { !snapshot || it.recent || it.pending }.associateByTo(linkedMapOf()) { it.player.key }
         for (row in remote) {
             val old = rows[row.player.key]
             if (old == null || row.score >= old.score) {
@@ -43,7 +43,7 @@ class ScoreRepository(
     suspend fun refresh(): Sharing = sync.withLock {
         val server = api ?: return@withLock Sharing.Local
         try {
-            val pending = withContext(Dispatchers.IO) { cache.read().filter { it.pending } }
+            val pending = withContext(Dispatchers.IO) { cache.read().filter { it.pending && it.durationMs != null } }
             var rejected = false
             for (row in pending) {
                 try {
@@ -54,8 +54,10 @@ class ScoreRepository(
                     rejected = true
                 }
             }
-            merge(withContext(Dispatchers.IO) { server.standings() })
+            merge(withContext(Dispatchers.IO) { server.standings() }, snapshot = true)
             if (rejected) Sharing.Rejected else Sharing.Shared
+        } catch (_: DeviceRevoked) {
+            Sharing.Rejected
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: ScoreRejected) {
