@@ -24,8 +24,6 @@ function minimumMsTimed(score: number, version: 3 | 4) {
 
 export const shots = {
   path: "/v2/scores",
-  table: "shot_scores",
-  filterNames: true,
   valid(score: number, duration: unknown, fields: number, version: unknown) {
     const timed = version === 3 || version === 4;
     return (
@@ -39,7 +37,7 @@ export const shots = {
   },
 };
 
-export async function submission(request: Request, board: typeof shots) {
+export async function submission(request: Request) {
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -69,7 +67,7 @@ export async function submission(request: Request, board: typeof shots) {
       typeof data?.name !== "string" ||
       !Number.isInteger(data.score) ||
       data.score < 0 ||
-      !board.valid(
+      !shots.valid(
         data.score,
         data.durationMs,
         Object.keys(data).length,
@@ -86,10 +84,7 @@ export async function submission(request: Request, board: typeof shots) {
       .normalize("NFKD")
       .toLowerCase()
       .replace(/[^a-z]/g, "");
-    if (
-      board.filterNames &&
-      ["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters)
-    )
+    if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
       return 400;
     return { name, score: data.score as number };
   } catch {
@@ -99,15 +94,11 @@ export async function submission(request: Request, board: typeof shots) {
 
 type Score = { name: string; score: number };
 
-export async function submit(
-  db: D1Database,
-  table: string,
-  { name, score }: Score,
-) {
+export async function submit(db: D1Database, { name, score }: Score) {
   const row = await db
     .prepare(
       `
-    INSERT INTO ${table} (canonical, name, score) VALUES (?, ?, ?)
+    INSERT INTO shot_scores (canonical, name, score) VALUES (?, ?, ?)
     ON CONFLICT(canonical) DO UPDATE SET
       name = CASE WHEN excluded.score > score THEN excluded.name ELSE name END,
       score = max(score, excluded.score)
@@ -120,12 +111,12 @@ export async function submit(
   return row;
 }
 
-export async function standings(db: D1Database, table: string) {
+export async function standings(db: D1Database) {
   const { results } = await db
     .prepare(
       `
     SELECT name, score
-    FROM ${table} ORDER BY score DESC, canonical ASC
+    FROM shot_scores ORDER BY score DESC, canonical ASC
   `,
     )
     .all<Score>();
