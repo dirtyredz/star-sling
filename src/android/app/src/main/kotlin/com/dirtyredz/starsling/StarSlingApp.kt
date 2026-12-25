@@ -33,6 +33,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         model.refresh()
         onStopOrDispose { }
     }
+    val audio = rememberGameAudio(model.screen, model.improved)
     BackHandler(exitToBoard != null || model.screen != Screen.Names) {
         if (exitToBoard != null) exitToBoard() else model.back()
     }
@@ -42,7 +43,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
                 // Play takes the whole screen so a tap anywhere on the balloon stack launches.
-                if (model.screen == Screen.Playing) PlayScreen(model, exitToBoard)
+                if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard)
                 else Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (exitToBoard != null) {
                         Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
