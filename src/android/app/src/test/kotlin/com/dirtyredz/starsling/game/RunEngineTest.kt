@@ -72,7 +72,7 @@ class RunEngineTest {
     }
 
     @Test fun aChosenStartLevelSetsTheSpeedAndTotal() {
-        assertEquals(listOf(1, 1, 1, 1, 2, 2, 3), listOf(0, 29, 30, 59, 60, 89, 90).map(Difficulty::highestStart))
+        assertEquals(listOf(1, 1, 2, 2, 3, 334), listOf(0, 29, 30, 59, 60, 9999).map(Difficulty::highestStart))
         val run = RunEngine(2)
         assertEquals(30, run.score)
         run.frame(0)
