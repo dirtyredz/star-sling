@@ -93,3 +93,8 @@ Staging Worker stays up (synthetic data); tear down after device validation.
 - Resume, from any directory, with a short follow-up prompt file: `node ~/.claude/hooks/usage/accounts/dispatch.js --resume C:/Users/dirty/projects/.worktrees/star-sling/perfect-tests/.tmp/report.md.job.json --prompt-file <next.md>`
 - ANU: no emulator process was listed right after the stop. Check `anu_job` list for a queued or running job of this project before resuming.
 - Nothing is running now.
+
+## Update: everything stopped (about 3:00 PM CT)
+
+- TaskStop had left the perfect-shot Codex worker running. Its local process tree and the ANU test run it started were ended by hand. A cut-off emulator disk may remain under `G:\star-sling-ci\perfect-663e13a6` or `G:\star-sling-ci\tmp`; check and delete before the next run (our folder only). `W\perfect-tests` may have changed after the 2:55 note: check `git status` there.
+- The LAN mockup server is stopped (mockups are approved), so the phone links no longer open.
