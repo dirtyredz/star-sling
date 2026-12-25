@@ -31,6 +31,7 @@ Written by the lead after `plan-trimmer`. **This section overrides everything be
 - Before that migration, the owner reviews `moderate.mjs devices` and revokes anything that is not family (registration has been open and the repo is public).
 - A new install is on no board and makes no server call until someone taps Create or Join. An existing stored token means sharing stays on. Devices on a board are exempt from the 90-day purge.
 - New boards use typed names (owner ruling), as the family board does. So S2 also needs: terms accepted before posting, a stronger name filter, in-app report and block, and owner moderation by board. No board is opened to anyone outside the family until S3's check is done.
+- Before planning S2, read `docs/research/typed-names-leaderboard.md` (commissioned by Skippy). It recommends, pending the owner's choice: typed names on private join-code boards with a server-side filter, report/hide, a board owner who can remove names and a parent switch; a word-builder for any worldwide board. It finds typed nicknames need no parental consent if personal information is stripped before display, which softens the consent concern in S3.
 - Play build variant: no install-packages permission, no updater provider or updater UI. The family's direct builds keep the updater.
 
 ### S3. Before opening to strangers
