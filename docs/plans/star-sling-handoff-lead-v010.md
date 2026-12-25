@@ -2,6 +2,26 @@
 
 The lead reports to Skippy only. Never run Gradle or an emulator on Valhalla (ANU only). Code changes go through developer subagents. `W` below is `C:\Users\dirty\projects\.worktrees\star-sling`.
 
+## Update, about 12:55 PM CT (read first; overrides the tables below)
+
+- **Slice 2 validator finished: INCONCLUSIVE, one FAIL.** Report `W\s2-evidence-1225\report.md`; pending lead reads in `readouts.md` beside it. No re-run now (Skippy).
+- **Settings build still running** (`W\settings-v0110`, `work/dk-e0deeb76/s1`). Six live captures are committed (9ed43f0), then 97992e4 fixes a resource import; it was rebuilding on ANU. Report lands in `.tmp\report.md`; resume with its `.job.json` if it died.
+- **After it finishes:** delete `G:\star-sling-ci\tmp\s2-android` (~16 GB emulator disks, our CI folder only) on ANU with no emulator running. That clears the disk hold on the queued audio `fastCheck`.
+- **Accounts plan** now carries the owner's rulings through 2c84adb: device-level age, World needs sign-in, multi-player recovery, members' equal board powers, board survives its creator, plus flagged items (COPPA consent, abuse guard, a board with no member device left, decisions 1 and 2).
+
+## Acceptance checks for the amended family boards
+
+From the slice 2 validator (`dk-14706238`, `dk-7fed9e04`):
+
+- A hidden name shows nowhere after restart, including "Hidden here" (`dk-963d16f1`, failed).
+- Gameplay on every published client (a4c7ba1 and v0.1.1–8), confirmed on a second client.
+- Migration inventory: scores, spellings and pictures preserved (phone pickers showed picture 8 for `nolo`; the reference said 7).
+- A report reaches the operator queue.
+- Code expiry leaves membership unchanged.
+- Offline pending improvements, owner removal and stale uploads cannot restore a removed name.
+- Behaviour with the Worker's sharing switch off.
+- Join median stays within 30 s (measured 25.8 s; one run 34.7 s).
+
 ## Background jobs still running at handoff
 
 They are Codex jobs started by the previous lead's session. If closing that session kills one, resume it on the same account with `node ~/.claude/hooks/usage/accounts/dispatch.js --resume <output>.job.json --prompt-file <next.md>`. Each writes its final report to the output file (empty until done); progress is in `<output>.events.jsonl`.
