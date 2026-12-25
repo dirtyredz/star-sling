@@ -6,7 +6,7 @@
 
 | # | Ask | Real-device acceptance check | Status |
 |---|---|---|---|
-| 1 | Arrow leaves the screen after the last hit | The camera holds, the arrow accelerates and leaves the screen (top; a wide miss may leave by a side, owner confirmation pending via Skippy), then the result shows. | kept |
+| 1 | Arrow leaves the screen after the last hit | The camera holds, the arrow accelerates and leaves the screen (top; a wide miss may leave by a side), then the result shows. | kept (owner OK on the side exit: "Side exit is fine", Mailbox answer 2026-12-25T02:53:15Z) |
 | 2 | Remove the helper dots | No aim dots are drawn. | kept |
 | 3 | A smidge faster | The swing is slightly faster than v0.1.2 (70 -> 80 degrees per second). | kept |
 
