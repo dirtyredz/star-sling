@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Sling · One string · replay the shot</title>
+<style>
+body { margin:0; background:#21163e }
+svg { display:block; stroke-linecap:round; stroke-linejoin:round }
+text { text-anchor:middle; font-family:"Segoe UI",sans-serif; font-weight:800 }
+.h { font-family:"Cooper Black","Arial Black",serif; font-weight:400 }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1248" height="660" viewBox="0 0 1248 660" role="img" aria-label="One string · replay the shot">
+<defs>
+<g id="star">
+<path d="M0 -10L3 -4 9.5 -3 5 2 6 8 0 5 -6 8 -5 2 -9.5 -3 -3 -4Z" fill="currentColor" stroke="#302054" stroke-width="1.3"/>
+
+</g>
+<g id="fork">
+<path d="M-65 -62A65 65 0 0 0 65 -62" fill="none" stroke="#302054" stroke-width="32"/>
+<path d="M-65 -62A65 65 0 0 0 65 -62" fill="none" stroke="#7850e8" stroke-width="22"/>
+<path d="M-65 -62A65 65 0 0 0 65 -62" fill="none" stroke="#21decc" stroke-width="9"/>
+<circle cx="0" cy="0" r="31.5" fill="#7154de" stroke="#302054" stroke-width="5"/>
+<use href="#star" color="#ffcf45" transform="scale(2.35)"/>
+</g>
+<g id="tips">
+<circle cx="-65" cy="-62" r="16" fill="#21decc" stroke="#302054" stroke-width="4"/>
+<circle cx="-69" cy="-67" r="5" fill="#fff9ec" stroke="none" stroke-width="0"/>
+<circle cx="65" cy="-62" r="16" fill="#21decc" stroke="#302054" stroke-width="4"/>
+<circle cx="61" cy="-67" r="5" fill="#fff9ec" stroke="none" stroke-width="0"/>
+
+</g>
+<g id="needle">
+<path d="M0 0L10 -23L0 -103L-10 -23Z" fill="#fff9ec" stroke="#302054" stroke-width="4"/>
+<path d="M0 -73V-21" fill="none" stroke="#8875ee" stroke-width="4"/>
+
+</g>
+<clipPath id="window"><rect x="0" y="78" width="384" height="490" rx="26"/></clipPath><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#7954dc"/><stop offset=".65" stop-color="#f49acb"/><stop offset="1" stop-color="#ffbd9f"/></linearGradient>
+</defs>
+<g transform="translate(24 0) scale(1)"><text x="192" y="51" class="h" font-size="32" fill="#fff9ec">Rest</text>
+<rect x="0" y="78" width="384" height="490" rx="26" fill="url(#dusk)" stroke="none" stroke-width="0"/>
+<g clip-path="url(#window)"><g transform="translate(192 475) scale(1.55)"><g transform="translate(0 0) scale(1)"><use href="#fork"/></g><path id="cord" d="M-65 -62Q0 -44 65 -62" fill="none" stroke="#302054" stroke-width="10"/>
+<path id="pink" d="M-65 -62Q0 -44 65 -62" fill="none" stroke="#ff487f" stroke-width="4"/><g transform="translate(0 0) scale(1)"><use href="#tips"/></g><use id="shot" href="#needle" y="-53"/></g></g></g>
+<g transform="translate(432 0) scale(1)"><text x="192" y="51" class="h" font-size="32" fill="#fff9ec">Drawn</text>
+<rect x="0" y="78" width="384" height="490" rx="26" fill="url(#dusk)" stroke="none" stroke-width="0"/>
+<g clip-path="url(#window)"><g transform="translate(192 475) scale(1.55)"><g transform="translate(0 0) scale(1)"><use href="#fork"/></g><path  d="M-65 -62Q0 -10 65 -62" fill="none" stroke="#302054" stroke-width="10"/>
+<path  d="M-65 -62Q0 -10 65 -62" fill="none" stroke="#ff487f" stroke-width="4"/><g transform="translate(0 0) scale(1)"><use href="#tips"/></g><use  href="#needle" y="-36"/></g></g></g>
+<g transform="translate(840 0) scale(1)"><text x="192" y="51" class="h" font-size="32" fill="#ffcf45">Released</text>
+<rect x="0" y="78" width="384" height="490" rx="26" fill="url(#dusk)" stroke="none" stroke-width="0"/>
+<g clip-path="url(#window)"><g transform="translate(192 475) scale(1.55)"><g transform="translate(0 0) scale(1)"><use href="#fork"/></g><path  d="M-65 -62Q0 -96 65 -62" fill="none" stroke="#302054" stroke-width="10"/>
+<path  d="M-65 -62Q0 -96 65 -62" fill="none" stroke="#ff487f" stroke-width="4"/><g transform="translate(0 0) scale(1)"><use href="#tips"/></g><use  href="#needle" y="-134"/></g></g></g><g id="replay" tabindex="0" role="button" aria-label="Replay shot in first frame" style="cursor:pointer"><rect x="508" y="590" width="232" height="50" rx="25" fill="#ffcf45" stroke="none" stroke-width="0"/>
+<path d="M539 605L554 615 539 625Z" fill="#302054" stroke="none" stroke-width="0"/>
+<text x="633" y="622" class="b" font-size="21" fill="#302054">Replay shot</text>
+</g>
+</svg>
+<script>
+const replay = document.querySelector('#replay')
+const shot = document.querySelector('#shot')
+const strings = document.querySelectorAll('#cord, #pink')
+function play() {
+  const frames = [[0,-53,-53],[400,-36,-36],[580,-36,-36],[653,-79,-79],
+    [746,-46,-149],[829,-57,-230],[920,-52,-320],[1030,-53,-420]]
+  const start = performance.now()
+  replay.style.pointerEvents = 'none'
+  function draw(now) {
+    const t = Math.max(0, now - start)
+    const next = frames.findIndex(frame => frame[0] > t)
+    if (next < 1) {
+      strings.forEach(path => path.setAttribute('d', 'M-65 -62Q0 -44 65 -62'))
+      shot.setAttribute('y', -53)
+      replay.style.pointerEvents = ''
+      return
+    }
+    const [a,y0,p0] = frames[next-1]
+    const [b,y1,p1] = frames[next]
+    const u = (t-a)/(b-a)
+    const y = y0 + (y1-y0)*(1-Math.cos(Math.PI*u))/2
+    strings.forEach(path => path.setAttribute('d', 'M-65 -62Q0 '+(2*y+62)+' 65 -62'))
+    shot.setAttribute('y', t <= 653 ? y : p0 + (p1-p0)*u)
+    requestAnimationFrame(draw)
+  }
+  requestAnimationFrame(draw)
+}
+replay.onclick = play
+replay.onkeydown = event => {
+  if (['Enter',' '].includes(event.key) && !replay.style.pointerEvents) play()
+}
+</script>
+</html>
