@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 0 (top) | "Ok failed to get across how the game is suppose to play. You launch and the arrow and it keeps flying popping every balloon it hits and your score is the number of ballons you hit" (owner, 12-24, relayed by Skippy) | On a real device one launch flies on through the stack, pops every balloon in its path, and the score equals the number popped. | kept |
 | 0b | "Single" (owner, 12-24, answering one shot or several per game) | One launch is the whole game; its pop count is what lands on the leaderboard. | kept |
+| 5 | "It should be a steady swing, poddible levels make the swing faster" (owner, 12-24) | Levels part: none. The steady swing stays. | levels dropped with owner OK (12-24, choice card); steady swing kept |
 | 1 | "I dont want to hassle with one time setups, but want to assume this could be public" (owner, 12-24, relayed by Skippy) | Install the public release on a phone and the board with no setup step; scores sync both ways; no shared secret exists in the APK, repo or releases. | kept |
 | 2 | "Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa" (owner, 12-24) | A board score shows on the phone and the reverse. | kept |
 
@@ -62,4 +63,4 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 - Server limit follows: 0 <= score <= 30.
 - Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion.
 - Built as a second slice after the auth/defense build lands.
-- Speed: build one steady swing speed, held in a single constant. Dropping the earlier ask "possible levels make the swing faster" is PROVISIONAL until the owner OKs it (Skippy is asking).
+- Speed: one steady swing speed for everyone, held in a single constant (owner chose this, 12-24, choice card).
