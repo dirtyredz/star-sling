@@ -158,7 +158,7 @@ export async function standings(db: D1Database, totals: boolean) {
   const { results } = await db
     .prepare(
       `
-    SELECT s.name, s.score, p.picture_id AS pictureId
+    SELECT s.name, s.score, COALESCE(p.extra_id, p.picture_id) AS pictureId
     FROM shot_scores s LEFT JOIN player_pictures p
       ON p.board = 0 AND p.canonical = s.canonical
     ORDER BY s.score DESC, s.canonical ASC
