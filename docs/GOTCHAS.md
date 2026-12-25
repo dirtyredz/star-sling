@@ -1,7 +1,7 @@
 # Gotchas
 
 - A warm Gradle wrapper cache alone is insufficient. Offline resolution also needs the exact transitive AARs, JARs and metadata. Run the gate on ANU when these are missing.
-- Android lint also resolves the instrumentation classpath. Prepare AndroidX Test and Compose UI Test through approved ANU cache provisioning. Verify with `gradlew.bat :app:assembleDebugAndroidTest -PfixtureMode=true --offline --no-daemon` in `src/android` on ANU.
+- Android lint also resolves the instrumentation classpath. The ANU runner preflights `:app:assembleDebugAndroidTest` offline before boot. If the shared cache lacks AndroidX Test or Compose UI Test, stage a Gradle 8.13 read-only dependency cache under the dedicated ANU checkout's `test-cache/modules-2` (files and matching metadata, no locks). Set `GRADLE_RO_DEP_CACHE` to that checkout's absolute `test-cache` path for standalone `fastCheck`. The runner detects it automatically.
 - Use a fresh dedicated AVD for each suite. Freeze Compose time before starting play and wait for Android draw before tapping. The launch handler reads the last drawn angle, which can lag the engine frame. The score test reopens SQLite and records submissions at the transport boundary. It exercises acknowledgement and retry suppression without HTTP or automatic scheduling.
 - Fixture builds and builds missing the API base URL stay local. Names differing only in case or composed accents share a score. Recent players appear after a completed turn.
 - Never replay retired v0.1.0 pending totals, even those below 31. Only shot_bests syncs to /v2/scores. Registration still uses /v1/devices. Remote-only names disappear on refresh after moderation.
