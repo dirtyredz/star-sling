@@ -27,6 +27,8 @@ class RunEngine(val startLevel: Int = 1) {
     // The last balloon this launch will hit; the camera never travels past it.
     private var hold = start
     val cameraTip get() = tip.coerceAtMost(hold)
+    // True once the arrow has passed its last hit without clearing the stack.
+    val missed get() = stage != Stage.Aim && popped < Difficulty.count && tip > hold
     // The design size until the canvas first draws.
     var view = PlayfieldGeometry.View(380f, 800f, 0f, 0f)
 

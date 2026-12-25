@@ -30,9 +30,9 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     var settings by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
-    if (!boardMode && settings) {
+    if (settings) {
         BackHandler { settings = false }
-        SettingsScreen { settings = false }
+        SettingsScreen(boardMode) { settings = false }
         return
     }
     val player = PlayerName.parse(input)
@@ -71,7 +71,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }
             if (!typing && !choosing) {
                 Action("Family scores", Cream) { model.leaderboard() }
-                if (!boardMode) Action("Settings", Cream) { settings = true }
+                Action("Settings", Cream) { settings = true }
             }
         }
     }
