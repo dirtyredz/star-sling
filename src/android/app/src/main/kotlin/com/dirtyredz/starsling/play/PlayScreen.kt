@@ -13,17 +13,18 @@ import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.session.GameViewModel
 
-private class Display {
+private class Display(run: RunEngine) {
+    var heard = Heard(run)
     var level = 0
     var angle = -Difficulty.limit
 }
 
 @Composable
-fun PlayScreen(model: GameViewModel) {
+fun PlayScreen(model: GameViewModel, audio: GameAudio) {
     val run = model.run
     val player = requireNotNull(model.player)
     val owner = LocalLifecycleOwner.current
-    val display = remember(run) { Display() }
+    val display = remember(run) { Display(run) }
     var tick by remember { mutableLongStateOf(0) }
     var level by remember(run) { mutableIntStateOf(run.level) }
     var popped by remember(run) { mutableIntStateOf(run.popped) }
@@ -38,6 +39,11 @@ fun PlayScreen(model: GameViewModel) {
                 withFrameNanos {
                     tick = it
                     run.frame(it)
+                    val heard = Heard(run)
+                    runCues(display.heard, heard).forEach { cue ->
+                        audio.play(cue, if (cue == Cue.Pop) popRate(run.popped) else 1f)
+                    }
+                    display.heard = heard
                     level = run.level
                     popped = run.popped
                     score = run.score

@@ -33,6 +33,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         model.refresh()
         onStopOrDispose { }
     }
+    val audio = rememberGameAudio(model.screen, model.improved)
     BackHandler(exitToBoard != null || model.screen != Screen.Names) {
         if (exitToBoard != null) exitToBoard() else model.back()
     }
@@ -59,7 +60,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
-                            Screen.Playing -> PlayScreen(model)
+                            Screen.Playing -> PlayScreen(model, audio)
                             Screen.Results -> ResultScreen(model)
                             Screen.Scores -> LeaderboardScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }

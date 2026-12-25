@@ -2,8 +2,8 @@
 id: dk-3afeab5c
 type: task
 created: 2026-12-24
-status: todo
-since: 2026-12-24
+status: wip
+since: 2026-12-25
 area:
 priority: P2
 rank: n
