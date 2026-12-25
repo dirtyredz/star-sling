@@ -1,17 +1,21 @@
 const limit = 1024;
 
-// RunEngine starts at -32 degrees. After each hit the sweep must leave
-// the window, turn around, and re-enter it, even across a level change.
+// Unroll the triangular sweep into degrees travelled. Hit windows are
+// centred at 32 + 64k. Early balloons can share a pass, while later
+// levels can skip whole windows during flight and advance.
 function minimumMs(score: number) {
-  if (!score) return 180;
-  const window = (i: number) => 9 - (4 * (i % 30)) / 29;
-  let ms = ((32 - window(0)) * 1000) / 40;
-  for (let i = 1; i < score; i++) {
-    const speed = 40 + 12 * Math.floor(i / 30);
-    ms += Math.max(340, ((64 - window(i - 1) - window(i)) * 1000) / speed);
+  const speed = (i: number) => 40 + 12 * Math.floor(i / 30);
+  let phase = 0;
+  let ms = 0;
+  for (let i = 0; i < score; i++) {
+    const half = 9 - (4 * (i % 30)) / 29;
+    const pass = Math.ceil((phase - 32 - half - 1e-8) / 64);
+    const waitDegrees = Math.max(0, 32 + 64 * pass - half - phase);
+    ms += (waitDegrees * 1000) / speed(i) + 340;
+    // RunEngine increments score between flight and advance.
+    phase += waitDegrees + 0.18 * speed(i) + 0.16 * speed(i + 1);
   }
-  // Last hit's flight and advance, then the miss's flight.
-  return Math.floor(ms + 340 + 180);
+  return Math.floor(ms + 180 + 1e-8);
 }
 
 export async function submission(request: Request) {

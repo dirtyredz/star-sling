@@ -23,7 +23,17 @@ export default {
       if (register && request.method !== "POST") return reply(405);
       if (Number(request.headers.get("Content-Length")) > 1024)
         return reply(413);
-      if (register && request.body) return reply(400);
+      if (register && request.body) {
+        const reader = request.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value.length) {
+            await reader.cancel();
+            return reply(400);
+          }
+        }
+      }
       const result = await access(env.DB, request, register);
       if (typeof result !== "number") return reply(201, result);
       if (result !== 200) return reply(result);
