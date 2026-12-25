@@ -2,7 +2,9 @@
 
 Owner asks: "only if a person has passed a level should there be a second screen that will let you choose to start at that level." (2026-12-24, relayed by Skippy)
 
-Status: waiting on two owner answers (the recommendations below). Do not build before them.
+Status: owner approved both recommendations (Mailbox, 2026-12-24 10:34 PM CT). Building.
+
+Build detail: a pending upload must keep its start level (SQLite schema 5, one column, existing rows 1), since a carried run is shorter than timing 5 allows. Version 6 accepts startLevel 1..334 with score >= 30 x (startLevel - 1) and durationMs >= floor((score - 30 x (startLevel - 1)) / 30) x 2500.
 
 Plan (light):
 - Goal: a player who has passed level 1 or more gets a level picker (1 to highest unlocked) after choosing their name; everyone else goes straight into level 1.
