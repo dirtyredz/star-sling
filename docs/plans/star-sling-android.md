@@ -1,4 +1,4 @@
-See [Public-safe leaderboard](star-sling-public-safe.md) for the current API, device registration and release requirements. This plan governs gameplay.
+See [Public-safe leaderboard](star-sling-public-safe.md) for the current API, device registration and release requirements. It also replaces the gameplay rules here: a game is one piercing shot, score 0..30, with no levels, multi-shot run or miss-ends-run. Text below that says otherwise (build order, the rows 4/5 amendment, S1 and the tests) is historical. The Owner asks table stands.
 
 ## Chosen scope
 
@@ -14,7 +14,7 @@ Written by the lead 2026-12-24. Where this and the draft below disagree, this wi
 
 **Cut:** WorkManager background retry; `verify.mjs` and release tests (unless the signing broker requires them); `build.ps1` wrapper; separate create/migrate/deploy scripts; shared contract-case dir; FCC maintenance-plan and cleanup changes (FCC lead confirms); `VERIFY.md`/`DEPLOY.md` (gate goes in CLAUDE.md, deploy in README).
 
-**Amendment (owner rows 4, 5):** balloon size and hit half-width shrink with stack height (about 9° at balloon 1 to 5° at balloon 30, visible size matching hit geometry, same on every screen). The swing speed is constant within a level. Clearing 30 starts the next level (fresh stack) with a faster swing: about 40°/s at level 1, +12°/s per level, tune from play. A miss ends the run. Score and leaderboard best = total balloons popped in the run (level 2, balloon 5 = 35), so the Worker/app allow 0..999, not 0..30. HUD shows level and n/30. This replaces the S1 six-band speed table and constant 9°.
+**Amendment (owner rows 4, 5), replaced by [the piercing shot](star-sling-public-safe.md) except shrinking balloons and the steady swing:** balloon size and hit half-width shrink with stack height (about 9° at balloon 1 to 5° at balloon 30, visible size matching hit geometry, same on every screen). The swing speed is constant within a level. Clearing 30 starts the next level (fresh stack) with a faster swing: about 40°/s at level 1, +12°/s per level, tune from play. A miss ends the run. Score and leaderboard best = total balloons popped in the run (level 2, balloon 5 = 35), so the Worker/app allow 0..999, not 0..30. HUD shows level and n/30. This replaces the S1 six-band speed table and constant 9°.
 
 **Deferred (Docket):** sounds and mute (after first play), 10 s leaderboard polling, FCC timeout passthrough, S7 tuning.
 
@@ -90,7 +90,7 @@ Use Maoin's custom-domain and D1 conventions with FCC's API-only approach. A dir
 
 ## Sequence
 
-### S1 — essential — Stand up the playable prototype
+### S1 — essential — Stand up the playable prototype (gameplay rules replaced by the piercing shot)
 
 1. Establish the Star Sling lead's ownership, Docket work and layout. The orchestrator retains project ownership assignments. Run `docket guide` before the first item write and claim work in the assigned worktree.
 2. Adapt FCC's `src/android/` setup. Pin Gradle 8.13, AGP 8.13.2, Kotlin and Compose plugin 2.3.21, Compose BOM 2026.03.01, JVM target 17, min SDK 26 and compile/target SDK 36. Use a `.debug` suffix and credential-free fixture mode.

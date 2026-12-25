@@ -13,3 +13,5 @@
 - 2026-12-24: Owner chose one native Android app for phone and board ("why not an android app that both can install"); web-first dropped.
 - 2026-12-24: Mockups approved (relayed by Skippy), including the slingshot instead of a cannon.
 - 2026-12-24: Board mode is opt-in through an explicit launch extra set by FCC. Star Sling owns the fixed three-minute idle timeout; FCC does not pass or configure it. See the [board launch contract](ARCHITECTURE.md#board-launch-contract).
+- 2026-12-24: Releases stay on the self-hosted ANU runner after the repo goes public. The signing broker needs a successful CI run id, which building outside Actions would not give.
+- 2026-12-24: The only workflow runs on `v*` tags. Right after the flip, set fork-PR approval to `all_external_contributors`, read it back and never approve a fork run. A fork PR can add a workflow that targets the runner, and that setting is the only guard.
