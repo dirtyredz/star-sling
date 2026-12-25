@@ -64,3 +64,13 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 - Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (approved, Skippy 12-24). Use a new table; keep the old one until the owner confirms deletion.
 - Built as a second slice after the auth/defense build lands.
 - Speed: one steady swing speed for everyone, held in a single constant (owner chose this, 12-24, choice card).
+
+## Validation
+
+- **Baseline (before leg), `738bb16` / v0.1.0, established from source; not measured on a device (v0.1.0 has not been run on one):** a launch can pop at most one balloon and stops; the score is a run total over many launches; every install carries one shared leaderboard key compiled into the APK; standings are read and written on `/v1/scores` with that key.
+- **After leg, v0.1.1 on the real phone and board:**
+  1. Install with no setup step on both.
+  2. Row 0 / 0b: one launch flies on through the stack; count the popped balloons; the score equals that count and the game ends.
+  3. Row 2: each device's score appears on the other after a refresh.
+  4. Row 3: two names on one device keep separate bests, using Switch player.
+  5. Row 5: watch at least three full sweeps before firing, and again on a later game; the swing keeps the same speed throughout. Record the result under row 5.
