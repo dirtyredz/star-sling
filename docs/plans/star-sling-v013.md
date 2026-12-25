@@ -23,3 +23,8 @@ Out of scope: levels, multi-shot, sounds, family-command-center, public flip.
 ## Validation
 
 Baseline (v0.1.2, b5bb4e2): the result shows at the last hit, helper dots are drawn, swing is 70 deg/s. After: the owner repeats the three checks on the phone.
+
+## Compatibility and closure
+
+- The ticket stays open until the owner records a phone result for each Owner asks row (post-apply check, after deploy and install).
+- Worker compatibility check (before deploy): an independent validator runs one driver against the Worker at `b5bb4e2` and at the candidate, locally: valid v0.1.1 `/v2`, v0.1.2 `/v2` and `/v1` submissions are accepted by both; valid v0.1.3 submissions, including score 0 wide misses, are accepted by the candidate.
