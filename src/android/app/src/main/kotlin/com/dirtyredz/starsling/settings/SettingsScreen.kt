@@ -49,15 +49,15 @@ fun SettingsScreen(back: () -> Unit) {
             available?.let { tag ->
                 Action("Install update", enabled = !busy) {
                     busy = true
-                    message = "Downloading and verifying..."
                     scope.launch {
                         try {
-                            val file = updater.download(tag)
-                            message = if (UpdateInstaller(context).install(file)) {
-                                "Follow Android's instructions to finish."
+                            val installer = UpdateInstaller(context)
+                            if (installer.ensurePermission()) {
+                                message = "Downloading and verifying..."
+                                installer.install(updater.download(tag))
+                                message = "Follow Android's instructions to finish."
                             } else {
-                                file.delete()
-                                "Allow installs from Star Sling, then tap Install update again."
+                                message = "Allow installs from Star Sling, then tap Install update again."
                             }
                         } catch (error: CancellationException) {
                             throw error

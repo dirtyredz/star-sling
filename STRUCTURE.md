@@ -26,6 +26,6 @@ tests/worker/         API tests
 - `scripts/release/` provisions release credentials.
 - `scripts/android/` installs releases on devices.
 - `tests/releases/` tests the publisher's draft handling.
-- `tests/worker/` tests the API. Android JVM tests live in the app test source set.
+- `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
 - `anu.commands.json` lists remote Android checks and artifacts.
 - `docs/` holds living docs, plans, mockups and Docket items.
