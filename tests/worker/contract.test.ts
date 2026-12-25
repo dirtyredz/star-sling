@@ -5,13 +5,15 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../../src/worker/index.ts";
 
-async function fixture(t: test.TestContext) {
+async function fixture(t: test.TestContext, seed = "") {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   sql.exec(readFileSync("db/migrations/0001_scores.sql", "utf8"));
   sql.exec("INSERT INTO scores VALUES ('old','Old',17)");
   sql.exec(readFileSync("db/migrations/0002_devices.sql", "utf8"));
   sql.exec(readFileSync("db/migrations/0003_shots.sql", "utf8"));
+  sql.exec(seed);
+  sql.exec(readFileSync("db/migrations/0004_level_scores.sql", "utf8"));
   assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
   const DB = {
     prepare(query: string) {
@@ -119,7 +121,7 @@ test("atomic maxima, NFC, ties, zero and ordered reads", async (t) => {
       { name: "Pip", score: 0 },
     ],
   });
-  for (const score of [-1, 31, 1.5])
+  for (const score of [-1, 10000, 1.5])
     assert.throws(() =>
       sql.prepare("INSERT INTO shot_scores VALUES('x','X',?)").run(score),
     );
@@ -211,7 +213,7 @@ test("v0.1.2 requires swing and travel to the last hit", async (t) => {
     assert.equal((await shot(score, min - 1)).status, 400);
     assert.equal((await shot(score, min)).status, 200);
   }
-  assert.equal((await shot(30, 5000, 5)).status, 400);
+  assert.equal((await shot(30, 5000, 6)).status, 400);
   assert.equal((await shot(30, 5000)).status, 200);
 });
 
@@ -233,6 +235,73 @@ test("v0.1.3 uses the faster swing and no miss delay", async (t) => {
     assert.equal((await shot(score, min - 1)).status, 400);
     assert.equal((await shot(score, min)).status, 200);
   }
+});
+
+test("migration preserves shot bests and old clients see capped maxima", async (t) => {
+  const { send, post, sql } = await fixture(
+    t,
+    "INSERT INTO shot_scores VALUES ('ava','Ava',0),('pip','Pip',30)",
+  );
+  assert.deepEqual(
+    sql
+      .prepare("SELECT * FROM shot_scores ORDER BY canonical")
+      .all()
+      .map((row) => ({ ...row })),
+    [
+      { canonical: "ava", name: "Ava", score: 0 },
+      { canonical: "pip", name: "Pip", score: 30 },
+    ],
+  );
+  const path = "/v2/scores?totals=1";
+  const body = JSON.stringify({
+    name: "Pip",
+    score: 40,
+    durationMs: 5000,
+    timingVersion: 5,
+  });
+  const ack = await send("POST", body, undefined, undefined, path);
+  assert.deepEqual(await ack.json(), { name: "Pip", score: 40 });
+  assert.deepEqual(await (await post("PIP", 20)).json(), {
+    name: "Pip",
+    score: 30,
+  });
+  for (const [route, score] of [
+    [undefined, 30],
+    [path, 40],
+  ] as const) {
+    const res = await send("GET", undefined, undefined, undefined, route);
+    assert.deepEqual(await res.json(), {
+      scores: [
+        { name: "Pip", score },
+        { name: "Ava", score: 0 },
+      ],
+    });
+  }
+});
+
+test("timing 5 requires 2500 ms per clear and limits totals to 9999", async (t) => {
+  const { send } = await fixture(t);
+  const shot = (score: number, durationMs: unknown, timingVersion = 5) =>
+    send(
+      "POST",
+      JSON.stringify({ name: "Ava", score, durationMs, timingVersion }),
+    );
+  for (const [score, min] of [
+    [0, 0],
+    [29, 0],
+    [30, 2500],
+    [40, 2500],
+    [60, 5000],
+    [9999, 832500],
+  ] as const) {
+    assert.equal((await shot(score, min - 1)).status, 400);
+    assert.equal((await shot(score, min)).status, 200);
+  }
+  for (const version of [3, 4])
+    assert.equal((await shot(31, 5000, version)).status, 400);
+  for (const duration of [null, "2500", 2500.5, 2 ** 53])
+    assert.equal((await shot(30, duration)).status, 400);
+  assert.equal((await shot(10000, 1000000)).status, 400);
 });
 
 test("the retired v0.1.0 route is gone", async (t) => {
