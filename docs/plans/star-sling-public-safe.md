@@ -4,6 +4,7 @@
 
 | # | Owner's words | Real-data acceptance check | Status |
 |---|---|---|---|
+| 0 (top) | "Ok failed to get across how the game is suppose to play. You launch and the arrow and it keeps flying popping every balloon it hits and your score is the number of ballons you hit" (owner, 12-24, relayed by Skippy) | On a real device one launch flies on through the stack, pops every balloon in its path, and the score equals the number popped. | kept |
 | 1 | "I dont want to hassle with one time setups, but want to assume this could be public" (owner, 12-24, relayed by Skippy) | Install the public release on a phone and the board with no setup step; scores sync both ways; no shared secret exists in the APK, repo or releases. | kept |
 | 2 | "Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa" (owner, 12-24) | A board score shows on the phone and the reverse. | kept |
 
@@ -51,3 +52,12 @@ Keep releases on the self-hosted ANU runner (`ss-ci`). The alternative, building
 - The only workflow stays triggered by `v*` tags; no `pull_request` or `pull_request_target` workflow is added.
 - Immediately after the flip: set fork-PR approval to `all_external_contributors` and read it back. Never approve a fork run.
 - Remaining risk: a fork PR can add a workflow that targets the runner; the approval setting is the only guard. `ss-ci` is a standard account limited to its own folders.
+
+## Piercing shot (owner correction; replaces the one-balloon hit rule in star-sling-android.md)
+
+- The arrow does not stop. It flies straight along the aim at launch and pops every balloon whose hit circle it crosses. Score for a shot = balloons popped.
+- Balloons still shrink with height; the swing is steady within a level and faster each level.
+- Shots per game is undecided (owner being asked). Keep it one constant (`SHOTS_PER_GAME`, default 1); game score = sum over shots; each shot uses a fresh stack of 30 and one level of swing speed, so level advances per shot.
+- Server limit follows: score <= 30 x shots.
+- Old totals mean something else: v0.1.1 starts a fresh leaderboard, and scores from v0.1.0 are not mixed into it (pending owner confirmation).
+- Built as a second slice after the auth/defense build lands.
