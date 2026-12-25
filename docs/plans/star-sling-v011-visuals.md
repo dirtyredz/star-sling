@@ -207,3 +207,10 @@ Independent `validator` following `agents/validator.md`. The orchestrator record
 - The proposed picture migration filename preserves the pinned private-board filename. Confirm migration discovery and broker support before adopting it. If the broker requires unique numeric prefixes, coordinate a distinct compatible filename without releasing or rewriting the held migration.
 - Performance tolerances above are proposed engineering acceptance thresholds. The validator must establish comparable baselines independently.
 - `dk show --json` failed because this sandbox denied Docket's Git subprocess. All four item bodies were verified through Docket's underlying read-only detail reader using the Git-confirmed worktree. No item writes, builds or tests were performed.
+## Sign-off round 2 dispositions
+
+Decided by Skippy, 2026-12-25. Round 3 judges item 2 and that items 1 and 3 are recorded here.
+
+1. `ReachedLevels` ignores a failed `commit()`: deferred to dk-4e34780e. No real failure seen.
+2. Header owner-ask line and connected Refresh control: fixed in dk-f98e32c0 and measured by a narrow validator run at 2284012.
+3. Real family inventory comparison: release gate at the live picture migration, after Skippy's ready. Take the D1 bookmark and private export, compare every score and picture before and after, then check a new picture on a second installation. v0.1.11 is not closed until this passes.
