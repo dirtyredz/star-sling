@@ -33,3 +33,13 @@ Use ANU's `fastCheck` and `androidDebug` definitions in `anu.commands.json` for 
 ```
 
 The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Never run Gradle on Valhalla** (owner is using it): the two commands above are what ANU runs; run them only through `anu_sync` / `anu_run`, and put "no local Gradle" in every developer brief. Fixture mode always uses local scores and requires no credentials. Skippy approves deploys and signing.
+
+## Perfect-shot validation
+
+Sync the revision to a dedicated ANU checkout under `G:\star-sling-ci`. From its root on ANU run
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\perfect-tests.ps1
+```
+
+Use the installed android36-jdk21 tools with the API 36 Google APIs x86_64 image, prepared Gradle cache, 40 GB free on G: and no other Android job or attached device. The script boots its own headless AVD, runs the `androidInstrumented` fixture command offline and checks all three cases in `src/android/app/build/outputs/androidTest-results/connected`. It shuts down and removes its AVD even on failure. Use the script for each run. The raw Gradle task alone cannot provision a device. Record the printed job ID and elapsed time.

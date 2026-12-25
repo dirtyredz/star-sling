@@ -1,0 +1,97 @@
+package com.dirtyredz.starsling.play
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.dirtyredz.starsling.BuildConfig
+import com.dirtyredz.starsling.MainActivity
+import com.dirtyredz.starsling.game.Stage
+import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.session.Screen
+
+class ShotDriver(private val ui: ComposeTestRule) {
+    private lateinit var model: GameViewModel
+    private val clock get() = ui.mainClock
+
+    private data class Frame(
+        val level: Int, val stage: Stage, val angle: Double, val pops: Int, val total: Int
+    )
+
+    private fun frame() = ui.runOnUiThread {
+        with(model.run) { Frame(level, stage, angle, popped, score) }
+    }
+
+    fun launch(actions: ShotDriver.() -> Unit) {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        check(target.packageName == "com.dirtyredz.starsling.debug" && BuildConfig.SCORE_BASE.isBlank())
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { model = ViewModelProvider(it)[GameViewModel::class.java] }
+            try {
+                ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Names } }
+                ui.waitForIdle()
+                actions()
+            } catch (failure: Throwable) {
+                throw AssertionError("Last state: " + frame(), failure)
+            } finally {
+                clock.autoAdvance = true
+            }
+        }
+    }
+
+    fun earnBest(name: String): Long {
+        var duration = 0L
+        launch {
+            ui.onNode(hasSetTextAction()).performTextInput(name)
+            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
+            val play = ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled()
+            clock.autoAdvance = false
+            play.performClick()
+            for (level in 1..2) {
+                shoot(level, -0.5..0.5)
+                assertStart(level + 1, level * 30)
+            }
+            shoot(3, 7.0..8.0)
+            val end = frame()
+            check(end.stage == Stage.Finished && end.level == 3 && end.pops == 1 && end.total == 61)
+            duration = ui.runOnUiThread { model.run.durationMs }
+            clock.autoAdvance = true
+            ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Results } }
+            ui.onNodeWithText("Game complete!").assertIsDisplayed()
+            ui.onNodeWithText("\u2605 61 \u2605").assertIsDisplayed()
+            ui.onNodeWithText("Your best    61").performScrollTo().assertIsDisplayed()
+        }
+        return duration
+    }
+
+    fun assertStart(level: Int, total: Int) {
+        clock.advanceTimeBy(48)
+        ui.waitForIdle()
+        val start = frame()
+        check(start.stage == Stage.Aim && start.level == level && start.pops == 0 && start.total == total)
+        ui.onNodeWithText("Level $level").assertIsDisplayed()
+        ui.onNodeWithText("0/30").assertIsDisplayed()
+        ui.onNodeWithText(total.toString()).assertIsDisplayed()
+    }
+
+    private fun shoot(level: Int, target: ClosedFloatingPointRange<Double>) {
+        repeat(180) {
+            clock.advanceTimeByFrame()
+            val aim = frame()
+            if (aim.level == level && aim.stage == Stage.Aim && aim.angle in target) {
+                // PlayScreen latches the angle during Android draw, after the frame callback.
+                ui.waitForIdle()
+                ui.onRoot().performTouchInput { click(center) }
+                val flight = frame()
+                check(flight.stage == Stage.Flight && flight.level == level && flight.angle == aim.angle)
+                repeat(60) {
+                    clock.advanceTimeBy(160)
+                    if (frame().stage != Stage.Flight) return
+                }
+                error("Arrow did not exit")
+            }
+        }
+        error("No aim in $target on level $level")
+    }
+}

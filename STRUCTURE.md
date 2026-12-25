@@ -30,4 +30,5 @@ tests/worker/         API tests
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
 - `anu.commands.json` lists remote Android checks and artifacts.
+- `scripts/android/perfect-tests.ps1` owns the disposable ANU emulator and connected result checks. Android instrumentation tests mirror production packages in `src/android/app/src/androidTest/kotlin/`. The shared `play/ShotDriver.kt` controls frame time and touch input for session, player and score tests.
 - `docs/` holds living docs, plans, mockups and Docket items.
