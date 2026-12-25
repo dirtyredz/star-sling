@@ -6,13 +6,17 @@ import kotlin.math.max
 enum class Stage { Aim, Flight, Finished }
 
 class RunEngine {
-    var score = 0
+    var level = 1
+        private set
+    val score get() = (level - 1) * Difficulty.count + popped
+    var popped = 0
         private set
     var stage = Stage.Aim
         private set
     private var activeNanos = 0L
     val durationMs get() = activeNanos / 1_000_000
     private var previous: Long? = null
+    private var aimNanos = 0L
     private var launchNanos = 0L
     private val entries = DoubleArray(Difficulty.count) { Double.POSITIVE_INFINITY }
 
@@ -28,8 +32,8 @@ class RunEngine {
 
     fun pause() { previous = null }
 
-    fun fire(displayedAngle: Double) {
-        if (stage != Stage.Aim) return
+    fun fire(displayedAngle: Double, displayedLevel: Int) {
+        if (stage != Stage.Aim || displayedLevel != level) return
         angle = displayedAngle
         launchNanos = activeNanos
         for (i in entries.indices) entries[i] = Difficulty.entry(angle, i)
@@ -44,7 +48,7 @@ class RunEngine {
         activeNanos += nanos - (previous ?: nanos)
         previous = nanos
         if (stage == Stage.Aim) {
-            val phase = (activeNanos / 1e9 * Difficulty.speed) % (4 * Difficulty.limit)
+            val phase = ((activeNanos - aimNanos) / 1e9 * Difficulty.speed(level)) % (4 * Difficulty.limit)
             angle = Difficulty.limit - abs(phase - 2 * Difficulty.limit)
             return
         }
@@ -53,8 +57,21 @@ class RunEngine {
         val exit = seconds - (hold - start) / cruise
         tip = if (exit <= 0) (start + cruise * seconds).toFloat()
             else (hold + cruise * exit + thrust * exit * exit / 2).toFloat()
-        score = entries.count { it <= tip }
-        if (exit > 0 && PlayfieldGeometry(view, this).cleared(tip, angle)) stage = Stage.Finished
+        popped = entries.count { it <= tip }
+        if (exit > 0 && PlayfieldGeometry(view, this).cleared(tip, angle)) {
+            if (popped == Difficulty.count) nextLevel() else stage = Stage.Finished
+        }
+    }
+
+    private fun nextLevel() {
+        level++
+        popped = 0
+        entries.fill(Double.POSITIVE_INFINITY)
+        tip = start
+        hold = start
+        aimNanos = activeNanos
+        angle = -Difficulty.limit
+        stage = Stage.Aim
     }
 
     private companion object {

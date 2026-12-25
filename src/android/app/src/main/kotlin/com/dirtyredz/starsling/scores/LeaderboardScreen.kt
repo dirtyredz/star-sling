@@ -32,7 +32,7 @@ fun LeaderboardScreen(model: GameViewModel) {
                     Animal(row.player.key, if (i == 0) 68 else 44)
                     Label("#${rows.rank(row.score)}")
                     Label(row.player.display, 16, lines = 2)
-                    Label(row.score.toString(), 30, title = true)
+                    Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true)
                     if (row.pending && model.sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = 3)
                     if (current?.key == row.player.key) Label("YOU", 13)
                 }
