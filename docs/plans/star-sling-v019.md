@@ -23,7 +23,7 @@ Lead decision after the plan trimmer, 2026-12-25. Build only this; it overrides 
 
 Align pop sounds with visible bursts and add cheerful all-ages gameplay music. Preserve rising pitch, scoring, timing, controls and board exits.
 
-Diagnosis: [diagnosis.md](star-sling-v019-diagnosis.md). Evidence: [evidence.md](star-sling-v019-diagnosis.md). Challenge: pending. No UPHELD report exists here. A is conditional. The lead sends only the evidence packet and diagnosis path to a fresh Sonnet diagnosis-challenger via `decide diagnosis-challenge`. Record the actual report path here. REFUTED returns to diagnosis. UNPROVEN requires the specified evidence. Only UPHELD advances the corresponding pop remedy. B is an independent proposal before build.
+Diagnosis: [diagnosis.md](star-sling-v019-diagnosis.md). Pop latency is unproven.
 
 ## Placement
 
@@ -31,34 +31,28 @@ K = `src/android/app/src/main/kotlin/com/dirtyredz/starsling`, T = the same with
 
 | Path | Responsibility |
 |---|---|
-| K/play/GameAudio.kt | Existing six-voice effects owner. Observe load and submission temporarily. Change production behaviour only for a demonstrated bottleneck. Keep existing priorities and mute semantics. |
-| K/play/PlayScreen.kt | Bind music to the current run and model.paused in one call beside run acquisition. Preserve inline frame dispatch. |
-| K/play/GameMusic.kt (new) | Run-scoped loop, load listener and lifecycle binding. A separate one-stream pool costs a bounded buffer and prevents effects from stealing or stopping music. |
+| K/play/GameAudio.kt | Existing six-voice effects owner and the single call site for music. Keep existing priorities and mute semantics. |
+| K/play/GameMusic.kt (new) | Run-scoped loop, load listener, saved-choice gate and lifecycle binding. A separate one-stream pool costs a bounded buffer and prevents effects from stealing or stopping music. |
 | K/settings/SoundSetting.kt and K/settings/SettingsScreen.kt | Share the Boolean wrapper and factor the context factory by key. Keep settings/sound. Add settings/music default true. Put Music On/Off after Sound on phone and board outside the updater block. |
-| scripts/android/generate-sounds.mjs, scripts/android/music.mjs (new), R/music.wav (new) | Keep a single generator entry point. Parameterize the WAV writer by sample rate with the existing effects default. The new module renders original music PCM. Change R/pop.wav only for a validated asset change. |
-| T/play/SoundCuesTest.kt, T/play/GameMusicTest.kt (new), T/settings/SoundSettingTest.kt, scripts/android/sounds.test.mjs (new) | Frame alignment, loop transitions, saved choices and deterministic audio checks. |
+| scripts/android/generate-sounds.mjs, scripts/android/music.mjs (new), R/music.wav (new) | Keep a single generator entry point. Parameterize the WAV writer by sample rate with the existing effects default. The new module renders original music PCM. Render the effects at 48000 Hz. |
+| T/play/GameMusicTest.kt (new), T/settings/SoundSettingTest.kt, scripts/android/sounds.test.mjs (new) | Loop transitions, saved choices and deterministic audio checks. |
 | src/android/app/version.properties | Set versionName=0.1.9 and versionCode=10. |
 
-Settings opens only inside NameScreen, so read Music on entering a run. Leave StarSlingApp.kt untouched. Keep all modules under about 800 lines. No second effects engine, board timer, new runtime dependency, Worker, FCC or Slice 2 edits.
+Settings opens only inside NameScreen, so read Music on entering a run. StarSlingApp.kt only passes model.paused. Keep all modules under about 800 lines. No second effects engine, board timer, new runtime dependency, Worker, FCC or Slice 2 edits.
 
 ## Sequence
 
-1. **essential A** Have the independent validator capture the baseline below first. Separate cold and warm hits, clean streaks and simultaneous Pop + Miss, regular and stalled frames. Submit observations for challenge. The 1.451 ms source onset and 164/164 matched simulated frames leave speaker timing open.
-2. **essential A** Select only the intervention supported by the measurement and challenge. Keep input, scoring, visuals and hit times fixed.
-   - If a cold request precedes readiness and returns zero, load Pop first in the existing app pool. Install the listener before loading, track success by ID and verify the earliest launch. Never replay an expired hit. If startup still races, revisit preload timing before acceptance.
-   - If hit-to-call is slow, time mapping, preference access and preceding calls separately. For measured preference blocking, refresh Sound on entering play and on resume, preserving mute on results. For observed frame stalls, isolate and correct the measured stall source. Preserve all crossed hits. A synthetic 3.5 s gap alone cannot justify changing cadence.
-   - If submission succeeds promptly but speaker onset lags, compare the same synthesized pop at the measured device output rate against 22,050 Hz, holding attack, gain, pitch progression and route constant. Test the entire pitch ramp. Retain a generator change only if Validation passes. If the offset persists, return the measured interval for backend diagnosis. Avoid speculative cue lead, delayed graphics, silent keepalive or blanket attribute changes.
-3. **essential B** Synthesize eight bars of 4/4 at 120 BPM, 16 seconds of mono 16-bit PCM at 16 kHz, exactly 256,000 frames and 512,044 WAV bytes. Use original plucked melody, soft bass and light offbeats with a varied answer in bars five to eight. Leave space for effects. Wrap tails by frame index while maintaining note phase. Omit a duplicate endpoint and silence padding. Target whole-loop RMS -31 +/- 2 dBFS and peak <= -18 dBFS at unity gain. The pop averages -15.2 dBFS.
-4. **essential B** Add the independent setting and tests. Preserve a saved Sound Off on upgrade. Keep Settings reachable on the board without exposing update controls.
-5. **essential B** Bind one player per run only when enabled. Load the music asynchronously outside the frame loop using game/music attributes. Register completion before load. Serialize callbacks and lifecycle changes on the owning thread. On success reconcile current state. Play with loop=-1 only while resumed and unpaused. Retain the nonzero stream ID, pause on either pause reason and resume that ID only when both clear. A new level or recomposition must not restart the loop. Failed load or zero ID leaves play usable and silent without a retry loop. Ignore stale callbacks. Stop and release once on departure, replacement or disposal. MainActivity.kt:23-30 and board/BoardSession.kt:11-18 already finish the activity on board idle. [Android SoundPool](https://developer.android.com/reference/android/media/SoundPool) supports indefinite looping and per-stream pause/resume, with a one-megabyte decoded limit per sample. Verify decoded duration.
-6. **essential A+B** Set the release version once. Repeat checks with Music off and on. Preserve the single integration call when Slice 2 merges and recheck exits. Leave the pop item open while the mechanism or installed result remains unresolved.
+1. **essential A** Render the five effects at 48000 Hz. Keep input, scoring, visuals and hit times fixed.
+2. **essential B** Synthesize eight bars of 4/4 at 120 BPM, 16 seconds of mono 16-bit PCM at 16 kHz, exactly 256,000 frames and 512,044 WAV bytes. Use original plucked melody, soft bass and light offbeats with a varied answer in bars five to eight. Leave space for effects. Wrap tails by frame index while maintaining note phase. Omit a duplicate endpoint and silence padding. Target whole-loop RMS -31 +/- 2 dBFS and peak <= -18 dBFS at unity gain. The pop averages -15.2 dBFS.
+3. **essential B** Add the independent setting and tests. Preserve a saved Sound Off on upgrade. Keep Settings reachable on the board without exposing update controls.
+4. **essential B** Bind one player per run only when enabled. Load the music asynchronously outside the frame loop using game/music attributes. Register completion before load. Serialize callbacks and lifecycle changes on the owning thread. On success reconcile current state. Play with loop=-1 only while resumed and unpaused. Retain the nonzero stream ID, pause on either pause reason and resume that ID only when both clear. A new level or recomposition must not restart the loop. Failed load or zero ID leaves play usable and silent without a retry loop. Ignore stale callbacks. Stop and release once on departure, replacement or disposal. MainActivity.kt:23-30 and board/BoardSession.kt:11-18 already finish the activity on board idle. [Android SoundPool](https://developer.android.com/reference/android/media/SoundPool) supports indefinite looping and per-stream pause/resume, with a one-megabyte decoded limit per sample. Verify decoded duration.
+5. **essential A+B** Set the release version once. Repeat checks with Music off and on. Preserve the single integration call when Slice 2 merges and recheck exits. Leave the pop item open until the owner confirms by ear.
 
 ## Tests
 
-1. **Reproducer first.** Capture real v0.1.8 offsets, missed first requests and hit-to-call times as below. Extend SoundCuesTest at 30/60/90/120 Hz for 0, 1.88, 8 and 32 degrees. Compare new visible burst predicates to pop counts per regular frame. From 90 to 210 ms at center assert two rising pops in that callback. Cover skipped clear, last pop with miss, pause/resume and no repeats. This JVM guard cannot measure acoustic lag.
-2. In sounds.test.mjs check headers, onset, deterministic regeneration in scratch space, unaffected WAV hashes, exact loop length and levels. Compare two tiled periods to continuous two-period synthesis across the boundary including tails. Check clipping, silent padding and anomalous boundary jumps. Listen through at least three joins.
-3. In GameMusicTest record stream operations with a fake. Exercise load before/after resume, pause during load, both pause orders, foreground while manually paused, duplicate updates, level change, new run, disposal while loading, late callback, failed start and single release. In SoundSettingTest reopen all four combinations, existing sound=false with no music key, and fresh defaults.
-4. Retain RunEngineTest, BoardSessionTest and existing effect and screen tests. Check launch, misses, clear, new best, pitch reset and stopping on departure.
+1. In sounds.test.mjs check headers, effect rate, deterministic regeneration in scratch space, exact loop length and peak.
+2. In GameMusicTest record player operations with a fake. Exercise load before/after resume, pause during load, both pause orders, foreground while manually paused, duplicate updates, disposal while loading, late callback, failed start and single release. In SoundSettingTest reopen the saved choices, existing sound=false with no music key, and fresh defaults.
+3. Retain RunEngineTest, BoardSessionTest and existing effect and screen tests.
 
 ## Verification
 
@@ -76,8 +70,8 @@ Validation: post-apply (the outcome is only observable on an installed device).
 
 ## Docs
 
-Update docs/FEATURES.md for independent defaults and music scope. Update docs/ARCHITECTURE.md for generation, loop ownership and the verified pop path. Append the music decision to docs/DECISIONS.md preserving v0.1.8 history. Update STRUCTURE.md for music and tests under scripts/android. Record the decoded sample limit and regeneration check in docs/GOTCHAS.md. Carry diagnosis, challenge and validation paths into docs/plans/star-sling-v019.md when adopted.
+Update docs/FEATURES.md for independent defaults and music scope. Update docs/ARCHITECTURE.md for generation and loop ownership. Append the music decision to docs/DECISIONS.md preserving v0.1.8 history. Update STRUCTURE.md for music and tests under scripts/android. Record the decoded sample limit and regeneration check in docs/GOTCHAS.md.
 
 ## Open questions / assumptions
 
-The affected model, route and first-hit versus sustained pattern are unknown. Music is proposed during Playing, including aim and level changes. Menus, saving, results and idle board have no music. Board idle means the existing three-minute finish. Rotation may recreate one loop from the beginning. The arrangement, mix, size and timing thresholds are proposals. No owner listening or challenge verdict is implied.
+The affected model, route and first-hit versus sustained pattern are unknown. Music is proposed during Playing, including aim and level changes. Menus, saving, results and idle board have no music. Board idle means the existing three-minute finish. Rotation may recreate one loop from the beginning. The arrangement, mix and size are proposals. No owner listening verdict is implied.

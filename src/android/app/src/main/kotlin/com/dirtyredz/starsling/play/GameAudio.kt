@@ -62,18 +62,7 @@ fun rememberGameAudio(screen: Screen, improved: Boolean, paused: Boolean): GameA
             audio.stop()
         }
     }
-    if (screen == Screen.Playing && remember(context) { SoundSetting(context, AudioChoice.Music).enabled }) {
-        val music = remember(context) { GameMusic(MusicPool(context)) }
-        DisposableEffect(music) {
-            music.load()
-            onDispose { music.release() }
-        }
-        LifecycleResumeEffect(music) {
-            music.setForeground(true)
-            onPauseOrDispose { music.setForeground(false) }
-        }
-        SideEffect { music.setPausedByPlayer(paused) }
-    }
+    BackgroundMusic(screen == Screen.Playing, paused)
     var shown by remember { mutableStateOf(screen) }
     LaunchedEffect(screen) {
         if (screen != shown) {
