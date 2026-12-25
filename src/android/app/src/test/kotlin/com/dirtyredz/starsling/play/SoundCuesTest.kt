@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SoundCuesTest {
-    private fun cues(run: RunEngine, vararg frames: Long): List<Cue> {
+    private fun sounds(run: RunEngine, vararg frames: Long): List<Sound> {
         var heard = Heard(run)
         return frames.flatMap {
             run.frame(it)
@@ -20,7 +20,8 @@ class SoundCuesTest {
         run.frame(0)
         val before = Heard(run)
         run.fire(angle, 1)
-        return runCues(before, Heard(run)) + cues(run, *LongArray(400) { (it + 1) * 10_000_000L })
+        val after = runCues(before, Heard(run)) + sounds(run, *LongArray(400) { (it + 1) * 10_000_000L })
+        return after.map { it.cue }
     }
 
     @Test fun fullClearLaunchesPopsAndCelebratesWithoutAMiss() {
@@ -42,6 +43,16 @@ class SoundCuesTest {
         assertEquals(1, cues.count { it == Cue.Miss })
     }
 
+    @Test fun aFrameCrossingSeveralBalloonsPopsEachAtItsOwnPitch() {
+        val run = RunEngine()
+        run.frame(0)
+        run.fire(0.0, 1)
+        sounds(run, 90_000_000L)
+        val pops = sounds(run, 210_000_000L)
+        assertEquals(listOf(Cue.Pop, Cue.Pop), pops.map { it.cue })
+        assertTrue(pops[1].rate > pops[0].rate)
+    }
+
     @Test fun popPitchRisesGentlyAlongAStreak() {
         assertEquals(1f, popRate(1), 0f)
         assertTrue(popRate(10) > popRate(9))
@@ -58,6 +69,7 @@ class SoundCuesTest {
         assertFalse(silences(Screen.Playing, Screen.Saving))
         assertFalse(silences(Screen.Saving, Screen.Results))
         assertTrue(silences(Screen.Playing, Screen.Names))
+        assertTrue(silences(Screen.Saving, Screen.Error))
         assertTrue(silences(Screen.Results, Screen.Playing))
         assertTrue(silences(Screen.Results, Screen.Scores))
     }

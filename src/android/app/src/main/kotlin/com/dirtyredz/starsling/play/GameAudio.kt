@@ -28,7 +28,8 @@ class GameAudio(context: Context) {
         }
         pool.load(context, resource, 1)
     }
-    private val streams = ArrayDeque<Int>()
+    // Every id is kept until stop(), so nothing still sounding is forgotten.
+    private val streams = mutableListOf<Int>()
     var resumed = false
 
     fun play(cue: Cue, rate: Float = 1f) {
@@ -36,9 +37,7 @@ class GameAudio(context: Context) {
         // Jingles outrank pops when every voice is busy.
         val priority = if (cue == Cue.LevelClear || cue == Cue.NewBest) 2 else 1
         val stream = pool.play(sounds.getValue(cue), 1f, 1f, priority, 0, rate)
-        if (stream == 0) return
-        streams.addLast(stream)
-        if (streams.size > voices) streams.removeFirst()
+        if (stream != 0) streams.add(stream)
     }
 
     fun stop() {

@@ -43,9 +43,7 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
                     tick = it
                     run.frame(it)
                     val heard = Heard(run)
-                    runCues(display.heard, heard).forEach { cue ->
-                        audio.play(cue, if (cue == Cue.Pop) popRate(run.popped) else 1f)
-                    }
+                    runCues(display.heard, heard).forEach { audio.play(it.cue, it.rate) }
                     display.heard = heard
                     level = run.level
                     popped = run.popped
