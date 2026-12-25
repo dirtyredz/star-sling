@@ -10,3 +10,6 @@ binding = "DB"
 database_name = "star-sling"
 database_id = "042df20f-2b0c-4933-87b4-bfa70fa54495"
 migrations_dir = "db/migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]

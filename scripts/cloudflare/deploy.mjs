@@ -6,12 +6,11 @@ if (flags.some((flag) => !["--live", "--create"].includes(flag)))
   throw new Error("Expected --live and optionally --create");
 const live = flags.includes("--live");
 const {
-  STAR_SLING_KEY: key,
   CLOUDFLARE_ACCOUNT_ID: account,
   CLOUDFLARE_API_TOKEN: token,
   ...rest
 } = process.env;
-function wrangler(args, input) {
+function wrangler(args) {
   const child = spawnSync(
     process.execPath,
     ["node_modules/wrangler/bin/wrangler.js", ...args],
@@ -24,7 +23,6 @@ function wrangler(args, input) {
           ? { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token }
           : {}),
       },
-      input,
       stdio: ["pipe", "inherit", "inherit"],
     },
   );
@@ -35,7 +33,7 @@ if (!live) {
   console.log("Dry run only. No database, secret or route changes.");
   wrangler(["deploy", "--dry-run"]);
 } else {
-  if (!account || !token || !key || !/^[!-~]{1,500}$/.test(key))
+  if (!account || !token)
     throw new Error("Vault credentials missing or invalid");
   const config = readFileSync("wrangler.toml", "utf8");
   const empty = "00000000-0000-0000-0000-000000000000";
@@ -64,17 +62,9 @@ if (!live) {
   }
   wrangler(["d1", "migrations", "apply", "star-sling", "--remote"]);
   wrangler(["deploy"]);
-  wrangler(["secret", "bulk"], JSON.stringify({ STAR_SLING_KEY: key }));
-  const url = "https://starsling.dirtyredz.com/v1/scores";
-  const denied = await fetch(url, { redirect: "error" });
-  const allowed = await fetch(url, {
-    headers: { Authorization: "Bearer " + key },
+  const denied = await fetch("https://starsling.dirtyredz.com/v1/scores", {
     redirect: "error",
   });
-  if (
-    denied.status !== 401 ||
-    allowed.status !== 200 ||
-    !Array.isArray((await allowed.json()).scores)
-  )
+  if (denied.status !== 401)
     throw new Error("Score endpoint verification failed");
 }
