@@ -21,3 +21,7 @@ Owner, 2026-12-25, after listening to signed v0.1.8 (Mailbox): "the sound of pop
 ### 2026-12-25T17:34:11.520Z · open · agent
 
 Skippy, 2026-12-25: if lag persists after v0.1.9, the family board tablet has wireless debugging on (192.168.1.41, adb port last seen 42177, may change). A debug build logging pop event time, SoundPool play() return and output latency could measure it there. Ask Skippy before installing anything on the board.
+
+### 2026-12-25T18:04:39.665Z · open · agent
+
+Owner, 2026-12-25, on signed v0.1.9: 'Still lags'. The 48 kHz precaution did not fix it. Next: measure on the family board (needs Skippy's OK to install a debug build).
