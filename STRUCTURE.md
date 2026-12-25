@@ -25,7 +25,7 @@ tests/worker/         API tests
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
-- `scripts/android/` installs releases on devices and synthesizes the original sound effects (no third-party audio).
+- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs.
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
 - `anu.commands.json` lists remote Android checks and artifacts.

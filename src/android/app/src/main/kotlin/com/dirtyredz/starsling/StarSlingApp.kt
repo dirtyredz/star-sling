@@ -33,7 +33,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         model.refresh()
         onStopOrDispose { }
     }
-    val audio = rememberGameAudio(model.screen, model.improved)
+    val audio = rememberGameAudio(model.screen, model.improved, model.paused)
     BackHandler(exitToBoard != null || model.screen != Screen.Names) {
         if (exitToBoard != null) exitToBoard() else model.back()
     }
