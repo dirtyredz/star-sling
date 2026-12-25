@@ -1,8 +1,7 @@
 import { access, expire } from "./access.ts";
-import { legacy, type LegacyEnv } from "./legacy.ts";
 import { shots, submission, submit, standings } from "./scores.ts";
 
-type Env = LegacyEnv & { DB: D1Database };
+type Env = { DB: D1Database };
 
 function reply(status: number, data: unknown = { error: status }) {
   return Response.json(data, {
@@ -19,8 +18,7 @@ export default {
     try {
       const path = new URL(request.url).pathname;
       const register = path === "/v1/devices";
-      const board = path === legacy.path ? legacy : shots;
-      if (!register && path !== board.path) return reply(404);
+      if (!register && path !== shots.path) return reply(404);
       if (!env.DB) return reply(503);
       if (register && request.method !== "POST") return reply(405);
       if (Number(request.headers.get("Content-Length")) > 1024)
@@ -36,18 +34,15 @@ export default {
           }
         }
       }
-      const result =
-        board === legacy
-          ? await legacy.access(request, env)
-          : await access(env.DB, request, register);
+      const result = await access(env.DB, request, register);
       if (typeof result !== "number") return reply(201, result);
       if (result !== 200) return reply(result);
       if (request.method === "GET")
-        return reply(200, { scores: await standings(env.DB, board.table) });
+        return reply(200, { scores: await standings(env.DB) });
       if (request.method !== "POST") return reply(405);
-      const input = await submission(request, board);
+      const input = await submission(request);
       if (typeof input === "number") return reply(input);
-      return reply(200, await submit(env.DB, board.table, input));
+      return reply(200, await submit(env.DB, input));
     } catch {
       return reply(503);
     }
