@@ -7,8 +7,8 @@ object Difficulty {
     const val limit = 32.0
     fun speed(level: Int) = 60.0 + 10.0 * (level - 1)
 
-    // A best of 30 x N means level N was passed.
-    fun highestStart(best: Int) = best / count + 1
+    // Only a passed level can be started at: a best of 30 x N means level N was passed.
+    fun highestStart(best: Int) = maxOf(1, best / count)
 
     // Sum adjacent radii plus half the old edge-to-edge gaps.
     fun distance(index: Int) = 320f + 106f * index - 10f * index * index / (count - 1)
