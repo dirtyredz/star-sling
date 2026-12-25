@@ -5,6 +5,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScoreSchemaTest {
+    @Test fun schemaSixReplacesOnlyPicturesAndCopiesPendingEditsBeforeDrop() {
+        assertEquals(7, scoreSchema)
+        assertTrue(createPictures.contains("picture_id BETWEEN 0 AND 17"))
+        assertEquals(listOf(
+            "ALTER TABLE player_pictures RENAME TO previous_pictures",
+            createPictures,
+            """INSERT INTO player_pictures (canonical, name, picture_id, pending)
+                SELECT canonical, name, picture_id, pending FROM previous_pictures""",
+            "DROP TABLE previous_pictures"
+        ), scoreSchemaChanges(6))
+    }
+
     @Test fun everyUpgradeCreatesPicturesAndKeepsScoreHistory() {
         for (from in 0..5) {
             val changes = scoreSchemaChanges(from)
