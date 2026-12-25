@@ -16,7 +16,9 @@ export default {
   },
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
-      const path = new URL(request.url).pathname;
+      const url = new URL(request.url);
+      const path = url.pathname;
+      const totals = url.searchParams.get("totals") === "1";
       const register = path === "/v1/devices";
       if (!register && path !== shots.path) return reply(404);
       if (!env.DB) return reply(503);
@@ -38,11 +40,11 @@ export default {
       if (typeof result !== "number") return reply(201, result);
       if (result !== 200) return reply(result);
       if (request.method === "GET")
-        return reply(200, { scores: await standings(env.DB) });
+        return reply(200, { scores: await standings(env.DB, totals) });
       if (request.method !== "POST") return reply(405);
       const input = await submission(request);
       if (typeof input === "number") return reply(input);
-      return reply(200, await submit(env.DB, input));
+      return reply(200, await submit(env.DB, input, totals));
     } catch {
       return reply(503);
     }

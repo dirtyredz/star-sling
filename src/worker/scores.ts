@@ -25,6 +25,14 @@ function minimumMsTimed(score: number, version: 3 | 4) {
 export const shots = {
   path: "/v2/scores",
   valid(score: number, duration: unknown, fields: number, version: unknown) {
+    if (version === 5)
+      return (
+        fields === 4 &&
+        score <= 9999 &&
+        typeof duration === "number" &&
+        Number.isSafeInteger(duration) &&
+        duration >= Math.floor(score / 30) * 2500
+      );
     const timed = version === 3 || version === 4;
     return (
       (timed ? fields === 4 : version === undefined && fields === 3) &&
@@ -94,7 +102,15 @@ export async function submission(request: Request) {
 
 type Score = { name: string; score: number };
 
-export async function submit(db: D1Database, { name, score }: Score) {
+function legacy(row: Score) {
+  return { name: row.name, score: Math.min(row.score, 30) };
+}
+
+export async function submit(
+  db: D1Database,
+  { name, score }: Score,
+  totals: boolean,
+) {
   const row = await db
     .prepare(
       `
@@ -108,10 +124,10 @@ export async function submit(db: D1Database, { name, score }: Score) {
     .bind(name.toLowerCase(), name, score)
     .first<Score>();
   if (!row) throw new Error("Missing score");
-  return row;
+  return totals ? row : legacy(row);
 }
 
-export async function standings(db: D1Database) {
+export async function standings(db: D1Database, totals: boolean) {
   const { results } = await db
     .prepare(
       `
@@ -120,5 +136,5 @@ export async function standings(db: D1Database) {
   `,
     )
     .all<Score>();
-  return results;
+  return totals ? results : results.map(legacy);
 }
