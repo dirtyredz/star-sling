@@ -44,7 +44,14 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                 Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                     // Outside the screen area, so tapping it never slings.
                     if (exitToBoard != null) {
-                        Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
+                        if (model.screen == Screen.Playing) {
+                            Button(onClick = exitToBoard, modifier = Modifier.align(Alignment.Start)
+                                .fillMaxWidth(.30f).padding(start = 8.dp).height((56 * zoom).dp),
+                                contentPadding = PaddingValues(4.dp), border = BorderStroke(3.dp, Plum),
+                                colors = ButtonDefaults.buttonColors(containerColor = Cream)) {
+                                Label("Back to\nFamily HQ", 14, lines = 2)
+                            }
+                        } else Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
                             Action("Back to Family HQ", Cream, onClick = exitToBoard)
                         }
                     }

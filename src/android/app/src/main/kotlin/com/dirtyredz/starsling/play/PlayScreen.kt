@@ -78,11 +78,11 @@ fun PlayScreen(model: GameViewModel) {
                     Label(score.toString(), 21, title = true)
                     if (wide) Label("$popped/${Difficulty.count}", 16)
                 }
-            }
-            if (!wide) Column(Modifier.align(Alignment.TopCenter),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Label("Level $level", 18, Gold, true)
-                Label("$popped/${Difficulty.count}", 16, Cream)
+                if (!wide) {
+                    Spacer(Modifier.height(8.dp))
+                    Label("Level $level", if (level < 100) 18 else 15, Gold, true)
+                    Label("$popped/${Difficulty.count}", 16, Cream)
+                }
             }
             Box(Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter)
                 .width(if (wide) side else (300 * unit).dp)) {

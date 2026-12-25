@@ -161,6 +161,22 @@ class RunEngineTest {
         }
     }
 
+    @Test fun openingStackExtendsThroughTheHudToTheScreenEdge() {
+        // Padded canvas width, height and top inset on phones, landscape and the board.
+        for ((w, h, inset) in listOf(
+            Triple(1034f, 1769f, 170f), Triple(1038f, 1793f, 158f),
+            Triple(1032f, 1749f, 180f), Triple(304f, 448f, 60f),
+            Triple(1028f, 1064f, 8f), Triple(1064f, 1584f, 224f)
+        )) {
+            val lane = PlayfieldGeometry(PlayfieldGeometry.View(w, h, 0f, inset), RunEngine())
+            assertEquals(-inset, lane.stackTop, 0f)
+            for (i in 0 until Difficulty.count) {
+                val bottom = lane.pivotY - (Difficulty.distance(i) - Difficulty.radius(i)) * lane.scale
+                if (bottom >= -inset) assertTrue("balloon $i on $w x $h", lane.shouldDrawBalloon(i))
+            }
+        }
+    }
+
     @Test fun popsStayVisibleAndTheArrowLeavesPhonesAndBoards() {
         for ((w, h) in listOf(360f to 620f, 1080f to 1600f, 980f to 720f, 380f to 300f)) {
             for (angle in listOf(0.0, -0.48, 1.88, -32.0)) {
