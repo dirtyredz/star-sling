@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../../src/worker/index.ts";
 
-async function fixture(t: test.TestContext, seed = "") {
+async function fixture(t: test.TestContext, seed = "", beforeExtension = "") {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   sql.exec(readFileSync("db/migrations/0001_scores.sql", "utf8"));
@@ -15,12 +15,16 @@ async function fixture(t: test.TestContext, seed = "") {
   sql.exec(seed);
   sql.exec(readFileSync("db/migrations/0004_level_scores.sql", "utf8"));
   sql.exec(readFileSync("db/migrations/0005_player_pictures.sql", "utf8"));
+  sql.exec(beforeExtension);
+  sql.exec(
+    readFileSync("db/migrations/0005_widen_player_pictures.sql", "utf8"),
+  );
   assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
   const DB = {
     prepare(query: string) {
       const statement = sql.prepare(query);
       return {
-        bind(...args: (string | number)[]) {
+        bind(...args: (string | number | null)[]) {
           return {
             first: () => statement.get(...args),
             run: () => statement.run(...args),
@@ -367,7 +371,9 @@ test("moderation previews target one stable key and reject SQL input", () => {
 test("moderation delete removes only that name's score and picture", async (t) => {
   const { sql } = await fixture(t);
   sql.exec("INSERT INTO shot_scores VALUES ('ava','Ava',1),('kim','Kim',2)");
-  sql.exec("INSERT INTO player_pictures VALUES (0,'ava',1),(0,'kim',2)");
+  sql.exec(
+    "INSERT INTO player_pictures VALUES (0,'ava',1,NULL),(0,'kim',2,NULL)",
+  );
   const { stdout } = spawnSync(
     process.execPath,
     ["scripts/cloudflare/moderate.mjs", "delete", "617661"],
@@ -402,7 +408,7 @@ test("authenticated picture edits validate names, bounds and exact fields", asyn
     (await send("GET", undefined, undefined, undefined, path)).status,
     405,
   );
-  for (const pictureId of [null, false, "1", -1, 12, 1.2, undefined])
+  for (const pictureId of [null, false, "1", -1, 18, 1.2, undefined])
     assert.equal((await put({ name: "Ava", pictureId })).status, 400);
   assert.equal((await put({ name: "A B", pictureId: 1 })).status, 400);
   assert.equal(
@@ -460,5 +466,59 @@ test("pictures survive every score protocol and never create a score", async (t)
     sql.prepare("SELECT count(*) AS n FROM player_pictures").get()?.n,
     1,
   );
-  assert.throws(() => sql.exec("UPDATE player_pictures SET picture_id = 12"));
+  assert.throws(() => sql.exec("UPDATE player_pictures SET extra_id = 18"));
+});
+
+test("picture extension preserves boards, unscored choices and maxima", async (t) => {
+  const { sql, send } = await fixture(
+    t,
+    "",
+    `INSERT INTO shot_scores VALUES ('ava','Ava',72);
+     INSERT INTO player_pictures VALUES (0,'ava',11),(0,'pip',0),(2,'ava',6)`,
+  );
+  const inventory = () =>
+    sql
+      .prepare("SELECT * FROM player_pictures ORDER BY board, canonical")
+      .all()
+      .map((row) => Object.values(row));
+  const original = [
+    [0, "ava", 11, null],
+    [0, "pip", 0, null],
+    [2, "ava", 6, null],
+  ];
+  assert.deepEqual(inventory(), original);
+  const choose = async (name: string, pictureId: number) => {
+    const body = { name, pictureId };
+    const reply = await send(
+      "PUT",
+      JSON.stringify(body),
+      undefined,
+      undefined,
+      "/v2/picture",
+    );
+    assert.equal(reply.status, 200);
+    assert.deepEqual(await reply.json(), body);
+  };
+  await choose("Kim", 12);
+  for (const pictureId of [12, 17, 11]) {
+    await choose("Ava", pictureId);
+    assert.deepEqual(await (await send()).json(), {
+      scores: [{ name: "Ava", score: 30, pictureId }],
+    });
+    const totals = await send(
+      "GET",
+      undefined,
+      undefined,
+      undefined,
+      "/v2/scores?totals=1",
+    );
+    assert.deepEqual(await totals.json(), {
+      scores: [{ name: "Ava", score: 72, pictureId }],
+    });
+  }
+  assert.deepEqual(inventory(), [
+    original[0],
+    [0, "kim", 0, 12],
+    ...original.slice(1),
+  ]);
 });
