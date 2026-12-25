@@ -15,3 +15,9 @@ relates: [dk-3afeab5c]
 # Balloon pop sound lags behind the picture
 
 Owner, 2026-12-25, after listening to signed v0.1.8 (Mailbox): "the sound of popping is delayed from what i see visually."
+
+## Notes
+
+### 2026-12-25T17:34:11.520Z · open · agent
+
+Skippy, 2026-12-25: if lag persists after v0.1.9, the family board tablet has wireless debugging on (192.168.1.41, adb port last seen 42177, may change). A debug build logging pop event time, SoundPool play() return and output latency could measure it there. Ask Skippy before installing anything on the board.
