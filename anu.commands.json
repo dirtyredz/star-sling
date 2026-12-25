@@ -24,6 +24,24 @@
         "src/android/app/build/reports",
         "src/android/app/build/outputs/apk/debug"
       ]
+    },
+    {
+      "template": "gradle",
+      "profile": "android36-jdk21",
+      "wrapper": "src/android/gradlew.bat",
+      "project": "src/android",
+      "properties": { "fixtureMode": "false" },
+      "commands": {
+        "androidStaging": {
+          "tasks": [":app:assembleStaging", ":app:lintStaging"],
+          "description": "Build and lint the isolated synthetic board client",
+          "timeoutSeconds": 1800
+        }
+      },
+      "reportPaths": [
+        "src/android/app/build/reports",
+        "src/android/app/build/outputs/apk/staging"
+      ]
     }
   ]
 }
