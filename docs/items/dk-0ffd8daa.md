@@ -25,3 +25,7 @@ Skippy, 2026-12-25: if lag persists after v0.1.9, the family board tablet has wi
 ### 2026-12-25T18:04:39.665Z · open · agent
 
 Owner, 2026-12-25, on signed v0.1.9: 'Still lags'. The 48 kHz precaution did not fix it. Next: measure on the family board (needs Skippy's OK to install a debug build).
+
+### 2026-12-25T20:37:49.136Z · open · agent
+
+Owner 2026-12-25 2:36 PM CT, v0.1.10 on the phone (Mailbox): pop sound 'Feels instant'. Board timing log still to be read.
