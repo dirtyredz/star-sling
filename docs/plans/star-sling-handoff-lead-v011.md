@@ -86,3 +86,10 @@ Staging Worker stays up (synthetic data); tear down after device validation.
 - **Resume-level (`dk-65d7626c`): built**, `work/dk-65d7626c/s1` at 96551331a8a7d18ab11d31cc8e5aa20028e40c50. ANU `fastCheck` (`j-my3g98m14b13ffd1`) and `androidDebug` (`j-my3g99j70d1b7c42`) passed. Not merged, reviewed or device-checked. No Worker change or deploy. Picker is now `1..floor(best/30)+1` (best 30-59 offers 1-2); the perfect-shot tests' picker assertion must match. Open: a player who quits or is killed mid-run does not get that level remembered (saved only when a run ends); decide whether "where you left off" needs that.
 - **Perfect-shot tests (`dk-663e13a6`): the new lead picks this up.** Astra job in `W\perfect-tests`, resumable from `.tmp\report.md.job.json`; check `.tmp\report.md` first.
 - No subagents remain running.
+
+## Update: perfect-shot job stopped (2026-12-25 2:55 PM CT; overrides "stays running")
+
+- Stopped with TaskStop so the old lead could close. `W\perfect-tests` is at aa68a13 with one uncommitted change in `scripts/android/perfect-tests.ps1` (keep it). No report yet; the three-run acceptance is not shown.
+- Resume, from any directory, with a short follow-up prompt file: `node ~/.claude/hooks/usage/accounts/dispatch.js --resume C:/Users/dirty/projects/.worktrees/star-sling/perfect-tests/.tmp/report.md.job.json --prompt-file <next.md>`
+- ANU: no emulator process was listed right after the stop. Check `anu_job` list for a queued or running job of this project before resuming.
+- Nothing is running now.
