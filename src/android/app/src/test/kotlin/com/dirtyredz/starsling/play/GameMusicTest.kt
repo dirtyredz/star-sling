@@ -22,17 +22,30 @@ class GameMusicTest {
     private val player = Player()
     private val music = GameMusic(player).apply {
         load()
-        setPausedByPlayer(false)
+        setMusicEnabled(true)
     }
 
     private fun expect(vararg calls: String) = assertEquals(calls.toList(), player.calls)
+
+    @Test fun savedOffStaysSilentUntilEnabledAndRepeatedOnKeepsOneLoop() {
+        music.setMusicEnabled(false)
+        music.setForeground(true)
+        player.loaded()
+        expect()
+        music.setMusicEnabled(true)
+        music.setMusicEnabled(true)
+        expect("start")
+        music.setMusicEnabled(false)
+        music.setMusicEnabled(true)
+        expect("start", "pause", "resume")
+    }
 
     @Test fun lateLoadStartsOnceAndDepartureStopsTheStream() {
         music.setForeground(true)
         expect()
         player.loaded()
         music.setForeground(true)
-        music.setPausedByPlayer(false)
+        music.setMusicEnabled(true)
         expect("start")
         music.release()
         music.setForeground(false)
@@ -40,33 +53,33 @@ class GameMusicTest {
         expect("start", "stop", "release")
     }
 
-    @Test fun earlyLoadAndOverlappingPausesInBothOrders() {
+    @Test fun musicSwitchAndBackgroundInBothOrders() {
         player.loaded()
         expect()
         music.setForeground(true)
-        music.setPausedByPlayer(true)
+        music.setMusicEnabled(false)
         music.setForeground(false)
         music.setForeground(true)
         expect("start", "pause")
-        music.setPausedByPlayer(false)
+        music.setMusicEnabled(true)
         music.setForeground(false)
-        music.setPausedByPlayer(true)
-        music.setPausedByPlayer(false)
+        music.setMusicEnabled(false)
+        music.setMusicEnabled(true)
         expect("start", "pause", "resume", "pause")
         music.setForeground(true)
         expect("start", "pause", "resume", "pause", "resume")
     }
 
-    @Test fun pauseWhileLoadingDefersStart() {
+    @Test fun musicOffWhileLoadingDefersStart() {
         music.setForeground(true)
-        music.setPausedByPlayer(true)
+        music.setMusicEnabled(false)
         player.loaded()
         expect()
-        music.setPausedByPlayer(false)
+        music.setMusicEnabled(true)
         expect("start")
     }
 
-    @Test fun disposedRunIgnoresLateLoad() {
+    @Test fun disposedAppIgnoresLateLoad() {
         music.setForeground(true)
         music.release()
         player.loaded()
