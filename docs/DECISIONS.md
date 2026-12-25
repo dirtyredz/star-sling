@@ -11,6 +11,7 @@
 
 - 2026-12-25: Sound effects are synthesized by a checked-in script and committed as WAV files, with no third-party audio and no music (dk-3afeab5c).
 - v0.1.9 adds independently switchable original gameplay music in a separate pool to preserve effect voices. Rendering effects at 48 kHz is a precaution. Pop latency remains unmeasured, especially at rising playback rates.
+- v0.1.10 requests low latency on one warm AudioTrack after the owner still heard lag. Precomputing the pitch steps keeps the output rate fixed. Log output timing in release builds and leave the visual timing unchanged. The owner wants music on every screen.
 - 2026-12-24: Balloon theme kept; art, name, sounds, text and layout are original (Skippy steer).
 - 2026-12-24: Scores and leaderboard live server-side in one shared store (owner).
 - 2026-12-24: Owner chose one native Android app for phone and board ("why not an android app that both can install"); web-first dropped.
@@ -21,3 +22,4 @@
 - 2026-12-24: Phone updates read public GitHub releases without a token, so no device holds a credential. The app verifies the download against the pinned signer before handing it to Android.
 - The owner lets a player start at any level they have completed (highest start = max(1, floor(best / 30)), so the picker appears from a best of 60). The unlock derives from the name's best, so it needs no new storage or D1 migration, and the total starts at 30 x (N - 1), which cannot raise a best without new pops. The Worker trusts the claimed start level, which lowers the time floor for a forged post. Accepted for a family game.
 - 2026-12-25: Owner chose Level and progress at the side so balloons reach the top of the screen.
+- 2026-12-25: The owner chose a Settings button on menus and a Settings action inside Pause. This keeps launch taps and the playfield unchanged.

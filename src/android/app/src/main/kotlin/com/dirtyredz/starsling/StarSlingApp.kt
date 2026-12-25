@@ -1,6 +1,5 @@
 package com.dirtyredz.starsling
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +20,7 @@ import com.dirtyredz.starsling.players.NameScreen
 import com.dirtyredz.starsling.results.ResultScreen
 import com.dirtyredz.starsling.scores.LeaderboardScreen
 import com.dirtyredz.starsling.session.*
+import com.dirtyredz.starsling.settings.*
 
 val Plum = Color(0xff302054)
 val Cream = Color(0xfffff9eb)
@@ -34,23 +34,14 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         onStopOrDispose { }
     }
     val audio = rememberGameAudio(model.screen, model.improved, model.paused)
-    BackHandler(exitToBoard != null || model.screen != Screen.Names) {
-        if (exitToBoard != null) exitToBoard() else model.back()
-    }
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Sky()
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
-                // Play takes the whole screen so a tap anywhere on the balloon stack launches.
-                if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard)
-                else Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (exitToBoard != null) {
-                        Box(Modifier.widthIn(max = (420 * zoom).dp).padding(horizontal = 16.dp)) {
-                            Action("Back to Family HQ", Cream, onClick = exitToBoard)
-                        }
-                    }
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                SettingsHost(model, exitToBoard) { openSettings ->
+                    if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard, openSettings)
+                    else MenuPage(exitToBoard, SettingsRoute.Closed, openSettings) {
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)

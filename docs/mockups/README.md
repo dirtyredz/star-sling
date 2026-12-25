@@ -30,3 +30,14 @@ The static HTML uses CSS and inline SVG. The PNGs capture headless Chromium. The
 | [Board picker](avatar-picker-board.html) · [PNG](avatar-picker-board.png) | 1080 × 1920 | Four columns keep all twelve large targets and Back to Family HQ on one screen. |
 
 Each HTML file contains static inline SVG. The PNGs capture Chromium headless at the listed sizes with Cooper Black and Segoe UI installed. Use the PNGs for typography reference if those fonts are unavailable.
+
+## Settings and How to play
+
+[Design A](../plans/star-sling-settings-howto.md) keeps Settings in the menu header and inside Pause during a turn. The guide frames are sketches pending the six real game captures described in the plan.
+
+| Screen | Phone · 412 × 915 | Wall board · 1920 × 1080 |
+| --- | --- | --- |
+| Game complete | [HTML](settings/game-complete-phone.html) · [PNG](settings/game-complete-phone.png) | [HTML](settings/game-complete-board.html) · [PNG](settings/game-complete-board.png) |
+| Paused | [HTML](settings/paused-phone.html) · [PNG](settings/paused-phone.png) | |
+| Settings | [HTML](settings/settings-phone.html) · [PNG](settings/settings-phone.png) | |
+| How to play | [HTML](settings/how-to-play-phone.html) · [PNG](settings/how-to-play-phone.png) | [HTML](settings/how-to-play-board.html) · [PNG](settings/how-to-play-board.png) |
