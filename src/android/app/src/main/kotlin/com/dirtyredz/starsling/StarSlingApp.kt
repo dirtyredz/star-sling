@@ -35,7 +35,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
     val audio = rememberGameAudio(model.screen, model.improved, model.paused)
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Sky()
+            if (model.screen != Screen.Playing || model.settings.covered) Sky(Scene.SunsetClouds)
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
                 SettingsHost(model, exitToBoard) { openSettings ->
