@@ -1,0 +1,35 @@
+# Public-safe leaderboard (v0.1.1) — dk-cdc82efc
+
+## Owner asks (verbatim)
+
+| # | Owner's words | Real-data acceptance check | Status |
+|---|---|---|---|
+| 1 | "I dont want to hassle with one time setups, but want to assume this could be public" (owner, 12-24, relayed by Skippy) | Install the public release on a phone and the board with no setup step; scores sync both ways; no shared secret exists in the APK, repo or releases. | kept |
+| 2 | "Leader board needs to exist outsife the app so i can see kids score on my phone and vise versa" (owner, 12-24) | A board score shows on the phone and the reverse. | kept |
+
+## Plan
+
+Goal: the app and repo can be public with no shared secret and no per-device setup.
+
+- Device identity: the app registers on first use with `POST /v1/devices` and stores its own token (app-private storage, backup stays off). The Worker stores only a hash. A revoked or unknown token (401) is re-registered once; a revoked device (403) is not.
+- Reads and writes need a device token. Reads return first names and scores only.
+- Defenses in the Worker: reject impossible scores (score = total balloons over levels of 30; submit the run's duration and reject runs faster than the game allows, from Difficulty.kt), rate limits per device and per IP (including registration), name length cap (existing 1-24), a small bad-word filter, request size cap. Stored IPs are hashed and expire. Device rows are bounded.
+- Owner tools (scripts, no UI), dry-run by default, through `wrangler d1 execute`: list and delete junk names; list and revoke a device.
+- Migration 0002; existing scores are kept.
+- Remove STAR_SLING_KEY everywhere: Worker secret, Gradle injection, workflow, deploy script, docs, provision.ps1. Only the API base URL (not secret) is built in.
+- Release: version 0.1.1 (code 2). android-release.yml and publish.mjs must work on a public repo: drop the private-repo gate, keep tag-only trigger on the self-hosted runner, and check nothing assumes privacy.
+
+Out of scope: per-device setup, admin HTTP endpoints, accounts, UI for moderation, sounds, difficulty tuning.
+
+Acceptance: headless tests for registration, revocation, impossible score, rate limits, bad name, name/score-only reads, and the app's register-then-sync path with fakes. Never call the live server from tests.
+
+Fast gate: the commands in CLAUDE.md (dry runs only) and ANU fastCheck.
+
+Validation: after deploy and release, on the real phone and board: install with no setup, earn a score on each, read it on the other.
+
+## Before flipping the repo to public (lead, in order)
+
+1. Deploy the new Worker (needs Skippy's OK, dk-fa15e1bf); delete the old Worker secret and the GitHub STAR_SLING_KEY secret. The old key is then dead everywhere.
+2. Delete the v0.1.0 release and every Actions artifact and workflow run log that contains the old build.
+3. Scan git history again.
+4. Flip, then set fork-PR approval to all_external_contributors and read it back. Never approve fork runs.
