@@ -54,6 +54,16 @@ Use independent player names and fresh fixture data per suite execution. Bound e
 
 ## Validation
 
+### Validator command for a candidate commit
+
+Check the ANU project job list for queued or running work. Stage a clean export of the chosen commit under `G:\star-sling-ci\perfect-663e13a6\<sha>` on ANU. Export with `git archive <sha> src/android scripts/android/perfect-tests.ps1 anu.commands.json` from the source checkout, then transfer and extract the archive in that directory. The parent directory holds the prepared read-only Gradle cache. Substitute the exported commit ID for `<sha>` in this single ANU PowerShell command.
+
+```powershell
+& { $env:GRADLE_RO_DEP_CACHE = 'G:\star-sling-ci\perfect-663e13a6\test-cache'; powershell -NoProfile -ExecutionPolicy Bypass -File 'G:\star-sling-ci\perfect-663e13a6\<sha>\scripts\android\perfect-tests.ps1' -Direct }
+```
+
+Run once per measurement. Each invocation builds both fixture APKs offline, boots a fresh headless API 36 AVD, installs the APKs and runs AndroidJUnitRunner via adb. Keep the printed job ID, suite time, raw `<job>.log` and XML under `src/android/app/build/outputs/androidTest-results/connected/<job>/`. Direct mode derives the XML from runner statuses. It avoids the Gradle Unified Test Platform plugins missing from ANU's offline cache. With those plugins cached, omit `-Direct` to use `:app:connectedDebugAndroidTest`.
+
 - **Claim:** A validator can reproduce perfect progression and score checks without manually playing the game.
 - **Metric:** Consecutive successful suite executions and elapsed wall-clock seconds.
 - **Method:** Independent `validator` following `agents/validator.md`. Sync the candidate SHA to ANU, prepare the dedicated headless API 36 emulator, reset only its debug fixture data between executions and invoke `androidInstrumented` three times. Confirm fresh XML, actual execution, identical progression and score 61, picker assertions and local transport acknowledgements. Retain job IDs, timings and reports.
@@ -71,5 +81,5 @@ Use independent player names and fresh fixture data per suite execution. Bound e
 
 - The ten-minute limit applies to each suite execution on a booted emulator with prepared dependencies.
 - The current completed-level picker rule remains authoritative until dk-65d7626c lands.
-- The ANU command assumes an already running emulator. The existing Gradle template contains no emulator provisioning mechanism.
+- The PowerShell wrapper provisions and removes the emulator. The Gradle template alone requires a running emulator.
 - No build, emulator execution or cache verification was performed during planning.
