@@ -22,11 +22,33 @@ function minimumMsTimed(score: number, version: 3 | 4) {
   return Math.floor(swing + ((distance - radius - 145) * 3600) / 4200);
 }
 
+// Timing 6 (v0.1.5) may start above level 1; only levels played take time.
+function validCarried(score: number, duration: number, startLevel: unknown) {
+  if (typeof startLevel !== "number" || !Number.isInteger(startLevel))
+    return false;
+  const carried = 30 * (startLevel - 1);
+  return (
+    startLevel >= 1 &&
+    startLevel <= 334 &&
+    score >= carried &&
+    score <= 9999 &&
+    duration >= Math.floor((score - carried) / 30) * 2500
+  );
+}
+
 export const shots = {
   path: "/v2/scores",
-  valid(score: number, duration: unknown, fields: number, version: unknown) {
+  valid(
+    score: number,
+    duration: unknown,
+    fields: number,
+    version: unknown,
+    startLevel: unknown,
+  ) {
     if (typeof duration !== "number" || !Number.isSafeInteger(duration))
       return false;
+    if (version === 6)
+      return fields === 5 && validCarried(score, duration, startLevel);
     if (version === 5)
       return (
         fields === 4 &&
@@ -78,6 +100,7 @@ export async function submission(request: Request) {
         data.durationMs,
         Object.keys(data).length,
         data.timingVersion,
+        data.startLevel,
       )
     )
       return 400;
