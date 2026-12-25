@@ -5,7 +5,8 @@ const live = args.at(-1) === "--live";
 if (live) args.pop();
 const [action, id] = args;
 const list = {
-  names: "SELECT hex(canonical) AS id,name,score FROM scores ORDER BY name",
+  names:
+    "SELECT hex(canonical) AS id,name,score FROM shot_scores ORDER BY name",
   devices:
     "SELECT id,datetime(last_seen,'unixepoch') AS last_seen,revoked FROM devices ORDER BY id",
 };
@@ -14,7 +15,9 @@ if (args.length === 1 && Object.hasOwn(list, action)) command = list[action];
 if (args.length === 2) {
   if (action === "delete" && /^(?:[A-F0-9]{2}){1,128}$/.test(id))
     command =
-      "DELETE FROM scores WHERE hex(canonical)='" + id + "' RETURNING name";
+      "DELETE FROM shot_scores WHERE hex(canonical)='" +
+      id +
+      "' RETURNING name";
   if (
     action === "revoke" &&
     /^[1-9][0-9]*$/.test(id) &&

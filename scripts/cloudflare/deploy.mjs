@@ -62,7 +62,7 @@ if (!live) {
   }
   wrangler(["d1", "migrations", "apply", "star-sling", "--remote"]);
   wrangler(["deploy"]);
-  const denied = await fetch("https://starsling.dirtyredz.com/v1/scores", {
+  const denied = await fetch("https://starsling.dirtyredz.com/v2/scores", {
     redirect: "error",
   });
   if (denied.status !== 401)
