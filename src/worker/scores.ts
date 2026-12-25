@@ -22,6 +22,13 @@ function minimumMsTimed(score: number, version: 3 | 4) {
   return Math.floor(swing + ((distance - radius - 145) * 3600) / 4200);
 }
 
+// Timings 5 and 6: the shared ceiling, and 2500 ms per stack actually played.
+function validTotal(score: number, duration: number, carried = 0) {
+  return (
+    score <= 9999 && duration >= Math.floor((score - carried) / 30) * 2500
+  );
+}
+
 // Timing 6 (v0.1.5) may start above level 1; only levels played take time.
 function validCarried(score: number, duration: number, startLevel: unknown) {
   if (typeof startLevel !== "number" || !Number.isInteger(startLevel))
@@ -31,8 +38,7 @@ function validCarried(score: number, duration: number, startLevel: unknown) {
     startLevel >= 1 &&
     startLevel <= 334 &&
     score >= carried &&
-    score <= 9999 &&
-    duration >= Math.floor((score - carried) / 30) * 2500
+    validTotal(score, duration, carried)
   );
 }
 
@@ -49,12 +55,7 @@ export const shots = {
       return false;
     if (version === 6)
       return fields === 5 && validCarried(score, duration, startLevel);
-    if (version === 5)
-      return (
-        fields === 4 &&
-        score <= 9999 &&
-        duration >= Math.floor(score / 30) * 2500
-      );
+    if (version === 5) return fields === 4 && validTotal(score, duration);
     const timed = version === 3 || version === 4;
     return (
       (timed ? fields === 4 : version === undefined && fields === 3) &&

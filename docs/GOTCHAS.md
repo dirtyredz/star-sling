@@ -5,7 +5,7 @@
 - Never replay retired v0.1.0 pending totals, even those below 31. Only shot_bests syncs to /v2/scores. Registration still uses /v1/devices. Remote-only names disappear on refresh after moderation.
 
 - Deploy migration 0004 and the Worker before releasing v0.1.4. Public v0.1.1–v0.1.3 clients reject a whole response if any score exceeds 30. Preserve the projection for both reads and acknowledgements without `?totals=1`.
-- Timing 5 requires `durationMs >= floor(score / 30) * 2500`. Check the fastest full flight before changing geometry or cruise speed. Keep legacy timing vectors intact. All pending shot_bests use timing 5 after upgrade. A previously earned 30 already took more than 2,500 ms and smaller scores require no minimum.
+- Timing 5 requires `durationMs >= floor(score / 30) * 2500`. Check the fastest full flight before changing geometry or cruise speed. Keep legacy timing vectors intact. All pending shot_bests upload with timing 6; rows migrated to schema 5 default to start level 1. A pending row must keep its start level, because a carried run is too short to pass as a run from level 1. A previously earned 30 already took more than 2,500 ms and smaller scores require no minimum.
 - The playfield canvas is not clipped for the arrow, so it can cross the padding and leave the screen; clip anything else that should stay inside.
 - The FCC board runs a device-owner lock-task kiosk; launching this app from it needs an FCC change (allowlist + hub tile). FCC must send the board-mode extra (see the launch contract in `ARCHITECTURE.md`), or there is no return button or idle exit.
 - No `local.properties` is committed.
