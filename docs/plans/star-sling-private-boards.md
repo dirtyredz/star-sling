@@ -25,6 +25,8 @@ Written by the lead after `plan-trimmer`. **This section overrides everything be
 - Each non-family board has its own local database, deleted on leave. Leaving needs a connection.
 - `moderate.mjs`: members, admit, owner, reports, board-aware names and remove; dry run stays the default.
 
+- Cache the worldwide leaderboard read at the edge (30-60 s), and keep all database access behind the Worker API so the database can be swapped without an app update.
+
 ### Releasable sub-slices
 1. **S2a** Worker family boundary: staging Worker and D1 first, owner device review, export or time-travel bookmark, migrate, compare members, scores and pictures.
 2. **S2b** Worker board API with filter, report and removal; creation off.
