@@ -20,6 +20,8 @@
 | 14 | Authorized member: “Any device currently on the board; a new device rejoins with a code from another member” — same answer | A3, A4, A7 | A current member's code brings a new device back with the shared data, with the creator gone. | kept |
 | 15 | Player deletes their data: “Their entries leave the board; the board stays” — same answer | A4, A7 | Delete a player; their entries disappear and everyone else's remain. | kept |
 
+**Owner answers, 2026-12-25 (Command Deck Mailbox, relayed by Skippy; override any "needs owner OK", "working default", "pending owner objection" or "Flag" wording about these four points):** the mockups are approved as shown; a joined device can play any name on the board (this narrows row 4 to devices not on the board, accepted by the owner); device age groups Under 13 / 13-17 / 18+ are OK; the 30-day deletion target is OK. Rows 2, 4 and 5 are settled: Google or recovery key, and no hand-approved family links.
+
 ## Chosen scope
 
 Lead decision after the plan trimmer, 2026-12-25. A proposal until the owner approves it; nothing is built yet. It overrides the sections below.
