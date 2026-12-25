@@ -1,0 +1,109 @@
+package com.dirtyredz.starsling.settings
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.unit.*
+import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
+
+@Composable
+fun TitledMenu(
+    title: String, back: () -> Unit, exitToBoard: (() -> Unit)?,
+    status: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    footer: @Composable ColumnScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val board = exitToBoard != null
+    val zoom = LocalZoom.current
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        val short = maxHeight < (420 * zoom).dp
+        val scroll = Modifier.verticalScroll(rememberScrollState())
+        Column(Modifier.widthIn(max = (420 * zoom).dp).fillMaxSize()
+            .then(if (short) scroll else Modifier)
+            .padding(horizontal = if (board) 14.dp else 16.dp)
+            .padding(top = if (board) 18.dp else 12.dp, bottom = if (board) 30.dp else 20.dp)) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (board) 12.dp else 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                MenuControl("Back", R.drawable.menu_back, board, Gold, click = back)
+                Column(Modifier.weight(1f).padding(horizontal = if (board) 0.dp else 6.dp)) {
+                    val size = if (status == null) (if (board) 42 else 36) else (if (board) 34 else 26)
+                    MenuTitle(title, size.sp, if (status == null) Gold else Cream)
+                    status?.invoke()
+                }
+                actions()
+            }
+            Column((if (short) Modifier else Modifier.weight(1f).then(scroll))
+                .fillMaxWidth().padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (board) 20.dp else 16.dp),
+                content = content)
+            Column(verticalArrangement = Arrangement.spacedBy(if (board) 16.dp else 14.dp)) {
+                footer()
+                if (exitToBoard != null) MenuAction("Back to Family HQ", Cream, click = exitToBoard)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuTitle(title: String, size: TextUnit, color: Color) {
+    val style = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Black,
+        fontSize = size, lineHeight = size * 1.15f)
+    val density = LocalDensity.current
+    Box(Modifier.semantics { heading() }) {
+        Text(title, Modifier.clearAndSetSemantics { }, color = Plum, style = style.copy(
+            drawStyle = Stroke(with(density) { 4.dp.toPx() }, join = StrokeJoin.Round),
+            shadow = Shadow(Plum, Offset(0f, with(density) { 3.dp.toPx() }))))
+        Text(title, color = color, style = style)
+    }
+}
+
+private fun Modifier.raised() = drawBehind {
+    translate(top = 4.dp.toPx()) {
+        drawRoundRect(Plum, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+    }
+}
+
+@Composable
+fun MenuControl(label: String, icon: Int, board: Boolean, color: Color = Cream,
+                enabled: Boolean = true, click: () -> Unit) {
+    Button(click, Modifier.size(if (board) 64.dp else 48.dp).raised(), enabled = enabled,
+        shape = CircleShape, border = BorderStroke(3.dp, Plum), contentPadding = PaddingValues(0.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream)) {
+        Image(painterResource(icon), label, Modifier.fillMaxSize(.56f),
+            alpha = if (enabled) 1f else .5f)
+    }
+}
+
+@Composable
+fun MenuAction(text: String, color: Color = Gold, icon: Int? = null,
+               enabled: Boolean = true, click: () -> Unit) {
+    val zoom = LocalZoom.current
+    Button(click, Modifier.fillMaxWidth().heightIn(min = (56 * zoom).dp).raised(), enabled = enabled,
+        contentPadding = PaddingValues(horizontal = (14 * zoom).dp, vertical = 8.dp),
+        border = BorderStroke(3.dp, Plum), colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            if (icon != null) Image(painterResource(icon), null,
+                Modifier.align(Alignment.CenterStart).size((24 * zoom).dp))
+            Box(Modifier.padding(horizontal = if (icon == null) 0.dp else (26 * zoom).dp)) {
+                Label(text, 19, title = true, lines = Int.MAX_VALUE)
+            }
+        }
+    }
+}

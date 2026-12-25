@@ -4,7 +4,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 internal const val createPictures = """CREATE TABLE player_pictures (
     canonical TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL,
-    picture_id INTEGER NOT NULL CHECK(picture_id BETWEEN 0 AND 11), pending INTEGER NOT NULL)"""
+    picture_id INTEGER NOT NULL CHECK(picture_id BETWEEN 0 AND 17), pending INTEGER NOT NULL)"""
 
 interface PictureCache {
     fun read(): List<PictureChoice>
