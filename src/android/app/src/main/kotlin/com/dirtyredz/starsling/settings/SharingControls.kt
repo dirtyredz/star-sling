@@ -50,6 +50,7 @@ fun SharingControls(board: SharingSession, showSwitch: Boolean, content: @Compos
     if (showSwitch) Panel(Modifier.fillMaxWidth()) {
         Label("Family sharing", 24, title = true)
         Label(board.state.age?.label.orEmpty() + " · this device", 15)
+        if (board.state.age == DeviceAge.Under13) Action("Change age group", Lilac, !board.busy) { board.clearAge() }
         Column(Modifier.fillMaxWidth().background(if (enabled) Color(0xffa6f4e4) else Lilac,
             RoundedCornerShape(16.dp)).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {

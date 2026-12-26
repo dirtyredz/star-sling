@@ -23,18 +23,46 @@ class BoardTest {
         assertNotEquals(local.database, local.copy(membership = Membership(0)).database)
     }
 
-    @Test fun provisionalHistoryStaysPrivateAndDoesNotReturnAfterLeave() {
-        val upgrade = Installation(true, Membership(0), true, provisional = true, age = DeviceAge.Adult)
-        assertNull(upgrade.active)
-        assertEquals("local.db", upgrade.database)
-        assertEquals("local.db", upgrade.withoutAccess().database)
-        val verified = upgrade.verified(Membership(0))
+    private val upgrade = Installation(true, Membership(0), true, provisional = true)
+
+    @Test fun upgradedDeviceShowsItsOldScoresBeforeAnyAnswerIsConfirmed() {
+        for (age in listOf(null) + DeviceAge.entries) for (enabled in listOf(true, false)) {
+            val device = upgrade.copy(age = age, enabled = enabled)
+            assertNull(device.active)
+            assertEquals("scores.db", device.database)
+            assertEquals("", device.preferenceSuffix)
+        }
+    }
+
+    @Test fun refusedCheckKeepsHistoryAndCanBeRetried() {
+        val refused = upgrade.copy(age = DeviceAge.Adult).withoutAccess()
+        assertTrue(refused.provisional)
+        assertNull(refused.membership.board)
+        assertEquals("scores.db", refused.database)
+        assertEquals("scores.db", refused.withoutAccess().database)
+        assertEquals("scores.db", refused.verified(Membership(0)).database)
+        assertEquals("board-0.db", refused.copy(age = DeviceAge.Under13).verified(Membership(0)).database)
+        val elsewhere = refused.verified(Membership(9))
+        assertEquals("board-9.db", elsewhere.database)
+        assertEquals("scores.db", elsewhere.copy(family = false).database)
+        assertEquals("scores.db", elsewhere.withoutAccess().database)
+    }
+
+    @Test fun confirmedDepartureDoesNotReturnOldHistory() {
+        val verified = upgrade.copy(age = DeviceAge.Adult).verified(Membership(0))
         assertEquals("scores.db", verified.database)
         assertEquals("", verified.preferenceSuffix)
         assertEquals("local.db", verified.copy(family = false).database)
         assertTrue(verified.copy(family = false).online)
         assertNotEquals("", verified.copy(family = false).preferenceSuffix)
+        assertEquals("local.db", verified.withoutAccess().database)
         assertEquals("board-0.db", verified.withoutAccess().verified(Membership(0)).database)
+    }
+
+    @Test fun under13MistapIsRecoverableAfterTheCheck() {
+        val child = upgrade.copy(age = DeviceAge.Under13).verified(Membership(0))
+        assertEquals("board-0.db", child.database)
+        assertEquals("scores.db", child.copy(age = DeviceAge.Adult).database)
     }
 
     @Test fun ageAndParentSwitchGateEveryFamilySelection() {
