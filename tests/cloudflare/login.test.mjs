@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, signIn } from "../../scripts/cloudflare/login.mjs";
+import { login, signIn, vaultStore } from "../../scripts/cloudflare/login.mjs";
 import { live, staging, account } from "../../scripts/cloudflare/targets.mjs";
 
 test("preview and malformed enrollment never initialize transports", async () => {
@@ -20,15 +20,38 @@ test("preview and malformed enrollment never initialize transports", async () =>
   }
 });
 test("only Cloudflare sign-in URL and device code escape the CLI", () => {
-  const url = "https://dash.cloudflare.com/oauth2/device?user_code=ABCD-EFGH";
-  assert.deepEqual(signIn("private " + url + "\nsecret"), {
-    url,
-    code: "ABCD-EFGH",
-  });
+  const url = "https://dash.cloudflare.com/oauth2/device";
+  // cf 1.0.0 device-flow message. The server chooses the code format.
+  for (const code of ["ABCD-EFGH", "WDJBMJHT", "123-456-789"])
+    assert.deepEqual(
+      signIn(
+        "private secret\nTo authorize cf, please visit:\n\n  " +
+          url +
+          "\n\nand enter the code:\n\n  " +
+          code +
+          "\n\nYou have 5 minutes.",
+      ),
+      { url, code },
+    );
+  assert.equal(signIn("and enter the code:\n\n  ABC").code, undefined);
   assert.equal(
     signIn("https://dash.cloudflare.com.example.test/").url,
     undefined,
   );
+});
+test("vault item uses the SDK's API credential category", async () => {
+  let params;
+  const sdk = {
+    DesktopAuth: class {},
+    ItemCategory: { ApiCredentials: "ApiCredentials" },
+    ItemFieldType: { Concealed: "Concealed" },
+    createClient: async () => ({
+      vaults: { list: async () => [{ id: "v", title: "Agents" }] },
+      items: { create: async (value) => (params = value) },
+    }),
+  };
+  await (await vaultStore(sdk)).create("value");
+  assert.equal(params.category, "ApiCredentials");
 });
 async function scenario(failure) {
   const output = [],
@@ -47,7 +70,9 @@ async function scenario(failure) {
   const fail = () => {
     throw new Error("private token https://signed");
   };
+  const argv = [];
   const cf = async (...args) => {
+    argv.push(args.join(" "));
     calls.push(args.slice(0, 3).join(" "));
     if (args[1] === "login") return;
     if (args[1] === "whoami")
@@ -102,10 +127,13 @@ async function scenario(failure) {
   assert.doesNotMatch(output.join(" "), /private token|signed/);
   assert.equal(status, failure ? 1 : 0, failure);
   assert.equal(output.at(-1), failure ? "FAILED" : "OK");
-  return { calls, policies, output };
+  return { argv, calls, policies, output };
 }
 test("exact nested script tags, account D1 and no browser", async () => {
-  const { calls, policies } = await scenario();
+  const { argv, calls, policies } = await scenario();
+  assert.match(argv[0], / --no-use-keyring /);
+  for (const list of ["workers list", "d1 list"])
+    assert.ok(argv.includes(list + " --per-page 100"), list);
   assert.equal(calls[0], "auth login --no-browser");
   const key = "com.cloudflare.api.account." + account;
   assert.deepEqual(

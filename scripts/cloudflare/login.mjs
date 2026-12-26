@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readFileSync, rmSync, mkdtempSync, mkdirSync } from "node:fs";
+import { rmSync, mkdtempSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -14,30 +14,11 @@ import {
   Refusal,
 } from "./targets.mjs";
 import { childEnv } from "./deploy.mjs";
+import { ensureDependencies } from "./dependencies.mjs";
 
 const title = "Star Sling Cloudflare";
 const idPattern = /^[0-9a-f]{32}$/;
 const dependencies = join(import.meta.dirname, "enrollment");
-const manifest = (file) => JSON.parse(readFileSync(file, "utf8"));
-function installed(name) {
-  const dir = join(dependencies, "node_modules", name);
-  let pkg;
-  try {
-    pkg = manifest(join(dir, "package.json"));
-  } catch {
-    throw new Refusal(
-      "Missing pinned " + name + " under scripts/cloudflare/enrollment",
-    );
-  }
-  requireSafe(
-    pkg.name === name &&
-      pkg.version ===
-        manifest(join(dependencies, "package.json")).dependencies[name],
-    "Unexpected enrollment dependency version",
-  );
-  return { dir, pkg };
-}
-
 function policies(groups, workers) {
   const key = "com.cloudflare.api.account." + account;
   const policy = (name, resource) => {
@@ -103,6 +84,8 @@ async function enroll({ cf, vault }, log) {
     "auth",
     "login",
     "--no-browser",
+    // Keep the OAuth grant in the throwaway profile, not the OS keyring.
+    "--no-use-keyring",
     "--scopes",
     "account:read",
     "account_api_tokens:create",
@@ -114,16 +97,17 @@ async function enroll({ cf, vault }, log) {
   requireSafe(
     Array.isArray(identity.scopes) &&
       identity.scopes.includes("account_api_tokens:create"),
-    "CLI OAuth did not grant account_api_tokens:create",
+    "CLI OAuth did not grant account_api_tokens:create (see cloudflare/cf issue 607)",
   );
   log("Check account, permission groups and both targets");
+  const page = ["--per-page", "100"];
   requireSafe(
     (await cf("accounts", "get")).id === account,
     "Unexpected Cloudflare account",
   );
   const groups = await cf("accounts", "tokens", "permission-groups", "list");
-  const expected = policies(groups, await cf("workers", "list"));
-  const databases = await cf("d1", "list");
+  const expected = policies(groups, await cf("workers", "list", ...page));
+  const databases = await cf("d1", "list", ...page);
   for (const target of [live, staging]) database(target, databases);
   log("Check Agents for an existing item");
   const store = await vault();
@@ -184,7 +168,7 @@ async function enroll({ cf, vault }, log) {
   }
 }
 
-async function vault() {
+async function loadSdk() {
   const sdkModule = await import(
     pathToFileURL(
       createRequire(join(dependencies, "package.json")).resolve(
@@ -192,7 +176,10 @@ async function vault() {
       ),
     ).href
   );
-  const sdk = sdkModule.default ?? sdkModule;
+  return sdkModule.default ?? sdkModule;
+}
+
+export async function vaultStore(sdk) {
   const client = await sdk.createClient({
     auth: new sdk.DesktopAuth("ETCB7LGCDNEP7PUD3FDNS5JXBU"),
     integrationName: "Star Sling enrollment",
@@ -225,7 +212,7 @@ async function vault() {
       client.items.create({
         vaultId,
         title,
-        category: sdk.ItemCategory.ApiCredential,
+        category: sdk.ItemCategory.ApiCredentials,
         fields: [
           {
             id: "credential",
@@ -242,13 +229,12 @@ async function vault() {
 export function signIn(output) {
   const clean = stripVTControlCharacters(output);
   const url = clean.match(/https:\/\/dash\.cloudflare\.com\/[\w/?=&.%-]+/)?.[0];
-  const code = clean.match(/\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/)?.[0];
+  const code = clean.match(/enter the code:\s+([A-Za-z0-9-]{4,32})\s/)?.[1];
   return { url, code };
 }
 
 function transport(log) {
-  const { dir, pkg } = installed("cf");
-  installed("@1password/sdk");
+  const { dir, pkg } = ensureDependencies(dependencies, log).cf;
   const cli = join(dir, typeof pkg.bin === "string" ? pkg.bin : pkg.bin.cf);
   const temp = join(root, ".tmp");
   mkdirSync(temp, { recursive: true });
@@ -313,7 +299,7 @@ function transport(log) {
     });
   return {
     cf,
-    vault,
+    vault: async () => vaultStore(await loadSdk()),
     async close() {
       try {
         await cf("auth", "logout");

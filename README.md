@@ -17,7 +17,7 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 The owner runs `node scripts/cloudflare/login.mjs --live` once. From another directory use the absolute script path. Omit `--live` to preview. The script prints the device sign-in link and code, checks the requested account and both existing targets, verifies the issued policy and creates the concealed credential in Agents. It never launches a browser. Follow the progress through OK or FAILED. A duplicate item stops enrollment.
 
-Enrollment requires the exact local dependencies in `scripts/cloudflare/enrollment/package.json` installed under that directory. The offline root install leaves them alone. The CLI grant and vault path still need real validation. Keep FCC available until cutover. A missing Worker, changed D1 UUID or unavailable OAuth scope blocks enrollment. Do not grant Workers Admin or create a replacement database.
+With `--live`, if the pinned dependencies in `scripts/cloudflare/enrollment` are missing or stale, the script first runs `npm ci --ignore-scripts` from their lockfile (needs network). The offline root install leaves them alone. `cf` 1.0.0 declares Node 22.23.0 or newer and warns on 22.22.1. Known risk: [cloudflare/cf issue 607](https://github.com/cloudflare/cf/issues/607) reports that sign-in silently drops `account_api_tokens:create`, and Cloudflare replied that the grant does not include it. If so, enrollment stops after sign-in at the scope check, before creating anything. The CLI grant and vault path still need real validation. Keep FCC available until cutover. A missing Worker, changed D1 UUID or unavailable OAuth scope blocks enrollment. Do not grant Workers Admin or create a replacement database.
 
 ### Agent operations
 
