@@ -1,70 +1,137 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { devNull } from "node:os";
+import {
+  root,
+  account,
+  staging,
+  requireSafe,
+  checkConfig,
+} from "./targets.mjs";
 
-const flags = process.argv.slice(2);
-if (flags.some((flag) => !["--live", "--create"].includes(flag)))
-  throw new Error("Expected --live and optionally --create");
-const live = flags.includes("--live");
-const {
-  CLOUDFLARE_ACCOUNT_ID: account,
-  CLOUDFLARE_API_TOKEN: token,
-  ...rest
-} = process.env;
-function wrangler(args) {
-  const child = spawnSync(
+export function childEnv(token) {
+  const env = {
+    CI: "true",
+    WRANGLER_SEND_METRICS: "false",
+    WRANGLER_WRITE_LOGS: "false",
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
+  };
+  for (const key of [
+    "SystemRoot",
+    "TEMP",
+    "TMP",
+    "LOCALAPPDATA",
+    "USERPROFILE",
+    "HOME",
+    "PATH",
+  ])
+    if (process.env[key]) env[key] = process.env[key];
+  if (token)
+    Object.assign(env, {
+      CLOUDFLARE_ACCOUNT_ID: account,
+      CLOUDFLARE_API_TOKEN: token,
+    });
+  return env;
+}
+export function wrangler({ dir, file }, args, token, spawn = spawnSync) {
+  const result = spawn(
     process.execPath,
-    ["node_modules/wrangler/bin/wrangler.js", ...args],
+    [
+      join(root, "node_modules/wrangler/bin/wrangler.js"),
+      ...args,
+      "--config=" + file,
+      "--env-file=" + devNull,
+    ],
     {
-      env: {
-        ...rest,
-        CI: "true",
-        WRANGLER_SEND_METRICS: "false",
-        ...(live
-          ? { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token }
-          : {}),
-      },
-      stdio: ["pipe", "inherit", "inherit"],
+      cwd: dir,
+      env: childEnv(token),
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
     },
   );
-  if (child.status !== 0) throw new Error("Wrangler failed");
+  requireSafe(result.status === 0, "Wrangler failed");
+  return result.stdout;
 }
 
-if (!live) {
-  console.log("Dry run only. No database, secret or route changes.");
-  wrangler(["deploy", "--dry-run"]);
-} else {
-  if (!account || !token)
-    throw new Error("Vault credentials missing or invalid");
-  const config = readFileSync("wrangler.toml", "utf8");
-  const empty = "00000000-0000-0000-0000-000000000000";
-  if (config.includes(empty)) {
-    if (!flags.includes("--create"))
-      throw new Error(
-        "Supply a D1 ID or explicitly use --live --create for first deployment",
-      );
-    const response = await fetch(
-      "https://api.cloudflare.com/client/v4/accounts/" +
-        encodeURIComponent(account) +
-        "/d1/database",
-      {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "star-sling" }),
-      },
+// Upload the bundle directly so deployment never reconciles domains or routes.
+export async function deploy({ target, sharing }, work, bundle, api, request) {
+  const path = "/workers/scripts/" + target.name;
+  const check = async (after) => {
+    const { bindings } = await api(path + "/settings");
+    const databases = bindings.filter((b) => b.type === "d1");
+    requireSafe(
+      databases.length === 1 &&
+        databases[0].name === "DB" &&
+        databases[0].id === target.uuid,
+      "Unexpected Worker database",
     );
-    const id = (await response.json()).result?.uuid;
-    if (!response.ok || !/^[0-9a-f-]{36}$/i.test(id))
-      throw new Error("D1 creation failed");
-    writeFileSync("wrangler.toml", config.replace(empty, id));
-  }
-  wrangler(["d1", "migrations", "apply", "star-sling", "--remote"]);
-  wrangler(["deploy"]);
-  const denied = await fetch("https://starsling.dirtyredz.com/v2/scores", {
+    if (after)
+      requireSafe(
+        bindings.some(
+          (b) =>
+            b.type === "plain_text" &&
+            b.name === "BOARD_SHARING" &&
+            b.text === sharing,
+        ),
+        "Sharing verification failed",
+      );
+  };
+  await check(false);
+  const out = join(work.dir, "bundle");
+  bundle(["deploy", "--dry-run", "--outdir=" + out]);
+  const body = new FormData();
+  body.set(
+    "metadata",
+    JSON.stringify({
+      main_module: "index.js",
+      compatibility_date: "2026-06-01",
+      keep_bindings: ["secret_text", "secret_key"],
+      bindings: [
+        { name: "DB", type: "d1", id: target.uuid },
+        { name: "BOARD_SHARING", type: "plain_text", text: sharing },
+      ],
+    }),
+  );
+  body.set(
+    "index.js",
+    new Blob([readFileSync(join(out, "index.js"))], {
+      type: "application/javascript+module",
+    }),
+    "index.js",
+  );
+  await api(path, { method: "PUT", body });
+  await check(true);
+  const subdomain = await api(path + "/subdomain");
+  requireSafe(
+    subdomain.enabled === (target === staging),
+    "Unexpected workers.dev setting",
+  );
+  const { schedules } = await api(path + "/schedules");
+  requireSafe(
+    schedules.length === 1 && schedules[0].cron === "*/5 * * * *",
+    "Unexpected cron",
+  );
+  const denied = await request("https://" + target.host + "/v2/scores", {
     redirect: "error",
   });
-  if (denied.status !== 401)
-    throw new Error("Score endpoint verification failed");
+  requireSafe(denied.status === 401, "Score endpoint verification failed");
+}
+
+if (import.meta.main) {
+  if (process.argv.length !== 2) {
+    console.error(
+      "Offline only. Use run.mjs migrate and run.mjs deploy --sharing off|family|on separately via run_with_secrets.",
+    );
+    process.exitCode = 1;
+  } else {
+    checkConfig();
+    wrangler({ dir: root, file: join(root, "wrangler.toml") }, [
+      "deploy",
+      "--dry-run",
+    ]);
+    console.log("Dry run only. Worker bundle OK.");
+  }
 }

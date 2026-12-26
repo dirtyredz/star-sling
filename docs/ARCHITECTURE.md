@@ -38,3 +38,7 @@ FCC starts `com.dirtyredz.starsling/.MainActivity` explicitly (debug builds use 
 ANU builds unsigned APKs from main tags with only the public API origin. CI records the run, attempt, source SHA, version and digest alongside the APK in both a run artifact and draft. The vault broker checks out that commit and matches the public certificate pin. Its publisher compares both copies, checks package and forward version, signs locally and verifies the draft download before publication. Both devices receive the same APK.
 
 Phone Settings reads the public GitHub latest release on demand. The app checks install permission before downloading, then verifies star-sling.apk against SHA256SUMS, the installed package, a strictly higher version code and the release certificate pinned in releases/signing-certificate.json. Android receives a read grant for the verified file, prompts the user and installs it. Board updates stay manual.
+
+## Cloudflare operations
+
+For enrollment the owner creates an account token in the dashboard. login.mjs reads it hidden, probes it read-only and makes an attended create-only vault write. Subsequent remote commands use a single injected project token. The runner generates config from fixed targets and snapshots only Worker sources and migrations from Git. Wrangler handles D1 and offline bundling. The Worker upload API preserves existing routes, followed by settings, schedule and unauthenticated endpoint checks. Staging uses its own D1 and workers.dev hostname.

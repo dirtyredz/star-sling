@@ -2,8 +2,8 @@
 id: dk-da56e5fe
 type: task
 created: 2026-12-25
-status: todo
-since: 2026-12-25
+status: wip
+since: 2026-12-26
 area:
 priority: P1
 rank: zzzzy
