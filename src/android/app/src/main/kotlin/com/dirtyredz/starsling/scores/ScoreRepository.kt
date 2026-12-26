@@ -16,6 +16,7 @@ class ScoreRepository(
     private val names: NameCache? = null,
     private val onNames: (NameState) -> Unit = {},
     private val onDiscard: (String) -> Unit = {},
+    private val onRoster: (List<PlayerName>) -> Unit = {},
     private val display: (List<Best>) -> Unit
 ) {
     private val storage = Mutex()
@@ -92,7 +93,7 @@ class ScoreRepository(
             var status = Sharing.Shared
             val state = reloadNames()
             val before = if (state.confirmed.isEmpty()) null else standings()
-            // Score-only reads can suspend a known score, but only removal or 410 deletes it.
+            // Absence suspends uploads. Only removal or 410 deletes saved work.
             val missing = before?.let { state.missing(it) }.orEmpty()
             if (missing.isNotEmpty()) {
                 withContext(Dispatchers.IO) { names?.markMissing(missing) }
@@ -131,12 +132,13 @@ class ScoreRepository(
                 withContext(Dispatchers.IO) { names?.markMissing(absent) }
                 status = Sharing.Removed
             }
-            withContext(Dispatchers.IO) { names?.confirm(standings.map { it.best.player.key }) }
+            withContext(Dispatchers.IO) { names?.confirm(standings.map { it.player.key }) }
             reloadNames()
             pictures?.merge(standings.mapNotNull { row ->
-                row.picture?.let { PictureChoice(row.best.player, it, pending = false) }
+                row.picture?.let { PictureChoice(row.player, it, pending = false) }
             })
-            merge(standings.map { it.best }, snapshot = true)
+            merge(standings.mapNotNull { row -> row.score?.let { Best(row.player, it) } }, snapshot = true)
+            onRoster(standings.filter { it.score == null }.map { it.player })
             status
         } catch (failure: DeviceRevoked) {
             throw failure

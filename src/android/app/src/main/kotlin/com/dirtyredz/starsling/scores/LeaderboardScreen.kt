@@ -67,8 +67,11 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                 RestoreNames(session)
             }
         }
-        if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        else if (!session.configured || session.joined && !board) Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
+        val unscored = session.unscored
+        for (player in unscored) UnscoredPlayer(model, player) { NameControls(session, player) }
+        if (rows.isEmpty()) {
+            if (unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
+        } else if (!session.configured || session.joined && !board) Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
             horizontalArrangement = Arrangement.spacedBy(if (board) 6.dp else 5.dp),
             verticalAlignment = Alignment.Bottom) {
             val colors = listOf(Gold, Color(0xffd9daff), jewels[2])

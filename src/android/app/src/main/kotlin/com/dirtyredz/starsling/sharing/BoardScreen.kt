@@ -226,14 +226,15 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                         Action("Leave board", Cream, !board.busy) { leaving = true }
                         Label("Manage names", 24, Gold, title = true)
                         RestoreNames(board)
-                        for (row in model.scores) key(row.player.key) {
+                        val players = board.unscored.map { it to null } + model.scores.map { it.player to it.score }
+                        for ((player, score) in players) key(player.key) {
                             Panel(Modifier.fillMaxWidth()) {
-                                PlayerPictureArt(model.picture(row.player), 44)
-                                Label(row.player.display, 20, title = true, lines = 3)
-                                Label("Best " + row.score, 16)
-                                NameControls(board, row.player)
-                                if (board.names.reportable(row.player.key)) {
-                                    Action("Remove from board", Coral, !board.busy) { removal = row.player }
+                                PlayerPictureArt(model.picture(player), 44)
+                                Label(player.display, 20, title = true, lines = 3)
+                                if (score != null) Label("Best $score", 16)
+                                NameControls(board, player)
+                                if (board.names.reportable(player.key)) {
+                                    Action("Remove from board", Coral, !board.busy) { removal = player }
                                 }
                             }
                         }

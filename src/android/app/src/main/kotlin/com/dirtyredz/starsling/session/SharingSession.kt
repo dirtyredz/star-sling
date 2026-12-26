@@ -50,6 +50,8 @@ class SharingSession(
         private set
     var names by mutableStateOf(NameState())
         private set
+    private var roster by mutableStateOf(emptyList<PlayerName>())
+    val unscored get() = names.unscored(roster, rows)
     var rows by mutableStateOf(emptyList<Best>())
         private set
     var remembered by mutableStateOf(emptyList<PlayerName>())
@@ -78,7 +80,7 @@ class SharingSession(
         scores = ScoreRepository(store, server, choices, flags, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
-        }, ::discarded) { rows = it }
+        }, ::discarded, onRoster = { roster = it }) { rows = it }
         remembered = withContext(Dispatchers.IO) { store.remembered() }
         choices.load()
         scores.load()
@@ -114,6 +116,7 @@ class SharingSession(
             }
             checkedCode = null
             invitation = null
+            roster = emptyList()
             rows = emptyList()
             pictures = emptyMap()
             remembered = emptyList()

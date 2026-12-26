@@ -7,10 +7,14 @@ data class NameState(val confirmed: Set<String> = emptySet(), val hidden: Set<St
     val removed: Set<String> = emptySet(), val unavailable: Set<String> = emptySet()) {
     val canUnhide get() = hidden.isNotEmpty()
     fun present(rows: List<Best>) = rows.filter { visible(it.player.key) }
+    fun unscored(roster: List<PlayerName>, rows: List<Best>): List<PlayerName> {
+        val listed = rows.mapTo(mutableSetOf()) { it.player.key }
+        return roster.filter { reportable(it.key) && listed.add(it.key) }
+    }
     fun recents(rows: List<Best>, remembered: List<PlayerName>) =
         (present(rows).filter { it.recent }.map { it.player } + remembered.filter { visible(it.key) })
             .distinctBy { it.key }.take(3)
-    fun missing(rows: List<Standing>) = confirmed - rows.map { it.best.player.key }.toSet()
+    fun missing(rows: List<Standing>) = confirmed - rows.map { it.player.key }.toSet()
     fun reportable(key: String) = visible(key) && key in confirmed
     fun visible(key: String) = key !in hidden && key !in removed && key !in unavailable
 }
