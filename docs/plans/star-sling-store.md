@@ -1,3 +1,15 @@
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed.
+
+1. **Art:** the approved backgrounds, launchers and balloon styles in the existing drawing code; shot geometry and audio untouched; split a file only if it gets mixed or large.
+2. **Catalog and inventory:** one catalog (stable ids, price 0 = free); one small SharedPreferences class keyed by player name, like BackgroundSetting; the chosen background stays in the existing preference (no migration); owned = stored set plus defaults plus current selections.
+3. **Hub, Store, navigation:** the approved screens and the navigation table below; one tap unlocks and uses.
+
+Verification: ANU fastCheck and androidDebug; one JVM inventory test (upgrade with a non-default background, switch away and back, two players); one connected store flow; phone and board captures; in-place upgrade from v0.1.12.
+
+Cut: StoreSession, versioned or async inventory, legacy import, scope binding (follow F2 if it scopes names), shot-parity and audio-latency campaigns. Build after F2 is accepted or rebase onto it.
+
 ## Owner asks (verbatim)
 
 All asks are kept. Sources are `docs/items/dk-66784681.md`, 2026-12-26, relayed by Skippy. **M1** is Mailbox operation `af988084-dfe5-4eb2-b3ae-8459fc5d072b`. **M2** is Mailbox operation `64c9fa31-61ae-4431-a416-37289c5f880b`.
