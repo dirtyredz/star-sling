@@ -1,3 +1,24 @@
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-26. It overrides everything below. No Owner asks row is cut or narrowed. Release 1.
+
+1. `sharing/BoardStore.kt`: an Under-13 device never opens `scores.db` or `local.db` for Family (board 0 included; it gets `board-0.db`).
+2. The 18 picture names are the picked names. In Under-13 Family, `players/NameScreen.kt` shows the picture grid instead of name entry; existing roster players stay selectable.
+3. One guard beside `players/SharedNamePolicy.kt`, applied in `canPlay`: an Under-13 joined device accepts only a catalogue name or a board-returned name, board 0 included.
+4. Remove `UNDER_13_ONLINE` and the unavailable branch; child wording says the name is picked.
+5. One JVM test file covering 1 to 3 (a typed sentinel is rejected on boards 0 and N), replacing the offline-only expectation.
+6. `docs/DECISIONS.md`, `docs/FEATURES.md`, one line in `docs/GOTCHAS.md`.
+
+Cut: new child databases, 72 aliases and their picker, outbound authority layer, picture invitation entry (a code is not a name), connected storage test, request observer. Deferred to Docket: viewing an Under-13 upgrader's earlier local games (files stay untouched).
+
+### Validation (replaces the section below)
+
+- **Claim:** an Under-13 device joins and plays a family board without sending a typed name or losing earlier scores and pictures.
+- **Metric:** requests from the Under-13 device containing a typed sentinel name not on the board; lost or lowered scores; changed pictures.
+- **Method:** independent validator, headless ANU emulator, staging: one fresh install and one in-place upgrade from v0.1.12 (best and picture set first); join, play a picked and an existing player, edit the picture, restart, reconnect. Capture requests with a positive control.
+- **Target:** zero sentinel occurrences, zero losses, join completes.
+- **Baseline:** v0.1.12 `705beca` has no Under-13 Family path (0 joins possible).
+
 ## Owner asks (verbatim)
 
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |

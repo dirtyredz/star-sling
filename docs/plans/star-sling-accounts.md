@@ -56,7 +56,7 @@ This changes S2 as built (only the owner invites, removes names and manages the 
 
 **Flag, not decided:** under-13 devices on private family boards send typed names to the server. Whether that still needs verifiable parental consent under COPPA, and the lightest compliant way, is open and must be answered before that path ships. Launch countries are also open.
 
-**Answered for family boards (owner, Mailbox, 2026-12-26), verbatim:** "Typed names stay on the device". The typed name is stored only on that device, nothing typed is sent to the server, and others on the board see a picked name or picture. Under-13 devices may join family boards under this rule, still never World.
+**Answered for family boards (owner, Mailbox, 2026-12-26), verbatim:** "Typed names stay on the device". The chosen option read: "typed names stay on the child's device; others on the board see a picked name or picture." Under-13 devices may join family boards under this rule, still never World.
 
 Phone mockups (list at the end) come before the owner approves any UI.
 
