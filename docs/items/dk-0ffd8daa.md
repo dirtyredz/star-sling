@@ -25,3 +25,11 @@ Skippy, 2026-12-25: if lag persists after v0.1.9, the family board tablet has wi
 ### 2026-12-25T18:04:39.665Z · open · agent
 
 Owner, 2026-12-25, on signed v0.1.9: 'Still lags'. The 48 kHz precaution did not fix it. Next: measure on the family board (needs Skippy's OK to install a debug build).
+
+### 2026-12-25T20:37:49.136Z · open · agent
+
+Owner 2026-12-25 2:36 PM CT, v0.1.10 on the phone (Mailbox): pop sound 'Feels instant'. Board timing log still to be read.
+
+### 2026-12-25T20:42:37.422Z · open · agent
+
+Wall board v0.1.10, one real game 2026-12-25 2:41-2:42 PM CT, 18 pops from SlingTiming: tap-to-audio-output estimate median 75 ms (71-79 ms); low-latency track granted, 960-frame buffer at 48 kHz. No v0.1.9 figure exists to compare. Acoustic and display delay not measured.
