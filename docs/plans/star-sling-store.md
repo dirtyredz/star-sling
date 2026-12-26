@@ -5,6 +5,7 @@ Lead decision after the plan trimmer, 2026-12-26. It overrides the sections belo
 1. **Art:** the approved backgrounds, launchers and balloon styles in the existing drawing code; shot geometry and audio untouched; split a file only if it gets mixed or large.
 2. **Catalog and inventory:** one catalog (stable ids, price 0 = free); one small SharedPreferences class keyed by player name, like BackgroundSetting; the chosen background stays in the existing preference (no migration); owned = stored set plus defaults plus current selections.
 3. **Hub, Store, navigation:** the approved screens and the navigation table below; one tap unlocks and uses.
+4. **Amendment, 2026-12-26 (Skippy, after the owner's v0.1.12 answer):** background choice lives in the Store and hub. Remove the Settings background chooser; wherever the sections below adapt it to the inventory, delete it instead (the stored background preference stays). This slice closes dk-f8ab900f on the installed check.
 
 Verification: ANU fastCheck and androidDebug; one JVM inventory test (upgrade with a non-default background, switch away and back, two players); one connected store flow; phone and board captures; in-place upgrade from v0.1.12.
 
