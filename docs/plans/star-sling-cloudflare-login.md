@@ -1,3 +1,15 @@
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed.
+
+0. **Feasibility first:** confirm an OAuth login can get account_api_tokens:create, and that a token can be limited to the two Workers and the Star Sling D1. If not, ask the owner before writing code (account-wide D1 would also reach Family HQ data).
+1. **One owner command** `login.mjs` (dry-run default, `--live`): OAuth, create staging D1 if missing, mint the scoped token, verify its policy, create-only write to Agents, revoke on failure. No MCP inside the script.
+2. **One guarded runner** `run.mjs` plus data and moderate modules: fixed verbs and IDs, clean environment, WRANGLER_WRITE_LOGS=false, export output suppressed and path-guarded, additive migration scan with 0006 held on live, deploy requires clean origin/main and a REQUIRED --sharing flag, staging create/migrate/deploy with --ref.
+3. Ordinary run_with_secrets; no broker change.
+4. Validator, inventory comparison, focused tests, then FCC retires its Star Sling commands.
+
+Cut: broker strict flag, TOML grammar checker, mutation records, nine-file split, full failure matrices, D1 create right on the runtime token.
+
 ## Owner asks (verbatim)
 
 **Needs owner OK only if Cloudflare cannot enforce the requested resource scope.** Account-wide D1 access would be a broader grant. Do not silently substitute it or introduce recurring approvals.
