@@ -68,7 +68,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
                     PlayerPictureArt(model.picture(row.player), 50)
                     Label(row.player.display, 22, title = true, lines = 3)
                     Label("Level " + Difficulty.highestStart(row.score) + " · Best " + row.score, 17)
-                    Action("Play as " + row.player.display, enabled = board.canPlay(row.player)) { model.start(row.player) }
+                    Action("Play as " + row.player.display, enabled = board.canPlay(row.player)) { model.selectPlayer(row.player) }
                     Action("Edit picture", Lilac, !board.busy) { editName = row.player.display }
                 }
                 return@Menu
@@ -133,7 +133,7 @@ private fun RecentPlayers(recent: List<PlayerName>, model: GameViewModel, edit: 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         recent.forEachIndexed { i, row ->
             Column(Modifier.weight(1f).clip(shape).background(colors[i]).border(2.dp, Plum, shape)) {
-                Column(Modifier.fillMaxWidth().clickable { model.start(row) }.padding(vertical = (8 * zoom).dp),
+                Column(Modifier.fillMaxWidth().clickable { model.selectPlayer(row) }.padding(vertical = (8 * zoom).dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     PlayerPictureArt(model.picture(row), 38)
                     Label(row.display, 18, title = true)

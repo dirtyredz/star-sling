@@ -62,7 +62,7 @@ fun TitledMenu(
 }
 
 @Composable
-private fun MenuTitle(title: String, size: TextUnit, color: Color) {
+internal fun MenuTitle(title: String, size: TextUnit, color: Color) {
     val style = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Black,
         fontSize = size, lineHeight = size * 1.15f)
     val density = LocalDensity.current

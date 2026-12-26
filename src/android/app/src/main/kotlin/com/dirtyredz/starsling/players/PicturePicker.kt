@@ -70,7 +70,7 @@ fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, 
     if (!boardMode) Label("Pick your picture", 23, title = true)
     PictureGrid(selected) { choice = it.id }
     Action("Let’s play") {
-        if (choice == null) model.start(player)
+        if (choice == null) model.selectPlayer(player)
         else model.choosePicture(player, selected, playNow = true)
     }
 }

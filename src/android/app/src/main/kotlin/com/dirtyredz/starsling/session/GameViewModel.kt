@@ -7,17 +7,16 @@ import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
-import com.dirtyredz.starsling.play.Scene
-import com.dirtyredz.starsling.settings.BackgroundSetting
+import com.dirtyredz.starsling.store.*
 import com.dirtyredz.starsling.settings.SettingsRoute
 import com.dirtyredz.starsling.sharing.BoardScope
 import kotlinx.coroutines.*
 
-enum class Screen { Boards, Names, Levels, Playing, Results, Scores, Saving, Loading, Error }
+enum class Screen { Boards, Names, Hub, Store, Levels, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
-    private val backgrounds get() = BackgroundSetting(getApplication<Application>(), board.state.preferenceSuffix)
-    internal var background by mutableStateOf(Scene.SunsetClouds)
+    private val collection get() = PlayerInventory(getApplication<Application>(), board.state.preferenceSuffix)
+    internal var inventory by mutableStateOf(Inventory())
         private set
     private val levels get() = ReachedLevels(getApplication<Application>(), board.state.preferenceSuffix)
     val board = (application as StarSlingApplication).board
@@ -33,7 +32,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     internal fun discarded(key: String) {
         retryPicture = null
         if (player?.key == key) {
-            if (screen == Screen.Scores) player = null else switchPlayer()
+            val stayOnScores = screen == Screen.Scores
+            switchPlayer()
+            if (stayOnScores) screen = Screen.Scores
         }
     }
 
@@ -86,7 +87,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 board.choose(origin, name, picture)
                 if (!origin.canSaveTo(board.databaseScope)) return@launch
-                if (playNow && board.names.visible(name.key) && !board.busy) start(name) else switchPlayer()
+                if (playNow && board.canPlay(name)) selectPlayer(name) else switchPlayer()
                 refresh()
             } catch (_: Exception) {
                 if (!origin.canSaveTo(board.databaseScope)) return@launch
@@ -96,16 +97,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun start(name: PlayerName) {
+    fun selectPlayer(name: PlayerName) {
         if (!board.canPlay(name)) return
         player = name
-        background = backgrounds[name]
-        if (highestStart > 1) screen = Screen.Levels else play(1)
+        inventory = collection[name]
+        screen = Screen.Hub
     }
 
-    internal fun chooseBackground(scene: Scene) {
-        backgrounds[requireNotNull(player)] = scene
-        background = scene
+    internal fun openStore() {
+        if (screen == Screen.Hub && player?.let(board::canPlay) == true) screen = Screen.Store
+    }
+
+    internal fun equip(item: Item): Boolean {
+        val name = player?.takeIf(board::canPlay) ?: return false
+        if (screen != Screen.Store) return false
+        val unlocked = item.id !in inventory.owned
+        inventory = collection.use(name, item)
+        return unlocked
+    }
+
+    fun begin() {
+        val name = player?.takeIf(board::canPlay) ?: return
+        inventory = collection[name]
+        if (highestStart > 1) screen = Screen.Levels else play(1)
     }
 
     fun play(level: Int) {
@@ -143,7 +157,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchPlayer() {
         player = null
-        background = Scene.SunsetClouds
+        inventory = Inventory()
         screen = Screen.Names
     }
 
@@ -178,7 +192,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
             Screen.Playing -> paused = !paused
             Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
-            Screen.Levels, Screen.Results -> switchPlayer()
+            Screen.Levels, Screen.Store -> screen = Screen.Hub
+            Screen.Hub, Screen.Results -> switchPlayer()
             else -> Unit
         }
     }

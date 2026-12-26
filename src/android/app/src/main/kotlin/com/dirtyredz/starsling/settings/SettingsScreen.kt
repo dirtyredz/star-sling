@@ -43,7 +43,6 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
             }
         }
     }
-    model.player?.let { BackgroundPicker(it.display, model.background, model::chooseBackground) }
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         Label("Star Sling", 24, title = true)
         Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", lines = Int.MAX_VALUE)

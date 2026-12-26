@@ -24,7 +24,7 @@ internal fun skyOffset(flightNanos: Long, height: Float): Float =
     height * skyTravel * (exp(-flightNanos / 2e9) - 1).toFloat()
 
 @Composable
-internal fun Sky(scene: SkyScene, flightNanos: () -> Long = { 0L }) {
+internal fun Sky(scene: SkyScene, preview: Boolean = false, flightNanos: () -> Long = { 0L }) {
     Spacer(Modifier.fillMaxSize().graphicsLayer {
         translationY = skyOffset(flightNanos(), size.height)
     }.drawWithCache {
@@ -36,17 +36,18 @@ internal fun Sky(scene: SkyScene, flightNanos: () -> Long = { 0L }) {
         ).toPath()
         val outline = Stroke(1.3f, join = StrokeJoin.Round)
         val cream = Color(0xfffff9ec)
+        val stars = if (preview) listOf(Offset(52f, 139f), Offset(315f, 232f)) else highStars
         val gradient = scene.gradient()
-        val landscape = scene.scenery(size)
+        val landscape = if (preview && scene is StoreScene) scene.preview(size) else scene.scenery(size)
         onDrawBehind {
             drawRect(gradient)
-            repeat(84) { i ->
+            repeat(if (preview) 37 else 84) { i ->
                 if (i % 7 != 0) {
                     val center = Offset(size.width * (i * 37 % 89) / 89, size.height * (i * 67 % 97) / 97)
                     drawCircle(cream.copy(alpha = .62f), (1 + i % 3 * .35f) * unit, center)
                 }
             }
-            highStars.forEachIndexed { i, center ->
+            stars.forEachIndexed { i, center ->
                 translate(center.x * sx, center.y * sy) {
                     scale(.75f * unit, Offset.Zero) {
                         drawPath(star, if (i % 2 == 0) Color(0xffffcf45) else cream)

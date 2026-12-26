@@ -2,6 +2,9 @@ package com.dirtyredz.starsling.store
 
 import com.dirtyredz.starsling.play.Scene
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.sharing.DeviceAge
+import com.dirtyredz.starsling.sharing.Installation
+import com.dirtyredz.starsling.sharing.Membership
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -26,6 +29,27 @@ class PlayerInventoryTest {
         assertSame(StoreCatalog.sling, reopen()[ava].launcher)
         assertSame(lake, reopen()[same].background)
         assertSame(StoreCatalog.sunset, reopen()[leo].background)
+    }
+
+    @Test
+    fun sameNameUsesSeparateDeviceAndFamilyFilesIncludingLegacyBoardZero() {
+        val files = mutableMapOf("" to saved)
+        fun open(state: Installation): PlayerInventory {
+            val file = files.getOrPut(state.preferenceSuffix) { mutableMapOf() }
+            return PlayerInventory(file::get, file::putAll)
+        }
+        val legacy = Installation(true, Membership(0L), true, provisional = true, age = DeviceAge.Adult)
+        val verified = legacy.verified(Membership(0L))
+        val device = verified.copy(family = false)
+        assertSame(StoreCatalog.sunset, open(legacy)[ava].background)
+        open(device).use(ava, StoreCatalog.balloons.last())
+        assertEquals(Scene.GlacierLake, open(verified)[same].background.scene)
+        assertSame(StoreCatalog.smiles, open(verified)[same].balloons)
+        val rejoined = verified.withoutAccess().verified(Membership(0L))
+        open(rejoined).use(ava, StoreCatalog.launchers.last())
+        assertSame(StoreCatalog.sunset, open(rejoined)[ava].background)
+        assertEquals(Inventory().owned, open(rejoined.verified(Membership(8L)))[ava].owned)
+        assertSame(StoreCatalog.balloons.last(), open(device)[same].balloons)
     }
 
     @Test
