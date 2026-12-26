@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parse, run } from "../../scripts/cloudflare/run.mjs";
 import { migrate } from "../../scripts/cloudflare/data.mjs";
 import { rollback } from "../../scripts/cloudflare/deploy.mjs";
-import { live, staging, root } from "../../scripts/cloudflare/targets.mjs";
+import { live, root } from "../../scripts/cloudflare/targets.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { rehearse } from "../../scripts/cloudflare/rehearse.mjs";
 import { join } from "node:path";
@@ -36,8 +36,6 @@ test("live 0006 needs the explicit release option", () => {
     "deploy --sharing off --release-0006",
     "migrate --release-0006 x",
     "migrate --release-0006 --release-0006",
-    "restore",
-    "restore --bookmark ---",
     "rollback",
     "rollback latest",
     "versions x",
@@ -45,35 +43,28 @@ test("live 0006 needs the explicit release option", () => {
     assert.throws(() => parse(bad.split(" ")), bad);
 });
 
-test("restore and rollback preview offline and run against the pinned target", async () => {
+test("rollback and release-0006 preview offline", async () => {
   for (const input of [
     "migrate --release-0006",
-    "restore --bookmark 0123-abcdef",
     "rollback " + version,
     "versions",
   ])
     assert.match(await run(input.split(" ")), /^Dry run:/);
-  const calls = [];
-  const launch = (_, args) => {
-    calls.push(args);
-    if (args[1] === "list") return JSON.stringify([staging]);
-    return JSON.stringify({ previous_bookmark: "4567-abcdef" });
-  };
-  assert.match(
-    await run("staging restore --bookmark 0123-abcdef --live".split(" "), {
-      token: "fake",
-      launch,
-    }),
-    /Undo bookmark: 4567-abcdef$/,
-  );
-  assert.deepEqual(calls.at(-1), [
-    "d1",
-    "time-travel",
-    "restore",
-    staging.name,
-    "--bookmark=0123-abcdef",
-    "--json",
-  ]);
+});
+
+test("a bare restore is refused for both targets before any remote call", async () => {
+  for (const input of [
+    "restore --bookmark 0123-abcdef --live",
+    "staging restore --bookmark 0123-abcdef --live",
+  ])
+    await assert.rejects(
+      run(input.split(" "), {
+        token: "fake",
+        launch: () => assert.fail("launch"),
+        request: () => assert.fail("request"),
+      }),
+      /Unknown operation/,
+    );
 });
 
 test("live Worker rollback is refused over migrated data", async () => {

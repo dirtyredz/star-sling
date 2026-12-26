@@ -36,10 +36,6 @@ export function parse(argv) {
     plan.output = exportPath(args[1]);
     return plan;
   }
-  if (verb === "restore" && args.length === 2 && args[0] === "--bookmark") {
-    plan.bookmark = bookmark({ bookmark: args[1] });
-    return plan;
-  }
   if (verb === "recover") {
     const [key, value] = args;
     if (key === "--reapply" && args.length === 2) {
@@ -109,7 +105,7 @@ export async function run(
       target.name,
       verb,
       plan.args?.[0],
-      plan.bookmark ?? plan.version ?? plan.recovery?.to,
+      plan.version ?? plan.recovery?.to,
       plan.release0006 && "release-0006",
       sharing,
       work.sha,
@@ -176,8 +172,6 @@ export async function run(
           "--bookmark=" + to,
         ]).previous_bookmark,
       });
-    if (verb === "restore")
-      return label + " OK. Undo bookmark: " + restore(plan.bookmark);
     if (verb === "recover")
       return label + " OK. " + recover(plan.recovery, rows, restore);
     if (verb === "versions") return versions(target, api);
