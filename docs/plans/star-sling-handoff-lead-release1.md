@@ -6,13 +6,13 @@
 
 | Job | State | What the next lead does |
 |---|---|---|
-| F2 validator (Astra, diagnosis lane, launched 10:58 AM CT, budget 180 min, ANU emulator) | v0.1.12 phone upgrade PASS; fresh/unadmitted isolation PASS. Wall12 emulator crashed under ANU load (QEMU 0xc0000005); waiting to resume the same AVD | Watch `W\validate-f2\.tmp\`: `progress.md`, `lead-requests.md`, `verdict.md` (created empty at start; wait for content). Answer by rewriting `lead-reply.md` (it holds FINAL-1 and FINAL-2). It waits up to 30 min per request. Tell Skippy when it writes RELEASED |
+| F2 validator | **VERDICT: PASS** (12:52 PM CT, `705beca` to `7702f68`), exited, AVDs removed. Report: `W\boards-f2\.tmp\verdict-f2-compare.md` | Next: sign-off F2, merge, push, tag (standing approval). Then su13 delta validation |
 | Sign-off round 2 for `dk-da56e5fe` | PASS; pushed `705beca..d541345` | Done. Two non-blocking P2s in `.tmp\signoff-out.md` (stale broker step in the login plan; operator tests inside the Worker suite) |
 | su13 builder | Done: `9c77e1f`, ANU `fastCheck` and `androidDebug` pass (`j-my4oms2bdf20551c`, `j-my4omv918bd52f59`) | Delta validation after F2. Deferred: uploads do not re-check names; a name already queued in a family cache (dev or staging installs only) would still upload |
 
-Emulator slot is Star Sling's until RELEASED; Math Hyperdrive's timing diagnosis queues behind. Start no more Star Sling ANU builds until then.
+The ANU emulator slot is released.
 
-**Closure step:** the validator's last step needs staging redeployed with sharing off. Send Skippy a heads-up about 10 min before. If the runner is not enrolled, run from `family-command-center` (owner at the PC approves): `npm run secrets -- cloudflare-run -- star-sling staging deploy --ref 7702f68 --sharing off`. Afterwards leave staging in `family`.
+**Closure step:** done; sharing-off checked, then staging restored to `family` (Skippy, via run_with_secrets).
 
 Staging today: Worker version `5843e909-8443-4137-9477-d5e281025870` from `7702f68`, D1 `5d659e2e-718d-4c25-85e0-139f8e42f0dd`, `family`, synthetic members seeded.
 
