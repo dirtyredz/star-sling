@@ -7,11 +7,12 @@ db/migrations/        D1 SQL
 docs/                 living docs
 scripts/android/      device install and sound synthesis
 scripts/ci-runner/    ANU release runner install
-scripts/cloudflare/   API deploy and D1 moderation
+scripts/cloudflare/   Cloudflare enrollment and guarded operations
 scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
 src/worker/           scores API
+tests/cloudflare/     offline operations and enrollment tests
 tests/releases/       publisher tests
 tests/worker/         API tests
 ```
@@ -23,7 +24,7 @@ tests/worker/         API tests
 - Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API and authenticated picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
-- `scripts/cloudflare/` holds the deployment and owner moderation commands.
+- `scripts/cloudflare/` owns owner enrollment in login.mjs with isolated dependencies in enrollment/. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and migrations, and moderate.mjs owns SQL projections and mutations.
 - `scripts/ci-runner/` installs the ANU release runner (in `G:\star-sling-runner` on ANU) and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
