@@ -164,6 +164,8 @@ Replaces the Method and Runs above for F2. Claim and Target are unchanged except
 - **Privacy:** hidden name has zero displays after restart (dk-963d16f1); the parent switch off stops requests; adding a player and restarting keeps the device age band; under-13 stays offline while the gate is off. Worker `off` blocks codes while existing sync continues (no write blocking expected).
 - **Offline and removal:** queued improvement survives removal by another member without resurrecting or losing data.
 - **Moved to F3 (live cutover):** approved-member and inventory comparison including `nolo`, and the rollback rehearsal with a higher best written after the snapshot.
+- **Under-13 (Skippy, 2026-12-26):** the question is with the owner (Needs You, star-sling-under13-typed-names). Validate with the path off. If unanswered at release, release 1 ships with it off (under-13 devices cannot join yet); a follow-up enables the owner's choice.
+- **Staging deploy:** approved for the validator, staging Worker only, after verifying its D1/KV/R2 binding ids differ from production and logging them.
 
 ## Docs
 
