@@ -3,8 +3,16 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import fs, {
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+  symlinkSync,
+  existsSync,
+} from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import {
+  backup,
   inventory,
   pending,
   bookmark,
@@ -153,4 +161,45 @@ test("injected migration operates on staging only and discards output", async ()
     staging.name,
     "--remote",
   ]);
+});
+
+test("private export removes partial files and refuses junctions and late collisions", async (t) => {
+  await workspace({ target: staging, verb: "export" }, ({ dir }) => {
+    const output = join(dir, "fresh.sql");
+    const link = join(dir, "junction");
+    symlinkSync(root, link, "junction");
+    assert.throws(() => exportPath(join(link, "copy.sql")));
+    // Simulate a private directory without writing outside this worktree.
+    const exists = fs.existsSync;
+    const mock = t.mock.method(
+      fs,
+      "existsSync",
+      (path) => path !== join(root, ".git") && exists(path),
+    );
+    syncBuiltinESMExports();
+    try {
+      assert.throws(
+        () =>
+          backup(output, (file) => {
+            writeFileSync(file, "partial");
+            throw Error("interrupted");
+          }),
+        /interrupted/,
+      );
+      assert.deepEqual(readdirSync(dir).sort(), ["junction", "wrangler.toml"]);
+      assert.ok(!existsSync(output));
+      backup(output, (file) => writeFileSync(file, "complete"));
+      assert.equal(readFileSync(output, "utf8"), "complete");
+      assert.throws(() =>
+        backup(join(dir, "late.sql"), (file) => {
+          writeFileSync(file, "private");
+          writeFileSync(join(dir, "late.sql"), "original");
+        }),
+      );
+      assert.equal(readFileSync(join(dir, "late.sql"), "utf8"), "original");
+    } finally {
+      mock.mock.restore();
+      syncBuiltinESMExports();
+    }
+  });
 });

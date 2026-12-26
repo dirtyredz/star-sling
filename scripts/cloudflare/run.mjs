@@ -66,12 +66,12 @@ export function parse(argv) {
 
 export async function run(
   argv,
-  { token, request = fetch, launch = wrangler, prepare = workspace } = {},
+  { token, request = fetch, launch = wrangler } = {},
 ) {
   const plan = parse(argv);
   const { target, verb, sharing, execute } = plan;
-  return prepare(plan, async (work) => {
-    const label = [target.name, verb, sharing, work.sha]
+  return workspace(plan, async (work) => {
+    const label = [target.name, verb, plan.args?.[0], sharing, work.sha]
       .filter(Boolean)
       .join(" ");
     if (!execute) return "Dry run: " + label;
@@ -112,6 +112,8 @@ export async function run(
       return results.at(-1).results;
     };
     database(target, json(["list"]));
+    if (verb === "create")
+      return "Verified existing " + target.name + " " + target.uuid;
     if (verb === "bookmark")
       return bookmark(json(["time-travel", "info", target.name]));
     if (verb === "export")
