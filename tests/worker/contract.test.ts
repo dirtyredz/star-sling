@@ -3,6 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { boards, fixture } from "./fixture.ts";
 import worker from "../../src/worker/index.ts";
+// @ts-expect-error untyped owner script
+import { moderate } from "../../scripts/cloudflare/moderate.mjs";
+
 test("both methods fail closed, including unavailable bindings", async (t) => {
   const { env, send } = await fixture(t);
   for (const method of ["GET", "POST"]) {
@@ -288,9 +291,11 @@ test("the retired v0.1.0 route is gone", async (t) => {
 });
 
 const preview = (...args: string[]) =>
-  spawnSync(process.execPath, ["scripts/cloudflare/moderate.mjs", ...args], {
-    encoding: "utf8",
-  });
+  spawnSync(
+    process.execPath,
+    ["scripts/cloudflare/run.mjs", "moderate", ...args],
+    { encoding: "utf8" },
+  );
 
 test("moderation previews target one stable key and reject SQL input", () => {
   for (const args of [
@@ -310,11 +315,8 @@ test("moderation previews target one stable key and reject SQL input", () => {
       assert.notEqual(preview(action, id).status, 0);
 });
 
-function moderation(...args: string[]) {
-  const result = preview(...args);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^Dry run: /);
-  return result.stdout.replace("Dry run: ", "");
+function moderation(...args: string[]): string {
+  return moderate(args, true);
 }
 
 test("0006 preserves family data and admits legacy devices only once", async (t) => {
@@ -436,6 +438,23 @@ test("moderation remove deletes only that name's score and picture", async (t) =
     "INSERT INTO player_pictures(board,canonical,picture_id) VALUES (0,'ava',1),(0,'kim',2)",
   );
   sql.exec(moderation("remove", "0", "617661"));
+  for (const table of ["shot_scores", "player_pictures"])
+    assert.deepEqual(
+      sql
+        .prepare("SELECT canonical FROM " + table)
+        .all()
+        .map((row) => row.canonical),
+      ["kim"],
+    );
+});
+
+test("moderation delete removes only that name's score and picture", async (t) => {
+  const { sql } = await fixture(t);
+  sql.exec("INSERT INTO shot_scores VALUES ('ava','Ava',1),('kim','Kim',2)");
+  sql.exec(
+    "INSERT INTO player_pictures(board,canonical,picture_id) VALUES (0,'ava',1),(0,'kim',2)",
+  );
+  sql.exec(moderate(["delete", "617661"]));
   for (const table of ["shot_scores", "player_pictures"])
     assert.deepEqual(
       sql

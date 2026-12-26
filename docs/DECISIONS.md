@@ -27,3 +27,5 @@
 - 2026-12-25 ? Family boards belong to all members so shared history survives the creator?s departure. Registration identifies an installation. Membership determines access. Board 0 keeps its original scores and pictures for published clients.
 
 - Family release 1 uses one membership per installation. Any member can play every shared name and manage the board. Leaving preserves other members’ access. Local play is immediate and separate. The age band belongs to the device. Under-13 online access remains disabled pending privacy review. Account recovery and World are deferred.
+
+- 2026-12-26 (dk-da56e5fe). Star Sling owns a dedicated Agents credential injected through ordinary `run_with_secrets`. The owner accepted account-wide D1 Write for exports and migration. The runner limits operations to the two pinned ID/name pairs. Workers require Individual Workers Editor on exactly two existing script tags. Never substitute product Admin. Separate migrations from uploads so deploying a version cannot apply held schema changes. Keep FCC available pending independent validation.

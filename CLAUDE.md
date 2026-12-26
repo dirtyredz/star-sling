@@ -34,6 +34,10 @@ Use ANU's `fastCheck` and `androidDebug` definitions in `anu.commands.json` for 
 
 The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Never run Gradle on Valhalla** (owner is using it): the two commands above are what ANU runs; run them only through `anu_sync` / `anu_run`, and put "no local Gradle" in every developer brief. Fixture mode always uses local scores and requires no credentials. Skippy approves deploys and signing.
 
+## Cloudflare operations
+
+See [Worker deployment](README.md#worker-deployment). Preview with `node scripts/cloudflare/run.mjs` followed by the operation. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` for execution. Keep 0006 held on live. The owner alone runs enrollment. Keep Android signing separate.
+
 ## Perfect-shot validation
 
 Sync the revision to a dedicated ANU checkout under `G:\star-sling-ci`. From its root on ANU run
