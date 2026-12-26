@@ -9,12 +9,8 @@ class BoardScope(private val enabled: Boolean) {
     fun close() { closed = true }
 }
 
-internal const val UNDER_13_ONLINE = false
-
 enum class DeviceAge(val label: String) {
-    Under13("Under 13"), Teen("13 to 17"), Adult("18 or older");
-
-    val allowed get() = this != Under13 || UNDER_13_ONLINE
+    Under13("Under 13"), Teen("13 to 17"), Adult("18 or older")
 }
 
 data class Installation(
@@ -24,11 +20,13 @@ data class Installation(
 ) {
     fun verified(member: Membership) = copy(membership = member, provisional = false, family = true)
     fun withoutAccess() = copy(membership = Membership(null), provisional = false, originalFamily = false)
-    val online get() = enabled && age?.allowed == true
+    val online get() = enabled && age != null
     val active get() = membership.board.takeIf { online && !provisional && family }
+    /** An under-13 device shares only picked names, never a typed one. */
+    val pickedNamesOnly get() = active != null && age == DeviceAge.Under13
     val database get() = when (val board = active) {
         null -> if (legacy) "local.db" else "scores.db"
-        0L -> if (originalFamily) "scores.db" else "board-0.db"
+        0L -> if (originalFamily && age != DeviceAge.Under13) "scores.db" else "board-0.db"
         else -> "board-$board.db"
     }
     val preferenceSuffix get() = if (database == "scores.db") "" else "-$database"

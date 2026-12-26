@@ -33,6 +33,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     var picking by rememberSaveable { mutableStateOf(false) }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
     val board = model.board
+    val picked = board.state.pickedNamesOnly
     val typed = PlayerName.parse(input)
     val concealed = typed != null && !board.names.visible(typed.key)
     val player = typed?.takeIf(board::canPlay)
@@ -48,7 +49,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
         picking = false
         editName = null
     }
-    val choosing = picking || editing != null
+    val choosing = picking && !picked || editing != null
     BackHandler(!boardMode && !model.settings.covered && choosing, onBack = cancel)
     var adding by rememberSaveable { mutableStateOf(false) }
     val recent = model.recentPlayers
@@ -61,7 +62,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }
             if (boardMode && board.joined && !adding && !picking) {
                 Label("Who’s playing?", 32, Gold, true)
-                Action("Add a nickname") { adding = true }
+                Action(if (picked) "Pick a picture name" else "Add a nickname") { adding = true }
                 Action("Family scores", Cream) { model.leaderboard() }
                 Action("Manage board", Lilac) { model.boards() }
                 for (row in model.scores.standings()) Panel(Modifier.fillMaxWidth()) {
@@ -80,7 +81,11 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }, if (choosing) 32 else 45, Gold, true)
             Panel(Modifier.fillMaxWidth()) {
                 if (!picking) {
-                    Label(if (board.joined) "Pick a nickname" else "Who’s playing?", 25, title = true)
+                    Label(when {
+                        picked -> "Pick a picture name"
+                        board.joined -> "Pick a nickname"
+                        else -> "Who’s playing?"
+                    }, 25, title = true)
                     if (board.message.isNotBlank()) Label(board.message, 15, lines = 3)
                     if (board.joined && !board.state.membership.accepted) {
                         Action("Review board terms") { model.boards() }
@@ -104,6 +109,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
                     }
                 }
                 when {
+                    picked -> PickedName(model)
                     picking && player != null -> PicturePicker(model, player, boardMode, cancel)
                     else -> NameEntry(if (concealed) "" else input, player, recent.isEmpty(), board.joined, {
                         input = it
