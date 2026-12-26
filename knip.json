@@ -5,6 +5,7 @@
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs",
     "scripts/cloudflare/run.mjs",
+    "scripts/cloudflare/login.mjs",
     "tests/cloudflare/*.test.mjs"
   ],
   "project": [
