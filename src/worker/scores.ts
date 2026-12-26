@@ -139,10 +139,12 @@ export async function standings(
   const scores = [];
   const roster = [];
   for (const { name, score, pictureId } of results) {
-    const player = pictureId === null ? { name } : { name, pictureId };
-    if (score === null) roster.push(player);
-    else
-      scores.push({ ...player, score: totals ? score : Math.min(score, 30) });
+    if (score === null) {
+      roster.push(pictureId === null ? { name } : { name, pictureId });
+    } else {
+      const row = totals ? { name, score } : legacy({ name, score });
+      scores.push(pictureId === null ? row : { ...row, pictureId });
+    }
   }
   return includeRoster ? { scores, roster } : { scores };
 }

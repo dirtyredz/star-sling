@@ -472,6 +472,16 @@ test("joined players see unscored names and existing pictures until a genuine ze
     scores: [{ name: "Pip", score: 0, pictureId: 17 }],
     roster: [{ name: "Mia" }],
   });
+  assert.equal(
+    await (await call(guest, "scores", undefined, "GET")).text(),
+    '{"scores":[{"name":"Pip","score":0,"pictureId":17}]}',
+  );
+  assert.equal(
+    (await call(guest, "board/remove", { name: "Pip" })).status,
+    200,
+  );
+  assert.equal((await add("Pip")).status, 410);
+  assert.deepEqual(await read(), { scores: [], roster: [{ name: "Mia" }] });
 });
 
 test("setup shares the last slot with scores and pictures", async (t) => {
