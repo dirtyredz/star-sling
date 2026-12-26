@@ -157,7 +157,7 @@ Plain `npm run deploy` is dry-run only. Never use its combined `--live` path for
 
 ### Amendment, 2026-12-26: F2 validation sized to the change (Skippy; after the validation-bar check)
 
-Replaces the Method and Runs above for F2. Claim and Target are unchanged except as noted. Headless ANU emulator, isolated staging, synthetic data, **one run per condition**; join time is one candidate run and one `cb821ba` run (repeat three times only if the candidate is over 25 s).
+Replaces the Method and Runs above for F2. Claim and Target are unchanged except as noted. Headless ANU emulator, isolated staging, synthetic data, **one run per condition**; join time is one candidate run against the absolute target of 30 s or less (three if over 25 s); the `cb821ba` comparison is cut, the claim being about membership, not speed.
 
 - **Upgrade and legacy sync:** in place from the versions known on family devices, v0.1.12 (`705beca`, baseline) and v0.1.11 (`c0c052f`), on phone size and portrait board size 1080x1920. Scores, pictures and levels none lost or lowered. Other installed versions are confirmed read-only before cutover and added only if found. The v0.1.1-10 matrix is cut.
 - **Admission and isolation:** fresh and unadmitted installations are denied same-name history, score and picture writes; external board creation refused; checking a valid code leaves it redeemable exactly once; equal powers and creator departure.
