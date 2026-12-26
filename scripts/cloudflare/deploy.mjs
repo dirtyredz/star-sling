@@ -5,7 +5,7 @@ import { devNull } from "node:os";
 import {
   root,
   account,
-  staging,
+  settings,
   requireSafe,
   checkConfig,
 } from "./targets.mjs";
@@ -64,7 +64,7 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
     const databases = bindings.filter((b) => b.type === "d1");
     requireSafe(
       databases.length === 1 &&
-        databases[0].name === "DB" &&
+        databases[0].name === settings.binding &&
         databases[0].id === target.uuid,
       "Unexpected Worker database",
     );
@@ -87,10 +87,10 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
     "metadata",
     JSON.stringify({
       main_module: "index.js",
-      compatibility_date: "2026-06-01",
+      compatibility_date: settings.compatibilityDate,
       keep_bindings: ["secret_text", "secret_key"],
       bindings: [
-        { name: "DB", type: "d1", id: target.uuid },
+        { name: settings.binding, type: "d1", id: target.uuid },
         { name: "BOARD_SHARING", type: "plain_text", text: sharing },
       ],
     }),
@@ -106,12 +106,12 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
   await check(true);
   const subdomain = await api(path + "/subdomain");
   requireSafe(
-    subdomain.enabled === (target === staging),
+    subdomain.enabled === settings.workersDev(target),
     "Unexpected workers.dev setting",
   );
   const { schedules } = await api(path + "/schedules");
   requireSafe(
-    schedules.length === 1 && schedules[0].cron === "*/5 * * * *",
+    schedules.length === 1 && schedules[0].cron === settings.cron,
     "Unexpected cron",
   );
   const denied = await request("https://" + target.host + "/v2/scores", {

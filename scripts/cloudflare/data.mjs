@@ -7,6 +7,8 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
   statSync,
@@ -147,4 +149,24 @@ export function pending(files, history, isStaging) {
     );
   }
   return todo;
+}
+
+export const tableNames = (query) =>
+  query("SELECT name FROM sqlite_master WHERE type='table'").map((r) => r.name);
+
+export function migrate(source, isStaging, query, apply) {
+  const tables = tableNames(query);
+  const dir = join(source, "db/migrations");
+  const files = Object.fromEntries(
+    readdirSync(dir).map((name) => [name, readFileSync(join(dir, name))]),
+  );
+  requireSafe(
+    tables.includes("d1_migrations") ||
+      (isStaging && tables.every((t) => t.startsWith("_"))),
+    "Missing migration history",
+  );
+  const history = tables.includes("d1_migrations")
+    ? query("SELECT name FROM d1_migrations ORDER BY id")
+    : [];
+  if (pending(files, history, isStaging).length) apply();
 }

@@ -1,4 +1,29 @@
 import { requireSafe } from "./targets.mjs";
+import { tableNames } from "./data.mjs";
+
+const fields = [
+  "id",
+  "name",
+  "score",
+  "picture_id",
+  "board",
+  "canonical",
+  "device_id",
+  "reason",
+  "last_seen",
+  "revoked",
+];
+// Detects the remote schema, runs one operation and returns only listed columns.
+export function runModeration(args, query) {
+  const tables = tableNames(query);
+  const boards = tables.includes("board_members");
+  requireSafe(
+    boards === tables.includes("removed_names") &&
+      boards === tables.includes("board_scores"),
+    "Incomplete board schema",
+  );
+  return JSON.stringify(query(moderate(args, boards)), fields);
+}
 export function moderate(args, boards = false) {
   const [action, ...params] = args;
   const number = (value) =>
@@ -65,12 +90,4 @@ export function moderate(args, boards = false) {
 
   requireSafe(command, "Invalid moderation arguments");
   return command;
-}
-if (import.meta.main) {
-  try {
-    console.log("Dry run:", moderate(process.argv.slice(2), "preview"));
-  } catch {
-    console.error("Use run.mjs moderate <operation> [--live]");
-    process.exitCode = 1;
-  }
 }

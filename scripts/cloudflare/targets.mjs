@@ -20,6 +20,13 @@ export const staging = Object.freeze({
   uuid: "5d659e2e-718d-4c25-85e0-139f8e42f0dd",
   host: "star-sling-staging.dirtyredz60.workers.dev",
 });
+// Worker settings shared by the generated config, the upload and its checks.
+export const settings = Object.freeze({
+  compatibilityDate: "2026-06-01",
+  binding: "DB",
+  cron: "*/5 * * * *",
+  workersDev: (target) => target === staging,
+});
 export class Refusal extends Error {}
 export function requireSafe(ok, message) {
   if (!ok) throw new Refusal(message);
@@ -47,18 +54,18 @@ export function config(target, sharing) {
     );
   return `name = "${target.name}"
 main = "src/worker/index.ts"
-compatibility_date = "2026-06-01"
-workers_dev = ${target === staging}
+compatibility_date = "${settings.compatibilityDate}"
+workers_dev = ${settings.workersDev(target)}
 preview_urls = false
 ${target === live ? 'routes = [{ pattern = "starsling.dirtyredz.com", custom_domain = true }]\n' : ""}
 [[d1_databases]]
-binding = "DB"
+binding = "${settings.binding}"
 database_name = "${target.name}"
 database_id = "${target.uuid}"
 migrations_dir = "db/migrations"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["${settings.cron}"]
 ${sharing ? '\n[vars]\nBOARD_SHARING = "' + sharing + '"\n' : ""}`;
 }
 export function checkConfig(
