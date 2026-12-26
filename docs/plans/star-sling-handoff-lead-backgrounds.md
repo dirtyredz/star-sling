@@ -57,3 +57,7 @@ No sign-off on verdict-4 as written. In order:
 1. **Positive control:** one run where a Sky rebuild/draw is deliberately forced (size change or forced invalidate) shows a non-zero count with the same probe. Run only the control, not the 14 flights. (verdict-4 notes both counters fired during aim and after the exit marker; point the validator at those logs, but Skippy asked for a forced run.)
 2. **Amend the plan on the branch**, stating the reason (a no-regression target against a zero baseline cannot show an improvement larger than the run spread): for this leg PASS = the Target is met on every pair (no rebuilds added, draws not above before by more than 1), with no improvement-over-spread requirement.
 3. The validator **re-scores** the existing verdict-4 data against the amended rule plus the control. On PASS: sign-off, push, tag, ask Skippy to sign.
+
+## New owner ask, not started
+
+`dk-66784681` (P1, filed 3:24 AM by someone other than this lead; file untracked in the main checkout, not committed by me): in-game store for backgrounds, launchers and balloons, free for now. Needs phone and board mockups approved by the owner before building. Builds on dk-f8ab900f.
