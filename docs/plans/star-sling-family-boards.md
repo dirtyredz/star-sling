@@ -155,6 +155,16 @@ Plain `npm run deploy` is dry-run only. Never use its combined `--live` path for
 - **Target:** Median join ≤30 seconds. Zero inventory discrepancies, unauthorized operations, failed legitimate legacy synchronizations, unintended local requests, hidden-name displays, resurrections or unrelated losses. Every report reaches the queue.
 - **Baseline:** pending. Previous `cb821ba` evidence was **INCONCLUSIVE**, with 25.755-second median joining and one confirmed hidden-name display. Missing observations remain inconclusive until independently measured.
 
+### Amendment, 2026-12-26: F2 validation sized to the change (Skippy; after the validation-bar check)
+
+Replaces the Method and Runs above for F2. Claim and Target are unchanged except as noted. Headless ANU emulator, isolated staging, synthetic data, **one run per condition**; join time is one candidate run and one `cb821ba` run (repeat three times only if the candidate is over 25 s).
+
+- **Upgrade and legacy sync:** in place from the versions known on family devices, v0.1.12 (`705beca`, baseline) and v0.1.11 (`c0c052f`), on phone size and portrait board size 1080x1920. Scores, pictures and levels none lost or lowered. Other installed versions are confirmed read-only before cutover and added only if found. The v0.1.1-10 matrix is cut.
+- **Admission and isolation:** fresh and unadmitted installations are denied same-name history, score and picture writes; external board creation refused; checking a valid code leaves it redeemable exactly once; equal powers and creator departure.
+- **Privacy:** hidden name has zero displays after restart (dk-963d16f1); the parent switch off stops requests; adding a player and restarting keeps the device age band; under-13 stays offline while the gate is off. Worker `off` blocks codes while existing sync continues (no write blocking expected).
+- **Offline and removal:** queued improvement survives removal by another member without resurrecting or losing data.
+- **Moved to F3 (live cutover):** approved-member and inventory comparison including `nolo`, and the rollback rehearsal with a higher best written after the snapshot.
+
 ## Docs
 
 - `docs/ARCHITECTURE.md`, `STRUCTURE.md`: membership authority, scoped caches, complete roster, service modes and extracted modules.
