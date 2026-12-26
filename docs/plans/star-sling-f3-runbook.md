@@ -107,7 +107,7 @@ After updating, a device that played before still shows its old names, bests, pi
 - **Before tapping Check membership:** the cutover (C) is done and `moderate members 0 --live` lists that device's ID.
 - A "not a member" answer, 401 or 403 keeps the old history shown, and the check can be retried.
 - **Under 13 mis-tap:** behind the grown-ups multiplication, **Change age group**, then answer 13 or older. Do not leave at the age question: the device looks empty until it is answered.
-- **Wall board (owner decision 2026-12-26):** answer **13 to 17** or **18 or older**, not Under 13. It is a shared family device that a grown-up sets up. That grown-up installs by hand, does the taps immediately and checks that the old names and bests show before leaving it.
+- **Wall board (owner decision 2026-12-26):** answer **13 to 17** or **18 or older**, not Under 13. It is a shared family device that a grown-up sets up, and this answer keeps all its old scores visible (`dk-92dcda1b` stays deferred). That grown-up installs by hand, does the taps immediately and checks that the old names and bests show before leaving it.
 
 ## Not built
 
