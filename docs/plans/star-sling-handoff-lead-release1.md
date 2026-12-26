@@ -8,7 +8,7 @@
 |---|---|---|
 | F2 validator (Astra, diagnosis lane, launched 10:58 AM CT, budget 180 min, ANU emulator) | v0.1.12 phone upgrade PASS; fresh/unadmitted isolation PASS. Wall12 emulator crashed under ANU load (QEMU 0xc0000005); waiting to resume the same AVD | Watch `W\validate-f2\.tmp\`: `progress.md`, `lead-requests.md`, `verdict.md` (created empty at start; wait for content). Answer by rewriting `lead-reply.md` (it holds FINAL-1 and FINAL-2). It waits up to 30 min per request. Tell Skippy when it writes RELEASED |
 | Sign-off round 2 for `dk-da56e5fe` | PASS; pushed `705beca..d541345` | Done. Two non-blocking P2s in `.tmp\signoff-out.md` (stale broker step in the login plan; operator tests inside the Worker suite) |
-| su13 builder (developer-light subagent) | Committed `9c77e1f`; final report not received, so its ANU `fastCheck`/`androidDebug` result is unknown | Check the ANU job results for that SHA; re-run after the validator releases if unknown |
+| su13 builder | Done: `9c77e1f`, ANU `fastCheck` and `androidDebug` pass (`j-my4oms2bdf20551c`, `j-my4omv918bd52f59`) | Delta validation after F2. Deferred: uploads do not re-check names; a name already queued in a family cache (dev or staging installs only) would still upload |
 
 Emulator slot is Star Sling's until RELEASED; Math Hyperdrive's timing diagnosis queues behind. Start no more Star Sling ANU builds until then.
 
@@ -38,7 +38,7 @@ F2 validator, sign-off, then su13 (delta validation in `star-sling-under13-names
 | Branch (worktree) | SHA | State |
 |---|---|---|
 | `work/dk-7fed9e04/sf2` (`W\boards-f2`) | `7702f68` | In validation. Contains sf1 (`41315cb`) |
-| `work/dk-7fed9e04/su13` (`W\boards-u13`) | `9c77e1f` | Under-13 slice on sf2; build result unconfirmed, not validated |
+| `work/dk-7fed9e04/su13` (`W\boards-u13`) | `9c77e1f` | Under-13 slice on sf2; ANU builds pass, not validated |
 | `work/updater-signer/s1` (`W\updater-signer`) | `579b6dc` | `dk-90a633b9` fix and test on su13; **not compiled**: run ANU `fastCheck` |
 | `work/child-names/plan` (`W\child-names`) | `6ab5d4d` | Plan only, on su13 |
 | `work/dk-66784681/s2` (`W\store-s2`) | `effc574` | Store slices on sf2 and s1; contains s1 and smockups |
