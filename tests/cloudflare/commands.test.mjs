@@ -206,3 +206,40 @@ test("staging deploy verifies bindings, sharing, schedule and 401 without migrat
   });
   assert.equal(calls.length, 6);
 });
+
+test("unexpected D1 prevents any follow-up operation", async () => {
+  for (const uuid of [live.uuid, "11111111-2222-3333-4444-555555555555"]) {
+    const calls = [];
+    await assert.rejects(
+      run(["staging", "moderate", "revoke", "1", "--live"], {
+        token: "test-only",
+        launch: (_, args) => {
+          calls.push(args);
+          return JSON.stringify([{ name: staging.name, uuid }]);
+        },
+      }),
+      /mismatched/,
+    );
+    assert.deepEqual(calls, [["d1", "list", "--json"]]);
+  }
+});
+test("staging create verifies only, and moderation filters unexpected fields", async () => {
+  const launch = (_, args) =>
+    args[1] === "list"
+      ? JSON.stringify([staging])
+      : JSON.stringify([
+          {
+            success: true,
+            results: [{ name: "devices", id: 1, token_hash: "hidden" }],
+          },
+        ]);
+  const opts = { launch, token: "test-only" };
+  assert.match(
+    await run(["staging", "create", "--live"], opts),
+    /Verified existing/,
+  );
+  assert.doesNotMatch(
+    await run(["staging", "moderate", "devices", "--live"], opts),
+    /hidden|token_hash/,
+  );
+});

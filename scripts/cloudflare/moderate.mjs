@@ -7,7 +7,7 @@ export function moderate(args, boards = false) {
     action === "remove" ||
     (["names", "members", "reports"].includes(action) && params.length > 0);
   const board = boardArg ? params.shift() : "0";
-  if (!number(board)) requireSafe(false, "Invalid board");
+  requireSafe(number(board), "Invalid board");
   const [id] = params;
   if (boards === false)
     requireSafe(
