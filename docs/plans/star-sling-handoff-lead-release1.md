@@ -7,7 +7,7 @@
 | Job | State | What the next lead does |
 |---|---|---|
 | F2 validator (Astra, diagnosis lane, launched 10:58 AM CT, budget 180 min, ANU emulator) | v0.1.12 phone upgrade PASS; fresh/unadmitted isolation PASS. Wall12 emulator crashed under ANU load (QEMU 0xc0000005); waiting to resume the same AVD | Watch `W\validate-f2\.tmp\`: `progress.md`, `lead-requests.md`, `verdict.md` (created empty at start; wait for content). Answer by rewriting `lead-reply.md` (it holds FINAL-1 and FINAL-2). It waits up to 30 min per request. Tell Skippy when it writes RELEASED |
-| Recorded sign-off round 2 for `dk-da56e5fe` (`review-launch codex-review`) | Running; output `.tmp\signoff-out.md` in the main checkout | On PASS: `gate-cli.js clear`, then `git push origin main` as its own command. Round 3 needs Skippy's OK |
+| Sign-off round 2 for `dk-da56e5fe` | PASS; pushed `705beca..d541345` | Done. Two non-blocking P2s in `.tmp\signoff-out.md` (stale broker step in the login plan; operator tests inside the Worker suite) |
 | su13 builder (developer-light subagent) | Committed `9c77e1f`; final report not received, so its ANU `fastCheck`/`androidDebug` result is unknown | Check the ANU job results for that SHA; re-run after the validator releases if unknown |
 
 Emulator slot is Star Sling's until RELEASED; Math Hyperdrive's timing diagnosis queues behind. Start no more Star Sling ANU builds until then.
@@ -18,7 +18,7 @@ Staging today: Worker version `5843e909-8443-4137-9477-d5e281025870` from `7702f
 
 ## Own Cloudflare login (`dk-da56e5fe`)
 
-- Built, lenses run, fixes merged locally (`c90868c`), 45/45. **Not pushed** until the sign-off passes. The `login.mjs` command and every live runner command need a clean `main` equal to `origin/main` (local docs commits count).
+- Built, lenses run, fixes merged locally (`c90868c`), 45/45. Pushed at `d541345`. The `login.mjs` command and every live runner command need a clean `main` equal to `origin/main` (local docs commits count).
 - Owner picked A: they create the token in the dashboard, then one command stores it. Note: "but use computer use to vet as far as you can to make it easy for me". `desk-control` is granted and loads at the next lead's start: walk the form, stop on the summary, never read or copy the token, stop on login or 2FA, release control at once (the owner retaking the mouse means stop).
 - Form: open `https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&name=Star%20Sling` (menu fallback: Manage account > API Tokens). It should pre-fill name "Star Sling" and D1 Edit. Add policy > scope Specified Workers > only `star-sling` and `star-sling-staging` > Editor. Expiration: none. Nothing else. Review token and stop. The owner clicks Create and copies it.
 - Storing command (owner, after the push): `node C:\Users\dirty\projects\star-sling\scripts\cloudflare\login.mjs --live` (approve 1Password, paste at the hidden prompt). Send it to Skippy with the form report for one Needs You entry.
