@@ -51,7 +51,7 @@ Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Stag
     ```
 
 5. **[read]** `staging moderate names 0 --live` and save it.
-6. **[mutates]** `staging recover --bookmark STAGING_MARK --capture C:\private\star-sling\f3\staging-capture.json --live`. Record the printed undo bookmark. This also deploys `HEAD` to staging with sharing off; step 8 puts family sharing back.
+6. **[mutates]** `staging recover --bookmark STAGING_MARK --capture C:\private\star-sling\f3\staging-capture.json --live`. Record the printed undo bookmark. This leaves the maintenance Worker on staging (503 to everything) until step 8. A failure saying the maintenance Worker was not confirmed restores nothing.
 7. **[read]** `staging moderate names 0 --live` must equal step 5: the new name, the raised best and the picture survived. This is also the first real run of the upload block; any failure stops the cutover.
 8. **[mutates]** Worker rollback: `staging rollback STAGING_VERSION --live`, **[read]** `staging versions --live`, then **[mutates]** `staging deploy --sharing family --live` to return.
 
@@ -84,19 +84,19 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
 Restore D1 first, then the Worker. Never put the old Worker over migrated data; the runner refuses a live `rollback` while the membership tables exist.
 
-1. **[mutates, deploys the Worker and overwrites the whole database]** `recover --bookmark MARK --capture C:\private\star-sling\f3\capture.json --live`. In one run it blocks score and picture uploads, captures every board 0 name, best and picture, deploys the Worker at `HEAD` with sharing off, restores, then puts back missing names, higher bests and changed pictures. It never lowers a best. Record the undo bookmark.
-    - The apps keep a refused upload queued. The restore removes the database block, so the `HEAD` Worker takes over: on a database from before 0006 it answers 503 to every member until step 2. This holds whether or not C6 ran.
-    - If it fails before restoring, it reopens uploads; run it again with a new capture file. The `HEAD` Worker may already be deployed over the migrated data, so do not wait, even if C6 never ran.
+1. **[mutates, deploys the Worker and overwrites the whole database]** `recover --bookmark MARK --capture C:\private\star-sling\f3\capture.json --live`. In one run it blocks score and picture uploads, captures every board 0 name, best and picture, deploys a maintenance Worker that answers 503 to everything, confirms from the Cloudflare deployments API that it is the only version serving, restores, then puts back missing names, higher bests and changed pictures. It never lowers a best. Record the undo bookmark.
+    - The apps keep a refused upload queued. The restore removes the database block, so the maintenance Worker takes over until step 2, whatever the database holds and whether or not C6 ran.
+    - If it fails before restoring, including when the maintenance Worker is not confirmed, it drops the database block; run it again with a new capture file. The maintenance Worker may still be serving, so nothing syncs until a rerun finishes or a Worker is put back.
     - If it fails after the capture file is written and the restore happened, run **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`, as often as needed. Never rerun `--bookmark` for this: the new capture would hold only the restored data.
-2. **[mutates]** Only after `recover` or `--reapply` has printed its "Reapplied" result, since this reopens uploads: `rollback OLD_VERSION --live`, then **[read]** `versions --live`. Needed even if C6 never ran.
+2. **[mutates]** Only after `recover` or `--reapply` has printed its "Reapplied" result, since this replaces the maintenance Worker and reopens uploads: `rollback OLD_VERSION --live`, then **[read]** `versions --live`. Needed even if C6 never ran.
 3. **[read]** `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
 
 Residual risk:
 
 - Removals made by members after the baseline come back; repeat them with `moderate delete`.
 - A phone that registered after the baseline loses its registration.
-- The block after the restore relies on the `HEAD` Worker having replaced the old one everywhere. An old instance still serving in the seconds after the deploy could accept a picture that the reapply then overwrites.
-- It also relies on `MARK` being from before 0006. After a restore to a later bookmark the `HEAD` Worker accepts uploads at once.
+- The API confirms which version is deployed, not that every Cloudflare location has switched. An old instance still running after the confirmation could accept a picture that the reapply then overwrites. Keep family devices idle.
+- Nothing stops a `deploy` or `rollback` run before the "Reapplied" result, or a `--reapply` run after a Worker is back; either can overwrite a newer picture.
 - If the run is killed between blocking and restoring, uploads stay refused (and queued) until `recover` is run again.
 
 A fault only in sharing (invitations, joining) does not need D: **[mutates]** `deploy --sharing off --live` blocks codes while member sync continues. It does not stop score or picture writes.

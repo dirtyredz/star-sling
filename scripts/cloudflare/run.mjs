@@ -17,7 +17,7 @@ import {
   migrate,
   tableNames,
 } from "./data.mjs";
-import { deploy, rollback, versions, wrangler } from "./deploy.mjs";
+import { deploy, maintain, rollback, versions, wrangler } from "./deploy.mjs";
 import { recover } from "./recover.mjs";
 
 export function parse(argv) {
@@ -45,8 +45,6 @@ export function parse(argv) {
     if (key === "--bookmark" && args.length === 4 && args[2] === "--capture") {
       const to = bookmark({ bookmark: value });
       plan.recovery = { to, capture: exportPath(args[3]) };
-      // The Worker that recover puts up before restoring.
-      plan.sharing = "off";
       return plan;
     }
   }
@@ -160,9 +158,8 @@ export async function run(
       backup(plan.output, (file) =>
         remote(["d1", "export", target.name, "--remote", "--output=" + file]),
       );
-    const upload = () =>
-      deploy(plan, work, (args) => launch(work, args), api, request);
-    if (verb === "deploy") await upload();
+    if (verb === "deploy")
+      await deploy(plan, work, (args) => launch(work, args), api, request);
     if (verb === "moderate") return runModeration(plan.args, rows);
     if (verb === "inventory") return inventory(tableNames(rows), rows);
     // Overwrites the whole database. Returns the bookmark that undoes it.
@@ -175,10 +172,12 @@ export async function run(
           "--bookmark=" + to,
         ]).previous_bookmark,
       });
-    if (verb === "recover")
+    if (verb === "recover") {
+      const hold = () => maintain(target, api);
       return (
-        label + " OK. " + (await recover(plan.recovery, rows, restore, upload))
+        label + " OK. " + (await recover(plan.recovery, rows, restore, hold))
       );
+    }
     if (verb === "versions") return versions(target, api);
     if (verb === "rollback")
       await rollback(

@@ -87,6 +87,53 @@ export async function rollback(target, version, tables, api) {
   });
 }
 
+// Answers everything with 503, so apps keep their uploads queued whatever D1
+// holds. It keeps the D1 binding that deploy expects to find.
+const maintenance = `export default {
+  fetch: () => new Response(null, { status: 503 }),
+  scheduled() {},
+};
+`;
+
+function script(target, source, more) {
+  const body = new FormData();
+  body.set(
+    "metadata",
+    JSON.stringify({
+      main_module: "index.js",
+      compatibility_date: settings.compatibilityDate,
+      ...more,
+      bindings: [
+        { name: settings.binding, type: "d1", id: target.uuid },
+        ...(more?.bindings ?? []),
+      ],
+    }),
+  );
+  body.set(
+    "index.js",
+    new Blob([source], { type: "application/javascript+module" }),
+    "index.js",
+  );
+  return body;
+}
+
+// Puts up the maintenance Worker, and refuses unless Cloudflare then reports it
+// as the only version serving.
+export async function maintain(target, api) {
+  const path = "/workers/scripts/" + target.name;
+  const serving = async () =>
+    (await api(path + "/deployments")).deployments[0].versions;
+  const before = await serving();
+  await api(path, { method: "PUT", body: script(target, maintenance) });
+  const after = await serving();
+  requireSafe(
+    after.length === 1 &&
+      after[0].percentage === 100 &&
+      before.every((v) => v.version_id !== after[0].version_id),
+    "Maintenance Worker not confirmed as serving. Nothing was restored.",
+  );
+}
+
 // Upload the bundle directly so deployment never reconciles domains or routes.
 export async function deploy({ target, sharing }, work, bundle, api, request) {
   const path = "/workers/scripts/" + target.name;
@@ -113,26 +160,10 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
   await check(false);
   const out = join(work.dir, "bundle");
   bundle(["deploy", "--dry-run", "--outdir=" + out]);
-  const body = new FormData();
-  body.set(
-    "metadata",
-    JSON.stringify({
-      main_module: "index.js",
-      compatibility_date: settings.compatibilityDate,
-      keep_bindings: ["secret_text", "secret_key"],
-      bindings: [
-        { name: settings.binding, type: "d1", id: target.uuid },
-        { name: "BOARD_SHARING", type: "plain_text", text: sharing },
-      ],
-    }),
-  );
-  body.set(
-    "index.js",
-    new Blob([readFileSync(join(out, "index.js"))], {
-      type: "application/javascript+module",
-    }),
-    "index.js",
-  );
+  const body = script(target, readFileSync(join(out, "index.js")), {
+    keep_bindings: ["secret_text", "secret_key"],
+    bindings: [{ name: "BOARD_SHARING", type: "plain_text", text: sharing }],
+  });
   await api(path, { method: "PUT", body });
   await check(true);
   const subdomain = await api(path + "/subdomain");
