@@ -69,7 +69,7 @@ Run once per measurement. Each invocation builds both fixture APKs offline, boot
 - **Method:** Independent `validator` following `agents/validator.md`. Sync the candidate SHA to ANU, prepare the dedicated headless API 36 emulator, reset only its debug fixture data between executions and invoke `androidInstrumented` three times. Confirm fresh XML, actual execution, identical progression and score 61, picker assertions and local transport acknowledgements. Retain job IDs, timings and reports.
 - **Runs:** Three consecutive executions on the candidate SHA.
 - **Target:** 3/3 passes, zero skips or manual gameplay, under 600 seconds per execution. Record aggregate time as well.
-- **Baseline:** pending
+- **Baseline:** c0c052f54b08197a21a0e70f5b7e49c12935e5ad, suite absent, 0 runs (validator compare, 2026-12-25; after a0a396b PASS 3/3, median 282.6 s).
 
 ## Docs
 
