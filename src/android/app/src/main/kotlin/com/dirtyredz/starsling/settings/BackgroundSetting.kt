@@ -16,8 +16,8 @@ internal class BackgroundSetting(
     operator fun set(player: PlayerName, scene: Scene) = write(player.key, scene.name)
 }
 
-internal fun BackgroundSetting(context: Context): BackgroundSetting {
-    val prefs = context.getSharedPreferences("backgrounds", Context.MODE_PRIVATE)
+internal fun BackgroundSetting(context: Context, suffix: String = ""): BackgroundSetting {
+    val prefs = context.getSharedPreferences("backgrounds" + suffix, Context.MODE_PRIVATE)
     return BackgroundSetting({ prefs.getString(it, null) }) { key, value ->
         prefs.edit().putString(key, value).apply()
     }

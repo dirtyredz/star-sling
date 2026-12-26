@@ -178,69 +178,151 @@ class ScoreRepositoryTest {
         assertTrue(cache.read().single().pending)
     }
 
-    @Test fun registerThenSyncAndRecoverOnlyUnknownTokens() = runBlocking {
-        val store = object : TokenStore { override var token: String? = null }
-        val calls = mutableListOf<String>()
-        var failure: IOException? = null
-        val transport = object : ScoreTransport {
-            override fun putPicture(token: String, choice: PictureChoice) = error("Unexpected picture")
-            var serial = 0
-            override fun register(): String {
-                calls.add("register")
-                serial++
-                return "token$serial"
-            }
-            override fun submit(token: String, row: Best): Best {
-                calls.add("post $token " + row.durationMs)
-                return Best(row.player, row.score)
-            }
-            override fun standings(token: String): List<Standing> {
-                calls.add("read $token")
-                if (token == "token1") throw UnknownToken()
-                failure?.let { throw it }
-                return listOf(Standing(Best(ava, 7)))
-            }
-        }
-        val first = repository(DeviceScores(transport, store))
-        first.record(ava, 5, 11000L)
-        assertEquals(Sharing.Shared, first.refresh())
-        assertEquals(listOf("register", "post token1 11000", "read token1", "register", "read token2"), calls)
-        assertEquals(7, shown.single().score)
-        assertFalse(shown.single().pending)
-
-        val reopened = repository(DeviceScores(transport, store))
-        calls.clear()
-        failure = DeviceRevoked()
-        assertEquals(Sharing.Rejected, reopened.refresh())
-        assertEquals(listOf("read token2"), calls)
-        calls.clear()
-        failure = UnknownToken()
-        assertEquals(Sharing.Cached, reopened.refresh())
-        assertEquals(listOf("read token2", "register", "read token3"), calls)
-    }
-
     @Test fun oneDeviceSharesSeparateBestsForTwoRecentPlayers() = runBlocking {
-        val store = object : TokenStore { override var token: String? = null }
         val posts = mutableListOf<Pair<String, Int>>()
-        val transport = object : ScoreTransport {
-            override fun putPicture(token: String, choice: PictureChoice) = error("Unexpected picture")
-            override fun register() = "board"
-            override fun submit(token: String, row: Best): Best {
-                assertEquals("board", token)
-                posts.add(row.player.key to row.score)
-                return Best(row.player, row.score)
-            }
-            override fun standings(token: String) = emptyList<Standing>()
-        }
-        val repo = repository(DeviceScores(transport, store))
+        post = { posts.add(it.player.key to it.score); Best(it.player, it.score) }
+        val repo = repository()
         val kim = PlayerName.parse("Kim")!!
         cache.update { listOf(Best(PlayerName.parse("Remote")!!, 7)) }
         repo.record(ava, 22, 5000L)
         repo.record(kim, 0, 3600L)
         repo.record(ava, 3, 4800L)
+        family = listOf(Best(ava, 22), Best(kim, 0))
         assertEquals(Sharing.Shared, repo.refresh())
         assertEquals(listOf("ava" to 22, "kim" to 0), posts)
         assertEquals(listOf(Best(ava, 22, recent = true), Best(kim, 0, recent = true)), shown)
-        assertEquals("board", store.token)
+    }
+
+    @Test fun terminalResponsesStopBothQueuesButKeepOtherPlayers() = runBlocking {
+        for ((code, expected) in listOf(409 to Sharing.Full, 410 to Sharing.Removed, 422 to Sharing.Invalid)) {
+            cache.update { emptyList() }
+            saved.clear()
+            val pictures = PictureRepository(pictureCache) {}
+            val repo = ScoreRepository(cache, server, pictures) {}
+            val kim = PlayerName.parse("Kim")!!
+            var attempts = 0
+            repo.record(ava, 20, 3000)
+            pictures.choose(ava, PlayerPicture.Fox)
+            repo.record(kim, 10, 3500)
+            family = listOf(Best(kim, 10))
+            post = { if (it.player.key == ava.key) { attempts++; throw ScoreRejected(code) }; it }
+            put = { fail("Picture replayed") }
+            assertEquals(expected, repo.refresh())
+            assertEquals(Sharing.Shared, repo.refresh())
+            assertEquals(1, attempts)
+            assertTrue(cache.read().any { it.player == kim })
+            if (code == 410) {
+                assertEquals(kim.key, cache.read().single().player.key)
+            } else {
+                val reopened = PictureRepository(pictureCache) {}
+                reopened.load()
+                assertEquals(Sharing.Shared, ScoreRepository(cache, server, reopened) {}.refresh())
+                assertEquals(1, attempts)
+                assertEquals(20, cache.read().single { it.player == ava }.score)
+                assertFalse(cache.read().any { it.pending })
+                assertEquals(PlayerPicture.Fox, saved.getValue(ava.key).picture)
+                assertFalse(saved.getValue(ava.key).pending)
+            }
+        }
+    }
+
+    @Test fun rejectedPictureSurvivesRemotePictureAndReopen() = runBlocking {
+        val pictures = PictureRepository(pictureCache) {}
+        pictures.choose(ava, PlayerPicture.DJ)
+        family = listOf(Best(ava, 5))
+        familyPicture = PlayerPicture.Fox
+        put = { throw ScoreRejected(422) }
+        assertEquals(Sharing.Invalid, ScoreRepository(cache, server, pictures) {}.refresh())
+        val reopened = PictureRepository(pictureCache) {}
+        reopened.load()
+        put = { fail("Rejected edit replayed") }
+        assertEquals(Sharing.Shared, ScoreRepository(cache, server, reopened) {}.refresh())
+        assertEquals(PlayerPicture.DJ, saved.getValue(ava.key).picture)
+    }
+
+    @Test fun scoreAccessFailuresReachTheSession() = runBlocking {
+        val repo = repository()
+        repo.record(ava, 5, 2000)
+        for (failure in listOf(DeviceRevoked(), UnknownToken())) {
+            post = { throw failure }
+            assertEquals(failure.javaClass, runCatching { repo.refresh() }.exceptionOrNull()?.javaClass)
+        }
+    }
+
+    @Test fun pictureOnlyRejectionAndTermsGate() = runBlocking {
+        val pictures = PictureRepository(pictureCache) {}
+        val repo = ScoreRepository(cache, server, pictures) {}
+        pictures.choose(ava, PlayerPicture.Fox)
+        var attempts = 0
+        put = { attempts++; throw ScoreRejected(410) }
+        assertEquals(Sharing.Shared, repo.refresh(allowUpload = false))
+        assertEquals(0, attempts)
+        assertEquals(Sharing.Removed, repo.refresh())
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(1, attempts)
+    }
+
+    @Test fun hidingPausesBothQueuesUntilUnhidden() = runBlocking {
+        var flags = NameState(hidden = setOf(ava.key))
+        val names = object : NameCache {
+            override fun markMissing(keys: Set<String>) = error("Unexpected missing score")
+            override fun read() = flags
+            override fun confirm(keys: Collection<String>) { flags = flags.copy(confirmed = keys.toSet()) }
+            override fun discard(key: String) = error("Unexpected discard")
+        }
+        val pictures = PictureRepository(pictureCache) {}
+        val repo = ScoreRepository(cache, server, pictures, names) {}
+        repo.record(ava, 12, 3000)
+        pictures.choose(ava, PlayerPicture.DJ)
+        var posts = 0
+        post = { posts++; it }
+        put = { posts++ }
+        assertFalse(flags.visible(ava.key))
+        assertFalse(flags.copy(confirmed = setOf(ava.key)).reportable(ava.key))
+        assertEquals(Sharing.Shared, repo.refresh { })
+        assertEquals(0, posts)
+        assertTrue(cache.read().single().pending)
+        flags = NameState()
+        family = listOf(Best(ava, 12))
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(2, posts)
+        assertTrue(flags.visible(ava.key))
+    }
+
+    @Test fun missingScoreSuspendsUploadsWithoutDestroyingTheSavedMaximum() = runBlocking {
+        var state = NameState(confirmed = setOf(ava.key))
+        val names = object : NameCache {
+            override fun markMissing(keys: Set<String>) { state = state.copy(unavailable = keys) }
+            override fun read() = state
+            override fun confirm(keys: Collection<String>) { state = state.copy(confirmed = state.confirmed + keys, unavailable = state.unavailable - keys.toSet()) }
+            override fun discard(key: String) {
+                state = NameState(removed = setOf(key))
+                cache.update { emptyList() }
+                saved.remove(key)
+            }
+        }
+        val pictures = PictureRepository(pictureCache) {}
+        val repo = ScoreRepository(cache, server, pictures, names) { shown = it }
+        repo.record(ava, 40, 3500)
+        pictures.choose(ava, PlayerPicture.Fox)
+        post = { fail("Removed score uploaded"); it }
+        put = { fail("Removed picture uploaded") }
+        assertEquals(Sharing.Cached, repo.refresh())
+        val failure = runCatching { repo.refresh { throw DeviceRevoked() } }.exceptionOrNull()
+        assertTrue(failure is DeviceRevoked)
+        assertEquals(Sharing.Cached, repo.refresh { throw IOException() })
+        assertTrue(state.visible(ava.key))
+        assertEquals(40, cache.read().single().score)
+        assertTrue(saved.getValue(ava.key).pending)
+        var verified = false
+        assertEquals(Sharing.Removed, repo.refresh { verified = true })
+        assertTrue(verified)
+        assertFalse(state.visible(ava.key))
+        assertEquals(40, shown.single().score)
+        assertTrue(saved.getValue(ava.key).pending)
+        family = listOf(Best(ava, 12))
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertTrue(state.visible(ava.key))
+        assertEquals(40, shown.single().score)
     }
 }

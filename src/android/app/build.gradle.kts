@@ -19,16 +19,17 @@ require(signer.matches(Regex("[0-9a-f]{64}")))
 val fixture = providers.gradleProperty("fixtureMode").orNull.toBoolean()
 val scoreBase = if (fixture) "" else providers.environmentVariable("STAR_SLING_API_BASE").orNull.orEmpty().trimEnd('/')
 val connected = scoreBase.isNotEmpty()
+val productionOrigin = "https://starsling.dirtyredz.com"
+val stagingOrigin = "https://star-sling-staging.dirtyredz60.workers.dev"
 if (connected) require(scoreBase.matches(Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?")))
 if (providers.gradleProperty("unsignedRelease").orNull.toBoolean()) {
-    require(connected) { "Missing release score configuration" }
+    require(scoreBase == productionOrigin) { "Release requires the production score origin" }
 }
 android {
     namespace = "com.dirtyredz.starsling"
     compileSdk = 36
     defaultConfig {
         applicationId = "com.dirtyredz.starsling"
-        buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
         buildConfigField("String", "SIGNER_SHA256", "\"$signer\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 26
@@ -37,7 +38,21 @@ android {
         versionName = appVersion.getProperty("versionName")
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug" }
+        debug {
+            applicationIdSuffix = ".debug"
+            buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
+        }
+        release {
+            val origin = if (scoreBase == productionOrigin) productionOrigin else ""
+            buildConfigField("String", "SCORE_BASE", "\"$origin\"")
+        }
+        create("staging") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".staging"
+            matchingFallbacks += "debug"
+            val origin = if (fixture) "" else stagingOrigin
+            buildConfigField("String", "SCORE_BASE", "\"$origin\"")
+        }
     }
     buildFeatures {
         compose = true
@@ -48,6 +63,21 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+val checkReleaseOrigin by tasks.registering {
+    dependsOn("generateReleaseBuildConfig")
+    val config = layout.buildDirectory.file(
+        "generated/source/buildConfig/release/com/dirtyredz/starsling/BuildConfig.java"
+    )
+    inputs.file(config)
+    doLast {
+        val field = config.get().asFile.readLines().single { " SCORE_BASE =" in it }.trim()
+        check(field in listOf("", "https://starsling.dirtyredz.com").map {
+            "public static final String SCORE_BASE = \"$it\";"
+        }) { "Release may only use the production score service or local storage" }
+    }
+}
+tasks.matching { it.name == "compileReleaseKotlin" }.configureEach { dependsOn(checkReleaseOrigin) }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 

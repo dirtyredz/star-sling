@@ -27,26 +27,25 @@ class PictureRepository(
         storage.withLock { save(listOf(PictureChoice(player, picture, pending = true))) }
     }
 
-    /** [put] returns false when the server rejects a choice; it stays pending. */
-    suspend fun upload(put: (PictureChoice) -> Boolean): Boolean {
-        val pending = storage.withLock { choices.values.filter { it.pending } }
-        var accepted = true
-        for (row in pending) {
-            if (!withContext(Dispatchers.IO) { put(row) }) {
-                accepted = false
-                continue
-            }
-            storage.withLock {
-                if (choices[row.player.key] == row) save(listOf(row.copy(pending = false)))
-            }
-        }
-        return accepted
+    suspend fun discard(key: String) = storage.withLock {
+        choices = choices - key
+        display(choices.mapValues { it.value.picture })
+    }
+
+    suspend fun pending() = storage.withLock { choices.values.filter { it.pending } }
+
+    suspend fun reject(row: PictureChoice) = storage.withLock {
+        if (choices[row.player.key] == row) save(listOf(row.copy(pending = false, localOnly = true)))
+    }
+
+    suspend fun acknowledge(row: PictureChoice) = storage.withLock {
+        if (choices[row.player.key] == row) save(listOf(row.copy(pending = false)))
     }
 
     suspend fun merge(remote: List<PictureChoice>) = storage.withLock {
         save(remote.filter { row ->
             val current = choices[row.player.key]
-            current?.pending != true && current?.picture != row.picture
+            current?.pending != true && current?.localOnly != true && current?.picture != row.picture
         })
     }
 }

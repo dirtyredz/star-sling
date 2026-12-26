@@ -20,6 +20,9 @@ import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.*
+import com.dirtyredz.starsling.sharing.*
+import com.dirtyredz.starsling.session.Screen
+import com.dirtyredz.starsling.game.Difficulty
 
 @Composable
 fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
@@ -27,7 +30,8 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
     val current = model.player
     val board = exitToBoard != null
     val sharing = model.sharing
-    TitledMenu("Family scores", model::back, exitToBoard,
+    val session = model.board
+    TitledMenu("Scores", model::back, exitToBoard,
         status = { SharingStatus(sharing, board) },
         actions = {
             if (sharing != Sharing.Local) {
@@ -41,6 +45,28 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             MenuAction("Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
         }
     ) {
+        if (session.configured) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (family in listOf(false, true)) Box(Modifier.weight(1f)) {
+                    Action(if (family) "Family" else "Device", if (family == session.joined) Gold else Lilac,
+                        enabled = !session.busy) {
+                        if (family != session.joined) {
+                            val state = session.state
+                            if (family && (!state.online || state.provisional || state.membership.board == null)) model.boards()
+                            else session.selectFamily(family, Screen.Scores)
+                        }
+                    }
+                }
+            }
+            if (session.message.isNotEmpty()) Panel { Label(session.message, 16, lines = 4) }
+        }
+        if (session.joined) {
+            Panel(Modifier.fillMaxWidth()) {
+                Label("Everyone here can play any name. The score and picture are shared.", 16, lines = 4)
+                Action("Manage board", Lilac) { model.boards() }
+                RestoreNames(session)
+            }
+        }
         if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
         else Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
             horizontalArrangement = Arrangement.spacedBy(if (board) 6.dp else 5.dp),
@@ -58,11 +84,12 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                 }
             }
         }
-        if (rows.size > 3) BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val listed = if (session.configured) rows else rows.drop(3)
+        if (listed.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
             Panel(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp,
                 vertical = if (board) 8.dp else 4.dp), gap = 0.dp) {
-                rows.drop(3).forEachIndexed { i, row ->
+                listed.forEachIndexed { i, row ->
                     if (i > 0) HorizontalDivider(thickness = 2.dp, color = Plum.copy(alpha = .12f))
                     Row(Modifier.fillMaxWidth().heightIn(min = if (board) 65.dp else 76.dp)
                         .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
@@ -72,9 +99,15 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                         Column(Modifier.weight(1f)) {
                             Label(row.player.display, lines = Int.MAX_VALUE)
                             if (stacked) Label(row.score.toString(), 23, title = true, lines = Int.MAX_VALUE)
+                            Label("Level " + Difficulty.highestStart(row.score), 15)
                             PlayerFlags(row, sharing, current?.key == row.player.key)
                         }
                         if (!stacked) Label(row.score.toString(), 23, title = true, lines = Int.MAX_VALUE)
+                    }
+                    if (session.configured) {
+                        Action("Play as " + row.player.display, enabled = session.canPlay(row.player)) { model.start(row.player) }
+                        if (session.joined) NameControls(session, row.player)
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }
@@ -111,6 +144,9 @@ private fun SharingStatus(sharing: Sharing, board: Boolean) {
         Sharing.Cached -> "Offline · Showing saved scores"
         Sharing.Refreshing -> "Checking family scores…"
         Sharing.Shared -> "Family scores updated"
+        Sharing.Full -> "Board full · Play an existing name"
+        Sharing.Invalid -> "That name isn’t allowed."
+        Sharing.Removed -> "A name is unavailable"
         Sharing.Rejected -> "Sharing denied · Showing saved scores"
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

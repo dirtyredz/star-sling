@@ -8,12 +8,15 @@ private const val createBests = """CREATE TABLE shot_bests (
             startLevel INTEGER NOT NULL DEFAULT 1)"""
 private const val createRemembered = "CREATE TABLE remembered (name TEXT NOT NULL)"
 
-internal const val scoreSchema = 7
+internal const val scoreSchema = 8
 
 internal fun scoreSchemaChanges(from: Int): List<String> = buildList {
     require(from in 0 until scoreSchema)
+    add("""CREATE TABLE board_names (
+        canonical TEXT PRIMARY KEY NOT NULL, confirmed INTEGER DEFAULT 0,
+        hidden INTEGER DEFAULT 0, removed INTEGER DEFAULT 0)""")
     if (from == 6) add("ALTER TABLE player_pictures RENAME TO previous_pictures")
-    add(createPictures)
+    if (from < 7) add(createPictures)
     when (from) {
         0, 1, 2 -> {
             add(createRemembered)
@@ -33,11 +36,13 @@ internal fun scoreSchemaChanges(from: Int): List<String> = buildList {
             add("DROP TABLE previous_bests")
         }
         4 -> add("ALTER TABLE shot_bests ADD COLUMN startLevel INTEGER NOT NULL DEFAULT 1")
-        5 -> Unit
+        5, 7 -> Unit
         6 -> {
             add("""INSERT INTO player_pictures (canonical, name, picture_id, pending)
                 SELECT canonical, name, picture_id, pending FROM previous_pictures""")
             add("DROP TABLE previous_pictures")
         }
     }
+    if (from >= 3) add("""INSERT INTO board_names (canonical, confirmed)
+        SELECT canonical, 1 FROM shot_bests WHERE pending=0 AND score <= 9999""")
 }

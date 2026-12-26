@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.scores
 
-import android.content.Context
+import android.util.Log
+import com.dirtyredz.starsling.BuildConfig
 import com.dirtyredz.starsling.players.*
 import org.json.JSONObject
 import java.io.IOException
@@ -16,62 +17,28 @@ interface ScoreApi {
     fun standings(): List<Standing>
 }
 
-class DeviceRevoked : IOException()
-class ScoreRejected : IOException()
-
+class DeviceRevoked(val unjoined: Boolean = false) : IOException()
+class ScoreRejected(val status: Int = 400) : IOException() {
+    val terminal get() = status in setOf(409, 410, 422)
+}
 class UnknownToken : IOException()
 
-interface TokenStore {
-    var token: String?
-}
+class WorkerScores(private val http: WorkerTransport, private val token: String) : ScoreApi {
+    private val scores = "/v2/scores?totals=1"
 
-class DeviceToken(context: Context) : TokenStore {
-    private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
-    override var token: String?
-        get() = prefs.getString("token", null)
-        set(value) { prefs.edit().putString("token", value).apply() }
-}
-
-interface ScoreTransport {
-    fun putPicture(token: String, choice: PictureChoice)
-    fun register(): String
-    fun submit(token: String, row: Best): Best
-    fun standings(token: String): List<Standing>
-}
-
-class DeviceScores(private val worker: ScoreTransport, private val store: TokenStore) : ScoreApi {
-    private fun register() = worker.register().also { store.token = it }
-
-    private fun <T> authorized(call: (String) -> T): T {
-        val token = store.token ?: register()
-        return try {
-            call(token)
-        } catch (_: UnknownToken) {
-            call(register())
-        }
-    }
-
-    override fun putPicture(choice: PictureChoice) = authorized { worker.putPicture(it, choice) }
-    override fun submit(row: Best) = authorized { worker.submit(it, row) }
-    override fun standings() = authorized(worker::standings)
-}
-
-class WorkerScores(private val base: String) : ScoreTransport {
-    override fun register() = request(null, null).getString("token").also { require(it.isNotBlank()) }
-
-    override fun putPicture(token: String, choice: PictureChoice) {
+    override fun putPicture(choice: PictureChoice) {
         val body = JSONObject().put("name", choice.player.display).put("pictureId", choice.picture.id)
-        val ack = request(token, body, picture = true)
+        val ack = http.request("/v2/picture", token, "PUT", body)
         check(ack.get("name") == choice.player.display && ack.get("pictureId") == choice.picture.id)
     }
 
-    override fun submit(token: String, row: Best) = parse(request(token, JSONObject()
+    override fun submit(row: Best) = parse(http.request(scores, token, "POST", JSONObject()
         .put("name", row.player.display).put("score", row.score)
         .put("timingVersion", 6).put("durationMs", requireNotNull(row.durationMs))
         .put("startLevel", row.startLevel)))
 
-    override fun standings(token: String): List<Standing> {
-        val rows = request(token, null).getJSONArray("scores")
+    override fun standings(): List<Standing> {
+        val rows = http.request(scores, token).getJSONArray("scores")
         return List(rows.length()) {
             val row = rows.getJSONObject(it)
             Standing(parse(row), PlayerPicture.fromId(row.opt("pictureId") as? Int))
@@ -83,12 +50,16 @@ class WorkerScores(private val base: String) : ScoreTransport {
         (row.get("score") as Int).also { require(it in 0..maxSharedScore) }
     )
 
-    private fun request(token: String?, body: JSONObject?, picture: Boolean = false): JSONObject {
-        val endpoint = URL(when {
-            token == null -> "$base/v1/devices"
-            picture -> "$base/v2/picture"
-            else -> "$base/v2/scores?totals=1"
-        })
+}
+
+class WorkerTransport(private val base: String, private val enabled: () -> Boolean) {
+    fun register() = request("/v1/devices", null, "POST").getString("token").also { require(it.isNotBlank()) }
+
+    fun request(path: String, token: String?, method: String = "GET", body: JSONObject? = null): JSONObject {
+        if (!enabled()) throw IOException("Sharing disabled")
+        val endpoint = URL(base + path)
+        val trace = BuildConfig.BUILD_TYPE == "staging"
+        if (trace) Log.i("SlingScores", "attempt $method ${endpoint.path}")
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             with(connection) {
@@ -96,20 +67,22 @@ class WorkerScores(private val base: String) : ScoreTransport {
                 useCaches = false
                 connectTimeout = 5000
                 readTimeout = 5000
-                if (token == null) requestMethod = "POST"
-                else setRequestProperty("Authorization", "Bearer $token")
+                requestMethod = method
+                if (token != null) setRequestProperty("Authorization", "Bearer $token")
                 if (body != null) {
-                    requestMethod = if (picture) "PUT" else "POST"
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
                     outputStream.use { it.write(body.toString().encodeToByteArray()) }
                 }
-                when (responseCode) {
+                val status = responseCode
+                if (trace) Log.i("SlingScores", "response $method ${endpoint.path} $status")
+                when (status) {
                     200, 201 -> return JSONObject(inputStream.bufferedReader().use { it.readText() })
                     401 -> throw UnknownToken()
                     403 -> throw DeviceRevoked()
-                    408, 429 -> throw IOException()
-                    in 400..499 -> throw ScoreRejected()
+                    429 -> throw ScoreRejected(429)
+                    408 -> throw IOException()
+                    in 400..499 -> throw ScoreRejected(status)
                     else -> throw IOException()
                 }
             }

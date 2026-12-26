@@ -22,9 +22,8 @@ class ScoreUploadTest {
         val duration = ShotDriver(ui).earnBest("Ember")
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val transport = RecordingTransport()
-        val tokens = object : TokenStore { override var token: String? = null }
-        val api = DeviceScores(transport, tokens)
-        ScoreStore(context).use { store ->
+        val api = transport
+        ScoreStore(context, "scores.db").use { store ->
             val saved = store.read().single { it.player.display == "Ember" }
             check(saved.score == 61 && saved.pending && saved.recent && saved.startLevel == 1)
             check(duration >= 5_000 && saved.durationMs == duration)
@@ -34,7 +33,7 @@ class ScoreUploadTest {
             check(posted.score == saved.score && posted.durationMs == saved.durationMs &&
                 posted.startLevel == saved.startLevel)
         }
-        ScoreStore(context).use { store ->
+        ScoreStore(context, "scores.db").use { store ->
             val saved = store.read().single { it.player.display == "Ember" }
             check(!saved.pending && saved.recent && saved.score == 61)
             val first = transport.posts.toList()
@@ -49,15 +48,13 @@ class ScoreUploadTest {
         }
     }
 
-    private class RecordingTransport : ScoreTransport {
+    private class RecordingTransport : ScoreApi {
         val posts = mutableListOf<Best>()
-        override fun register() = "fixture"
-        override fun submit(token: String, row: Best): Best {
-            check(token == "fixture")
+        override fun submit(row: Best): Best {
             posts.add(row)
             return Best(row.player, row.score)
         }
-        override fun standings(token: String) = emptyList<Standing>()
-        override fun putPicture(token: String, choice: PictureChoice) = error("Unexpected picture")
+        override fun standings() = emptyList<Standing>()
+        override fun putPicture(choice: PictureChoice) = error("Unexpected picture")
     }
 }

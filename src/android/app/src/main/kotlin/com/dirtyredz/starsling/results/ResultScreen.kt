@@ -27,10 +27,10 @@ fun ResultScreen(model: GameViewModel) {
             if (model.sharing != Sharing.Local && pending != null) {
                 Label(pending.pendingLabel, 16)
             }
-            Label("Family rank    #${model.scores.rank(model.best)}")
+            Label((if (model.board.joined) "Family rank" else "Device rank") + "    #${model.scores.rank(model.best)}")
         }
         Action("Play again") { model.start(player) }
-        Action("Family scores", Cream) { model.leaderboard() }
+        Action(model.board.title, Cream) { model.leaderboard() }
         Action("Switch player", Cream) { model.switchPlayer() }
     }
 }
