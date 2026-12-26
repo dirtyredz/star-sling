@@ -24,17 +24,17 @@ Not covered: GitHub URLs, redirects and TLS, the production key, the permission 
 Needed: `system-images;android-28;google_apis;x86_64` and `system-images;android-29;google_apis;x86_64`. On 2026-12-26 only `android-36` was installed. The SDK is shared under `C:\Tools\family-hq-ci`, so install once, when no Android job is running:
 
 ```powershell
-ssh anu '$env:JAVA_HOME="C:\Tools\family-hq-ci\java"; C:\Tools\family-hq-ci\android-sdk\cmdline-tools\latest\bin\sdkmanager.bat "system-images;android-28;google_apis;x86_64" "system-images;android-29;google_apis;x86_64"'
+ssh anu '$env:JAVA_HOME=''C:\Tools\family-hq-ci\java''; C:\Tools\family-hq-ci\android-sdk\cmdline-tools\latest\bin\sdkmanager.bat ''system-images;android-28;google_apis;x86_64'' ''system-images;android-29;google_apis;x86_64'''
 ```
 
 ## Run
 
-From the repo root on Valhalla in PowerShell, with a revision that contains the kit checked out. The bundle carries the history the old build needs. Use a new checkout name if it exists.
+From any checkout of this repo on Valhalla in PowerShell. The bundle carries the history the old build needs. Once the kit is merged, use `main` in place of the branch. Use a new checkout name if it exists.
 
 ```powershell
-git bundle create .tmp/updater-kit.bundle HEAD
-scp .tmp/updater-kit.bundle anu:G:/star-sling-ci/updater-kit.bundle
-ssh anu 'git clone G:\star-sling-ci\updater-kit.bundle G:\star-sling-ci\updater-check'
+git bundle create "$env:TEMP\updater-kit.bundle" work/updater-signer/kit
+scp "$env:TEMP\updater-kit.bundle" anu:G:/star-sling-ci/updater-kit.bundle
+ssh anu 'git clone -b work/updater-signer/kit G:\star-sling-ci\updater-kit.bundle G:\star-sling-ci\updater-check'
 ssh anu 'powershell -NoProfile -ExecutionPolicy Bypass -File G:\star-sling-ci\updater-check\scripts\android\updater-signer-check.ps1'
 ```
 
