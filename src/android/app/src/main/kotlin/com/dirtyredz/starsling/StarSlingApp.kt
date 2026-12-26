@@ -86,9 +86,10 @@ fun Panel(modifier: Modifier = Modifier, color: Color = Cream,
 }
 
 @Composable
-fun Menu(content: @Composable ColumnScope.() -> Unit) {
+fun Menu(page: Any? = null, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = key(page) { rememberScrollState() }
     Column(Modifier.widthIn(max = (420 * LocalZoom.current).dp).fillMaxWidth()
-        .verticalScroll(rememberScrollState()).padding(16.dp),
+        .verticalScroll(scroll).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }
