@@ -21,6 +21,14 @@
 
 Plan `docs/plans/star-sling-family-boards.md`. Validation-bar check (ask Skippy), then the independent validator (ANU emulator slot from Skippy), sign-off, then F3 (rehearsal and live cutover: D1 bookmark and export first, owner-approved member list, Skippy's go). `UNDER_13_ONLINE = false` in `sharing/BoardStore.kt` until the COPPA question is answered. Wall screens were built portrait; check them at 1080x1920.
 
+## Update, about 5:00 AM CT
+
+- F2 is at `7702f68`: ANU fastCheck, androidDebug and androidStaging pass; validation sized (plan amendments). Comparison APKs: `G:\star-sling-ci\f2-58449a8-n1e2wp\apks`.
+- Staging Worker is NOT updated: `migrate --ref 7702f68` was held (request 40e02590-244a-4a16-b126-69b0d10f933b), then `deploy --ref 7702f68 --sharing family`, both via FCC `cloudflare-run -- star-sling staging`. Staging only.
+- Emulator: Skippy says when it is free (after two Math Hyperdrive slots).
+- Store art (slice 1) passed ANU fastCheck: `work/dk-66784681/s1` `75e1ce2` (`W\store-s1`), not merged.
+- `dk-6fa0865c` (FCC live config accepting BOARD_SHARING) must land before any live release.
+
 ## Other
 
 Older follow-ups (`dk-ba3d6bdc` board gfxinfo, `dk-da56e5fe`, old `boards-s2*` worktrees) are in the previous handoff.
