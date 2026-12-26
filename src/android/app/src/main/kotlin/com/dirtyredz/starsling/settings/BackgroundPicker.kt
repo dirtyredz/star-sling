@@ -43,7 +43,7 @@ internal fun BackgroundPicker(player: String, selected: Scene, choose: (Scene) -
                         }
                         Label(scene.label, 16, lines = Int.MAX_VALUE)
                         Label(when {
-                            active -> "? Selected"
+                            active -> "\u2713 Selected"
                             scene == Scene.SunsetClouds -> "Default"
                             else -> "Free for now"
                         }, 14, lines = Int.MAX_VALUE)
