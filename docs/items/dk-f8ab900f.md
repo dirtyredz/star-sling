@@ -2,7 +2,7 @@
 id: dk-f8ab900f
 type: feature
 created: 2026-12-25
-status: wip
+status: done
 since: 2026-12-25
 area:
 priority: P1
