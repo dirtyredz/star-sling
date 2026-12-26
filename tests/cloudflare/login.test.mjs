@@ -1,43 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { login, signIn, vaultStore } from "../../scripts/cloudflare/login.mjs";
+import { PassThrough } from "node:stream";
+import {
+  login,
+  readHidden,
+  vaultStore,
+} from "../../scripts/cloudflare/login.mjs";
+import { outsider, templateUrl } from "../../scripts/cloudflare/token.mjs";
 import { live, staging, account } from "../../scripts/cloudflare/targets.mjs";
 
+const secret = "cfat_" + "s".repeat(40);
+
 test("preview and malformed enrollment never initialize transports", async () => {
+  const touched = () => assert.fail("transport used");
   for (const args of [[], ["--open"], ["--live", "--live"]]) {
     const output = [];
-    let opened = false;
-    const status = await login(
-      args,
-      (line) => output.push(line),
-      () => {
-        opened = true;
-      },
-    );
-    assert.equal(opened, false);
+    const status = await login(args, (line) => output.push(line), {
+      vault: touched,
+      read: touched,
+      request: touched,
+    });
     assert.equal(status, args.length ? 1 : 0);
     assert.equal(output.at(-1), args.length ? "FAILED" : "OK");
   }
 });
-test("only Cloudflare sign-in URL and device code escape the CLI", () => {
-  const url = "https://dash.cloudflare.com/oauth2/device";
-  // cf 1.0.0 device-flow message. The server chooses the code format.
-  for (const code of ["ABCD-EFGH", "WDJBMJHT", "123-456-789"])
-    assert.deepEqual(
-      signIn(
-        "private secret\nTo authorize cf, please visit:\n\n  " +
-          url +
-          "\n\nand enter the code:\n\n  " +
-          code +
-          "\n\nYou have 5 minutes.",
-      ),
-      { url, code },
-    );
-  assert.equal(signIn("and enter the code:\n\n  ABC").code, undefined);
-  assert.equal(
-    signIn("https://dash.cloudflare.com.example.test/").url,
-    undefined,
-  );
+test("template link pre-fills D1 edit and no account-wide Workers right", () => {
+  const url = decodeURIComponent(templateUrl);
+  assert.match(url, /permissionGroupKeys=\[\{"key":"d1","type":"edit"\}\]&/);
+  assert.doesNotMatch(url, /workers/i);
+});
+test("pasted token is read without echo and needs a terminal", async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  input.isTTY = true;
+  const pending = readHidden(input, output);
+  input.write(secret + "\r");
+  assert.equal(await pending, secret);
+  assert.doesNotMatch(String(output.read()), /cfat_/);
+  await assert.rejects(readHidden(new PassThrough(), output), /interactive/);
 });
 test("vault item uses the SDK's API credential category", async () => {
   let params;
@@ -56,131 +56,89 @@ test("vault item uses the SDK's API credential category", async () => {
 async function scenario(failure) {
   const output = [],
     calls = [];
-  const id = "a".repeat(32);
-  const groups = ["D1 Write", "Individual Workers Editor"].map((name, i) => ({
-    id: String(i).repeat(32),
-    name,
-    is_selectable: failure !== "unavailable",
-  }));
-  const workers = [live, staging].map((t, i) => ({
-    name: t.name,
-    id: String(i + 2).repeat(32),
-  }));
-  let policies;
-  const fail = () => {
-    throw new Error("private token https://signed");
-  };
-  const argv = [];
-  const cf = async (...args) => {
-    argv.push(args.join(" "));
-    calls.push(args.slice(0, 3).join(" "));
-    if (args[1] === "login") return;
-    if (args[1] === "whoami")
-      return {
-        scopes: failure === "scope" ? [] : ["account_api_tokens:create"],
-      };
-    if (args[1] === "get")
-      return { id: failure === "account" ? "other" : account };
-    if (args[2] === "permission-groups") return groups;
-    if (args[0] === "workers")
-      return failure === "missing" ? workers.slice(0, 1) : workers;
-    if (args[0] === "d1")
-      return failure === "database" ? [live] : [live, staging];
-    if (args[2] === "create") {
-      policies = JSON.parse(args.at(-1));
-      if (failure === "mint") fail();
-      return { id, value: "private token" };
-    }
-    if (args[2] === "get") {
-      const actual = structuredClone(policies);
-      if (failure === "broader")
-        actual[1].resources = {
-          ["com.cloudflare.api.account." + account]: "*",
-        };
-      if (failure === "wrong id") actual[0].permission_groups[0].id = id;
-      return { id, status: "active", policies: actual };
-    }
-    if (args[2] === "delete" && args[3] === id) {
-      if (failure === "cleanup") fail();
-      return { id };
-    }
-    fail();
+  const base = "https://api.cloudflare.com/client/v4/accounts/" + account;
+  const results = { "/tokens/verify": { status: "active" } };
+  for (const target of [live, staging]) {
+    results["/d1/database/" + target.uuid] = {
+      name: target.name,
+      uuid: target.uuid,
+    };
+    results["/workers/scripts/" + target.name + "/settings"] = {};
+  }
+  if (failure === "wrong account") delete results["/tokens/verify"];
+  if (failure === "expiring")
+    results["/tokens/verify"].expires_on = "2027-01-01T00:00:00Z";
+  if (failure === "missing D1") delete results["/d1/database/" + staging.uuid];
+  if (failure === "missing Worker")
+    delete results["/workers/scripts/" + staging.name + "/settings"];
+  const other = "/workers/scripts/" + outsider + "/settings";
+  if (failure === "broader") results[other] = {};
+  const request = async (url, options) => {
+    assert.ok(url.startsWith(base), url);
+    assert.equal(options.headers.Authorization, "Bearer " + secret);
+    assert.equal(options.method, undefined);
+    if (failure === "network") throw new Error(secret);
+    const path = url.slice(base.length);
+    calls.push(path);
+    const result = results[path];
+    const refused = path === other && failure !== "unknown" ? 403 : 404;
+    return {
+      ok: !!result,
+      status: result ? 200 : refused,
+      json: async () => ({ success: true, result }),
+    };
   };
   const vault = async () => ({
     absent() {
-      if (failure === "duplicate") fail();
+      if (failure === "existing item") throw new Error(secret);
     },
     create(value) {
       calls.push("write");
-      if (failure === "write" || value !== "private token") fail();
+      if (failure === "write") throw new Error(value);
       return { id: "new", fields: [{ id: "credential", value }] };
     },
-    unique: () => !["cleanup", "readback"].includes(failure),
+    unique: () => failure !== "readback",
     remove: (item) => calls.push("remove " + item),
   });
-  const status = await login(
-    ["--live"],
-    (line) => output.push(line),
-    () => ({ cf, vault, close: () => calls.push("closed") }),
-  );
-  assert.equal(calls.at(-1), "closed");
-  assert.doesNotMatch(output.join(" "), /private token|signed/);
+  const read = async () => {
+    calls.push("read");
+    return failure === "garbage" ? "not a token" : secret;
+  };
+  const status = await login(["--live"], (line) => output.push(line), {
+    vault,
+    read,
+    request,
+  });
+  assert.doesNotMatch(output.join(" "), /cfat_/);
   assert.equal(status, failure ? 1 : 0, failure);
   assert.equal(output.at(-1), failure ? "FAILED" : "OK");
-  return { argv, calls, policies, output };
+  return { calls, output: output.join(" ") };
 }
-test("exact nested script tags, account D1 and no browser", async () => {
-  const { argv, calls, policies } = await scenario();
-  assert.match(argv[0], / --no-use-keyring /);
-  for (const list of ["workers list", "d1 list"])
-    assert.ok(argv.includes(list + " --per-page 100"), list);
-  assert.equal(calls[0], "auth login --no-browser");
-  const key = "com.cloudflare.api.account." + account;
-  assert.deepEqual(
-    policies.map((p) => p.resources),
-    [
-      { [key]: "*" },
-      {
-        [key]: {
-          ["com.cloudflare.edge.worker.script." + "2".repeat(32)]: "*",
-          ["com.cloudflare.edge.worker.script." + "3".repeat(32)]: "*",
-        },
-      },
-    ],
-  );
-  assert.ok(
-    calls.includes("write") && !calls.includes("accounts tokens delete"),
-  );
+test("a good token is probed, stored once and limits are stated", async () => {
+  const { calls, output } = await scenario();
+  assert.equal(calls.at(-1), "write");
+  assert.ok(calls.includes("/workers/scripts/" + outsider + "/settings"));
+  assert.match(output, /Not checked:/);
 });
-test("missing capabilities, targets or duplicate item prevent minting", async () => {
-  for (const failure of [
-    "account",
-    "scope",
-    "unavailable",
-    "missing",
-    "database",
-    "duplicate",
-  ]) {
-    const { calls } = await scenario(failure);
-    assert.ok(!calls.includes("accounts tokens create"));
-  }
-});
-test("roll back only newly created state, even after revocation failure", async () => {
-  for (const failure of [
-    "mint",
-    "broader",
-    "wrong id",
-    "write",
-    "readback",
-    "cleanup",
+test("failed checks never write the vault item", async () => {
+  for (const [failure, message] of [
+    ["existing item", /Enrollment incomplete/],
+    ["garbage", /does not look like a token/],
+    ["wrong account", /did not accept/],
+    ["expiring", /Token expires/],
+    ["missing D1", /Cannot read the D1 database star-sling-staging/],
+    ["missing Worker", /Cannot reach the Worker star-sling-staging/],
+    ["broader", /broader than allowed/],
+    ["unknown", /Could not check/],
+    ["network", /Enrollment incomplete/],
   ]) {
     const { calls, output } = await scenario(failure);
-    assert.equal(calls.includes("accounts tokens delete"), failure !== "mint");
-    assert.equal(
-      calls.includes("remove new"),
-      ["readback", "cleanup"].includes(failure),
-    );
-    if (failure === "cleanup")
-      assert.match(output.join(" "), /Revocation unconfirmed/);
+    assert.ok(!calls.includes("write"), failure);
+    assert.match(output, message);
+    if (failure === "existing item") assert.ok(!calls.includes("read"));
   }
+});
+test("only an unconfirmed new item is removed", async () => {
+  assert.ok(!(await scenario("write")).calls.includes("remove new"));
+  assert.ok((await scenario("readback")).calls.includes("remove new"));
 });

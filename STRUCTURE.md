@@ -24,7 +24,7 @@ tests/worker/         API tests
 - Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API and authenticated picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
-- `scripts/cloudflare/` owns owner enrollment in login.mjs with isolated dependencies in enrollment/, installed from their lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and migrations, and moderate.mjs owns SQL projections and mutations.
+- `scripts/cloudflare/` owns owner enrollment: login.mjs takes the pasted token and writes the vault item, token.mjs holds the dashboard link and read-only checks, and enrollment/ holds the isolated vault SDK installed from its lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and migrations, and moderate.mjs owns SQL projections and mutations.
 - `scripts/ci-runner/` installs the ANU release runner (in `G:\star-sling-runner` on ANU) and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.

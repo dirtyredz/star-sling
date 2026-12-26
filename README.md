@@ -15,9 +15,17 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 ### One-time enrollment
 
-The owner runs `node scripts/cloudflare/login.mjs --live` once. From another directory use the absolute script path. Omit `--live` to preview. The script prints the device sign-in link and code, checks the requested account and both existing targets, verifies the issued policy and creates the concealed credential in Agents. It never launches a browser. Follow the progress through OK or FAILED. A duplicate item stops enrollment.
+The owner does this once.
 
-With `--live`, if the pinned dependencies in `scripts/cloudflare/enrollment` are missing or stale, the script first runs `npm ci --ignore-scripts` from their lockfile (needs network). The offline root install leaves them alone. `cf` 1.0.0 declares Node 22.23.0 or newer and warns on 22.22.1. Known risk: [cloudflare/cf issue 607](https://github.com/cloudflare/cf/issues/607) reports that sign-in silently drops `account_api_tokens:create`, and Cloudflare replied that the grant does not include it. If so, enrollment stops after sign-in at the scope check, before creating anything. The CLI grant and vault path still need real validation. Keep FCC available until cutover. A missing Worker, changed D1 UUID or unavailable OAuth scope blocks enrollment. Do not grant Workers Admin or create a replacement database.
+1. Open the [pre-filled token page](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&name=Star%20Sling) and pick the account. It fills in the name and D1 Edit. If the form does not open, go to Manage account > Account API tokens > Create token, name it Star Sling and add D1 Edit for the entire account.
+2. Select Add policy. Set the scope to Specified Workers, pick only `star-sling` and `star-sling-staging`, and choose Editor.
+3. Set Token expiration to No expiration. Add nothing else.
+4. Select Review token. The summary should show only D1 Edit and Editor on those two Workers. Create it and copy it.
+5. Run `node scripts/cloudflare/login.mjs --live` in an interactive terminal (use the absolute script path from elsewhere). Approve 1Password, paste the token at the hidden prompt and press Enter.
+
+It ends with OK or FAILED. Omit `--live` to preview. It stops if the Agents item already exists and never overwrites it. With the token it reads both D1 databases and both Workers, and expects `family-hq` to be refused. It cannot check write access, extra permissions or other Workers, so check those in step 4. On FAILED nothing usable is stored unless it says vault cleanup is unconfirmed. Delete an unused token in the dashboard.
+
+With `--live`, if the pinned dependency in `scripts/cloudflare/enrollment` is missing or stale, the script first runs `npm ci --ignore-scripts` from its lockfile (needs network). The offline root install leaves it alone. Keep FCC available until cutover. Do not grant Workers Admin or create a replacement database.
 
 ### Agent operations
 
