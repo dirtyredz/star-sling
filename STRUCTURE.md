@@ -15,7 +15,6 @@ src/worker/           scores API
 tests/cloudflare/     offline operations and enrollment tests
 tests/releases/       publisher tests
 tests/worker/         API tests
-tests/android/        ANU measurement command tests
 ```
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. `scores/ReachedLevels.kt` saves the highest level each name has opened in its own `levels` preferences store, apart from the score database. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
@@ -31,7 +30,7 @@ tests/android/        ANU measurement command tests
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
-- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs.
+- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs and `measurement.test.mjs` the ANU measurement commands.
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/cloudflare/` tests enrollment and the guarded operations offline, with injected transports.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
