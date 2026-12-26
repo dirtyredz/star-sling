@@ -9,12 +9,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import {
-  clientRevision,
-  device,
-  verify,
-  prepare,
-} from "../../scripts/android/measurement.mjs";
+import { clientRevision, device, verify, prepare } from "./measurement.mjs";
 
 const id = "com.dirtyredz.starsling.staging";
 const origin = "https://star-sling-staging.dirtyredz60.workers.dev";

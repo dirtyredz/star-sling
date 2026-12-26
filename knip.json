@@ -5,7 +5,6 @@
     "src/android/releases/{stage,publish}.mjs",
     "scripts/cloudflare/{run,login}.mjs",
     "tests/cloudflare/*.test.mjs",
-    "tests/android/*.test.mjs",
     "scripts/android/measurement.mjs"
   ],
   "project": [
@@ -14,8 +13,7 @@
     "tests/releases/*.mjs",
     "tests/cloudflare/*.mjs",
     "scripts/cloudflare/*.mjs",
-    "src/android/releases/*.mjs",
-    "tests/android/*.mjs"
+    "src/android/releases/*.mjs"
   ],
   "ignoreBinaries": ["adb.exe", "tar.exe"]
 }
