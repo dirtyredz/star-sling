@@ -289,6 +289,23 @@ class ScoreRepositoryTest {
         assertTrue(flags.visible(ava.key))
     }
 
+    @Test fun verifiedUpgradeKeepsRemoteMaximaAndAboveCeilingRuns() = runBlocking {
+        val kim = PlayerName.parse("Kim")!!
+        val rows = listOf(Best(kim, 10001, recent = true, durationMs = 999999, startLevel = 334),
+            Best(ava, 71))
+        cache.update { rows }
+        val flags = object : NameCache {
+            override fun read() = NameState(confirmed = setOf(ava.key))
+            override fun confirm(keys: Collection<String>) = Unit
+            override fun discard(key: String) = error("Unexpected deletion")
+            override fun markMissing(keys: Set<String>) = error("Unexpected missing score")
+        }
+        family = listOf(Best(ava, 12), Best(kim, 39))
+        val repo = ScoreRepository(cache, server, names = flags) { shown = it }
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(rows, shown)
+    }
+
     @Test fun missingScoreSuspendsUploadsWithoutDestroyingTheSavedMaximum() = runBlocking {
         var state = NameState(confirmed = setOf(ava.key))
         val names = object : NameCache {

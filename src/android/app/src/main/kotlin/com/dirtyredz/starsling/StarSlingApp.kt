@@ -71,7 +71,7 @@ fun Action(text: String, color: Color = Gold, enabled: Boolean = true, onClick: 
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()
         .heightIn(min = (56 * LocalZoom.current).dp), border = BorderStroke(3.dp, Plum),
         colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream.copy(.6f))) {
-        Label(text, 19, title = true)
+        Label(text, 19, title = true, lines = 3)
     }
 }
 

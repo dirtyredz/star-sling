@@ -38,7 +38,7 @@ internal fun <T> gated(expected: Long?, current: () -> Membership, sharingRequir
     post()
 } catch (_: DeviceRevoked) {
     val member = current()
-    if (expected != null && member.board != expected) throw DeviceRevoked(unjoined = member.board == null)
+    if (expected != null && member.board != expected) throw DeviceRevoked()
     if (sharingRequired && !member.sharingEnabled) throw SharingClosed()
     throw ScoreRejected(403)
 }
@@ -56,7 +56,7 @@ class BoardApi(private val http: WorkerTransport, private val token: String, pri
     fun current() = http.request(path, token).membership()
 
     fun verify() = current().also {
-        if (it.board != expected) throw DeviceRevoked(unjoined = it.board == null)
+        if (it.board != expected) throw DeviceRevoked()
     }
 
     private fun memberRequest(send: () -> JSONObject) = gated(expected, ::current, false, send)

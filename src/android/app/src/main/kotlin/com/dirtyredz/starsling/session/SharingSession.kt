@@ -121,9 +121,14 @@ class SharingSession(
             state = next
             databaseScope = BoardScope(next.online)
             http = transport(databaseScope)
-            games.forEach { it.reset(Screen.Loading) }
-            openDatabase()
-            games.forEach { it.reset(destination) }
+            games.forEach { it.reset(if (destination == Screen.Boards) destination else Screen.Loading) }
+            try {
+                openDatabase()
+                games.forEach { it.reset(destination) }
+            } catch (failure: Exception) {
+                games.forEach { it.reset(Screen.Error) }
+                throw failure
+            }
         }
     }
 
@@ -149,10 +154,15 @@ class SharingSession(
                         withContext(Dispatchers.IO) { device.save(next) }
                         state = next
                     }
-                    status = scores.refresh(member.accepted) { board.verify() }
+                    status = try {
+                        scores.refresh(member.accepted) { board.verify() }
+                    } catch (_: DeviceRevoked) {
+                        withContext(Dispatchers.IO) { board.verify() }
+                        Sharing.Rejected
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (failure: DeviceRevoked) {
+                } catch (_: DeviceRevoked) {
                     lostAccess()
                 } catch (_: UnknownToken) {
                     lostAccess()
@@ -174,7 +184,7 @@ class SharingSession(
     }
 
     private fun action(reload: Boolean = false, work: suspend () -> Unit) {
-        if (!configured || busy) return
+        if (!configured || busy || !loaded) return
         busy = true
         message = ""
         scope.launch {
@@ -216,6 +226,8 @@ class SharingSession(
     fun toggle() {
         if (!configured || busy || state.age?.allowed != true) return
         databaseScope.close()
+        val previous = http
+        scope.launch(Dispatchers.IO) { previous.disconnect() }
         action(reload = true) { transition(state.copy(enabled = !state.enabled), Screen.Boards) }
     }
 
@@ -283,7 +295,7 @@ class SharingSession(
     fun clearInvite() { invitation = null; cancelCode() }
 
     fun hide(player: PlayerName) = action {
-        check(joined)
+        check(joined && names.visible(player.key))
         withContext(Dispatchers.IO) { flags.hide(player.key) }
         scores.load()
         discarded(player.key)

@@ -42,7 +42,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         },
         footer = {
             if (current != null) MenuAction("Play as ${current.display}") { model.start(current) }
-            MenuAction("Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
+            MenuAction(if (session.joined && board) "Choose a player" else "Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
         }
     ) {
         if (session.configured) {
@@ -68,7 +68,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             }
         }
         if (rows.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        else Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
+        else if (!session.configured || session.joined && !board) Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
             horizontalArrangement = Arrangement.spacedBy(if (board) 6.dp else 5.dp),
             verticalAlignment = Alignment.Bottom) {
             val colors = listOf(Gold, Color(0xffd9daff), jewels[2])
