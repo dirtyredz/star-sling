@@ -380,3 +380,19 @@ test("after the creator leaves a member can restore the played board on a new de
     { scores: [{ name: "Ava", score: 8, pictureId: 3 }] },
   );
 });
+
+test("a seeded family member syncs before accepting terms but reports only after", async (t) => {
+  const { post, token, call, sql } = await setup(t);
+  const host = "Bearer " + token;
+  assert.equal((await post("Kim", 5)).status, 200);
+  const picture = { name: "Kim", pictureId: 1 };
+  assert.equal((await call(host, "picture", picture, "PUT")).status, 200);
+  assert.equal((await call(host, "scores", undefined, "GET")).status, 200);
+  const report = () =>
+    call(host, "board/report", { name: "Kim", reason: "bullying" });
+  assert.equal((await report()).status, 403);
+  assert.equal(sql.prepare("SELECT count(*) n FROM name_reports").get()?.n, 0);
+  assert.equal((await call(host, "terms", terms)).status, 200);
+  assert.equal((await report()).status, 200);
+  assert.equal(sql.prepare("SELECT count(*) n FROM name_reports").get()?.n, 1);
+});

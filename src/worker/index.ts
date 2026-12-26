@@ -74,7 +74,7 @@ export default {
         );
       if (
         result.board === null ||
-        (result.board !== 0 && result.terms !== termsVersion)
+        ((result.board !== 0 || moderation) && result.terms !== termsVersion)
       )
         return reply(403);
       const member = { id: result.id, board: result.board };
