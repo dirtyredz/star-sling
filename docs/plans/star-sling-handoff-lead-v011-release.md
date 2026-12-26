@@ -23,12 +23,11 @@ Owner phone install confirmed, scores look right (inbox `star-sling-install-0-1-
 
 Each item holds the verbatim ask table. Visual items go to Astra, with mockups if the look is unclear. Confirm whether per-level changing stops before building dk-f8ab900f.
 
-## Perfect-shot tests (finish this first if the old lead did not)
+## Perfect-shot tests (stopped; fresh lead decides)
 
-`a0a396b` is in local `main`, not pushed (test-only). First sign-off FAILED: no independent three-run comparison and no closure entry. Skippy approved: validator, closure entry in `dk-663e13a6` tying the owner's ask to the emulator evidence, ONE more sign-off, push on PASS. If it fails, stop and report; no further round.
+`a0a396b` is in local `main`, not pushed (test-only). Sign-off 1 FAILED. The approved three-run validator ended INCONCLUSIVE at 9:40 PM CT: run 1 passed 3/3 with no skips (`perfect-55a89fc992f24c299026f4353f68dc7b`); runs 2 and 3 never ran because ANU was busy. Verdict: `W\validate-perfect\.tmp\verdict.md`. No second sign-off was run and nothing was pushed; ask Skippy before another round. It also noted that no test asserts best score 61 AFTER relaunch (PerfectRunTest checks it before closing). The `dk-663e13a6` closure entry is still to write.
 
-- Validator job `6a103f95-5722-4c04-ba7f-8dbd07b5e956` (Codex, Lorelei, started 7:52 PM, deadline 9:45 PM). Verdict: `W\validate-perfect\.tmp\verdict.md`.
-- Sign-off: `gate-cli.js take`, then `cli.js review-launch codex-review` (brief model `.tmp\v011\signoff-perfect.md`), `clear`, push.
+Because those commits sit in `main`, the docs commits after them (this handoff, the closed items, the new feedback items) are unpushed too.
 
 ## 10:05 PM board check (schedule `star-sling-board-check-1225`, Skippy forwards it)
 
@@ -52,12 +51,12 @@ Never touch the phone (.83).
 
 | Worktree: branch | State |
 |---|---|
-| `perfect-tests`: `work/dk-663e13a6/s1` | landed in local main (a0a396b), not pushed |
+| `perfect-tests`: `work/dk-663e13a6/s1` | landed in local main, not pushed |
 | `integrate-v0111`, `headers-build`, `pictures-v011`, `skies-build`, `resume-level` | landed (v0.1.11); leftover `.tmp` blocks auto-prune |
 | `headers-v011`, `visual-v011`, `settings-v0110`, `audio-v0110`, `settings-mockups`, `accounts-mockups`, `sound-v019`, `sound` | landed earlier |
 | `boards-f1` (41315cb) | filed under dk-7fed9e04: built, awaiting F2 and review |
 | `boards-s2a`, `boards-s2b`, `boards-s2c`, `boards-s2d`, `boards-staging`, `boards-mockups` | filed under dk-14706238, not merged |
-| `validate-perfect` (detached) | in flight: validator; remove after |
+| `validate-perfect` (detached) | filed under dk-663e13a6: verdict evidence; delete after |
 | `validate-s2` (detached) | filed under dk-963d16f1; delete when F2 is validated |
 | `avatar-mockups`, `dk-0b2c6c6e`, `pictures-s1`, `visual-SFxTZTruriXQ4WgZ`, `hud-v017` | merged; daily sweep (`hud-v017` has an inflight marker) |
 
