@@ -42,11 +42,12 @@ fun BoardTitle(text: String) {
 }
 
 @Composable
-private fun Rules() {
+private fun Rules(picked: Boolean) {
     Panel(Modifier.fillMaxWidth(), Lilac) {
         Label("Board rules & privacy", 21, title = true)
-        Label("Members see nicknames, pictures and bests. Anyone can play any name, invite others and remove names.", 16, lines = 8)
-        Label("Use nicknames only. Keep personal details out. Be kind. Hide or report unkind names.", 16, lines = 6)
+        if (picked) Label("You pick a picture name. Names typed on this device stay here.", 16, lines = 4)
+        Label("Members see " + (if (picked) "names" else "nicknames") + ", pictures and bests. Anyone can play any name, invite others and remove names.", 16, lines = 8)
+        Label((if (picked) "" else "Use nicknames only. Keep personal details out. ") + "Be kind. Hide or report unkind names.", 16, lines = 6)
         Label("Only share codes with people you trust.", 16, lines = 3)
     }
 }
@@ -131,6 +132,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
     val board = model.board
     val state = board.state
     val age = state.age
+    val child = age == DeviceAge.Under13
     var leaving by remember { mutableStateOf(false) }
     var removal by remember { mutableStateOf<PlayerName?>(null) }
     val target = removal?.takeIf { board.names.reportable(it.key) }
@@ -160,11 +162,6 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                 Label("We keep this age group on this device. Adding a player won’t change it.", 16, lines = 4)
                 Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
             }
-            !age.allowed -> Panel {
-                Label("Under 13 · this device", 22, title = true)
-                Label("Family sharing is unavailable. You can still play and save scores here.", 17, lines = 5)
-                Action("Play locally") { model.switchPlayer() }
-            }
             else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
                 when {
                     state.provisional -> Panel {
@@ -178,7 +175,8 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                         Join(board, onTextInput)
                         Panel(Modifier.fillMaxWidth(), Lilac) {
                             Label("Play here instead", 21, title = true)
-                            Label("Join to use an existing family player. You can use the same name here with a separate score and picture.", 16, lines = 6)
+                            Label(if (child) "Join to pick a picture name or play an existing family player. Names typed here stay here."
+                                else "Join to use an existing family player. You can use the same name here with a separate score and picture.", 16, lines = 6)
                             Action("Play locally", Cream, !board.busy) { model.switchPlayer() }
                         }
                     }
@@ -188,7 +186,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                             Label("Share with this board?", 23, title = true, lines = 2)
                             Label("Joining won’t merge players on this device.", 16, lines = 3)
                         }
-                        Rules()
+                        Rules(child)
                         Action(if (board.joined) "Agree & share" else "Agree & join this board", enabled = !board.busy) {
                             if (board.joined) board.accept() else board.enter()
                         }
@@ -221,7 +219,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                             Action("Make a new code", enabled = !board.busy) { board.invite() }
                             Label("A new code replaces the previous one. Every member has the same controls.", 15, lines = 4)
                         }
-                        Rules()
+                        Rules(child)
                         Action("Leave board", Cream, !board.busy) { leaving = true }
                         Label("Manage names", 24, Gold, title = true)
                         RestoreNames(board)

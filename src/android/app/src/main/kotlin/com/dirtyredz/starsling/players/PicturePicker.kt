@@ -76,7 +76,7 @@ fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, 
 }
 
 @Composable
-private fun PictureGrid(selected: PlayerPicture, choose: (PlayerPicture) -> Unit) {
+internal fun PictureGrid(selected: PlayerPicture?, choose: (PlayerPicture) -> Unit) {
     val zoom = LocalZoom.current
     val shape = RoundedCornerShape((20 * zoom).dp)
     Column(Modifier.widthIn(max = (322 * zoom).dp).fillMaxWidth().selectableGroup(),

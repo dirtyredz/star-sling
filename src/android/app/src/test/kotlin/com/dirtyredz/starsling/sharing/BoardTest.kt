@@ -39,8 +39,7 @@ class BoardTest {
 
     @Test fun ageAndParentSwitchGateEveryFamilySelection() {
         val device = Installation(false, Membership(4), true)
-        for (local in listOf(device, device.copy(age = DeviceAge.Under13),
-            device.copy(age = DeviceAge.Teen, enabled = false))) {
+        for (local in listOf(device, device.copy(age = DeviceAge.Teen, enabled = false))) {
             assertFalse(local.online)
             assertNull(local.active)
         }

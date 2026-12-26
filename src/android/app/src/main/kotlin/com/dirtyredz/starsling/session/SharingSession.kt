@@ -36,7 +36,7 @@ class SharingSession(
     private var http = transport(databaseScope)
     val joined get() = state.active != null
     fun canPlay(name: PlayerName) = !busy && loaded && names.visible(name.key) &&
-        name.allowedOn(state.active, name.key in names.confirmed)
+        name.allowedOn(state.active, name.key in names.confirmed, state.pickedNamesOnly)
 
     var checkedCode by mutableStateOf<String?>(null)
         private set
@@ -224,7 +224,7 @@ class SharingSession(
     }
 
     fun toggle() {
-        if (!configured || busy || state.age?.allowed != true) return
+        if (!configured || busy || state.age == null) return
         databaseScope.close()
         val previous = http
         scope.launch(Dispatchers.IO) { previous.disconnect() }

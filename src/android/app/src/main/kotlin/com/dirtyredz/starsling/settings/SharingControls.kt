@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.SharingSession
+import com.dirtyredz.starsling.sharing.DeviceAge
 import com.dirtyredz.starsling.sharing.Lilac
 
 internal class Question(val left: Int = (6..9).random(), val right: Int = (6..9).random()) {
@@ -57,7 +58,8 @@ fun SharingControls(board: SharingSession, showSwitch: Boolean, content: @Compos
                 Spacer(Modifier.width(8.dp))
                 Switch(checked = enabled, enabled = !board.busy, onCheckedChange = { board.toggle() })
             }
-            Label(if (enabled) "Turn off to stop sending nicknames, pictures and scores." else "Local play only. Nothing is shared.", 15, lines = 4)
+            val names = if (board.state.age == DeviceAge.Under13) "picked names" else "nicknames"
+            Label(if (enabled) "Turn off to stop sending $names, pictures and scores." else "Local play only. Nothing is shared.", 15, lines = 4)
         }
     }
     if (enabled) content()
