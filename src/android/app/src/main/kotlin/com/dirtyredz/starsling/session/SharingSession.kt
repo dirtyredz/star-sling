@@ -177,7 +177,8 @@ class SharingSession(
         busy = true
         try {
             transition(state.withoutAccess())
-            message = "Board access ended. Ask a grown-up to join again."
+            message = if (state.provisional) "Membership not found. Check again or enter a member’s code."
+                else "Board access ended. Ask a grown-up to join again."
         } finally {
             busy = false
         }
@@ -223,6 +224,9 @@ class SharingSession(
         transition(state.copy(age = age), Screen.Boards)
     }
 
+    /** Undoes a mistaken Under 13 answer. Only offered behind the grown-ups check. */
+    fun clearAge() = action { transition(state.copy(age = null), Screen.Boards) }
+
     fun toggle() {
         if (!configured || busy || state.age == null) return
         databaseScope.close()
@@ -240,7 +244,7 @@ class SharingSession(
         check(state.online && state.provisional)
         val member = withContext(Dispatchers.IO) { api().current() }
         if (member.board == 0L) transition(state.verified(member), Screen.Boards)
-        else transition(state.withoutAccess(), Screen.Boards)
+        else lostAccess()
     }
 
     fun checkCode(code: String) = action(reload = true) {

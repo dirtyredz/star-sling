@@ -19,13 +19,16 @@ data class Installation(
     val family: Boolean = true, val originalFamily: Boolean = legacy
 ) {
     fun verified(member: Membership) = copy(membership = member, provisional = false, family = true)
-    fun withoutAccess() = copy(membership = Membership(null), provisional = false, originalFamily = false)
+    /** A refused upgrade check stays provisional, so it can be retried. */
+    fun withoutAccess() = copy(membership = Membership(null), originalFamily = holdsHistory)
+    /** The upgraded device's old scores, until it is confirmed on and then leaves the original family. */
+    private val holdsHistory get() = originalFamily && (provisional || membership.board != 0L)
     val online get() = enabled && age != null
     val active get() = membership.board.takeIf { online && !provisional && family }
     /** An under-13 device shares only picked names, never a typed one. */
     val pickedNamesOnly get() = active != null && age == DeviceAge.Under13
     val database get() = when (val board = active) {
-        null -> if (legacy) "local.db" else "scores.db"
+        null -> if (legacy && !holdsHistory) "local.db" else "scores.db"
         0L -> if (originalFamily && age != DeviceAge.Under13) "scores.db" else "board-0.db"
         else -> "board-$board.db"
     }

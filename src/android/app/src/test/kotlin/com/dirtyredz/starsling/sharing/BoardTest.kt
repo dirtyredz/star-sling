@@ -41,6 +41,7 @@ class BoardTest {
         assertEquals("scores.db", refused.database)
         assertEquals("scores.db", refused.withoutAccess().database)
         assertEquals("scores.db", refused.verified(Membership(0)).database)
+        assertEquals("board-0.db", refused.copy(age = DeviceAge.Under13).verified(Membership(0)).database)
         val elsewhere = refused.verified(Membership(9))
         assertEquals("board-9.db", elsewhere.database)
         assertEquals("scores.db", elsewhere.copy(family = false).database)

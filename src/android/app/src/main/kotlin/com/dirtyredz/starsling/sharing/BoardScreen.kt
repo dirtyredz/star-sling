@@ -164,10 +164,13 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             }
             else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
                 when {
-                    state.provisional -> Panel {
-                        Label("Already played here?", 22, title = true)
-                        Label("Check this device’s membership to open saved family scores.", 16, lines = 4)
-                        Action("Check membership", enabled = !board.busy) { board.verifyUpgrade() }
+                    state.provisional && board.checkedCode == null -> {
+                        Panel {
+                            Label("Already played here?", 22, title = true)
+                            Label("Check this device’s membership to share its saved scores.", 16, lines = 4)
+                            Action("Check membership", enabled = !board.busy) { board.verifyUpgrade() }
+                        }
+                        if (state.membership.board == null) Join(board, onTextInput)
                     }
                     !board.joined && state.membership.board != null ->
                         Action("Open family scores", enabled = !board.busy) { board.selectFamily(true, Screen.Scores) }
