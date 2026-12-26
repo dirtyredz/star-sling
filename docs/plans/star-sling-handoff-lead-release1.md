@@ -4,11 +4,9 @@
 
 ## Running agents
 
-| Agent | State | Next |
-|---|---|---|
-| history-fix developer (`developer-light`, id `aaa9f6a1364e58114`) | Writing `docs/plans/star-sling-provisional-history.md`, then building the fix on `work/release1/history-fix` (ANU `fastCheck` + `androidDebug`) | Take its report: SHA, ANU job ids, failing-before evidence |
+None. No emulator or AVD is held.
 
-Nothing else runs. No emulator or AVD is held.
+**History fix built** (not on screen yet): `work/release1/history-fix` `a36bfc4` (`aaa6f20` design, `3b4b232` failing tests, `a36bfc4` fix). ANU `fastCheck` failed before (`j-my4wgf2e1126c620`, 84 tests, 2 failures) and passes after (`j-my4wjt7nf14bf5c6`); `androidDebug` `j-my4wju6x57c92003` passes. Plan and Validation: `docs/plans/star-sling-provisional-history.md` (on the branch; baselines `705beca` and `b2cdd87`; developer estimate 1 to 2 h). The "Change age group" button and code form have no JVM test. Risks to carry: a wall board truly set to Under 13 still hides old scores after verification (`dk-92dcda1b`); a confirmed member with sharing off sees an empty Device list (existing behaviour); names typed while wrongly marked Under 13 upload if a grown-up later picks 13+ and joins; unsynced bests made in `board-0.db` while wrongly marked stay on disk unshown; an unadmitted device keeps its cached family scores. F3 runbook section "Family devices after publish" needs updating for the new behaviour.
 
 ## Owner decisions today
 
@@ -17,7 +15,7 @@ Nothing else runs. No emulator or AVD is held.
 
 ## Queue
 
-1. History-fix build lands. Merge it into local `main` (`main` has docs commits since the branch point).
+1. Merge `work/release1/history-fix` (`a36bfc4`) into local `main` (`main` has docs commits since the branch point).
 2. Emulator slot, about 4:35 PM CT, from Skippy (report RELEASED on exit; Math Hyperdrive shares it). Two validator runs, in one session if the kits can share:
    - **Updater** `dk-90a633b9`, API 28/29, old vs fixed. Kit: `work/updater-signer/kit` `553bedc`, `docs/plans/star-sling-updater-signer-check.md`, run `scripts/android/updater-signer-check.ps1` on ANU (commands in that doc). **Never run yet.** ANU lacks the `android-28`/`29` images; the validator installs them with `sdkmanager` at slot start (G: had 80 GB free). Delete AVD disks. About 35 min.
    - **History fix** re-check, board mode and phone, per its plan's `## Validation`. About 45 min. Validator brief pattern: `W\validate-su13\.tmp\brief2.md` (synthetic staging test token allowed, staging only). Validate the final candidate SHA; also confirm under-13 sends no typed name.
@@ -37,7 +35,7 @@ Nothing else runs. No emulator or AVD is held.
 
 | Branch (worktree) | SHA | State |
 |---|---|---|
-| `work/release1/history-fix` (`W\history-fix`) | from `b2cdd87` | In flight, developer above |
+| `work/release1/history-fix` (`W\history-fix`) | `a36bfc4` | Built, ANU green, not validated |
 | `work/release1/f3` (`W\f3`) | `fe309f2` | F3 runbook + tooling; lenses run on `7b18a05`, fixes in `1362006` (73/73), runbook addition `fe309f2`. Unmerged, needs sign-off with the push |
 | `work/updater-signer/kit` (`W\updater-kit`) | `553bedc` | Test kit, from `3f0bb53`. Unmerged |
 | `work/release1/u13` (`W\release1-u13`) | `3f0bb53` | Landed in local `main`; delete after push. Contains su13 (`9c77e1f`) and `work/updater-signer/s1` (`579b6dc`) |
