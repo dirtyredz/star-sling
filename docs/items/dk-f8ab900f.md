@@ -29,3 +29,7 @@ Visual work goes to Astra, with mockups first if the look is unclear.
 ### 2026-12-26T10:13:09.060Z · open · agent
 
 Owner Mailbox answer on v0.1.12 (2026-12-26): 'we haven't added store yet so i can't confirm the other background info'. Not confirmed on the installed app; stays open.
+
+### 2026-12-26T10:13:20.469Z · open · agent
+
+Skippy 2026-12-26: the owner expects background choice in the store. Folded into the store build (dk-66784681): choice lives in the Store and hub, the Settings chooser is removed; closes on the installed check of that build.
