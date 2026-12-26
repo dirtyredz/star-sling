@@ -267,7 +267,7 @@ test("private names reject contact, mixed scripts and abuse without storing or e
 test("score and picture race for the last slot, existing names remain editable", async (t) => {
   const { post, sql, call, token } = await setup(t);
   sql.exec(
-    "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<31) INSERT INTO player_pictures SELECT 0,'player'||n,1 FROM seq",
+    "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<31) INSERT INTO player_pictures(board,canonical,picture_id) SELECT 0,'player'||n,1 FROM seq",
   );
   const picture = (name: string) =>
     call("Bearer " + token, "picture", { name, pictureId: 1 }, "PUT");
