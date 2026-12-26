@@ -161,10 +161,10 @@ Replaces the Method and Runs above for F2. Claim and Target are unchanged except
 
 - **Upgrade and legacy sync:** in place from the versions known on family devices, v0.1.12 (`705beca`, baseline) and v0.1.11 (`c0c052f`), on phone size and portrait board size 1080x1920. Scores, pictures and levels none lost or lowered. Other installed versions are confirmed read-only before cutover and added only if found. The v0.1.1-10 matrix is cut.
 - **Admission and isolation:** fresh and unadmitted installations are denied same-name history, score and picture writes; external board creation refused; checking a valid code leaves it redeemable exactly once; equal powers and creator departure.
-- **Privacy:** hidden name has zero displays after restart (dk-963d16f1); the parent switch off stops requests; adding a player and restarting keeps the device age band; under-13 stays offline while the gate is off. Worker `off` blocks codes while existing sync continues (no write blocking expected).
+- **Privacy:** hidden name has zero displays after restart (dk-963d16f1); the parent switch off stops requests; adding a player and restarting keeps the device age band; Under-13 behavior follows the chosen validation in `star-sling-under13-names.md`. Worker `off` blocks codes while existing sync continues (no write blocking expected).
 - **Offline and removal:** queued improvement survives removal by another member without resurrecting or losing data.
 - **Moved to F3 (live cutover):** approved-member and inventory comparison including `nolo`, and the rollback rehearsal with a higher best written after the snapshot.
-- **Under-13 (Skippy, 2026-12-26):** the question is with the owner (Needs You, star-sling-under13-typed-names). Validate with the path off. If unanswered at release, release 1 ships with it off (under-13 devices cannot join yet); a follow-up enables the owner's choice.
+- **Under-13 (Skippy, 2026-12-26):** answered by the owner. Validate with the chosen validation in [`star-sling-under13-names.md`](star-sling-under13-names.md).
 - **Staging deploy:** approved for the validator, staging Worker only, after verifying its D1/KV/R2 binding ids differ from production and logging them.
 
 ## Docs
@@ -179,7 +179,6 @@ Replaces the Method and Runs above for F2. Claim and Target are unchanged except
 
 | Outstanding decision | Planning assumption |
 |---|---|
-| Under-13 private typed-name consent | Obtain the privacy determination before enabling that path. Arithmetic remains an accidental-tap guard only. |
 | Equal-power removal abuse | Owner to decide whether to add the proposed visible removal log and 30-day undo. Preserve operator reports regardless. The approved deletion target does not settle undo. |
 | Last member lost | Retain the board inaccessible without a current member. No automatic admission or recovery by spelling. |
 | Legacy retirement | Owner sets the compatibility-window end and approves the operational acceptance procedure for existing devices. |

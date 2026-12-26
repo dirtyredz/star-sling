@@ -1,9 +1,10 @@
 package com.dirtyredz.starsling.players
 
-enum class PlayerPicture(val id: Int) {
-    Fox(0), Orbit(1), DJ(2), Shark(3), Arcade(4), Hawk(5),
-    Rocket(6), Ninja(7), Prism(8), Viper(9), Racer(10), Storm(11),
-    Heart(12), Bunny(13), Bloom(14), Kitten(15), Berry(16), Bee(17);
+/** [sharedName] is the player name an under-13 device shares; it keys stored history, so never change one. */
+enum class PlayerPicture(val id: Int, val sharedName: String) {
+    Fox(0, "Fox"), Orbit(1, "Orbit"), DJ(2, "DJ"), Shark(3, "Shark"), Arcade(4, "Arcade"), Hawk(5, "Hawk"),
+    Rocket(6, "Rocket"), Ninja(7, "Ninja"), Prism(8, "Prism"), Viper(9, "Viper"), Racer(10, "Racer"), Storm(11, "Storm"),
+    Heart(12, "Heart"), Bunny(13, "Bunny"), Bloom(14, "Bloom"), Kitten(15, "Kitten"), Berry(16, "Berry"), Bee(17, "Bee");
 
     companion object {
         fun fromId(id: Int?) = entries.find { it.id == id }

@@ -33,8 +33,8 @@ class Under13Test {
             assertFalse(name("fox").allowedOn(board, existing = false, pickedOnly = true))
             assertTrue(name("Zyxsentinel").allowedOn(board, existing = true, pickedOnly = true))
             for (picture in PlayerPicture.entries) {
-                assertTrue(picture.name, name(picture.name).allowedOn(board, existing = false, pickedOnly = true))
-                assertTrue(picture.name, name(picture.name).allowedOn(board, existing = false))
+                assertTrue(picture.name, name(picture.sharedName).allowedOn(board, existing = false, pickedOnly = true))
+                assertTrue(picture.name, name(picture.sharedName).allowedOn(board, existing = false))
             }
         }
     }

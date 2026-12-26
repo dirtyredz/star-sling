@@ -54,7 +54,7 @@ This changes S2 as built (only the owner invites, removes names and manages the 
 
 **Flag, not decided (abuse risk of equal powers):** any one member can remove names and act on reports, so one person (or one lost or borrowed device) could wipe the others' entries or bury a report about themselves. Lightest guard proposed: removal hides rather than erases, with a removal log every member can see and any member able to undo for 30 days. Player-requested data deletion (row 15) stays immediate and is not undoable. Operator reports are kept even when a member hides a name.
 
-**Flag, not decided:** under-13 devices on private family boards send typed names to the server. Whether that still needs verifiable parental consent under COPPA, and the lightest compliant way, is open and must be answered before that path ships. Launch countries are also open.
+**Flag, not decided:** launch countries are open.
 
 **Answered for family boards (owner, Mailbox, 2026-12-26), verbatim:** "Typed names stay on the device". The chosen option read: "typed names stay on the child's device; others on the board see a picked name or picture." Under-13 devices may join family boards under this rule, still never World.
 
@@ -256,7 +256,7 @@ Before any new online collection, present a neutral, local age screen with no su
 |---|---|
 | Guest, unknown age or declined screen | Local gameplay and local scores. No automatic online SDK initialization. |
 | Eligible older player | Optional account protection and separate private/World opt-ins. |
-| Device identified as under 13 | Local play and private family boards (subject to the open consent question above). Never World, even when signed in. |
+| Device identified as under 13 | Local play and private family boards. Never World, even when signed in. |
 | Adult's device with a child's name added | Device status unchanged; player names carry no age classification. |
 
 Treat the product as including children. Do not use a 13+ declaration to sidestep review.
@@ -547,7 +547,7 @@ Retain the approved S2 visual language where possible. Include landscape preview
 | **1. Google-exclusive account requirement** (settled) | Google sign-in or an equivalent recovery key. |
 | **2. Private player collision** (settled) | A non-member cannot take over a player by typing the name; a joined member device plays any name. |
 | **3. Existing family links** | Confirm the owner phone, Lorelei's current installation, authorized household player/device pairs, wall roster and handling of ambiguous or previously shared names before cutover. |
-| **4. Child participation** (settled, rows 7–10) | Age applies to the device; under 13 may use family boards, never World. Open: parental-consent duty for typed names on family boards. |
+| **4. Child participation** (settled, rows 7–10) | Age applies to the device; under 13 may use family boards, never World. |
 | **5. Historical score eligibility** | Preserve and recover all compatible family and personal bests. Start World competition from independently accepted competitive runs. |
 | **6. Legacy compatibility** | Approve a bounded upgrade window with restricted legacy writes and eventual retirement of name-only remote operations. |
 | **7. Public launch and spending** | Approve a closed Play pilot, paid Worker capacity before promotion, quota increases and an operating budget for verification and moderation. |

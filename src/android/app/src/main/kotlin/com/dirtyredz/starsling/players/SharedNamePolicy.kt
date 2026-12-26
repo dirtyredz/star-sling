@@ -8,7 +8,7 @@ private val contact = Regex("admin|moderator|oficial|suport|starsling|developer|
 
 fun PlayerName.allowedOn(board: Long?, existing: Boolean, pickedOnly: Boolean = false): Boolean {
     // The picture names are the only new names an under-13 device may share.
-    if (pickedOnly && !existing) return PlayerPicture.entries.any { it.name == display }
+    if (pickedOnly && !existing) return PlayerPicture.entries.any { it.sharedName == display }
     if (board == null || board == 0L || existing) return true
     if (!latinName.matches(display)) return false
     val letters = Normalizer.normalize(display, Normalizer.Form.NFKD).lowercase()

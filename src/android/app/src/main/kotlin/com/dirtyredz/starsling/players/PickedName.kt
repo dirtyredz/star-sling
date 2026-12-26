@@ -10,7 +10,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 fun PickedName(model: GameViewModel) {
     var choice by rememberSaveable { mutableStateOf<Int?>(null) }
     val selected = PlayerPicture.fromId(choice)
-    val player = selected?.let { PlayerName.parse(it.name) }
+    val player = selected?.let { PlayerName.parse(it.sharedName) }
     Label("Your name is picked, not typed. Tap a picture.", 16, lines = 3)
     PictureGrid(selected) { choice = it.id }
     if (player != null) {
@@ -19,9 +19,6 @@ fun PickedName(model: GameViewModel) {
             else "That name can’t be played here. Pick another.", 14, lines = 3)
     }
     Action("Let’s play", enabled = player != null && model.board.canPlay(player)) {
-        val name = requireNotNull(player)
-        // A shared player keeps the picture it already has.
-        if (name.key in model.board.pictures) model.start(name)
-        else model.choosePicture(name, requireNotNull(selected), playNow = true)
+        model.startPicked(requireNotNull(player), requireNotNull(selected))
     }
 }

@@ -96,6 +96,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** A shared player keeps the picture it already has. */
+    fun startPicked(name: PlayerName, picture: PlayerPicture) {
+        if (name.key in board.pictures) start(name) else choosePicture(name, picture, playNow = true)
+    }
+
     fun start(name: PlayerName) {
         if (!board.canPlay(name)) return
         player = name
