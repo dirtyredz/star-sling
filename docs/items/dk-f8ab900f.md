@@ -23,3 +23,9 @@ relates: []
 Confirm with the owner before building whether the per-level change (dk-b1803cba) stops entirely. Purchases are later work.
 
 Visual work goes to Astra, with mockups first if the look is unclear.
+
+## Notes
+
+### 2026-12-26T10:13:09.060Z · open · agent
+
+Owner Mailbox answer on v0.1.12 (2026-12-26): 'we haven't added store yet so i can't confirm the other background info'. Not confirmed on the installed app; stays open.
