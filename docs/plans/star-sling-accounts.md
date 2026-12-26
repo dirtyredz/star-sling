@@ -19,6 +19,8 @@
 | 13 | Creator deletes their account: “Board continues for the other members” — same answer | A4, A7 | Delete the creator's account; the other members keep the board and its data. | kept |
 | 14 | Authorized member: “Any device currently on the board; a new device rejoins with a code from another member” — same answer | A3, A4, A7 | A current member's code brings a new device back with the shared data, with the creator gone. | kept |
 | 15 | Player deletes their data: “Their entries leave the board; the board stays” — same answer | A4, A7 | Delete a player; their entries disappear and everyone else's remain. | kept |
+| 16 | “I intend to reuse the same Account & Recovery setup planned for Star Sling in other apps too, including Math Hyperdrive.” — owner, Skippy relay, 2026-12-26 | Release 2 planning | The release 2 plan separates shared account, recovery, age and name pieces from Star Sling specifics before building (dk-4f25f349). | kept |
+| 17 | “That ask also applies to 13+ and kids names though.” — same source, extending the ask above | Release 2 planning | The release 2 plan separates shared account, recovery, age and name pieces from Star Sling specifics before building (dk-4f25f349). | kept |
 
 **Owner answers, 2026-12-25 (Command Deck Mailbox, relayed by Skippy; override any "needs owner OK", "working default", "pending owner objection" or "Flag" wording about these four points):** the mockups are approved as shown; a joined device can play any name on the board (this narrows row 4 to devices not on the board, accepted by the owner); device age groups Under 13 / 13-17 / 18+ are OK; the 30-day deletion target is OK. Rows 2, 4 and 5 are settled: Google or recovery key, and no hand-approved family links.
 
