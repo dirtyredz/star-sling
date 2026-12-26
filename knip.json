@@ -5,7 +5,8 @@
     "src/android/releases/{stage,publish}.mjs",
     "scripts/cloudflare/{run,login}.mjs",
     "tests/cloudflare/*.test.mjs",
-    "scripts/android/measurement.mjs"
+    "scripts/android/measurement.mjs",
+    "scripts/android/measurement.test.mjs"
   ],
   "project": [
     "src/worker/**/*.ts",
