@@ -16,7 +16,7 @@ class LevelPickerTest {
     @get:Rule val ui = createEmptyComposeRule()
 
     @Test
-    fun relaunchOffersCompletedLevelsAndCarriesTheTotal() {
+    fun relaunchOffersReachedLevelsAndCarriesTheTotal() {
         val driver = ShotDriver(ui)
         driver.earnBest("Robin")
         driver.launch {
@@ -25,7 +25,8 @@ class LevelPickerTest {
             val levels = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().flatMap { node ->
                 node.config.getOrNull(SemanticsProperties.Text).orEmpty().mapNotNull { it.text.toIntOrNull() }
             }
-            check(levels.sorted() == listOf(1, 2)) { "Offered $levels" }
+            // Best 61 reached level 3: the picker offers every level up to best / 30 + 1.
+            check(levels.sorted() == listOf(1, 2, 3)) { "Offered $levels" }
             levels.forEach { ui.onNodeWithText(it.toString()).assertIsDisplayed().assertIsEnabled() }
             ui.mainClock.autoAdvance = false
             ui.onNodeWithText("2").performClick()
