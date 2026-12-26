@@ -25,3 +25,4 @@
 
 - Under-13 Family shares only picture names and board-returned names (`allowedOn` in players/SharedNamePolicy.kt) and never opens scores.db or local.db. A PlayerPicture enum name is a shared player name, so do not rename one. The arithmetic check guards accidental taps. The device switch stops scoring requests. Worker off still allows existing member sync.
 - For upgrade measurements use the same .debug package and signer on the preserved AVD. The .staging variant cannot upgrade it. See [device validation](plans/star-sling-s2-device-validation.md).
+- Android 9 and 10 return an empty `signingInfo` from `getPackageArchiveInfo`. `PackageInspector` also requests `GET_SIGNATURES` and falls back to the legacy signatures.
