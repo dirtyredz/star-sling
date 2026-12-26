@@ -28,9 +28,9 @@ See the latest report to Skippy. History fix, F3 tooling, updater kit and lens f
 
 | Branch (worktree) | SHA | State |
 |---|---|---|
-| `work/release1/history-fix` (`W\history-fix`) | `a36bfc4` | Built, ANU green, not validated |
-| `work/release1/f3` (`W\f3`) | `fe309f2` | F3 runbook + tooling; lenses run on `7b18a05`, fixes in `1362006` (73/73), runbook addition `fe309f2`. Unmerged, needs sign-off with the push |
-| `work/updater-signer/kit` (`W\updater-kit`) | `553bedc` | Test kit, from `3f0bb53`. Unmerged |
+| `work/release1/history-fix` (`W\history-fix`) | `a36bfc4` | Validator PASS, merged into local `main`; delete after push |
+| `work/release1/f3` (`W\f3`) | `fe309f2` | F3 runbook + tooling; lenses run on `7b18a05`, fixes in `1362006` (73/73), runbook addition `fe309f2`. Merged into local `main`, validator PASS; needs sign-off with the push |
+| `work/updater-signer/kit` (`W\updater-kit`) | `553bedc` | Test kit, from `3f0bb53`. Merged into local `main`; delete after push |
 | `work/release1/u13` (`W\release1-u13`) | `3f0bb53` | Landed in local `main`; delete after push. Contains su13 (`9c77e1f`) and `work/updater-signer/s1` (`579b6dc`) |
 | `work/release1/f2` (`W\release1`) | `b95d72e` | Pushed; delete |
 | `work/dk-7fed9e04/{sf1,sf2,su13}` (`W\boards-f1`, `boards-f2`, `boards-u13`) | `41315cb`, `7702f68`, `9c77e1f` | Landed; delete |

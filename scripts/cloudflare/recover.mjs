@@ -5,7 +5,7 @@ import { exportPath } from "./data.mjs";
 import { requireSafe } from "./targets.mjs";
 
 // Uploads fail while these exist, and the apps keep a failed upload queued.
-// Restoring to a bookmark taken before them removes them.
+// Restoring rewinds them too, so `hold` must block the time after it.
 const blocks = ["shot_scores", "player_pictures"].flatMap((table) =>
   ["INSERT", "UPDATE"].map((verb) => ({
     name: "recover_" + table + "_" + verb.toLowerCase(),
@@ -74,7 +74,10 @@ function reapply(capture, query) {
   );
 }
 
-export function recover({ to, capture, from }, query, restore) {
+// `hold` puts up the current Worker, which refuses members of a database that
+// predates 0006. Nothing can then write between the restore and the reapply,
+// however often that is retried, until the old Worker is put back.
+export async function recover({ to, capture, from }, query, restore, hold) {
   if (from) return reapply(JSON.parse(readFileSync(from, "utf8")), query);
   const file = exportPath(capture);
   let saved, undo;
@@ -84,6 +87,7 @@ export function recover({ to, capture, from }, query, restore) {
     reconcile(saved);
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
     writeFileSync(file, JSON.stringify(saved), { flag: "wx", mode: 0o600 });
+    await hold();
     undo = restore(to);
   } catch (error) {
     query(reopen);
