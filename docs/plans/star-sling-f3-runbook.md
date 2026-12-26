@@ -102,12 +102,12 @@ A fault only in sharing (invitations, joining) does not need D: **[mutates]** `d
 
 ## Family devices after publish
 
-After updating, a device that played before shows an **empty board and no history** (it is on a new local store, `local.db`). Its old `scores.db` is still there and returns only after these taps: **Join a family board** (a phone shows **Online options**) > age **13 to 17** or **18 or older** > the grown-ups multiplication > **Check membership** > **Agree & share**.
+After updating, a device that played before still shows its old names, bests, pictures and levels before anyone answers anything. To share them with the family: **Join a family board** (a phone shows **Online options**) > age **13 to 17** or **18 or older** > the grown-ups multiplication > **Check membership** > **Agree & share**.
 
-- **Before installing 0.1.13 on a device:** the cutover (C) is done and `moderate members 0 --live` lists that device's ID.
-- **Do not tap Check membership otherwise.** A "not a member" answer, 401 or 403 permanently detaches the old `scores.db`; admitting the device later does not bring it back.
-- **Age cannot be changed.** Choosing **Under 13** leaves the old history unshown on that device.
-- **Wall board:** installed by hand, by a grown-up who does the taps immediately and chooses 13 or older. Before leaving it, check that the old names and bests show.
+- **Before tapping Check membership:** the cutover (C) is done and `moderate members 0 --live` lists that device's ID.
+- A "not a member" answer, 401 or 403 keeps the old history shown, and the check can be retried.
+- **Under 13 mis-tap:** behind the grown-ups multiplication, **Change age group**, then answer 13 or older. Do not leave at the age question: the device looks empty until it is answered.
+- **Wall board (owner decision 2026-12-26):** answer **13 to 17** or **18 or older**, not Under 13. It is a shared family device that a grown-up sets up. That grown-up installs by hand, does the taps immediately and checks that the old names and bests show before leaving it.
 
 ## Not built
 
