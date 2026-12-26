@@ -13,13 +13,36 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 `npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
-The first deployment is done. For a rebuild from nothing, inject `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the project vault. Set the D1 ID to all zeros and use `npm run deploy -- --live --create` once to provision D1 and write its public ID to `wrangler.toml`. Review and commit the ID. If the database already exists, set its ID directly and omit `--create`.
+### One-time enrollment
 
-`npm run deploy -- --live` applies remote migrations, deploys the custom domain and checks that unauthenticated reads fail. If a step fails after database creation, retain the ID and retry without creation. No FCC credentials belong here.
+The owner does this once.
 
-## Leaderboard moderation
+1. Open the [pre-filled token page](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&name=Star%20Sling) and pick the account. It fills in the name and D1 Edit. If the form does not open, go to Manage account > Account API tokens > Create token, name it Star Sling and add D1 Edit for the entire account.
+2. Select Add policy. Set the scope to Specified Workers, pick only `star-sling` and `star-sling-staging`, and choose Editor.
+3. Set Token expiration to No expiration. Add nothing else.
+4. Select Review token. The summary should show only D1 Edit and Editor on those two Workers. Create it and copy it.
+5. Run `node scripts/cloudflare/login.mjs --live` in an interactive terminal (use the absolute script path from elsewhere). Approve 1Password, paste the token at the hidden prompt and press Enter.
 
-Use `node scripts/cloudflare/moderate.mjs names` or `node scripts/cloudflare/moderate.mjs devices`. Replace the last argument with `delete <name-id>` or `revoke <device-id>` using the exact ID from the corresponding listing. All four commands preview SQL by default. Append `--live` with the Cloudflare deploy credentials to execute against remote D1. Device IDs are independent of names. Revocation blocks that installation token. Deleting a name removes the shared score row and its chosen picture, and a later run can submit it again.
+It ends with OK or FAILED. Omit `--live` to preview. It stops if the Agents item already exists and never overwrites it. With the token it reads both D1 databases and both Workers, and expects `family-hq` to be refused. It cannot check write access, extra permissions or other Workers, so check those in step 4. On FAILED nothing usable is stored unless it says vault cleanup is unconfirmed. Delete an unused token in the dashboard.
+
+With `--live`, if the pinned dependency in `scripts/cloudflare/enrollment` is missing or stale, the script first runs `npm ci --ignore-scripts` from its lockfile (needs network). The offline root install leaves it alone. Keep FCC available until cutover. Do not grant Workers Admin or create a replacement database.
+
+### Agent operations
+
+Preview with `node scripts/cloudflare/run.mjs <operation>`. For execution use the ordinary `mcp__onepassword-vault__run_with_secrets` tool with `cwd` set to this checkout and the following command and environment mapping. Substitute the selected operation and keep `--live` last. Never paste a token into a command.
+
+```json
+{
+  "command": "node scripts/cloudflare/run.mjs staging deploy --ref 7702f68 --sharing family --live",
+  "env": { "STAR_SLING_CF_TOKEN": "op://Agents/Star Sling Cloudflare/credential" }
+}
+```
+
+- `--live` executes against the selected target. Prefix any operation with `staging` for the isolated database and workers.dev host. Unprefixed execution requires clean HEAD at origin/main, including reads.
+- Take a `bookmark`, run `inventory` and `export --output C:\private\fresh.sql` in a quiet period before changes. Use a private directory outside Git. Compare inventory again afterward.
+- `migrate` applies reviewed pending SQL. Run `deploy --sharing off` separately. Both targets require an explicit deployment mode of `off`, `family` or `on`. Keep live sharing off during validation.
+- `staging create` verifies the existing pinned database. Then `staging migrate --ref 7702f68` and the deployment above use the same F2 snapshot. Omit the staging ref for HEAD.
+- `moderate names` and `moderate devices` supply IDs for `moderate delete <uppercase-hex>` and `moderate revoke <positive-id>`. Deletion removes both score and picture. On the board schema removal also records a tombstone. Board commands include `names [board]`, `members [board]`, `reports [board]`, `remove <board> <hex>`, `admit <device>` and `unadmit <device>` after `moderate`.
 
 ## Owner provisioning and signing profile
 
