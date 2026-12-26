@@ -7,33 +7,40 @@ import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
-import com.dirtyredz.starsling.BuildConfig
 import com.dirtyredz.starsling.play.Scene
 import com.dirtyredz.starsling.settings.BackgroundSetting
 import com.dirtyredz.starsling.settings.SettingsRoute
+import com.dirtyredz.starsling.sharing.BoardScope
 import kotlinx.coroutines.*
 
-enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Error }
+enum class Screen { Boards, Names, Levels, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
-    private val store = ScoreStore(application)
-    private val backgrounds = BackgroundSetting(application)
+    private val backgrounds get() = BackgroundSetting(getApplication<Application>(), board.state.preferenceSuffix)
     internal var background by mutableStateOf(Scene.SunsetClouds)
         private set
-    private val levels = ReachedLevels(application)
-    private var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
-    private val pictureRepository = PictureRepository(PictureStore(store)) { pictures = it }
-    private val repository = ScoreRepository(store,
-        if (BuildConfig.SCORE_BASE.isBlank()) null else DeviceScores(WorkerScores(BuildConfig.SCORE_BASE), DeviceToken(application)),
-        pictureRepository
-    ) { scores = it }
-    var sharing by mutableStateOf(if (repository.connected) Sharing.Cached else Sharing.Local)
-        private set
-    private var refreshAgain = false
+    private val levels get() = ReachedLevels(getApplication<Application>(), board.state.preferenceSuffix)
+    val board = (application as StarSlingApplication).board
+    private lateinit var runScope: BoardScope
+
+    internal fun reset(destination: Screen) {
+        retryPicture = null
+        switchPlayer()
+        screen = destination
+        previous = Screen.Names
+    }
+
+    internal fun discarded(key: String) {
+        retryPicture = null
+        if (player?.key == key) {
+            if (screen == Screen.Scores) player = null else switchPlayer()
+        }
+    }
+
+    val sharing get() = board.status
     var screen by mutableStateOf(Screen.Loading)
         private set
-    var scores by mutableStateOf(emptyList<Best>())
-        private set
+    val scores get() = board.names.present(board.rows)
     var player by mutableStateOf<PlayerName?>(null)
         private set
     var run = RunEngine()
@@ -42,20 +49,24 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var paused by mutableStateOf(false)
     var improved = false
         private set
-    private var remembered = emptyList<PlayerName>()
-    val recentPlayers get() = (scores.filter { it.recent }.map { it.player } + remembered)
-        .distinctBy { it.key }.take(3)
+    val recentPlayers get() = board.names.recents(board.rows, board.remembered)
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0
     val highestStart get() = player?.let { levels.highestStart(it, best) } ?: 1
 
-    init { load() }
+    init {
+        board.attach(this)
+        load()
+    }
+
+    override fun onCleared() {
+        board.detach(this)
+        super.onCleared()
+    }
 
     private fun load() = viewModelScope.launch {
         screen = Screen.Loading
         try {
-            remembered = withContext(Dispatchers.IO) { store.remembered() }
-            pictureRepository.load()
-            repository.load()
+            board.load()
             screen = Screen.Names
             refresh()
         } catch (_: Exception) {
@@ -63,25 +74,30 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun picture(name: PlayerName) = pictures[name.key] ?: PlayerPicture.fallback(name)
+    fun picture(name: PlayerName) = board.pictures[name.key] ?: PlayerPicture.fallback(name)
 
     private var retryPicture: (() -> Unit)? = null
 
     fun choosePicture(name: PlayerName, picture: PlayerPicture, playNow: Boolean) {
+        if (!board.canPlay(name)) return
+        val origin = board.databaseScope
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                pictureRepository.choose(name, picture)
-                if (playNow) start(name) else switchPlayer()
+                board.choose(origin, name, picture)
+                if (!origin.canSaveTo(board.databaseScope)) return@launch
+                if (playNow && board.names.visible(name.key) && !board.busy) start(name) else switchPlayer()
                 refresh()
             } catch (_: Exception) {
-                retryPicture = { choosePicture(name, picture, playNow) }
+                if (!origin.canSaveTo(board.databaseScope)) return@launch
+                retryPicture = { if (origin.canSaveTo(board.databaseScope) && board.canPlay(name)) choosePicture(name, picture, playNow) else switchPlayer() }
                 screen = Screen.Error
             }
         }
     }
 
     fun start(name: PlayerName) {
+        if (!board.canPlay(name)) return
         player = name
         background = backgrounds[name]
         if (highestStart > 1) screen = Screen.Levels else play(1)
@@ -93,21 +109,25 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun play(level: Int) {
-        val name = requireNotNull(player)
-        run = RunEngine(level) { levels.record(name, it) }
+        val name = player?.takeIf(board::canPlay) ?: return
+        runScope = board.databaseScope
+        val progress = levels
+        run = RunEngine(level) { progress.record(name, it) }
         paused = settings.covered
         screen = Screen.Playing
     }
 
-    fun finish() {
-        val name = requireNotNull(player)
-        val score = run.score
+    fun finish(finished: RunEngine = run) {
+        val name = player ?: return
+        if (finished !== run || !runScope.canSaveTo(board.databaseScope)) return
+        val origin = runScope
+        val score = finished.score
         improved = score > best
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                repository.record(name, score, run.durationMs, run.startLevel)
-                screen = Screen.Results
+                board.record(origin, name, score, finished.durationMs, finished.startLevel)
+                if (origin.canSaveTo(board.databaseScope) && player == name) screen = Screen.Results
                 refresh()
             } catch (_: Exception) {
                 screen = Screen.Error
@@ -132,23 +152,25 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refresh() {
-        if (!repository.connected || screen == Screen.Loading || screen == Screen.Error) return
-        if (sharing == Sharing.Refreshing) {
-            refreshAgain = true
-            return
-        }
-        sharing = Sharing.Refreshing
-        viewModelScope.launch {
-            do {
-                refreshAgain = false
-                val status = repository.refresh()
-                if (!refreshAgain) sharing = status
-            } while (refreshAgain)
-        }
+        if (screen != Screen.Loading && screen != Screen.Error) board.refresh()
+    }
+
+    private var previous = Screen.Names
+
+    fun boards() {
+        settings = SettingsRoute.Closed
+        previous = screen
+        board.message = ""
+        screen = Screen.Boards
     }
 
     fun back() {
+        if (board.busy) return
         when (screen) {
+            Screen.Boards -> {
+                board.clearInvite()
+                screen = previous
+            }
             Screen.Playing -> paused = !paused
             Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
             Screen.Levels, Screen.Results -> switchPlayer()

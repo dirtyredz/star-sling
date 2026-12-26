@@ -15,7 +15,7 @@ class ReachedLevels(private val read: (String) -> Int, private val write: (Strin
     }
 }
 
-fun ReachedLevels(context: Context) = ReachedLevels(context.getSharedPreferences("levels", Context.MODE_PRIVATE))
+fun ReachedLevels(context: Context, suffix: String = "") = ReachedLevels(context.getSharedPreferences("levels" + suffix, Context.MODE_PRIVATE))
 
 // A synchronous commit, so a newly opened level is on disk before it can be played, even if the process is killed.
 // It runs once per cleared level, between shots, on a preferences file holding only these levels.

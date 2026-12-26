@@ -5,5 +5,6 @@ plugins {
 }
 
 tasks.register("fastCheck") {
+    dependsOn(":app:checkReleaseOrigin")
     dependsOn(":app:compileDebugKotlin", ":app:lintDebug", ":app:testDebugUnitTest")
 }

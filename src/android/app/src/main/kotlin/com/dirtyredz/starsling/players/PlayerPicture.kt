@@ -11,4 +11,5 @@ enum class PlayerPicture(val id: Int) {
     }
 }
 
-data class PictureChoice(val player: PlayerName, val picture: PlayerPicture, val pending: Boolean)
+data class PictureChoice(val player: PlayerName, val picture: PlayerPicture, val pending: Boolean,
+    val localOnly: Boolean = false)

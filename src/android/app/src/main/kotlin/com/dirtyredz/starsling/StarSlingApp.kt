@@ -20,6 +20,7 @@ import com.dirtyredz.starsling.results.ResultScreen
 import com.dirtyredz.starsling.scores.LeaderboardScreen
 import com.dirtyredz.starsling.session.*
 import com.dirtyredz.starsling.settings.*
+import com.dirtyredz.starsling.sharing.*
 
 val Plum = Color(0xff302054)
 val Cream = Color(0xfffff9eb)
@@ -43,6 +44,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
                     else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
+                            Screen.Boards -> BoardScreen(model, onTextInput, exitToBoard != null)
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
