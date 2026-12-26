@@ -1,4 +1,4 @@
-import { memberSql } from "./boards.ts";
+import { memberSql, termsVersion } from "./boards.ts";
 import { jsonBody } from "./requestBody.ts";
 
 export type Member = { id: number; board: number };
@@ -55,6 +55,8 @@ export function activeNames(board: number) {
     "SELECT canonical FROM " +
     scoreSource(board) +
     " UNION SELECT canonical FROM player_pictures WHERE board=" +
+    board +
+    " UNION SELECT canonical FROM family_names WHERE board=" +
     board
   );
 }
@@ -67,10 +69,15 @@ export async function publish<T>(
   insert: string,
   values: (string | number | null)[],
   upsert: string,
-) {
+  setup = false,
+): Promise<T | number> {
+  if (setup && !acceptable(name, false)) return 422;
+  const membership = setup
+    ? memberSql + " AND m.terms_version=" + termsVersion
+    : memberSql;
   const policy = `WITH active AS (${activeNames(board)}), decision AS (
    SELECT CASE
-     WHEN NOT EXISTS (${memberSql}) THEN 403
+     WHEN NOT EXISTS (${membership}) THEN 403
      WHEN EXISTS (SELECT 1 FROM removed_names WHERE board=? AND canonical=?) THEN 410
      WHEN EXISTS (SELECT 1 FROM active WHERE canonical=?) THEN 200
      WHEN ?=0 THEN 422

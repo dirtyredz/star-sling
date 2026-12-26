@@ -22,9 +22,12 @@ export function runModeration(args, query) {
       boards === tables.includes("board_scores"),
     "Incomplete board schema",
   );
-  return JSON.stringify(query(moderate(args, boards)), fields);
+  return JSON.stringify(
+    query(moderate(args, boards, tables.includes("family_names"))),
+    fields,
+  );
 }
-export function moderate(args, boards = false) {
+export function moderate(args, boards = false, roster = false) {
   const [action, ...params] = args;
   const number = (value) =>
     /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
@@ -42,11 +45,16 @@ export function moderate(args, boards = false) {
     );
   const scores = board === "0" ? "shot_scores" : "board_scores";
   const scope = board === "0" ? "1" : "board=" + board;
-  const names = `SELECT canonical FROM ${scores} WHERE ${scope}
- UNION SELECT canonical FROM player_pictures WHERE board=${board}`;
+  const names =
+    `SELECT canonical FROM ${scores} WHERE ${scope}
+ UNION SELECT canonical FROM player_pictures WHERE board=${board}` +
+    (roster
+      ? ` UNION SELECT canonical FROM family_names WHERE board=${board}`
+      : "");
   const list = {
-    names: `SELECT hex(n.canonical) AS id,coalesce(s.name,n.canonical) AS name,s.score,coalesce(p.extra_id,p.picture_id) AS picture_id
+    names: `SELECT hex(n.canonical) AS id,coalesce(s.name,${roster ? "f.name," : ""}n.canonical) AS name,s.score,coalesce(p.extra_id,p.picture_id) AS picture_id
  FROM (${names}) n LEFT JOIN ${scores} s ON n.canonical=s.canonical AND ${board === "0" ? "1" : "s.board=" + board}
+ ${roster ? `LEFT JOIN family_names f ON f.canonical=n.canonical AND f.board=${board}` : ""}
  LEFT JOIN player_pictures p ON p.canonical=n.canonical AND p.board=${board} ORDER BY name`,
     reports: `SELECT board,hex(canonical) AS id,canonical,device_id,reason FROM name_reports
  ${boardArg ? "WHERE board=" + board : ""} ORDER BY board,canonical`,
@@ -72,6 +80,7 @@ export function moderate(args, boards = false) {
  WHERE ${match} ON CONFLICT DO NOTHING;`
           : "") +
         `
+ ${roster ? `DELETE FROM family_names WHERE board=${board} AND ${match};` : ""}
  DELETE FROM player_pictures WHERE board=${board} AND ${match};
  DELETE FROM ${scores} WHERE ${scope} AND ${match} RETURNING name`;
     }

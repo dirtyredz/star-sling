@@ -316,7 +316,7 @@ test("moderation previews target one stable key and reject SQL input", () => {
 });
 
 function moderation(...args: string[]): string {
-  return moderate(args, true);
+  return moderate(args, true, true);
 }
 
 test("0006 preserves family data and admits legacy devices only once", async (t) => {
@@ -614,4 +614,19 @@ test("operators preview board-scoped names, reports and durable removals", async
   sql.exec("UPDATE player_pictures SET extra_id=17 WHERE board=0");
   assert.equal(sql.prepare(moderation("names")).get()?.picture_id, 17);
   assert.notEqual(preview("remove", "1 OR 1", "617661").status, 0);
+});
+
+test("operator inventory and durable removal include unplayed names", async (t) => {
+  const { sql, post } = await fixture(t);
+  sql.exec("INSERT INTO family_names VALUES(0,'ava','Ava'),(0,'pip','Pip')");
+  assert.deepEqual(
+    sql
+      .prepare(moderation("names"))
+      .all()
+      .map((r) => r.name),
+    ["Ava", "Pip"],
+  );
+  sql.exec(moderation("remove", "0", "617661"));
+  assert.equal(sql.prepare(moderation("names")).get()?.name, "Pip");
+  assert.equal((await post("Ava", 1)).status, 410);
 });

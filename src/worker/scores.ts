@@ -118,19 +118,31 @@ export async function standings(
   db: D1Database,
   { id, board }: Member,
   totals: boolean,
+  includeRoster: boolean,
 ) {
+  const source = scoreSource(board);
+  const unscored = includeRoster
+    ? ` UNION ALL
+ SELECT canonical,name,NULL AS score FROM family_names WHERE board=?
+ AND canonical NOT IN (SELECT canonical FROM ${source})`
+    : "";
   const { results } = await db
     .prepare(
       `SELECT s.name,s.score,COALESCE(p.extra_id, p.picture_id) AS pictureId
- FROM ${scoreSource(board)} s LEFT JOIN player_pictures p
+ FROM (SELECT canonical,name,score FROM ${source}${unscored}) s LEFT JOIN player_pictures p
  ON p.board=? AND p.canonical=s.canonical
  WHERE EXISTS (${memberSql})
  ORDER BY s.score DESC,s.canonical ASC`,
     )
-    .bind(board, id, board)
-    .all<Score & { pictureId: number | null }>();
-  return results.map(({ name, score, pictureId }) => {
-    const row = totals ? { name, score } : legacy({ name, score });
-    return pictureId === null ? row : { ...row, pictureId };
-  });
+    .bind(...(includeRoster ? [board] : []), board, id, board)
+    .all<{ name: string; score: number | null; pictureId: number | null }>();
+  const scores = [];
+  const roster = [];
+  for (const { name, score, pictureId } of results) {
+    const player = pictureId === null ? { name } : { name, pictureId };
+    if (score === null) roster.push(player);
+    else
+      scores.push({ ...player, score: totals ? score : Math.min(score, 30) });
+  }
+  return includeRoster ? { scores, roster } : { scores };
 }

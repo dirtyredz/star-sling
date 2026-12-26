@@ -78,6 +78,7 @@ const score = (r) => [r.canonical, r.name, r.score];
 const tables = {
   scores: score,
   shot_scores: score,
+  family_names: (r) => [r.board, r.canonical, r.name],
   board_scores: (r) => [r.board, ...score(r)],
   player_pictures: (r) => [
     r.board ?? 0,

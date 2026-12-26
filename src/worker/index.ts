@@ -1,4 +1,5 @@
 import { boardRequest, expireInvitations, termsVersion } from "./boards.ts";
+import { addName } from "./roster.ts";
 import { moderate } from "./moderation.ts";
 import { access, expire } from "./access.ts";
 import { putPicture } from "./pictures.ts";
@@ -34,12 +35,14 @@ export default {
       const path = url.pathname;
       const totals = url.searchParams.get("totals") === "1";
       const register = path === "/v1/devices";
+      const setup = path === "/v2/board/name";
       const moderation =
         path === "/v2/board/report" || path === "/v2/board/remove";
       const picture = path === "/v2/picture";
       if (
         !boardPaths.includes(path) &&
         !moderation &&
+        !setup &&
         !register &&
         !picture &&
         path !== shots.path
@@ -74,10 +77,12 @@ export default {
         );
       if (
         result.board === null ||
-        ((result.board !== 0 || moderation) && result.terms !== termsVersion)
+        ((result.board !== 0 || moderation || setup) &&
+          result.terms !== termsVersion)
       )
         return reply(403);
       const member = { id: result.id, board: result.board };
+      if (setup) return respond(await addName(env.DB, member, request));
       if (moderation)
         return respond(
           await moderate(env.DB, member, request, path, result.minute),
@@ -88,7 +93,15 @@ export default {
         return respond(saved);
       }
       if (request.method === "GET")
-        return reply(200, { scores: await standings(env.DB, member, totals) });
+        return reply(
+          200,
+          await standings(
+            env.DB,
+            member,
+            totals,
+            totals && url.searchParams.get("roster") === "1",
+          ),
+        );
       if (request.method !== "POST") return reply(405);
       const input = await submission(request);
       if (typeof input === "number") return reply(input);

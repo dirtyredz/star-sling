@@ -396,3 +396,96 @@ test("a seeded family member syncs before accepting terms but reports only after
   assert.equal((await report()).status, 200);
   assert.equal(sql.prepare("SELECT count(*) n FROM name_reports").get()?.n, 1);
 });
+
+test("setup requires membership, terms and strict names even on board zero", async (t) => {
+  const { token, device, call, post, sql } = await setup(t);
+  const host = "Bearer " + token;
+  const save = (auth: string, name: string) =>
+    call(auth, "board/name", { name });
+  assert.equal((await save(await device(), "Pip")).status, 403);
+  assert.equal((await save(host, "Pip")).status, 403);
+  await call(host, "terms", terms);
+  assert.equal(
+    (await call(host, "board/name", { name: "Pip", score: 0 })).status,
+    400,
+  );
+  await post("A", 4);
+  for (const name of [
+    "A",
+    "Ava Lee",
+    "abcdefghijklM",
+    "Admin",
+    "Pip-Pop",
+    "JaneDoe",
+    "Aвa",
+  ])
+    assert.equal((await save(host, name)).status, 422);
+  const add = (name: string) => save(host, name);
+  const race = await Promise.all([add(" E\u0301va "), add("Éva")]);
+  assert.deepEqual(
+    race.map((r) => r.status),
+    [200, 200],
+  );
+  assert.equal((await add("ÉVA")).status, 200);
+  const read = async () =>
+    (await call(host, "scores?totals=1&roster=1", undefined, "GET")).json();
+  assert.deepEqual(await read(), {
+    scores: [{ name: "A", score: 4 }],
+    roster: [{ name: "Éva" }],
+  });
+  assert.equal(
+    (await call(host, "board/report", { name: "Éva", reason: "personal_info" }))
+      .status,
+    200,
+  );
+  assert.equal((await call(host, "board/remove", { name: "Éva" })).status, 200);
+  assert.equal((await add("Éva")).status, 410);
+  assert.equal((await post("Éva", 2)).status, 410);
+  assert.equal(sql.prepare("SELECT * FROM family_names").get(), undefined);
+});
+
+test("joined players see unscored names and existing pictures until a genuine zero", async (t) => {
+  const { env, token, call, create, join, invite, device } = await setup(t);
+  env.BOARD_SHARING = "on";
+  const host = await device(),
+    guest = await device();
+  await create(host);
+  await join(guest, (await invite(host)).code);
+  const read = async (auth = guest, path = "scores?totals=1&roster=1") =>
+    (await call(auth, path, undefined, "GET")).json();
+  const add = (name: string) => call(host, "board/name", { name });
+  assert.equal((await add("Jane Doe")).status, 422);
+  for (const name of ["Kit", "Pip"])
+    await call(host, "picture", { name, pictureId: 17 }, "PUT");
+  for (const name of ["Pip", "Mia"])
+    assert.equal((await add(name)).status, 200);
+  assert.deepEqual(await read(), {
+    scores: [],
+    roster: [{ name: "Mia" }, { name: "Pip", pictureId: 17 }],
+  });
+  assert.deepEqual(await read("Bearer " + token), { scores: [], roster: [] });
+  for (const path of ["scores", "scores?totals=1", "scores?roster=1"])
+    assert.deepEqual(await read(guest, path), { scores: [] });
+  await call(guest, "scores", { name: "Pip", score: 0, durationMs: 5000 });
+  assert.equal((await add("PIP")).status, 200);
+  assert.deepEqual(await read(), {
+    scores: [{ name: "Pip", score: 0, pictureId: 17 }],
+    roster: [{ name: "Mia" }],
+  });
+});
+
+test("setup shares the last slot with scores and pictures", async (t) => {
+  const { sql, call, token, post } = await setup(t);
+  const host = "Bearer " + token;
+  await call(host, "terms", terms);
+  sql.exec(
+    "WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<30) INSERT INTO player_pictures(board,canonical,picture_id) SELECT 0,'player'||n,1 FROM seq",
+  );
+  const add = (name: string) => call(host, "board/name", { name });
+  await add("Kim");
+  const race = await Promise.all([add("Pip"), post("Zoe", 1)]);
+  assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+  assert.equal((await add("KIM")).status, 200);
+  assert.equal((await post("Kim", 9)).status, 200);
+  assert.equal((await add("Milo")).status, 409);
+});
