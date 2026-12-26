@@ -30,7 +30,7 @@ Full verdict: `star-sling-s2-staging-compare.md` (beside this file). a4c7ba1 aga
 
 ## Staging
 Up and running the candidate 4cd20c6: `https://star-sling-staging.dirtyredz60.workers.dev`, D1 `star-sling-staging` (5d659e2e-718d-4c25-85e0-139f8e42f0dd), synthetic data only, sharing on. Device tokens: `family-command-center/.tmp/star-sling-staging/devices.json`. Probe scripts: `star-sling/.tmp/staging-probe.mjs`, `staging-access.mjs`.
-**Recommendation: keep** until the device validation is done, then `star-sling staging teardown`.
+**Recommendation: keep** until the device validation is done, then `star-sling staging teardown`. Superseded 2026-12-26: never tear staging down, `scripts/cloudflare/run.mjs` pins its D1 ID.
 Each `cloudflare-run` call is an owner-approval prompt. Run them from the lead's root session in the foreground, plain `npm --prefix C:/Users/dirty/projects/family-command-center run secrets -- cloudflare-run -- star-sling staging <step>`; from a subagent they are deferred at once. Never retry a held or denied one.
 Not done: the dk-c7e91bba post-apply check (family-command-center). The live before-reading was skipped on Skippy's decision; confirm from `cloudflare-run`'s log that only staging commands ran.
 
