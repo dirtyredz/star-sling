@@ -15,6 +15,7 @@ import kotlin.math.*
 
 @Composable
 fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Unit) {
+    val art = remember { SlingArt() }
     var origin by remember { mutableStateOf(Offset.Zero) }
     Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         frame()
@@ -22,6 +23,8 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Un
         run.view = view
         val lane = PlayfieldGeometry(view, run)
         val angle = run.angle
+        val drawY = drawMidpoint(run.aimElapsedNanos / 1e6)
+        val flightMs = run.flightElapsedNanos / 1e6
         displayed(angle)
         fun inLane(draw: DrawScope.() -> Unit) = withTransform({
             translate(lane.pivotX, lane.pivotY)
@@ -38,12 +41,12 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Un
                     }
                 }
                 drawArc(Cream.copy(.7f), -122f, 64f, false, Offset(-158f, -158f), Size(316f, 316f), style = Stroke(4f))
-                rotate(angle.toFloat(), Offset.Zero) { sling() }
+                rotate(angle.toFloat(), Offset.Zero) { art.sling(this, stringMidpoint(drawY, flightMs)) }
             }
         }
         // Unclipped, so the departing arrow crosses the padding and leaves the screen.
         inLane {
-            rotate(angle.toFloat(), Offset.Zero) { needle(run.tip) }
+            rotate(angle.toFloat(), Offset.Zero) { art.needle(this, run.tip, drawY, flightMs) }
         }
     }
 }
@@ -54,37 +57,5 @@ private fun DrawScope.burst(index: Int, progress: Float) {
         val r = Difficulty.radius(index) + 48f * progress
         star(Offset(cos(angle).toFloat() * r, sin(angle).toFloat() * r),
             13f * (1 - progress), if (i % 2 == 0) Gold else jewels[index % jewels.size])
-    }
-}
-
-private fun DrawScope.sling() {
-    for ((width, color) in listOf(32f to Plum, 22f to Color(0xff7850e8), 9f to jewels[1])) {
-        drawArc(color, 0f, 180f, false, Offset(-65f, -127f), Size(130f, 130f), style = Stroke(width))
-    }
-    for (x in listOf(-65f, 65f)) {
-        val tip = Offset(x, -62f)
-        drawLine(Plum, tip, Offset(0f, -42f), 12f)
-        drawLine(jewels[0], tip, Offset(0f, -42f), 5f)
-        drawCircle(Plum, 18f, tip)
-        drawCircle(jewels[1], 14f, tip)
-        drawCircle(Cream, 5f, tip - Offset(4f, 5f))
-    }
-    drawCircle(Plum, 34f, Offset.Zero)
-    drawCircle(Color(0xff7154de), 29f, Offset.Zero)
-    star(Offset.Zero, 24f, Gold)
-}
-
-private fun DrawScope.needle(distance: Float) {
-    translate(0f, -distance) {
-        val arrow = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(10f, 80f)
-            lineTo(0f, PlayfieldGeometry.arrowLength)
-            lineTo(-10f, 80f)
-            close()
-        }
-        drawPath(arrow, Cream)
-        drawPath(arrow, Plum, style = Stroke(4f))
-        drawLine(Color(0xff8875ee), Offset(0f, 30f), Offset(0f, 82f), 4f)
     }
 }

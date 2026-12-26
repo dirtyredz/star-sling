@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
@@ -36,42 +35,22 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
     val audio = rememberGameAudio(model.screen, model.improved, model.paused)
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Sky()
+            if (model.screen != Screen.Playing || model.settings.covered) Sky(Scene.SunsetClouds)
             val zoom = (minOf(maxWidth.value, maxHeight.value) / 410f).coerceIn(1f, 2f)
             CompositionLocalProvider(LocalZoom provides zoom) {
                 SettingsHost(model, exitToBoard) { openSettings ->
                     if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard, openSettings)
-                    else MenuPage(exitToBoard, SettingsRoute.Closed, openSettings) {
+                    else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
+                    else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
-                            Screen.Scores -> LeaderboardScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
                             else -> CircularProgressIndicator(color = Cream)
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun Sky() {
-    Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(
-        listOf(Color(0xff4631ab), Color(0xff8562ed), Color(0xfff49acb), Color(0xffffbd9f))
-    ))) {
-        val unit = size.minDimension / 410
-        repeat(84) { i ->
-            val center = Offset(size.width * ((i * 37) % 89) / 89, size.height * ((i * 67) % 97) / 97)
-            if (i % 7 == 0) star(center, 7 * unit, if (i % 2 == 0) Gold else Cream)
-            else drawCircle(Cream.copy(alpha = .6f), (1 + i % 3 * .35f) * unit, center)
-        }
-        listOf(Color(0xffffcdd0), Color(0xffffe4c8), Cream).forEachIndexed { layer, color ->
-            repeat(15) { i ->
-                drawCircle(color, unit * (78 + i * 17 % 35),
-                    Offset(size.width * i / 14, size.height + unit * (layer * 42 - 65 + (7 - kotlin.math.abs(i - 7)) * 10)))
             }
         }
     }
@@ -95,11 +74,13 @@ fun Action(text: String, color: Color = Gold, enabled: Boolean = true, onClick: 
 }
 
 @Composable
-fun Panel(modifier: Modifier = Modifier, color: Color = Cream, content: @Composable ColumnScope.() -> Unit) {
+fun Panel(modifier: Modifier = Modifier, color: Color = Cream,
+          padding: PaddingValues = PaddingValues((12 * LocalZoom.current).dp), gap: Dp = 5.dp,
+          content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape((26 * LocalZoom.current).dp)
     Column(modifier.shadow(5.dp, shape).background(color, shape).border(3.dp, Plum, shape)
-        .padding((12 * LocalZoom.current).dp), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
+        .padding(padding), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
 @Composable

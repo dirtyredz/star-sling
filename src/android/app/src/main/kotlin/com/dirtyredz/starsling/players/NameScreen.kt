@@ -40,6 +40,10 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     key(choosing) {
         Menu {
+            if (editing != null) {
+                EditPicture(model, editing, cancel)
+                return@Menu
+            }
             if (!typing) Label(when {
                 boardMode && picking -> "Pick a picture"
                 choosing -> "Who’s playing?"
@@ -47,15 +51,14 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }, if (choosing) 32 else 45, Gold, true)
             Panel(Modifier.fillMaxWidth()) {
                 if (!picking) {
-                    if (editing == null) Label("Who’s playing?", 25, title = true)
+                    Label("Who’s playing?", 25, title = true)
                     if (recent.isNotEmpty()) {
                         Label("Tap your name to play", 16)
                         RecentPlayers(recent, model) { editName = it.display }
                     }
                 }
                 when {
-                    editing != null -> PicturePicker(model, editing, true, boardMode, cancel)
-                    picking && player != null -> PicturePicker(model, player, false, boardMode, cancel)
+                    picking && player != null -> PicturePicker(model, player, boardMode, cancel)
                     else -> NameEntry(input, player, recent.isEmpty(), {
                         input = it
                         onTextInput()
