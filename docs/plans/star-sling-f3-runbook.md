@@ -26,7 +26,7 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 2. **[read]** `moderate names 0 --live`: each name's best and picture ID. Note every picture ID; this list is the picture baseline. (The `nolo` picture named in the older plan is not on the server: production inventory of 2026-12-26 has no such name, so it is at most on a device, which the cutover does not touch.)
 3. **[read]** `moderate devices --live`: device ID, last seen, revoked.
 4. **[read]** `versions --live`: the version ID with the newest timestamp is the running Worker. Record it as `OLD_VERSION`.
-5. Build the approved list (owner step). Each family device (owner phone, Lorelei's, wall board, others) opens the standings at a noted time; repeat step 3 and match on last seen. Record the installed app versions too. Get the owner's approval of the device IDs.
+5. Approved list: **Skippy accepted the default 2026-12-26**: every unrevoked device stays approved (what 0006 seeds, and no more access than today's open board). No owner approval step; the owner can remove any device later (`moderate unadmit <id>`). A family device not in step 3 was never registered and needs a join code.
 6. **[read]** `bookmark --live`.
 7. **[read]** `export --output C:\private\star-sling\f3\before.sql --live`. D1 export can briefly interrupt the database. The plan names `.tmp/private/`; the runner refuses any path inside a repository.
 8. Offline, no token, real-data rehearsal of the migration, from the checkout: `node scripts/cloudflare/rehearse.mjs C:\private\star-sling\f3\before.sql`. The "Before 0006" digests must equal the "After 0006" ones and step 1's, `board_scores` must show 0 rows, and the seeded count must equal the unrevoked devices.
