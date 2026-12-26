@@ -40,7 +40,7 @@ No production extraction. `GameViewModel` constructs its own engine and reposito
 ## Tests
 
 - **`PerfectRunTest`** — Enter a fresh valid name, accept the default picture and tap “Let's play”. Clear levels 1 and 2 with drawn angles within ±0.5°. Assert 30 then 60 total, reset progress and the next aiming level after each exit. On level 3 target 7–8° for exactly one pop. Assert “Game complete!”, score and best 61, with no fourth level.
-- **`LevelPickerTest`** — Obtain best 61 through the shared scripted run. Close and relaunch the activity, select the recent name and assert the visible clickable level set is exactly `{1, 2}`. Select 2 and verify level 2, total 30 and `0/30`. Keep the expected set independent of `Difficulty.highestStart`.
+- **`LevelPickerTest`** — Obtain best 61 through the shared scripted run. Close and relaunch the activity, select the recent name and assert the visible clickable level set is exactly `{1, 2, 3}`. Select 2 and verify level 2, total 30 and `0/30`. Keep the expected set independent of `Difficulty.highestStart`.
 - **`ScoreUploadTest`** — Use its own completed run. Read the committed pending, recent row with score 61, start level 1 and recorded duration of at least 5,000 ms. Assert exactly one submission with matching saved fields, successful acknowledgement, persisted pending clearance and no repeat submission on a second refresh.
 
 Use independent player names and fresh fixture data per suite execution. Bound every wait and report the last level, stage, angle, pops and total on failure. Share the earned-run setup through the test driver. No test ordering dependency.
@@ -80,6 +80,6 @@ Run once per measurement. Each invocation builds both fixture APKs offline, boot
 ## Open questions / assumptions
 
 - The ten-minute limit applies to each suite execution on a booted emulator with prepared dependencies.
-- The current completed-level picker rule remains authoritative until dk-65d7626c lands.
+- dk-65d7626c landed in v0.1.11: the picker offers every reached level, 1 to best / 30 + 1.
 - The PowerShell wrapper provisions and removes the emulator. The Gradle template alone requires a running emulator.
 - No build, emulator execution or cache verification was performed during planning.
