@@ -74,9 +74,9 @@ function reapply(capture, query) {
   );
 }
 
-// `hold` puts up the current Worker, which refuses members of a database that
-// predates 0006. Nothing can then write between the restore and the reapply,
-// however often that is retried, until the old Worker is put back.
+// `hold` puts up a Worker that refuses every request, so nothing writes between
+// the restore and the reapply, however often that is retried. The operator puts
+// the real Worker back afterwards.
 export async function recover({ to, capture, from }, query, restore, hold) {
   if (from) return reapply(JSON.parse(readFileSync(from, "utf8")), query);
   const file = exportPath(capture);

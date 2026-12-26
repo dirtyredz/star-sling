@@ -1,13 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -50,13 +43,9 @@ const board = (db) => ({
     .map((r) => [r.canonical, r.id]),
 });
 
-// The new Worker answers 503 to members while D1 has no membership tables.
-// The old one writes to any schema.
+// The maintenance Worker refuses everything. The old one writes to any schema.
 function familyEdit(d1) {
-  const migrated = d1.db
-    .prepare("SELECT 1 FROM sqlite_master WHERE name='board_members'")
-    .get();
-  if (d1.worker === "new" && !migrated) return false;
+  if (d1.worker === "maintenance") return false;
   d1.db.exec(
     "UPDATE player_pictures SET extra_id=16 WHERE board=0 AND canonical='ava'",
   );
@@ -64,36 +53,33 @@ function familyEdit(d1) {
 }
 const pictureOf = (d1, key) => new Map(board(d1.db).pictures).get(key);
 
-// The Cloudflare API as a deploy sees it. Uploading makes the Worker "new".
+// The Cloudflare API. An upload serves at once unless activation is delayed.
 const api = (d1) => async (url, options) => {
   const path = String(url);
-  if (!path.startsWith("https://api.cloudflare.com/")) return { status: 401 };
-  if (options.method === "PUT") d1.worker = "new";
-  const result = path.endsWith("/settings")
-    ? {
-        bindings: [
-          { type: "d1", name: "DB", id: staging.uuid },
-          { type: "plain_text", name: "BOARD_SHARING", text: "off" },
-        ],
-      }
-    : path.endsWith("/subdomain")
-      ? { enabled: true }
-      : { schedules: [{ cron: "*/5 * * * *" }] };
+  if (options.method === "PUT" && !d1.delayed) {
+    const code = await options.body.get("index.js").text();
+    d1.worker = code.includes("503") ? "maintenance" : "old";
+    d1.version++;
+  }
+  const serving = [{ version_id: "v" + d1.version, percentage: 100 }];
+  const result = path.endsWith("/deployments")
+    ? { deployments: [{ versions: serving }] }
+    : {};
   return { ok: true, json: async () => ({ success: true, result }) };
 };
 
 // D1 stand-in: executes the runner's SQL and restores to the baseline.
 function remote() {
-  const d1 = { db: baseline(), onRead: () => {}, worker: "old" };
+  const d1 = {
+    db: baseline(),
+    restored: baseline,
+    onRead: () => {},
+    worker: "old",
+    version: 1,
+  };
   d1.db.exec(migrations(true));
   d1.request = api(d1);
   d1.launch = (_, args) => {
-    if (args[0] === "deploy") {
-      const out = args.at(-1).slice("--outdir=".length);
-      mkdirSync(out, { recursive: true });
-      writeFileSync(join(out, "index.js"), "");
-      return "";
-    }
     if (args[1] === "list") return JSON.stringify([staging]);
     if (args[1] === "time-travel") {
       assert.deepEqual(args.slice(2), [
@@ -102,7 +88,7 @@ function remote() {
         "--bookmark=0123-abcdef",
         "--json",
       ]);
-      d1.db = baseline();
+      d1.db = d1.restored();
       return JSON.stringify({ previous_bookmark: "4567-abcdef" });
     }
     const sql = args[args.indexOf("--command") + 1];
@@ -196,29 +182,63 @@ test("a failed capture or restore reopens uploads", () =>
     assert.equal(board(d1.db).scores[1][1], 99);
   }));
 
-test("a picture changed between restore and replay is not overwritten", () =>
+// Edits the picture just before each replay reaches D1.
+function editDuringReplay(d1, lose = 0) {
+  const launch = d1.launch;
+  let restored = false;
+  const accepted = [];
+  d1.launch = (work, args) => {
+    if (args[1] === "time-travel") restored = true;
+    else if (restored && args[1] === "execute") {
+      accepted.push(familyEdit(d1));
+      if (lose-- > 0) throw Error("offline");
+    }
+    return launch(work, args);
+  };
+  return accepted;
+}
+// Each edit was refused (the app keeps it queued) or it survived.
+const kept = (d1, accepted) => {
+  if (accepted.includes(true)) assert.equal(pictureOf(d1, "ava"), 16);
+};
+const migrated = () => {
+  const db = baseline();
+  db.exec(migrations(true));
+  return db;
+};
+
+for (const [mark, restored] of [
+  ["before 0006", baseline],
+  ["after 0006", migrated],
+])
+  test("an edit during replay is not overwritten, bookmark " + mark, () =>
+    scratch(async (file) => {
+      const d1 = remote();
+      d1.restored = restored;
+      play(d1.db);
+      // The first replay is lost, so it has to be retried with --reapply.
+      const accepted = editDuringReplay(d1, 1);
+      await assert.rejects(
+        recover(d1, "--bookmark", "0123-abcdef", "--capture", file),
+        /offline/,
+      );
+      await recover(d1, "--reapply", file);
+      assert.equal(accepted.length, 2);
+      kept(d1, accepted);
+    }),
+  );
+
+test("nothing is restored while the old Worker may still be serving", () =>
   scratch(async (file) => {
     const d1 = remote();
+    d1.delayed = true;
     play(d1.db);
-    const launch = d1.launch;
-    let restored = false;
-    let replays = 0;
-    const accepted = [];
-    d1.launch = (work, args) => {
-      if (args[1] === "time-travel") restored = true;
-      else if (restored && args[1] === "execute") {
-        accepted.push(familyEdit(d1));
-        // The first replay is lost, so it has to be retried with --reapply.
-        if (!replays++) throw Error("offline");
-      }
-      return launch(work, args);
-    };
-    await assert.rejects(
-      recover(d1, "--bookmark", "0123-abcdef", "--capture", file),
-      /offline/,
+    const accepted = editDuringReplay(d1);
+    await recover(d1, "--bookmark", "0123-abcdef", "--capture", file).catch(
+      (e) => assert.match(e.message, /not confirmed/),
     );
-    await recover(d1, "--reapply", file);
-    assert.equal(accepted.length, 2);
-    // Each edit was refused (the app keeps it queued) or it survived.
-    if (accepted.includes(true)) assert.equal(pictureOf(d1, "ava"), 16);
+    kept(d1, accepted);
+    // Nothing was restored, and uploads are open again.
+    upload(d1.db, "bo", "Bo", 99);
+    assert.deepEqual(board(d1.db).scores[1], ["Bo", 99]);
   }));
