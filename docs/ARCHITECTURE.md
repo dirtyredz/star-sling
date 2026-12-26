@@ -31,6 +31,8 @@ POST accepts {"name":"Ava","score":40,"durationMs":6000,"timingVersion":6,"start
 
 Migration 0005 adds player_pictures keyed by board (default 0) and canonical name. The following 0005_widen_player_pictures migration adds nullable extra_id for 12–17. Standings prefer it over picture_id. New extended choices use 0 in the required legacy field on insert and preserve it on update. Choosing 0–11 clears extra_id. Authenticated PUT /v2/picture accepts {"name":"Ava","pictureId":0} with the same token, limits and name validation as scores. It returns the saved name and pictureId. GET /v2/scores includes pictureId for chosen names via a left join. A picture saved before the first score appears in standings only once a real score exists. Score submissions and acknowledgements are unchanged.
 
+Score and picture writes also return 422 for a rejected name and 409 when a new name would exceed the board's 32 active names. Picture-only names count toward that limit, and existing names remain editable. Android treats both as terminal for the queued write.
+
 Migration 0003 adds shot_scores. Migration 0004 copies all rows into a replacement table with the same keys and a 9,999 ceiling. The old scores table from migration 0001 is kept but no route reads it. Migration 0002 supplies the device and rate tables. D1 counts up to 120 requests per IP per minute including up to five registrations, and 40 requests per device per minute. IP hashes change each minute. A five-minute cron purges expired counters and nonmember devices inactive for 90 days. Revocations persist. Registration stops at 10,000 rows.
 
 ## Family board API for Android
