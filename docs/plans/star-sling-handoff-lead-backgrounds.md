@@ -15,7 +15,7 @@
 - Plan: `docs/plans/star-sling-backgrounds.md` **on the branch** (it holds the amendment; main's copy is older).
 - Validation so far (`W\backgrounds\.tmp\verdict-2.md`): every functional leg PASS (six scenes scroll, no seams, moon clear on phone and board, two players keep separate choices across restarts, sunset default, no cycling, 4 score records unchanged). Its overall FAIL was the frame-time line only, which was noise.
 - Skippy (answer `c7c85aa6`): no waiver. Performance leg replaced by counted draw work (Sky cache rebuilds and draw-block executions per flight). No noisy emulator rerun.
-- Count measured (`verdict-4.md`, 3:32 AM): target met in 7/7 pairs (0 rebuilds, 0 draws per flight, before and after). Formal verdict FAIL only because the generic compare rule wants an improvement larger than the spread, which a no-regression target on a zero baseline cannot show. Waiting on Skippy's ruling; no sign-off or push until then. ANU is free.
+- Count measured (`verdict-4.md`, 3:32 AM): target met in 7/7 pairs (0 rebuilds, 0 draws per flight, before and after). Formal verdict FAIL only because the generic compare rule wants an improvement larger than the spread, which a no-regression target on a zero baseline cannot show. Skippy has ruled, see the last section. ANU is free.
 - Validator brief: `W\backgrounds\.tmp\validator-brief-3.md`. Harness: `.tmp\validation\skycounts-261226\`. Run it with `cli.js decide diagnosis` and output `.tmp\verdict-4.md`.
 - The ANU watcher finished; nothing is running.
 - On PASS (Skippy approved for this slice): one sign-off with `cli.js review-launch codex-review` (a plain launcher records no receipt), `gate-cli.js clear`, merge to main, push, release per `.github/workflows/android-release.yml`, then ask Skippy to sign (profile `star-sling`). The old session must not push or release.
@@ -49,3 +49,11 @@ Cloudflare commands run from `C:\Users\dirty\projects\family-command-center` (se
 | `accounts-mockups`, `audio-v0110`, `avatar-mockups`, `dk-0b2c6c6e`, `headers-build`, `headers-v011`, `hud-v017`, `integrate-v0111`, `pictures-s1`, `pictures-v011`, `resume-level`, `settings-mockups`, `settings-v0110`, `skies-build`, `sound`, `sound-v019`, `visual-SFxTZTruriXQ4WgZ`, `visual-v011` | merged; daily sweep removes them (some are held by leftover `.tmp` files) |
 
 The family-boards staging Worker is still up (synthetic data); tear down after device validation.
+
+## Skippy's ruling on verdict-4 (answer 5c282436, 2026-12-26) — do this next
+
+No sign-off on verdict-4 as written. In order:
+
+1. **Positive control:** one run where a Sky rebuild/draw is deliberately forced (size change or forced invalidate) shows a non-zero count with the same probe. Run only the control, not the 14 flights. (verdict-4 notes both counters fired during aim and after the exit marker; point the validator at those logs, but Skippy asked for a forced run.)
+2. **Amend the plan on the branch**, stating the reason (a no-regression target against a zero baseline cannot show an improvement larger than the run spread): for this leg PASS = the Target is met on every pair (no rebuilds added, draws not above before by more than 1), with no improvement-over-spread requirement.
+3. The validator **re-scores** the existing verdict-4 data against the amended rule plus the control. On PASS: sign-off, push, tag, ask Skippy to sign.
