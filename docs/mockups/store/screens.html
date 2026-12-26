@@ -1,0 +1,168 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Star Sling · Store studies</title>
+<style>
+body {margin:0;background:#302054}
+svg {display:block;stroke-linejoin:round;stroke-linecap:round}
+text {font:800 16px "Segoe UI",sans-serif;text-anchor:middle}
+.title {font:400 20px "Cooper Black",serif}
+</style>
+<body>
+<!-- Open with ?screen=entry|locked|unlocked|selected|launchers|balloons|play and optionally &board -->
+<script>
+const params=new URLSearchParams(location.search)
+const board=params.has('board'), screen=params.get('screen')||'locked'
+const W=board?450:412,H=board?800:915,C=W/2
+const plum='#302054', cream='#fff9eb', gold='#ffcf47', mint='#78f0cd'
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const group=(x,y,art,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${art}</g>`
+const path=(d,f='none',s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`
+const dot=(x,y,r,f,s='none',w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`
+const box=(x,y,w,h,r,f=cream,b=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${plum}" stroke-width="${b}"/>`
+const label=(x,y,t,size=16,color=plum,title=false)=>`<text x="${x}" y="${y+size*.34}" class="${title?'title':''}" style="font-size:${size}px" fill="${color}">${t}</text>`
+const button=(x,y,w,h,t,f=gold,size=18)=>box(x,y+3,w,h,h/2,plum)+box(x,y,w,h,h/2,f)+label(x+w/2,y+h/2,t,size,plum,true)
+const star=(x,y,r,f=gold)=>group(x,y,path('M0 -10L3 -4 9.5 -3 5 2 6 8 0 5 -6 8 -5 2 -9.5 -3 -3 -4Z',f,plum,1.3),r/10)
+const dust=(w,h,n)=>repeat(n,i=>dot(w*(i*37%89)/89,h*(i*67%97)/97,0.7+i%3*.4,'#fff9ebaa'))
+const skyStars=[[126,32],[276,62],[50,142],[332,181],[134,206],[375,283],[86,304],[283,258],[29,235],[302,393],[110,461],[52,91]]
+const sky=box(0,0,W,H,0,'url(#sunset)',0)+dust(W,H,84)+skyStars.map(([x,y],i)=>star(x*W/412,y*H/915,7.5,i%2?cream:gold)).join('')
+const clouds=['#ffcdd0','#ffe4c8',cream].map((f,i)=>group(0,H-155+i*42,path('M-5 0Q52 -8 75 44Q120 33 148 76Q214 51 254 82Q277 32 328 47Q353 -10 417 0V200H-5Z',f),W/412)).join('')
+const orbit=scale=>group(0,0,
+ dot(0,0,35,'#8052ed',plum,5.5)+path('M-31 -11Q-18 -41 13 -30L25 -21H-10Q-18 -21 -18 -16T-10 -11H7Q15 -11 15 -6T7 -1H-32Z','#c59aff')+
+ path('M-29 15H29Q5 48 -29 15','#5032ad')+path('M-35 -11C-70 -4 -58 17 0 17S70 -4 35 -11L35 -2C66 7 -66 7 -35 -2Z',gold,plum,5)+star(43,-25,13),scale,-25)
+const gradients={
+ sunset:'4631ab 8562ed f49acb ffbd9f',beacon:'182465 24519c 50b5cd ffb497',
+ mill:'6133a7 ed749e ffd696',arch:'14387e 19b9c4 fff296',dome:'21154b 713fc2 ff8db4',
+ studio:'4130a2 885ade d9a0ee', lagoon:'1d407a 288eb7 8de1db'
+}
+const jewels=['ff4784','21decc','ff9826','b27aff','45bdff','ff705d','98dd50']
+const defs=Object.entries(gradients).map(([id,colors])=>`<linearGradient id="${id}" x2="0" y2="1">`+
+ colors.split(' ').map((v,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="#${v}"/>`).join('')+'</linearGradient>').join('')+
+ jewels.map((v,i)=>`<radialGradient id="j${i}" cx=".31" cy=".25" r=".97"><stop stop-color="#fff9eb"/><stop offset=".5" stop-color="#${v}"/><stop offset="1" stop-color="#95206c"/></radialGradient>`).join('')
+const sun=(x,y,r,aspect=1)=>`<g transform="translate(${x} ${y}) scale(${Math.min(1,aspect)} ${Math.min(1,1/aspect)}) translate(${-x} ${-y})">`+dot(x,y,r*1.6,'#fff9eb20')+dot(x,y,r*1.24,'#fff9eb33')+dot(x,y,r,'#fff2ae')+'</g>'
+const birds=path('M95 82q6 -3 10 3q2 -6 8 -6M118 69q5 -2 8 2q2 -4 7 -4M82 68q3 -1 6 2q1 -4 5 -4','none','#324479',2)
+const lighthouse=path('M58 78L230 35V92Z','#fffaab65')+
+ path('M0 133L32 116L76 124L98 146L0 159Z','#364779')+
+ path('M38 126L46 82H62L69 126Z',cream)+path('M40 113L42 102L65 93L66 104Z M47 82H61V89L44 96Z','#f25459')+
+ box(45,69,18,14,1,gold,3)+path('M41 68L54 58L67 68Z M39 82H69V86H39Z M51 126V116Q54 111 57 116V126Z',plum)+dot(54,76,5,cream)
+const sea=path('M0 130L32 120L64 129L83 145L134 140L184 125L200 125V200H0Z','#28558d')+
+ path('M0 143Q42 154 112 143T200 137V200H0Z','#33b7c6')+
+ path('M0 153Q49 145 98 156T200 149V200H0Z','#207bb0')+
+ path('M0 165Q61 175 115 162T200 166V200H0Z','#20467c')+
+ path('M110 149h19m5 -3h14m-117 10h22m87 9h22m-42 9h6m-63 -4h13','none','#aff5ed',2)
+const windmill=(x,y,s)=>group(x,y,path('M-14 50L-7 0H7L14 50Z',cream)+path('M-11 -1L0 -13L11 -1Z M-3 48V35H3V48Z',plum)+
+ repeat(4,i=>group(0,0,path('M0 0V-34H7V-12H0','#ffdc89',plum,1.6),1,25+90*i))+dot(0,0,4,gold,plum,2),s)
+const landscapes=(aspect=1)=>[
+ lighthouse+birds+sun(155,103,16,aspect)+sea,
+ sun(64,94,32,aspect)+path('M0 115Q70 82 200 127V200H0Z','#bd5587')+windmill(42,93,.65)+windmill(127,77,1.17)+
+ path('M0 135Q100 153 200 100V200H0Z','#773a86')+path('M0 124Q87 137 200 170V200H0Z','#442665')+
+ repeat(30,i=>dot(i*17%200,140+(i*31%50)+i*17%200*.18,1+i%3,'#ffbe77')),
+ sun(109,82,21,aspect)+path('M0 110L33 68L80 128L160 80L200 134V200H0Z','#2485a5')+
+ path('M-5 150V51L20 43L34 65L59 70L71 84L85 145H62Q42 64 24 151Z M144 150L160 80L178 69L200 45V154Z','#174774')+
+ path('M0 51L20 39L37 61L60 66L72 82L44 75L22 58L0 65Z M155 92L162 73L178 64L200 34V61Z','#79de83')+sea,
+ sun(48,56,15,aspect)+path('M80 64L166 18L96 60Z','#fff8edaa')+path('M0 119L45 88L79 106L166 87L200 121V200H0Z','#7145a1')+
+ path('M92 133V98A34 34 0 0 1 160 98V133Z','#e2b5fc')+path('M124 64Q149 78 143 100H160Q160 67 124 64','#a974dd')+
+ path('M87 99H165M115 79L88 53','none',plum,9)+path('M85 58L93 48','none',gold,5)+
+ path('M0 156L68 119H173L200 112V200H0Z','#30205e')+repeat(5,i=>box(99+i*12,106,6,9,2,gold,0))
+]
+function bow(i){
+ const [base,rim]=[['#7850e8','#21decc'],['#ef574d',gold],['#167eb7',mint],['#9b44d8','#ff8ecb']][i]
+ const arc='M-65 -62A65 65 0 0 0 65 -62'
+ return path(arc,'none',plum,32)+path(arc,'none',base,22)+path(arc,'none',rim,9)+
+ path('M-65 -62Q0 -10 65 -62','none',plum,10)+path('M-65 -62Q0 -10 65 -62','none','#ff487f',4)+
+ repeat(2,j=>`<g transform="scale(${j?1:-1} 1)">`+[
+ '',path('M53 -20Q78 -18 93 -55L78 -49L91 -77L62 -59Z',gold,plum,4)+path('M63 -30L80 -47L66 -41Z','#ff6543'),
+ path('M41 -14L78 -73L88 -35L59 -6Z',mint,plum,4)+path('M57 -20L78 -57L72 -30Z','#258bc8'),
+ path('M43 -5L87 -49L79 -18Z','#ff98cd',plum,4)+star(60,-26,13)
+ ][i]+dot(65,-62,16,rim,plum,4)+dot(61,-67,5,cream)+'</g>')+
+ dot(0,0,31,base,plum,6)+[star(0,0,24),path('M0 -22L7 -7L19 -10L-3 23L-3 6L-17 10Z',gold,plum,3),
+ path('M0 -23L20 0L0 23L-20 0Z',mint,plum,3)+dot(0,0,6,cream),dot(0,0,19,cream)+dot(7,-6,16,base)+star(10,-7,10)][i]+
+ path('M0 -145L10 -59L0 -36L-10 -59Z',cream,plum,4)+path('M0 -115V-57','none',base,4)
+}
+function balloon(i,j){
+ return path('M0 44V54','none',plum,9)+dot(0,0,48,'url(#j'+j+')',plum,4)+[
+ dot(-16,4,4.5,plum)+dot(16,4,4.5,plum)+path('M-8 11Q0 23 8 11','none',plum,3.5)+dot(-23,13,6,'#ff658999')+dot(23,13,6,'#ff658999'),
+ group(0,2,star(0,0,24,cream),1,12)+dot(30,-16,4,cream)+dot(-26,18,3,cream),
+ path('M-44 13Q-25 -6 0 10T44 -10L44 10Q25 39 -5 22T-36 28Z',cream)+path('M-30 32Q-12 23 3 33T32 30Q5 59 -30 32','#ffffff77'),
+ path('M-45 0L-23 -12L0 0L23 -12L45 0L24 15L0 0L-24 15Z M-24 15L0 29L24 15L0 44Z M-23 -12L0 -38L23 -12L0 0Z','#ffffff99')
+ ][i]+path('M-38 -8A39 39 0 0 1 -14 -36','none','white',7)+dot(-38,3,3,'white')
+}
+function preview(tab,i,w,h){
+ const id=['beacon','mill','arch','dome'][i]
+ const art=tab===0?landscapes(200*h/(165*w))[i]:tab===1?group(100,101,bow(i),.72):
+ group(47,76,balloon(i,1),.79,-14)+group(153,76,balloon(i,2),.79,14)+group(100,62,balloon(i,0),.97)
+ return `<svg width="${w}" height="${h}" viewBox="0 0 200 ${tab?132:165}" preserveAspectRatio="none">`+
+ box(0,0,200,190,0,'url(#'+(tab?tab===1?'studio':'lagoon':id)+')',0)+dust(200,140,37)+star(25,25,6)+star(153,42,4,cream)+
+ (tab?`<g transform="translate(100 66) scale(${Math.min(1,h/w*200/132)} ${Math.min(1,w/h*132/200)}) translate(-100 -66)">${art}</g>`:art)+'</svg>'
+}
+const names=[['Beacon Bay','Windrose Hill','Tide Gates','Comet Ridge'],['Star Sling','Sunstrike','Ice Shard','Moonbeam'],['Smiles','Starburst','Ripples','Facets']]
+const lock=path('M-5 -1V-5A5 5 0 0 1 5 -5V-1','none',plum,2.6)+box(-8,-2,16,12,3,plum,0)+dot(0,3,1.7,cream)
+const check=path('M-7 0L-2 5L7 -6','none',plum,3.5)
+function header(title){
+ return button(17,18,50,50,'')+path('M52 43H32M42 33L32 43L42 53','none',plum,4)+
+ label(82+title.length*10,45,title,36,plum,true)+
+ `<g stroke="${plum}" stroke-width="5" paint-order="stroke">`+label(82+title.length*10,42,title,36,gold,true)+'</g>'+
+ (board?button(17,H-73,W-34,52,'Back to Family HQ',cream):'')
+}
+function card(tab,i,w,h){
+ const selected=tab?i===1:screen==='selected'&&i===0
+ const owned=selected||i===2||i===0&&(tab||screen==='unlocked')
+ const ph=h-119
+ const status=selected?'Selected':owned?'Unlocked':'Free'
+ return box(0,4,w,h,21,plum)+box(0,0,w,h,21,selected?gold:cream)+
+ `<clipPath id="clip${i}">${box(9,9,w-18,ph,13,cream,0)}</clipPath><g clip-path="url(#clip${i})">`+
+ group(9,9,preview(tab,i,w-18,ph))+'</g>'+
+ label(w/2,ph+32,names[tab][i],18,plum,true)+
+ (owned?'':group(w/2-24,ph+55,lock,.72))+label(w/2+(owned?0:9),ph+55,selected?'Unlocked':status,15)+
+ (selected?box(12,h-52,w-24,41,21,mint,2.5)+group(w/2-45,h-31,check)+label(w/2+10,h-32,status,17,plum,true):
+ button(12,h-53,w-24,41,owned?'Select':'Unlock',owned?mint:gold,17))
+}
+function store(){
+ const tab=screen==='launchers'?1:screen==='balloons'?2:0
+ const y=board?150:181, w=(W-46)/2,h=board?245:294
+ let x=17
+ return header('Store')+box(W-144,20,127,47,24)+group(W-112,44,orbit(.38))+label(W-65,43,'Nico',18)+
+ box(17,y-66,W-34,52,26)+['Backgrounds','Launchers','Balloons'].map((title,i)=>{
+ const width=[.39,.33,.28][i]*(W-40)
+ const art=(tab===i?box(x+4,y-62,width-2,44,22,gold,2):'')+label(x+3+width/2,y-41,title,15)
+ x+=width
+ return art
+ }).join('')+
+ repeat(4,i=>group(17+i%2*(w+12),y+Math.floor(i/2)*(h+14),card(tab,i,w,h)))+
+ button(17,board?666:813,W-34,board?46:56,'Back to Settings',cream)+
+ (board?'':label(C,895,'Unlocks are saved for Nico on this device.',15))
+}
+function entry(){
+ const y=board?298:321,w=(W-70)/2
+ const icons=[
+ path('M-12 -9Q-6 -12 0 -7Q6 -12 12 -9V9Q6 6 0 11Q-6 6 -12 9Z M0 -7V11','none',plum,2.5),
+ path('M-12 -5H-7L0 -11V11L-7 5H-12Z',plum)+path('M4 -5Q10 0 4 5M8 -9Q17 0 8 9','none',plum,2.6),
+ path('M-6 7V-7L9 -10V4','none',plum,3)+dot(-9,7,5,plum)+dot(6,4,5,plum)]
+ return header('Settings')+box(17,88,W-34,198,26)+
+ ['How to play','Sound: On','Music: On'].map((t,i)=>button(33,101+i*60,W-66,48,t,i?cream:gold)+group(63,125+i*60,icons[i])).join('')+
+ box(17,y,W-34,860,26)+group(61,y+37,orbit(.46))+label(C+18,y+36,'Nico’s store',22,plum,true)+
+ button(33,y+70,W-66,54,'Open Store')+group(63,y+97,box(-11,-6,22,18,3,cream,2.5)+path('M-5 -4V-8A5 5 0 0 1 5 -8V-4','none',plum,2.5)+star(0,3,5))+
+ label(C,y+152,'Backgrounds, launchers and balloons',16)+
+ path('M36 '+(y+180)+'H'+(W-36),'none','#d9c9cd',2)+label(C,y+210,'Background for Nico',21,plum,true)+
+ repeat(2,i=>group(30+i*(w+10),y+235,box(0,0,w,177,14,i?cream:gold,i?1:3)+
+ `<svg x="8" y="8" width="${w-16}" height="112" viewBox="0 0 412 915" preserveAspectRatio="none">`+
+ (i?box(0,0,412,915,0,'url(#lagoon)',0)+dust(412,800,47)+sun(315,568,45,112*412/((w-16)*915))+path('M0 758L102 497L196 737L307 619L412 766V915H0Z','#8ef5ff')+path('M0 758L102 497L58 758H219L307 619L280 758H412V915H0Z','#397dbe'):sky+clouds)+
+ '</svg>'+label(w/2,136,i?'Glacier Lake':'Sunset Clouds')+label(w/2,158,i?'Free for now':'✓ Selected',14)))+
+ repeat(2,i=>group(30+i*(w+10),y+422,box(0,0,w,177,14,cream,1)+box(8,8,w-16,112,8,i?'url(#dome)':'url(#mill)',0)+group(10,10,dust(w-24,90,20))+group(9,9,star(30,32,6))+label(w/2,136,i?'Crystal Orbit':'Peach Canyon')+label(w/2,158,'Free for now',14)))
+}
+function play(){
+ const t=board?72:10,s=(H-t-110)/800,p=(H+t-10)/2+310*s
+ return box(0,0,W,H,0,'url(#beacon)',0)+dust(W,H,84)+skyStars.map(([x,y])=>star(x===50?145:x,y,7)).join('')+
+ group(0,H-W,group(-18,0,lighthouse)+group(40,-22,birds)+sun(164,103,16)+sea,W/200)+
+ repeat(5,i=>group(C,p-(320+106*i-10*i*i/29)*s,balloon(1,i),s*(1-.4*i/29)))+
+ group(C,p,bow(1),s,-12)+
+ (board?box(9,6,133,54,26)+label(75,23,'Back to',14)+label(75,41,'Family HQ',14):'')+
+ group(10,t,box(0,0,112,137,24)+group(56,30,orbit(.46))+label(56,62,'Nico')+label(56,89,'TOTAL',14)+label(56,115,'0',22,plum,true)+label(56,160,'Level 1',19,gold,true)+label(56,184,'0/30',16,cream))+
+ group(W-122,t,box(0,0,112,74,24)+star(31,23,9)+label(65,23,'BEST',14)+label(56,49,'26',21)+box(0,83,112,54,27)+path('M51 102V118M61 102V118','none',plum,5))+
+ box(C-149,H-55,298,46,23,gold)+label(C,H-32,'Tap to launch')
+}
+document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${board?1080:824}" height="${board?1920:1830}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>`+
+ (screen==='play'?play():sky+clouds+(screen==='entry'?`<svg width="${W}" height="${board?710:H}">${entry()}</svg>`+(board?button(17,H-73,W-34,52,'Back to Family HQ',cream):''):store()))+'</svg>'
+</script>
+</body>
+</html>
