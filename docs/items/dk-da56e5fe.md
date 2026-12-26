@@ -2,7 +2,7 @@
 id: dk-da56e5fe
 type: task
 created: 2026-12-25
-status: wip
+status: done
 since: 2026-12-26
 area:
 priority: P1

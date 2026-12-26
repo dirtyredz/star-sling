@@ -24,6 +24,8 @@ Staging today: Worker version `5843e909-8443-4137-9477-d5e281025870` from `7702f
 - Storing command (owner, after the push): `node C:\Users\dirty\projects\star-sling\scripts\cloudflare\login.mjs --live` (approve 1Password, paste at the hidden prompt). Send it to Skippy with the form report for one Needs You entry.
 - After enrollment: independent validator on the plan's `## Validation`, then FCC retires its Star Sling commands (FCC's lead). Only a real run proves the `family-hq` refusal probe and the per-Worker reads.
 
+**Enrolled 2026-12-26:** the owner created the token and `login.mjs --live` ended OK; read-only live `bookmark` and `inventory` succeeded (scores 1, shot_scores 8, pictures 5). Star Sling's server steps now use `scripts/cloudflare/run.mjs`, not FCC. Without the vault MCP tool, `vault-exec.mjs --env STAR_SLING_CF_TOKEN=...` works. The F2 closure deploy can use `run.mjs staging deploy --ref 7702f68 --sharing off --live` (no prompt), then `family`. The storing command and dashboard steps above are done. Full validation and FCC retirement are in the follow-up item; `dk-da56e5fe` closed on Skippy's instruction.
+
 ## Release 1 order
 
 F2 validator, sign-off, then su13 (delta validation in `star-sling-under13-names.md`, on `work/dk-7fed9e04/su13`) and the updater fix ride release 1, then F3 (rehearsal and live cutover: bookmark and export first, owner-approved member list, Skippy's go). `dk-6fa0865c` must have landed. Store s2 ships after F2. Skippy said no capture is needed for su13.
