@@ -28,6 +28,8 @@ Replaces the original validation section below. Independent `validator`, compare
 - Target: no meaningful increase: after-build rebuilds during flight are not above the before build, and draw executions during flight are not above the before build by more than 1.
 - Baseline: pending (measured in the compare run).
 
+**Amendment 2, 2026-12-26 (verdict rule for the draw-work leg only; Skippy, answer 5c282436).** A no-regression target against a zero baseline cannot show an improvement larger than the run spread. For this leg PASS = the Target above is met on every before/after pair, with no improvement-over-spread requirement, and one positive-control run of the same probe, with a Sky rebuild and draw deliberately forced during flight, shows a non-zero count.
+
 Follow-up after install, not part of this gate: passive `gfxinfo` over a real game on the wall board, never during family use; a fix release if worse.
 
 Installed confirmation on phone and board happens at release (never uninstall or clear data).
