@@ -50,6 +50,12 @@ function remote() {
   d1.launch = (_, args) => {
     if (args[1] === "list") return JSON.stringify([staging]);
     if (args[1] === "time-travel") {
+      assert.deepEqual(args.slice(2), [
+        "restore",
+        staging.name,
+        "--bookmark=0123-abcdef",
+        "--json",
+      ]);
       d1.db = baseline();
       return JSON.stringify({ previous_bookmark: "4567-abcdef" });
     }

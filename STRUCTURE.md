@@ -5,7 +5,7 @@
 .github/workflows/    CI and release workflows
 db/migrations/        D1 SQL
 docs/                 living docs
-scripts/android/      device install and sound synthesis
+scripts/android/      device install, verification (updater signer check kit) and sound synthesis
 scripts/ci-runner/    ANU release runner install
 scripts/cloudflare/   Cloudflare enrollment and guarded operations
 scripts/release/      credential provisioning
