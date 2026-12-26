@@ -59,7 +59,7 @@ fun SharingControls(board: SharingSession, showSwitch: Boolean, content: @Compos
                 Spacer(Modifier.width(8.dp))
                 Switch(checked = enabled, enabled = !board.busy, onCheckedChange = { board.toggle() })
             }
-            val names = if (board.state.age == DeviceAge.Under13) "picked names" else "nicknames"
+            val names = if (board.state.age == DeviceAge.Under13) "picked names" else "names"
             Label(if (enabled) "Turn off to stop sending $names, pictures and scores." else "Local play only. Nothing is shared.", 15, lines = 4)
         }
     }

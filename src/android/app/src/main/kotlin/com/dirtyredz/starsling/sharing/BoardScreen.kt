@@ -45,9 +45,9 @@ fun BoardTitle(text: String) {
 private fun Rules(picked: Boolean) {
     Panel(Modifier.fillMaxWidth(), Lilac) {
         Label("Board rules & privacy", 21, title = true)
-        if (picked) Label("You pick a picture name. Names typed on this device stay here.", 16, lines = 4)
-        Label("Members see " + (if (picked) "names" else "nicknames") + ", pictures and bests. Anyone can play any name, invite others and remove names.", 16, lines = 8)
-        Label((if (picked) "" else "Use nicknames only. Keep personal details out. ") + "Be kind. Hide or report unkind names.", 16, lines = 6)
+        if (picked) Label("Pick a family player or a picture name. Names typed on this device stay here.", 16, lines = 4)
+        Label("Members see names, pictures and bests. Anyone can play any name, invite others and remove names.", 16, lines = 8)
+        Label((if (picked) "" else "Use a first name or nickname only. Keep other personal details out. ") + "Be kind. Hide or report unkind names.", 16, lines = 6)
         Label("Only share codes with people you trust.", 16, lines = 3)
     }
 }
@@ -216,11 +216,12 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                         Action("Cancel", Cream, !board.busy, back)
                     }
                     else -> {
+                        if (state.canAddPlayer) AddFamilyPlayer(board, onTextInput)
                         Panel(Modifier.fillMaxWidth()) {
                             Label("Invite a device", 23, title = true)
                             board.invitation?.let { Code(it) }
                             Action("Make a new code", enabled = !board.busy) { board.invite() }
-                            Label("A new code replaces the previous one. Every member has the same controls.", 15, lines = 4)
+                            Label("A new code replaces the previous one. Every member can invite others.", 15, lines = 4)
                         }
                         Rules(child)
                         Action("Leave board", Cream, !board.busy) { leaving = true }

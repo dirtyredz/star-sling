@@ -93,6 +93,11 @@ class BoardApi(private val http: WorkerTransport, private val token: String, pri
         check(memberRequest { http.request("$path/report", token, "POST", body) }.getBoolean("reported"))
     }
 
+    fun addPlayer(name: PlayerName) {
+        val body = JSONObject().put("name", name.display)
+        check(memberRequest { http.request("$path/name", token, "POST", body) }.getBoolean("added"))
+    }
+
     fun remove(name: PlayerName) {
         val body = JSONObject().put("name", name.display)
         check(memberRequest { http.request("$path/remove", token, "POST", body) }.getBoolean("removed"))
