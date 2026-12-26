@@ -1,5 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import {
   account,
   live,
@@ -10,8 +8,15 @@ import {
   requireSafe,
   Refusal,
 } from "./targets.mjs";
-import { moderate } from "./moderate.mjs";
-import { backup, bookmark, exportPath, inventory, pending } from "./data.mjs";
+import { moderate, runModeration } from "./moderate.mjs";
+import {
+  backup,
+  bookmark,
+  exportPath,
+  inventory,
+  migrate,
+  tableNames,
+} from "./data.mjs";
 import { deploy, wrangler } from "./deploy.mjs";
 
 export function parse(argv) {
@@ -122,48 +127,12 @@ export async function run(
       );
     if (verb === "deploy")
       await deploy(plan, work, (args) => launch(work, args), api, request);
-    if (["moderate", "migrate", "inventory"].includes(verb)) {
-      const tables = rows(
-        "SELECT name FROM sqlite_master WHERE type='table'",
-      ).map((r) => r.name);
-      if (verb === "inventory") return inventory(tables, rows);
-      if (verb === "moderate") {
-        const boards = tables.includes("board_members");
-        requireSafe(
-          boards === tables.includes("removed_names") &&
-            boards === tables.includes("board_scores"),
-          "Incomplete board schema",
-        );
-        const result = rows(moderate(plan.args, boards));
-        const fields = [
-          "id",
-          "name",
-          "score",
-          "picture_id",
-          "board",
-          "canonical",
-          "device_id",
-          "reason",
-          "last_seen",
-          "revoked",
-        ];
-        return JSON.stringify(result, fields);
-      }
-      const dir = join(work.dir, "db/migrations");
-      const files = Object.fromEntries(
-        readdirSync(dir).map((name) => [name, readFileSync(join(dir, name))]),
+    if (verb === "moderate") return runModeration(plan.args, rows);
+    if (verb === "inventory") return inventory(tableNames(rows), rows);
+    if (verb === "migrate")
+      migrate(work.dir, target === staging, rows, () =>
+        remote(["d1", "migrations", "apply", target.name, "--remote"]),
       );
-      requireSafe(
-        tables.includes("d1_migrations") ||
-          (target === staging && tables.every((t) => t.startsWith("_"))),
-        "Missing migration history",
-      );
-      const history = tables.includes("d1_migrations")
-        ? rows("SELECT name FROM d1_migrations ORDER BY id")
-        : [];
-      if (pending(files, history, target === staging).length)
-        remote(["d1", "migrations", "apply", target.name, "--remote"]);
-    }
     return label + " OK";
   });
 }

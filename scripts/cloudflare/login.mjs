@@ -55,6 +55,10 @@ export async function vaultStore(sdk) {
         content: { active: true, archived: true },
       })
     ).filter((i) => i.title === title);
+  const unique = async (id) => {
+    const all = await items();
+    return all.length === 1 && all[0].id === id;
+  };
   return {
     async absent() {
       requireSafe(
@@ -62,12 +66,9 @@ export async function vaultStore(sdk) {
         "Existing Agents item. Never overwrite.",
       );
     },
-    async unique(id) {
-      const all = await items();
-      return all.length === 1 && all[0].id === id;
-    },
-    create: (value) =>
-      client.items.create({
+    // Returns the new item's id and a check that the vault holds it, once.
+    async create(value) {
+      const item = await client.items.create({
         vaultId,
         title,
         category: sdk.ItemCategory.ApiCredentials,
@@ -79,7 +80,13 @@ export async function vaultStore(sdk) {
             value,
           },
         ],
-      }),
+      });
+      const confirm = async () =>
+        !!item.fields?.some(
+          (field) => field.id === "credential" && field.value === value,
+        ) && (await unique(item.id));
+      return { id: item?.id, confirm };
+    },
     remove: (id) => client.items.delete(vaultId, id),
   };
 }
@@ -108,20 +115,13 @@ async function enroll({ vault, read, request }, log) {
   await probe(token, log, request);
   log("Create concealed Agents credential");
   await store.absent();
-  const item = await store.create(token);
+  const { id, confirm } = await store.create(token);
   try {
-    requireSafe(
-      item?.id &&
-        item.fields?.some(
-          (field) => field.id === "credential" && field.value === token,
-        ) &&
-        (await store.unique(item.id)),
-      "Could not confirm unique vault item",
-    );
+    requireSafe(id && (await confirm()), "Could not confirm unique vault item");
   } catch (error) {
-    if (item?.id) {
+    if (id) {
       try {
-        await store.remove(item.id);
+        await store.remove(id);
         log("Removed new vault item");
       } catch {
         log("Vault cleanup unconfirmed. Inspect Agents.");
