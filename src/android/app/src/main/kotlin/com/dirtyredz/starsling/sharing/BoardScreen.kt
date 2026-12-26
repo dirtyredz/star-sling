@@ -56,7 +56,7 @@ private fun Join(board: SharingSession, onTextInput: () -> Unit) {
     var input by remember { mutableStateOf("") }
     val valid = Regex("[A-HJ-NP-Z2-9]{4}[- ]?[A-HJ-NP-Z2-9]{4}").matches(input)
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
-    val submit = {
+    val submit: () -> Unit = {
         if (valid && !board.busy) {
             focus.clearFocus()
             board.checkCode(input)
@@ -134,7 +134,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
     var leaving by remember { mutableStateOf(false) }
     var removal by remember { mutableStateOf<PlayerName?>(null) }
     val target = removal?.takeIf { board.names.reportable(it.key) }
-    val back = {
+    val back: () -> Unit = {
         when {
             leaving -> leaving = false
             target != null -> removal = null
@@ -142,105 +142,107 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             else -> model.back()
         }
     }
-    Menu {
-        BoardTitle(when {
-            age == null -> "This device"
-            leaving -> "Leave board"
-            board.joined -> "Manage board"
-            boardMode -> "Family sharing"
-            else -> "Online options"
-        })
-        if (board.message.isNotEmpty()) Panel { Label(board.message, 16, lines = 4) }
-        when {
-            age == null -> Panel(Modifier.fillMaxWidth()) {
-                Label("How old is the person who usually uses this device?", 22, title = true, lines = 4)
-                for (choice in DeviceAge.entries) {
-                    Action(choice.label, Lilac, !board.busy) { board.setAge(choice) }
+    key(leaving, target?.key, board.checkedCode != null) {
+        Menu {
+            BoardTitle(when {
+                age == null -> "This device"
+                leaving -> "Leave board"
+                board.joined -> "Manage board"
+                boardMode -> "Family sharing"
+                else -> "Online options"
+            })
+            if (board.message.isNotEmpty()) Panel { Label(board.message, 16, lines = 4) }
+            when {
+                age == null -> Panel(Modifier.fillMaxWidth()) {
+                    Label("How old is the person who usually uses this device?", 22, title = true, lines = 4)
+                    for (choice in DeviceAge.entries) {
+                        Action(choice.label, Lilac, !board.busy) { board.setAge(choice) }
+                    }
+                    Label("We keep this age group on this device. Adding a player won’t change it.", 16, lines = 4)
+                    Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
                 }
-                Label("We keep this age group on this device. Adding a player won’t change it.", 16, lines = 4)
-                Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
-            }
-            !age.allowed -> Panel {
-                Label("Under 13 · this device", 22, title = true)
-                Label("Family sharing is unavailable. You can still play and save scores here.", 17, lines = 5)
-                Action("Play locally") { model.switchPlayer() }
-            }
-            else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
-                when {
-                    state.provisional -> Panel {
-                        Label("Already played here?", 22, title = true)
-                        Label("Check this device’s membership to open saved family scores.", 16, lines = 4)
-                        Action("Check membership", enabled = !board.busy) { board.verifyUpgrade() }
-                    }
-                    !board.joined && state.membership.board != null ->
-                        Action("Open family scores", enabled = !board.busy) { board.selectFamily(true, Screen.Scores) }
-                    !board.joined && board.checkedCode == null -> {
-                        Join(board, onTextInput)
-                        Panel(Modifier.fillMaxWidth(), Lilac) {
-                            Label("Play here instead", 21, title = true)
-                            Label("Join to use an existing family player. You can use the same name here with a separate score and picture.", 16, lines = 6)
-                            Action("Play locally", Cream, !board.busy) { model.switchPlayer() }
+                !age.allowed -> Panel {
+                    Label("Under 13 · this device", 22, title = true)
+                    Label("Family sharing is unavailable. You can still play and save scores here.", 17, lines = 5)
+                    Action("Play locally") { model.switchPlayer() }
+                }
+                else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
+                    when {
+                        state.provisional -> Panel {
+                            Label("Already played here?", 22, title = true)
+                            Label("Check this device’s membership to open saved family scores.", 16, lines = 4)
+                            Action("Check membership", enabled = !board.busy) { board.verifyUpgrade() }
                         }
-                    }
-                    !state.membership.accepted || !board.joined -> {
-                        Panel {
-                            if (!board.joined) Label("Family · step 2 of 2", 16)
-                            Label("Share with this board?", 23, title = true, lines = 2)
-                            Label("Joining won’t merge players on this device.", 16, lines = 3)
+                        !board.joined && state.membership.board != null ->
+                            Action("Open family scores", enabled = !board.busy) { board.selectFamily(true, Screen.Scores) }
+                        !board.joined && board.checkedCode == null -> {
+                            Join(board, onTextInput)
+                            Panel(Modifier.fillMaxWidth(), Lilac) {
+                                Label("Play here instead", 21, title = true)
+                                Label("Join to use an existing family player. You can use the same name here with a separate score and picture.", 16, lines = 6)
+                                Action("Play locally", Cream, !board.busy) { model.switchPlayer() }
+                            }
                         }
-                        Rules()
-                        Action(if (board.joined) "Agree & share" else "Agree & join this board", enabled = !board.busy) {
-                            if (board.joined) board.accept() else board.enter()
+                        !state.membership.accepted || !board.joined -> {
+                            Panel {
+                                if (!board.joined) Label("Family · step 2 of 2", 16)
+                                Label("Share with this board?", 23, title = true, lines = 2)
+                                Label("Joining won’t merge players on this device.", 16, lines = 3)
+                            }
+                            Rules()
+                            Action(if (board.joined) "Agree & share" else "Agree & join this board", enabled = !board.busy) {
+                                if (board.joined) board.accept() else board.enter()
+                            }
+                            Action("Play on this device", Cream, !board.busy) {
+                                board.cancelCode()
+                                if (board.joined) board.selectFamily(false, Screen.Names) else model.switchPlayer()
+                            }
                         }
-                        Action("Play on this device", Cream, !board.busy) {
-                            board.cancelCode()
-                            if (board.joined) board.selectFamily(false, Screen.Names) else model.switchPlayer()
+                        leaving -> Panel {
+                            Label("Leave on this device?", 23, title = true, lines = 2)
+                            Label("This device will lose access to shared players. Unsent changes will be lost. Local players stay.", 16, lines = 6)
+                            Label("The board continues for everyone else. Ask any member for a code to return.", 16, lines = 5)
+                            Action("Leave board", Coral, !board.busy) { board.leave() }
+                            Action("Stay on board", Cream, !board.busy, back)
                         }
-                    }
-                    leaving -> Panel {
-                        Label("Leave on this device?", 23, title = true, lines = 2)
-                        Label("This device will lose access to shared players. Unsent changes will be lost. Local players stay.", 16, lines = 6)
-                        Label("The board continues for everyone else. Ask any member for a code to return.", 16, lines = 5)
-                        Action("Leave board", Coral, !board.busy) { board.leave() }
-                        Action("Stay on board", Cream, !board.busy, back)
-                    }
-                    target != null -> Panel {
-                        PlayerPictureArt(model.picture(target), 56)
-                        Label("Remove " + target.display + "?", 23, title = true, lines = 3)
-                        Label("This name, score and picture go away permanently for everyone, including unsent changes.", 16, lines = 6)
-                        Action("Remove", Coral, !board.busy) {
-                            board.remove(target)
-                            removal = null
+                        target != null -> Panel {
+                            PlayerPictureArt(model.picture(target), 56)
+                            Label("Remove " + target.display + "?", 23, title = true, lines = 3)
+                            Label("This name, score and picture go away permanently for everyone, including unsent changes.", 16, lines = 6)
+                            Action("Remove", Coral, !board.busy) {
+                                board.remove(target)
+                                removal = null
+                            }
+                            Action("Cancel", Cream, !board.busy, back)
                         }
-                        Action("Cancel", Cream, !board.busy, back)
-                    }
-                    else -> {
-                        Panel(Modifier.fillMaxWidth()) {
-                            Label("Invite a device", 23, title = true)
-                            board.invitation?.let { Code(it) }
-                            Action("Make a new code", enabled = !board.busy) { board.invite() }
-                            Label("A new code replaces the previous one. Every member has the same controls.", 15, lines = 4)
-                        }
-                        Rules()
-                        Action("Leave board", Cream, !board.busy) { leaving = true }
-                        Label("Manage names", 24, Gold, title = true)
-                        RestoreNames(board)
-                        for (row in model.scores) key(row.player.key) {
+                        else -> {
                             Panel(Modifier.fillMaxWidth()) {
-                                PlayerPictureArt(model.picture(row.player), 44)
-                                Label(row.player.display, 20, title = true, lines = 3)
-                                Label("Best " + row.score, 16)
-                                NameControls(board, row.player)
-                                if (board.names.reportable(row.player.key)) {
-                                    Action("Remove from board", Coral, !board.busy) { removal = row.player }
+                                Label("Invite a device", 23, title = true)
+                                board.invitation?.let { Code(it) }
+                                Action("Make a new code", enabled = !board.busy) { board.invite() }
+                                Label("A new code replaces the previous one. Every member has the same controls.", 15, lines = 4)
+                            }
+                            Rules()
+                            Action("Leave board", Cream, !board.busy) { leaving = true }
+                            Label("Manage names", 24, Gold, title = true)
+                            RestoreNames(board)
+                            for (row in model.scores) key(row.player.key) {
+                                Panel(Modifier.fillMaxWidth()) {
+                                    PlayerPictureArt(model.picture(row.player), 44)
+                                    Label(row.player.display, 20, title = true, lines = 3)
+                                    Label("Best " + row.score, 16)
+                                    NameControls(board, row.player)
+                                    if (board.names.reportable(row.player.key)) {
+                                        Action("Remove from board", Coral, !board.busy) { removal = row.player }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            if (board.busy) Label("Working…", 16, Cream)
+            Action("Back", Cream, !board.busy, back)
         }
-        if (board.busy) Label("Working…", 16, Cream)
-        Action("Back", Cream, !board.busy, back)
     }
 }

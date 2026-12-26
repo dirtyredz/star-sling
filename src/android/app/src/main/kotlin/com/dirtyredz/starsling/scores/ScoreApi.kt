@@ -17,7 +17,7 @@ interface ScoreApi {
     fun standings(): List<Standing>
 }
 
-class DeviceRevoked(val unjoined: Boolean = false) : IOException()
+class DeviceRevoked : IOException()
 class ScoreRejected(val status: Int = 400) : IOException() {
     val terminal get() = status in setOf(409, 410, 422)
 }
@@ -53,6 +53,10 @@ class WorkerScores(private val http: WorkerTransport, private val token: String)
 }
 
 class WorkerTransport(private val base: String, private val enabled: () -> Boolean) {
+    @Volatile private var active: HttpURLConnection? = null
+
+    fun disconnect() { active?.disconnect() }
+
     fun register() = request("/v1/devices", null, "POST").getString("token").also { require(it.isNotBlank()) }
 
     fun request(path: String, token: String?, method: String = "GET", body: JSONObject? = null): JSONObject {
@@ -62,6 +66,8 @@ class WorkerTransport(private val base: String, private val enabled: () -> Boole
         if (trace) Log.i("SlingScores", "attempt $method ${endpoint.path}")
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
+            active = connection
+            if (!enabled()) throw IOException("Sharing disabled")
             with(connection) {
                 instanceFollowRedirects = false
                 useCaches = false
@@ -74,6 +80,7 @@ class WorkerTransport(private val base: String, private val enabled: () -> Boole
                     setRequestProperty("Content-Type", "application/json")
                     outputStream.use { it.write(body.toString().encodeToByteArray()) }
                 }
+                if (!enabled()) throw IOException("Sharing disabled")
                 val status = responseCode
                 if (trace) Log.i("SlingScores", "response $method ${endpoint.path} $status")
                 when (status) {
@@ -87,6 +94,7 @@ class WorkerTransport(private val base: String, private val enabled: () -> Boole
                 }
             }
         } finally {
+            active = null
             connection.disconnect()
         }
     }

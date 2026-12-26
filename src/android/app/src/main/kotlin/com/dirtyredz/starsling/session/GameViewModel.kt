@@ -130,6 +130,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 if (origin.canSaveTo(board.databaseScope) && player == name) screen = Screen.Results
                 refresh()
             } catch (_: Exception) {
+                if (!origin.canSaveTo(board.databaseScope)) return@launch
                 screen = Screen.Error
             }
         }
@@ -168,6 +169,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (board.busy) return
         when (screen) {
             Screen.Boards -> {
+                if (board.checkedCode != null) {
+                    board.cancelCode()
+                    return
+                }
                 board.clearInvite()
                 screen = previous
             }
