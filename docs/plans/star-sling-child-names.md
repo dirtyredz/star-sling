@@ -6,6 +6,7 @@
 | 2 | Guard asked by the supervisor: first name or nickname only (no full-name hint text, a sensible length cap). | C1, C3 | Inspect the actual setup form. Submit a nickname, two words and an overlength name. Only the nickname appears on another member's device. | kept |
 | 3 | “I intend to reuse the same Account & Recovery setup planned for Star Sling in other apps too, including Math Hyperdrive.” — owner, Skippy relay, 2026-12-26 | Extraction after build (dk-4f25f349) | A second app can adopt parent-entered names through a shared module. | kept |
 | 4 | “That ask also applies to 13+ and kids names though.” — same source, extending the ask above | Extraction after build (dk-4f25f349) | A second app can adopt parent-entered names through a shared module. | kept |
+| 5 | “Essentially our own plugin becuase math hyperdrive will have family boards and world leader board aswell” — owner, Skippy relay, 2026-12-26 | Plugin extraction (dk-4f25f349) | Parent-entered names are part of the shared plugin. | kept |
 
 ## Goal
 
