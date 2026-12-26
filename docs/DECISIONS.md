@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-26 — Owner approvals af988084 and 64c9fa31 pair the Store with a player hub before play. A single tap unlocks and equips a free item. The Store replaces the Settings background chooser and keeps the existing preference. Collections stay local per player and board until personal accounts can link them across installations.
+
 - The owner chose one launch per level. A perfect 30 earns another shot at 10 degrees per second more, starting at 60. A partial stack ends the game and counts toward the total. Measuring the arrow tip against the drawn circles keeps timing independent of screen size. Hit timing and the Worker minimum do not depend on the viewport. The recorded duration includes the visible exit flight, which does. Aim within about +/-0.554 degrees for 30, +/-0.957 for at least 20 or +/-2.014 for at least 10.
 - 2026-12-25 — Owner answer fc35aa4b replaces the level cycle from dk-b1803cba. Players keep one background on this device, starting with Sunset Clouds. The five alternatives are free for now. Purchases are deferred.
 - The owner kept public single-shot bests on the same board as level totals. Both count balloons popped. Legacy clients reject any score over 30, so only clients requesting totals receive larger values. The earlier v0.1.0 totals used incompatible rules, so that board and shared key remain retired. Its D1 table stays and local upgrades retain recent names only.
