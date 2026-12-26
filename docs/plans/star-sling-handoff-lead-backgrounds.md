@@ -15,9 +15,9 @@
 - Plan: `docs/plans/star-sling-backgrounds.md` **on the branch** (it holds the amendment; main's copy is older).
 - Validation so far (`W\backgrounds\.tmp\verdict-2.md`): every functional leg PASS (six scenes scroll, no seams, moon clear on phone and board, two players keep separate choices across restarts, sunset default, no cycling, 4 score records unchanged). Its overall FAIL was the frame-time line only, which was noise.
 - Skippy (answer `c7c85aa6`): no waiver. Performance leg replaced by counted draw work (Sky cache rebuilds and draw-block executions per flight). No noisy emulator rerun.
-- Count not yet measured: `verdict-3.md` is INCONCLUSIVE, 0 runs, ANU held by Math Hyperdrive's emulator (`vb9f3a90-phone`, leave it alone).
+- Count measured (`verdict-4.md`, 3:32 AM): target met in 7/7 pairs (0 rebuilds, 0 draws per flight, before and after). Formal verdict FAIL only because the generic compare rule wants an improvement larger than the spread, which a no-regression target on a zero baseline cannot show. Waiting on Skippy's ruling; no sign-off or push until then. ANU is free.
 - Validator brief: `W\backgrounds\.tmp\validator-brief-3.md`. Harness: `.tmp\validation\skycounts-261226\`. Run it with `cli.js decide diagnosis` and output `.tmp\verdict-4.md`.
-- Watcher: a background `ssh anu` loop polling every 2 minutes for emulator processes (started 3:13 AM, ends by about 5:05 AM). It lives in the old session; a fresh lead must re-check ANU itself. **Math Hyperdrive wants ANU again for one short check after its run**, so tell Skippy as soon as the count finishes.
+- The ANU watcher finished; nothing is running.
 - On PASS (Skippy approved for this slice): one sign-off with `cli.js review-launch codex-review` (a plain launcher records no receipt), `gate-cli.js clear`, merge to main, push, release per `.github/workflows/android-release.yml`, then ask Skippy to sign (profile `star-sling`). The old session must not push or release.
 
 ## Follow-ups
