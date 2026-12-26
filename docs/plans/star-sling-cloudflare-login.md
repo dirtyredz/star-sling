@@ -173,6 +173,16 @@ No local Gradle, emulator or windowed tests. No Android release, live board migr
 - **Target:** One attended command, zero subsequent authorization requests or desktop prompts, all required operations successful, all three staging modes correct, no unauthorized scope, no live `0006`, identical live score and picture counts/hashes, zero leaked credentials or signed URLs. Any failure keeps FCC available.
 - **Baseline:** main `0a0e656`, 2026-12-26. `scripts/cloudflare/` holds only `deploy.mjs` and `moderate.mjs` and there is no Star Sling token, so no approval-free independent path exists. The FCC staging migrate (request `40e02590-244a-4a16-b126-69b0d10f933b`) was held for approval, not run, and is not to be retried.
 
+### Amendment, 2026-12-26: after the validation-bar check (Skippy authorized the check)
+
+Overrides the Method above where they differ.
+
+- No strict service-only flag: both fresh sessions use ordinary `run_with_secrets` and must show zero authorization requests and desktop prompts.
+- Expected token policy: account-wide D1 plus grants limited to the Workers `star-sling` and `star-sling-staging`. Confirm both pinned D1 IDs against the real account. Focused tests show the runner refuses any other target before contacting Cloudflare.
+- `staging create` must recognize the existing staging database and confirm its pinned ID. Leave the real database in place; cover the missing case with a focused test.
+- After FCC retirement (S5): confirm FCC rejects the retired Star Sling commands and an FCC-owned command still works.
+- The validator confirms the recorded baseline classification and request history without replaying the request.
+
 ## Docs
 
 - `README.md` — Replace obsolete credential injection, live creation and combined deployment instructions with the single enrollment command, broker invocation contract, verb examples and backup sequence.
