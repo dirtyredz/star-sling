@@ -17,7 +17,8 @@ import {
   migrate,
   tableNames,
 } from "./data.mjs";
-import { deploy, wrangler } from "./deploy.mjs";
+import { deploy, rollback, versions, wrangler } from "./deploy.mjs";
+import { recover } from "./recover.mjs";
 
 export function parse(argv) {
   const args = [...argv];
@@ -34,6 +35,34 @@ export function parse(argv) {
   if (verb === "export" && args.length === 2 && args[0] === "--output") {
     plan.output = exportPath(args[1]);
     return plan;
+  }
+  if (verb === "restore" && args.length === 2 && args[0] === "--bookmark") {
+    plan.bookmark = bookmark({ bookmark: args[1] });
+    return plan;
+  }
+  if (verb === "recover") {
+    const [key, value] = args;
+    if (key === "--reapply" && args.length === 2) {
+      plan.recovery = { from: value };
+      return plan;
+    }
+    if (key === "--bookmark" && args.length === 4 && args[2] === "--capture") {
+      const to = bookmark({ bookmark: value });
+      plan.recovery = { to, capture: exportPath(args[3]) };
+      return plan;
+    }
+  }
+  if (verb === "rollback" && args.length === 1) {
+    requireSafe(
+      /^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/.test(args[0]),
+      "Invalid version",
+    );
+    plan.version = args[0];
+    return plan;
+  }
+  // The one deliberate lift of the live 0006 hold, for the family cutover.
+  if (verb === "migrate" && target === live && args[0] === "--release-0006") {
+    plan.release0006 = !!args.shift();
   }
   if (verb === "deploy" || verb === "migrate") {
     while (args.length >= 2) {
@@ -61,7 +90,7 @@ export function parse(argv) {
     );
   } else
     requireSafe(
-      ["inventory", "bookmark"].includes(verb) ||
+      ["inventory", "bookmark", "versions"].includes(verb) ||
         (verb === "create" && target === staging),
       "Unknown operation",
     );
@@ -76,7 +105,15 @@ export async function run(
   const plan = parse(argv);
   const { target, verb, sharing, execute } = plan;
   return workspace(plan, async (work) => {
-    const label = [target.name, verb, plan.args?.[0], sharing, work.sha]
+    const label = [
+      target.name,
+      verb,
+      plan.args?.[0],
+      plan.bookmark ?? plan.version ?? plan.recovery?.to,
+      plan.release0006 && "release-0006",
+      sharing,
+      work.sha,
+    ]
       .filter(Boolean)
       .join(" ");
     if (!execute) return "Dry run: " + label;
@@ -90,7 +127,7 @@ export async function run(
         {
           ...options,
           redirect: "error",
-          headers: { Authorization: "Bearer " + token },
+          headers: { ...options?.headers, Authorization: "Bearer " + token },
         },
       );
       requireSafe(res.ok, "Cloudflare request failed");
@@ -129,9 +166,35 @@ export async function run(
       await deploy(plan, work, (args) => launch(work, args), api, request);
     if (verb === "moderate") return runModeration(plan.args, rows);
     if (verb === "inventory") return inventory(tableNames(rows), rows);
+    // Overwrites the whole database. Returns the bookmark that undoes it.
+    const restore = (to) =>
+      bookmark({
+        bookmark: json([
+          "time-travel",
+          "restore",
+          target.name,
+          "--bookmark=" + to,
+        ]).previous_bookmark,
+      });
+    if (verb === "restore")
+      return label + " OK. Undo bookmark: " + restore(plan.bookmark);
+    if (verb === "recover")
+      return label + " OK. " + recover(plan.recovery, rows, restore);
+    if (verb === "versions") return versions(target, api);
+    if (verb === "rollback")
+      await rollback(
+        target,
+        plan.version,
+        target === live ? tableNames(rows) : [],
+        api,
+      );
     if (verb === "migrate")
-      migrate(work.dir, target === staging, rows, () =>
-        remote(["d1", "migrations", "apply", target.name, "--remote"]),
+      migrate(
+        work.dir,
+        target === staging,
+        rows,
+        () => remote(["d1", "migrations", "apply", target.name, "--remote"]),
+        plan.release0006,
       );
     return label + " OK";
   });
