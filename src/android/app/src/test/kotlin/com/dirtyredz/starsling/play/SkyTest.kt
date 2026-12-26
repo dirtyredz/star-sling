@@ -15,16 +15,4 @@ class SkyTest {
         assertEquals(late * 2, skyOffset(4_000_000_000L, height * 2), .001f)
         assertEquals(-183f, skyOffset(Long.MAX_VALUE, height), .001f)
     }
-
-    @Test
-    fun levelsCycleInOrderAndDirectStartsUseTheSameScene() {
-        val cycle = listOf(
-            Scene.SunsetClouds, Scene.GlacierLake, Scene.PeachCanyon,
-            Scene.CrystalOrbit, Scene.AuroraPines, Scene.MidnightCity
-        )
-        assertEquals(cycle + Scene.SunsetClouds, (1..7).map(::sceneForLevel))
-        assertEquals(Scene.CrystalOrbit, sceneForLevel(334))
-        assertEquals(Scene.MidnightCity, sceneForLevel(330))
-        assertEquals(Scene.SunsetClouds, sceneForLevel(331))
-    }
 }

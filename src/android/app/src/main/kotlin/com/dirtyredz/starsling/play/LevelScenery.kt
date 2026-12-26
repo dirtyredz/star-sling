@@ -23,8 +23,6 @@ internal enum class Scene(val top: Long, val upper: Long, val lower: Long, val b
     )
 }
 
-internal fun sceneForLevel(level: Int) = Scene.entries[(level - 1) % Scene.entries.size]
-
 internal fun Scene.scenery(): DrawScope.() -> Unit = when (this) {
     Scene.SunsetClouds -> sunsetClouds()
     Scene.GlacierLake -> glacierLake()

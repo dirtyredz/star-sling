@@ -8,6 +8,8 @@ import com.dirtyredz.starsling.game.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.BuildConfig
+import com.dirtyredz.starsling.play.Scene
+import com.dirtyredz.starsling.settings.BackgroundSetting
 import com.dirtyredz.starsling.settings.SettingsRoute
 import kotlinx.coroutines.*
 
@@ -15,6 +17,9 @@ enum class Screen { Names, Levels, Playing, Results, Scores, Saving, Loading, Er
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val store = ScoreStore(application)
+    private val backgrounds = BackgroundSetting(application)
+    internal var background by mutableStateOf(Scene.SunsetClouds)
+        private set
     private val levels = ReachedLevels(application)
     private var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
     private val pictureRepository = PictureRepository(PictureStore(store)) { pictures = it }
@@ -78,7 +83,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun start(name: PlayerName) {
         player = name
+        background = backgrounds[name]
         if (highestStart > 1) screen = Screen.Levels else play(1)
+    }
+
+    internal fun chooseBackground(scene: Scene) {
+        backgrounds[requireNotNull(player)] = scene
+        background = scene
     }
 
     fun play(level: Int) {
@@ -111,6 +122,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchPlayer() {
         player = null
+        background = Scene.SunsetClouds
         screen = Screen.Names
     }
 

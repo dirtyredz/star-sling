@@ -7,10 +7,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
+import com.dirtyredz.starsling.session.GameViewModel
 import kotlinx.coroutines.*
 
 @Composable
-fun SettingsScreen(boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
+fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val updater = remember(context) { ReleaseUpdater(context) }
@@ -35,6 +36,7 @@ fun SettingsScreen(boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
             }
         }
     }
+    model.player?.let { BackgroundPicker(it.display, model.background, model::chooseBackground) }
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         Label("Star Sling", 24, title = true)
         Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", lines = Int.MAX_VALUE)

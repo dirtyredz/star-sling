@@ -58,7 +58,7 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
         }
     }
 
-    Sky(sceneForLevel(level)) {
+    Sky(model.background) {
         tick
         run.flightElapsedNanos
     }
