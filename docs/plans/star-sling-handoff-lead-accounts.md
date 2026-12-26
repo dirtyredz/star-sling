@@ -29,6 +29,11 @@ Plan `docs/plans/star-sling-family-boards.md`. Validation-bar check (ask Skippy)
 - Store art (slice 1) passed ANU fastCheck: `work/dk-66784681/s1` `75e1ce2` (`W\store-s1`), not merged.
 - `dk-6fa0865c` (FCC live config accepting BOARD_SHARING) must land before any live release.
 
+## Update, about 5:20 AM CT
+
+- Store slices 2 and 3 built on top of F2: `work/dk-66784681/s2` `effc574` (`W\store-s2`); ANU fastCheck and androidDebug pass. Not run: connected tests, androidTest compile, captures, v0.1.12 upgrade (emulator).
+- Cloudflare login (`dk-da56e5fe`): plan on `work/dk-da56e5fe/s1`. D1 cannot be scoped to one database (docs); owner ruling on account-wide D1 requested through Skippy. Build after the answer.
+
 ## Other
 
 Older follow-ups (`dk-ba3d6bdc` board gfxinfo, `dk-da56e5fe`, old `boards-s2*` worktrees) are in the previous handoff.
