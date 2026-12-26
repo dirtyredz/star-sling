@@ -57,7 +57,7 @@ fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit) {
 fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, cancel: () -> Unit) {
     var choice by rememberSaveable(player.key) { mutableStateOf<Int?>(null) }
     val selected = PlayerPicture.fromId(choice) ?: model.picture(player)
-    Label("Your first name", 16)
+    Label(if (model.board.joined) "Your nickname" else "Your first name", 16)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         PlayerPictureArt(selected, 48)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -66,7 +66,7 @@ fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, 
         Box(Modifier.clickable(onClick = cancel).sizeIn(minWidth = 60.dp, minHeight = 48.dp),
             contentAlignment = Alignment.Center) { Label("Edit", 16) }
     }
-    Label("Same first name? You share a score.", 14, lines = 2)
+    Label(if (model.board.joined) "Everyone here shares this score and picture." else "Same first name? You share a score.", 14, lines = 3)
     if (!boardMode) Label("Pick your picture", 23, title = true)
     PictureGrid(selected) { choice = it.id }
     Action("Let’s play") {

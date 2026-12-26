@@ -22,26 +22,55 @@ import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.scores.Sharing
+import com.dirtyredz.starsling.sharing.Lilac
+import com.dirtyredz.starsling.game.Difficulty
+import com.dirtyredz.starsling.scores.standings
 
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     var input by rememberSaveable { mutableStateOf("") }
     var picking by rememberSaveable { mutableStateOf(false) }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
-    val player = PlayerName.parse(input)
-    val editing = editName?.let { PlayerName.parse(it) }
+    val board = model.board
+    val typed = PlayerName.parse(input)
+    val concealed = typed != null && !board.names.visible(typed.key)
+    val player = typed?.takeIf(board::canPlay)
+    val editing = editName?.let { PlayerName.parse(it) }?.takeIf { board.names.visible(it.key) }
+    LaunchedEffect(concealed, editing?.key) {
+        if (concealed) {
+            input = ""
+            picking = false
+        }
+        if (editing == null) editName = null
+    }
     val cancel = {
         picking = false
         editName = null
     }
     val choosing = picking || editing != null
     BackHandler(!boardMode && !model.settings.covered && choosing, onBack = cancel)
+    var adding by rememberSaveable { mutableStateOf(false) }
     val recent = model.recentPlayers
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     key(choosing) {
         Menu {
             if (editing != null) {
                 EditPicture(model, editing, cancel)
+                return@Menu
+            }
+            if (boardMode && board.joined && !adding && !picking) {
+                Label("Who’s playing?", 32, Gold, true)
+                Action("Add a nickname") { adding = true }
+                Action("Family scores", Cream) { model.leaderboard() }
+                Action("Manage board", Lilac) { model.boards() }
+                for (row in model.scores.standings()) Panel(Modifier.fillMaxWidth()) {
+                    PlayerPictureArt(model.picture(row.player), 50)
+                    Label(row.player.display, 22, title = true, lines = 3)
+                    Label("Level " + Difficulty.highestStart(row.score) + " · Best " + row.score, 17)
+                    Action("Play as " + row.player.display, enabled = board.canPlay(row.player)) { model.start(row.player) }
+                    Action("Edit picture", Lilac, !board.busy) { editName = row.player.display }
+                }
                 return@Menu
             }
             if (!typing) Label(when {
@@ -51,22 +80,46 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
             }, if (choosing) 32 else 45, Gold, true)
             Panel(Modifier.fillMaxWidth()) {
                 if (!picking) {
-                    Label("Who’s playing?", 25, title = true)
-                    if (recent.isNotEmpty()) {
+                    Label(if (board.joined) "Pick a nickname" else "Who’s playing?", 25, title = true)
+                    if (board.message.isNotBlank()) Label(board.message, 15, lines = 3)
+                    if (board.joined && !board.state.membership.accepted) {
+                        Action("Review board terms") { model.boards() }
+                        Label("Accept before sharing scores or pictures.", 14, lines = 2)
+                    }
+                    if (board.joined && !typing) Action("Pick a family player", Lilac) {
+                        if (boardMode) adding = false else model.leaderboard()
+                    }
+                    when (model.sharing) {
+                        Sharing.Full -> {
+                            Label("Board full · All 32 spots are taken.", 16, lines = 2)
+                            Action("Play an existing name") { model.leaderboard() }
+                        }
+                        Sharing.Invalid -> Label("That name isn’t allowed.", 16)
+                        Sharing.Removed -> Label("A name was removed.", 16)
+                        else -> Unit
+                    }
+                    if (!typing && recent.isNotEmpty()) {
                         Label("Tap your name to play", 16)
                         RecentPlayers(recent, model) { editName = it.display }
                     }
                 }
                 when {
                     picking && player != null -> PicturePicker(model, player, boardMode, cancel)
-                    else -> NameEntry(input, player, recent.isEmpty(), {
+                    else -> NameEntry(if (concealed) "" else input, player, recent.isEmpty(), board.joined, {
                         input = it
                         onTextInput()
                     }) { picking = true }
                 }
             }
             if (!typing && !choosing) {
-                Action("Family scores", Cream) { model.leaderboard() }
+                if (!board.joined && board.configured) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
+                Action(model.board.title, Cream) { model.leaderboard() }
+                if (board.configured) Action(when {
+                    !board.state.enabled -> "Board sharing is off"
+                    board.joined -> "Manage board"
+                    boardMode -> "Join a family board"
+                    else -> "Online options"
+                }, Cream) { model.boards() }
             }
         }
     }
@@ -97,15 +150,15 @@ private fun RecentPlayers(recent: List<PlayerName>, model: GameViewModel, edit: 
 }
 
 @Composable
-private fun NameEntry(input: String, player: PlayerName?, first: Boolean, change: (String) -> Unit, next: () -> Unit) {
-    Label(if (first) "Type your first name" else "Or type your first name", 16)
+private fun NameEntry(input: String, player: PlayerName?, first: Boolean, shared: Boolean, change: (String) -> Unit, next: () -> Unit) {
+    Label(if (shared) "One word · No last name or numbers" else if (first) "Type your first name" else "Or type your first name", 16)
     OutlinedTextField(input, change, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
         textStyle = TextStyle(color = Plum, fontSize = (19 * LocalZoom.current).sp),
         singleLine = true, isError = input.isNotEmpty() && player == null,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (player != null) next() }))
     if (input.isNotEmpty() && player == null) {
-        Label("Use 1–24 letters. Hyphens and apostrophes go between letters.", 14, lines = 3)
+        Label(if (shared) "That name isn’t allowed. Try another nickname." else "Use 1–24 letters. Hyphens and apostrophes go between letters.", 14, lines = 3)
     }
     Action("Pick a picture", enabled = player != null, onClick = next)
 }

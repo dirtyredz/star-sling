@@ -2,7 +2,9 @@
 
 A violet sunset, plum outlines and glossy balloons carry through the screens. Player pictures help players recognize their names on either device. All names and scores are examples.
 
-## Accounts proposal · awaiting owner review
+## Approved account screens
+
+Release 1 uses start, Device and Family scores, join, privacy, member controls, leave and the Settings sharing entry. The wall implementation stacks the landscape panels at 1080 × 1920 portrait. Under-13 devices remain local pending review.
 
 Open the [review index](accounts-index.html) or [PNG contact sheet](accounts-overview.png). The first twelve sheets follow the [account plan](../plans/star-sling-accounts.md) in order. Each phone frame is 412 × 915. Read across for related states and alternatives, including the two credential choices and the separate deletion actions. Codes are examples only.
 

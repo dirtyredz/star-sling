@@ -33,9 +33,10 @@ interface ScoreCache {
     fun update(change: (List<Best>) -> List<Best>): List<Best>
 }
 
-class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scores.db", null, scoreSchema), ScoreCache {
+class ScoreStore(private val context: Context, private val file: String) : SQLiteOpenHelper(context, file, null, scoreSchema), ScoreCache {
     override fun onCreate(db: SQLiteDatabase) {
         scoreSchemaChanges(0).forEach { db.execSQL(it) }
+        if (file != "scores.db") return
         val legacy = legacyFile()
         if (!legacy.baseFile.exists() && !File(context.filesDir, "bests.json.bak").exists()) return
         val rows = JSONArray(legacy.readFully().decodeToString())
@@ -46,7 +47,9 @@ class ScoreStore(private val context: Context) : SQLiteOpenHelper(context, "scor
     }
 
     // Runs only after onCreate has committed.
-    override fun onOpen(db: SQLiteDatabase) = legacyFile().delete()
+    override fun onOpen(db: SQLiteDatabase) {
+        if (file == "scores.db") legacyFile().delete()
+    }
 
     private fun legacyFile() = AtomicFile(File(context.filesDir, "bests.json"))
 

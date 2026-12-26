@@ -20,6 +20,7 @@ import com.dirtyredz.starsling.results.ResultScreen
 import com.dirtyredz.starsling.scores.LeaderboardScreen
 import com.dirtyredz.starsling.session.*
 import com.dirtyredz.starsling.settings.*
+import com.dirtyredz.starsling.sharing.*
 
 val Plum = Color(0xff302054)
 val Cream = Color(0xfffff9eb)
@@ -43,6 +44,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
                     else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
+                            Screen.Boards -> BoardScreen(model, onTextInput, exitToBoard != null)
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
@@ -69,7 +71,7 @@ fun Action(text: String, color: Color = Gold, enabled: Boolean = true, onClick: 
     Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()
         .heightIn(min = (56 * LocalZoom.current).dp), border = BorderStroke(3.dp, Plum),
         colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream.copy(.6f))) {
-        Label(text, 19, title = true)
+        Label(text, 19, title = true, lines = 3)
     }
 }
 
@@ -84,9 +86,10 @@ fun Panel(modifier: Modifier = Modifier, color: Color = Cream,
 }
 
 @Composable
-fun Menu(content: @Composable ColumnScope.() -> Unit) {
+fun Menu(page: Any? = null, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = key(page) { rememberScrollState() }
     Column(Modifier.widthIn(max = (420 * LocalZoom.current).dp).fillMaxWidth()
-        .verticalScroll(rememberScrollState()).padding(16.dp),
+        .verticalScroll(scroll).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }

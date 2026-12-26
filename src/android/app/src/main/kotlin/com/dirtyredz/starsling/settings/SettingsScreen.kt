@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.session.Screen
 import kotlinx.coroutines.*
 
 @Composable
@@ -23,6 +24,12 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
     val gap = if (boardMode) 18.dp else 12.dp
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         MenuAction("How to play", icon = R.drawable.settings_book, click = guide)
+        if (model.board.configured) {
+            MenuAction("Score sharing", Cream, enabled = canInstall && model.screen !in listOf(Screen.Loading, Screen.Error)) {
+                if (model.screen == Screen.Boards) model.settings = SettingsRoute.Closed
+                else model.boards()
+            }
+        }
         for (choice in AudioChoice.entries) {
             val setting = remember(context, choice) { SoundSetting(context, choice) }
             var enabled by remember(setting) { mutableStateOf(setting.enabled) }
