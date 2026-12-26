@@ -47,11 +47,16 @@ test("vault item uses the SDK's API credential category", async () => {
     ItemFieldType: { Concealed: "Concealed" },
     createClient: async () => ({
       vaults: { list: async () => [{ id: "v", title: "Agents" }] },
-      items: { create: async (value) => (params = value) },
+      items: {
+        create: async (value) => ((params = value), { ...value, id: "new" }),
+        list: async () => [{ id: "new", title: params.title }],
+      },
     }),
   };
-  await (await vaultStore(sdk)).create("value");
+  const created = await (await vaultStore(sdk)).create("value");
   assert.equal(params.category, "ApiCredentials");
+  assert.equal(created.id, "new");
+  assert.ok(await created.confirm());
 });
 async function scenario(failure) {
   const output = [],
@@ -95,9 +100,8 @@ async function scenario(failure) {
     create(value) {
       calls.push("write");
       if (failure === "write") throw new Error(value);
-      return { id: "new", fields: [{ id: "credential", value }] };
+      return { id: "new", confirm: () => failure !== "readback" };
     },
-    unique: () => failure !== "readback",
     remove: (item) => calls.push("remove " + item),
   });
   const read = async () => {

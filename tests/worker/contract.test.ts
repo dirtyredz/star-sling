@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import worker from "../../src/worker/index.ts";
+// @ts-expect-error untyped owner script
+import { moderate } from "../../scripts/cloudflare/moderate.mjs";
 
 async function fixture(t: test.TestContext, seed = "", beforeExtension = "") {
   const sql = new DatabaseSync(":memory:");
@@ -351,9 +353,11 @@ test("the retired v0.1.0 route is gone", async (t) => {
 
 test("moderation previews target one stable key and reject SQL input", () => {
   const preview = (...args: string[]) =>
-    spawnSync(process.execPath, ["scripts/cloudflare/moderate.mjs", ...args], {
-      encoding: "utf8",
-    });
+    spawnSync(
+      process.execPath,
+      ["scripts/cloudflare/run.mjs", "moderate", ...args],
+      { encoding: "utf8" },
+    );
   for (const args of [
     ["devices"],
     ["names"],
@@ -374,12 +378,7 @@ test("moderation delete removes only that name's score and picture", async (t) =
   sql.exec(
     "INSERT INTO player_pictures VALUES (0,'ava',1,NULL),(0,'kim',2,NULL)",
   );
-  const { stdout } = spawnSync(
-    process.execPath,
-    ["scripts/cloudflare/moderate.mjs", "delete", "617661"],
-    { encoding: "utf8" },
-  );
-  sql.exec(stdout.replace("Dry run: ", ""));
+  sql.exec(moderate(["delete", "617661"]));
   for (const table of ["shot_scores", "player_pictures"])
     assert.deepEqual(
       sql

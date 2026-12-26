@@ -4,16 +4,7 @@ import { join } from "node:path";
 import { Refusal, requireSafe } from "./targets.mjs";
 
 const manifest = (file) => JSON.parse(readFileSync(file, "utf8"));
-
-function installed(dir, name, version) {
-  const path = join(dir, "node_modules", name);
-  try {
-    const pkg = manifest(join(path, "package.json"));
-    if (pkg.name === name && pkg.version === version) return { dir: path, pkg };
-  } catch {
-    // Not installed yet.
-  }
-}
+const sdk = "@1password/sdk";
 
 function npmCi(cwd) {
   const command = "npm ci --ignore-scripts --no-audit --no-fund";
@@ -22,23 +13,19 @@ function npmCi(cwd) {
   );
 }
 
-// Returns each pinned package, installing from the lockfile when any is absent.
+// Installs from the lockfile when the pinned vault SDK is absent or stale.
 export function ensureDependencies(dir, log, run = npmCi) {
-  const pinned = Object.entries(
-    manifest(join(dir, "package.json")).dependencies,
-  );
-  const find = () =>
-    pinned.map(([name, version]) => [name, installed(dir, name, version)]);
-  let found = find();
-  if (found.some(([, pkg]) => !pkg)) {
-    log("Install pinned enrollment dependencies");
-    if (!run(dir))
-      throw new Refusal("Could not install enrollment dependencies");
-    found = find();
-    requireSafe(
-      found.every(([, pkg]) => pkg),
-      "Unexpected enrollment dependencies after install",
-    );
-  }
-  return Object.fromEntries(found);
+  const pinned = manifest(join(dir, "package.json")).dependencies[sdk];
+  const installed = () => {
+    try {
+      const file = join(dir, "node_modules", sdk, "package.json");
+      return manifest(file).version === pinned;
+    } catch {
+      return false;
+    }
+  };
+  if (installed()) return;
+  log("Install pinned enrollment dependencies");
+  if (!run(dir)) throw new Refusal("Could not install enrollment dependencies");
+  requireSafe(installed(), "Unexpected enrollment dependencies after install");
 }
