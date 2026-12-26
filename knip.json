@@ -3,13 +3,16 @@
     "scripts/cloudflare/moderate.mjs",
     "tests/worker/*.test.ts",
     "tests/releases/*.test.mjs",
-    "src/android/releases/{stage,publish}.mjs"
+    "src/android/releases/{stage,publish}.mjs",
+    "scripts/cloudflare/run.mjs",
+    "tests/cloudflare/*.test.mjs"
   ],
   "project": [
     "src/worker/**/*.ts",
     "tests/worker/**/*.ts",
     "tests/releases/*.mjs",
     "scripts/cloudflare/*.mjs",
-    "src/android/releases/*.mjs"
+    "src/android/releases/*.mjs",
+    "tests/cloudflare/*.mjs"
   ]
 }
