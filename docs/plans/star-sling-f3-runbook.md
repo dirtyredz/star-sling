@@ -78,7 +78,7 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
     Expect `Get 403` and `Post 403`.
 8. Allowed path: the owner opens family standings on an installed device and sees the names. **[read]** `moderate devices --live` shows that ID just seen.
-9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then publish release 0.1.13; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
+9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then does Skippy sign: **signing publishes** (`sign_android_release_profile` runs `src/android/releases/publish.mjs`, which ends by publishing the release to the family updater), so the draft stays unsigned until F3 is verified; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
 
 ## D. Rollback
 
