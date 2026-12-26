@@ -29,7 +29,7 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
     if (route.covered) {
         Layer(route == SettingsRoute.Settings) {
             TitledMenu("Settings", back, exitToBoard) {
-                SettingsScreen(board, route.canInstall(model.screen)) {
+                SettingsScreen(model, board, route.canInstall(model.screen)) {
                     model.settings = SettingsRoute.HowToPlay
                 }
             }

@@ -17,7 +17,7 @@ tests/worker/         API tests
 ```
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. `scores/ReachedLevels.kt` saves the highest level each name has opened in its own `levels` preferences store, apart from the score database. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
-- Android `play/Sky.kt` draws the shared star field and caches the current background. `play/LevelScenery.kt` maps levels to palettes and landscapes.
+- Android `play/Sky.kt` caches the star field and scenery and moves the layer during flight. `play/LevelScenery.kt` defines palettes and landscapes. Settings owns the six previews in `BackgroundPicker.kt` and per-player device preferences in `BackgroundSetting.kt`.
 - Android `play/SlingArt.kt` owns the bow, string motion and needle drawn by PlayfieldCanvas.
 - Android `play/GameAudio.kt` routes cues. `PopTrack.kt` owns streaming output and timing, `PopMixer.kt` owns pitch and overlap, and `GameMusic.kt` owns the app-wide loop.
 - Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
