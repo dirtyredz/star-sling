@@ -15,6 +15,11 @@ Cut: broker strict flag, TOML grammar checker, mutation records, nine-file split
 - Workers rights stay limited to Star Sling's own scripts. No Workers Admin or other broader grant; if per-Worker grants cannot be issued, stop and report.
 - The login command prints the sign-in URL and never opens a browser itself (Skippy).
 
+**Amendment 2, 2026-12-26 (owner, Mailbox "How do we get the key?"):** "A: I make it in the dashboard, then one command stores it (Recommended)", note: "but use computer use to vet as far as you can to make it easy for me". This replaces the OAuth enrollment in S2 (cloudflare/cf issue 607) and owner ask 4's "login/token command" wording.
+- The owner creates one account API token in the dashboard from exact settings (a pre-filled link if Cloudflare supports one).
+- `node scripts/cloudflare/login.mjs --live` asks for the pasted token with hidden input, checks it, and creates the concealed vault item (create-only). Preview by default. The `cf` CLI enrollment and its dependencies are removed.
+- The checks are behavior probes with the token itself (both pinned D1 IDs reachable, both Star Sling Workers reachable, another Worker script refused); the command states plainly anything it could not check.
+
 ## Owner asks (verbatim)
 
 **Needs owner OK only if Cloudflare cannot enforce the requested resource scope.** Account-wide D1 access would be a broader grant. Do not silently substitute it or introduce recurring approvals.
