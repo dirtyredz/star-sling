@@ -6,7 +6,8 @@
     "scripts/cloudflare/{run,login,rehearse}.mjs",
     "tests/cloudflare/*.test.mjs",
     "scripts/android/measurement.mjs",
-    "scripts/android/measurement.test.mjs"
+    "scripts/android/measurement.test.mjs",
+    "scripts/android/updater-signer-kit.mjs"
   ],
   "project": [
     "src/worker/**/*.ts",
