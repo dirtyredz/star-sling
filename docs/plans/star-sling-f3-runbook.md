@@ -78,7 +78,7 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
     Expect `Get 403` and `Post 403`.
 8. Allowed path: the owner opens family standings on an installed device and sees the names. **[read]** `moderate devices --live` shows that ID just seen.
-9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then publish release 0.1.13; install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
+9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then publish release 0.1.13; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
 
 ## D. Rollback
 
@@ -99,6 +99,15 @@ Residual risk:
 - If the run is killed between blocking and restoring, uploads stay refused (and queued) until `recover` is run again.
 
 A fault only in sharing (invitations, joining) does not need D: **[mutates]** `deploy --sharing off --live` blocks codes while member sync continues. It does not stop score or picture writes.
+
+## Family devices after publish
+
+After updating, a device that played before shows an **empty board and no history** (it is on a new local store, `local.db`). Its old `scores.db` is still there and returns only after these taps: **Join a family board** (a phone shows **Online options**) > age **13 to 17** or **18 or older** > the grown-ups multiplication > **Check membership** > **Agree & share**.
+
+- **Before installing 0.1.13 on a device:** the cutover (C) is done and `moderate members 0 --live` lists that device's ID.
+- **Do not tap Check membership otherwise.** A "not a member" answer, 401 or 403 permanently detaches the old `scores.db`; admitting the device later does not bring it back.
+- **Age cannot be changed.** Choosing **Under 13** leaves the old history unshown on that device.
+- **Wall board:** installed by hand, by a grown-up who does the taps immediately and chooses 13 or older. Before leaving it, check that the old names and bests show.
 
 ## Not built
 
