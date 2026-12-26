@@ -77,6 +77,10 @@ export async function rollback(target, version, tables, api) {
     target !== live || !tables.includes("board_members"),
     "Restore D1 before rolling back the live Worker",
   );
+  await activate(target, version, api);
+}
+
+async function activate(target, version, api) {
   await api("/workers/scripts/" + target.name + "/deployments", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -117,20 +121,27 @@ function script(target, source, more) {
   return body;
 }
 
-// Puts up the maintenance Worker, and refuses unless Cloudflare then reports it
-// as the only version serving.
+// Puts up the maintenance Worker, and refuses unless Cloudflare then reports
+// that very version as the only one serving.
 export async function maintain(target, api) {
   const path = "/workers/scripts/" + target.name;
-  const serving = async () =>
-    (await api(path + "/deployments")).deployments[0].versions;
-  const before = await serving();
-  await api(path, { method: "PUT", body: script(target, maintenance) });
-  const after = await serving();
-  requireSafe(
-    after.length === 1 &&
-      after[0].percentage === 100 &&
-      before.every((v) => v.version_id !== after[0].version_id),
-    "Maintenance Worker not confirmed as serving. Nothing was restored.",
+  const confirm = (ok) =>
+    requireSafe(
+      ok,
+      "Maintenance Worker not confirmed as serving. Nothing was restored.",
+    );
+  // A version upload, because its response names the version.
+  const { id } = await api(path + "/versions", {
+    method: "POST",
+    body: script(target, maintenance),
+  });
+  confirm(typeof id === "string" && !!id);
+  await activate(target, id, api);
+  const [{ versions }] = (await api(path + "/deployments")).deployments;
+  confirm(
+    versions.length === 1 &&
+      versions[0].version_id === id &&
+      versions[0].percentage === 100,
   );
 }
 

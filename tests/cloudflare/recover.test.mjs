@@ -54,18 +54,28 @@ function familyEdit(d1) {
 const pictureOf = (d1, key) => new Map(board(d1.db).pictures).get(key);
 
 // The Cloudflare API. An upload serves at once unless activation is delayed.
-const api = (d1) => async (url, options) => {
-  const path = String(url);
-  if (options.method === "PUT" && !d1.delayed) {
-    const code = await options.body.get("index.js").text();
-    d1.worker = code.includes("503") ? "maintenance" : "old";
-    d1.version++;
-  }
-  const serving = [{ version_id: "v" + d1.version, percentage: 100 }];
-  const result = path.endsWith("/deployments")
-    ? { deployments: [{ versions: serving }] }
-    : {};
-  return { ok: true, json: async () => ({ success: true, result }) };
+const api = (d1) => {
+  const uploads = new Map();
+  let serving = "v1";
+  return async (url, options) => {
+    const path = String(url);
+    let result = {};
+    if (path.endsWith("/versions")) {
+      result = { id: "v" + (uploads.size + 2) };
+      uploads.set(result.id, await options.body.get("index.js").text());
+    } else if (options.method === "POST") {
+      if (!d1.delayed) {
+        serving = JSON.parse(options.body).versions[0].version_id;
+        d1.worker = uploads.get(serving).includes("503")
+          ? "maintenance"
+          : "old";
+      }
+    } else {
+      const versions = [{ version_id: serving, percentage: 100 }];
+      result = { deployments: [{ versions }] };
+    }
+    return { ok: true, json: async () => ({ success: true, result }) };
+  };
 };
 
 // D1 stand-in: executes the runner's SQL and restores to the baseline.
@@ -75,7 +85,6 @@ function remote() {
     restored: baseline,
     onRead: () => {},
     worker: "old",
-    version: 1,
   };
   d1.db.exec(migrations(true));
   d1.request = api(d1);
@@ -241,4 +250,29 @@ test("nothing is restored while the old Worker may still be serving", () =>
     // Nothing was restored, and uploads are open again.
     upload(d1.db, "bo", "Bo", 99);
     assert.deepEqual(board(d1.db).scores[1], ["Bo", 99]);
+  }));
+
+test("nothing is restored when another deploy replaced the maintenance Worker", () =>
+  scratch(async (file) => {
+    const d1 = remote();
+    const { request, launch } = d1;
+    let uploaded = false;
+    let restores = 0;
+    d1.request = async (url, options) => {
+      uploaded ||= options.body instanceof FormData;
+      const response = await request(url, options);
+      if (!uploaded || options.method || !String(url).endsWith("/deployments"))
+        return response;
+      const json = await response.json();
+      json.result.deployments[0].versions[0].version_id = "third";
+      return { ok: true, json: async () => json };
+    };
+    d1.launch = (work, args) => {
+      if (args[1] === "time-travel") restores++;
+      return launch(work, args);
+    };
+    await recover(d1, "--bookmark", "0123-abcdef", "--capture", file).catch(
+      (e) => assert.match(e.message, /not confirmed/),
+    );
+    assert.equal(restores, 0);
   }));
