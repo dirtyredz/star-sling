@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 // The size the sky and landscapes are drawn for; viewports scale from it.
 internal const val sceneWidth = 412f
 internal const val sceneHeight = 915f
+private const val sceneBottom = sceneHeight * (1f + skyTravel) + 2f
 
 internal enum class Scene(val top: Long, val upper: Long, val lower: Long, val bottom: Long) {
     SunsetClouds(0xff4631ab, 0xff8562ed, 0xfff49acb, 0xffffbd9f),
@@ -37,7 +38,7 @@ private fun path(data: String) = PathParser().parsePathString(data).toPath()
 private fun line(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
 private fun sunsetClouds(): DrawScope.() -> Unit {
-    val clouds = path("M-5 760Q52 752 75 804Q120 793 148 836Q214 811 254 842Q277 792 328 807Q353 750 417 760V920H-5Z")
+    val clouds = path("M-5 760Q52 752 75 804Q120 793 148 836Q214 811 254 842Q277 792 328 807Q353 750 417 760V${sceneBottom}H-5Z")
     return {
         drawPath(clouds, Color(0xffffcdd0))
         translate(top = 42f) { drawPath(clouds, Color(0xffffe4c8)) }
@@ -61,7 +62,7 @@ private fun glacierLake(): DrawScope.() -> Unit {
     val mountains = path("M-1 916V611L62 521 157 697 245 715 362 563 414 630V916Z")
     val snow = path("M26 573L62 521 98 588 65 563 53 578 48 557ZM327 608L362 563 394 604 367 594 355 606 353 590Z")
     val ridge = path("M-1 916V638L92 699 221 810 343 683 414 653V916Z")
-    val lake = path("M-1 916V734Q214 780 414 724V916Z")
+    val lake = path("M-1 ${sceneBottom}V734Q214 780 414 724V${sceneBottom}Z")
     val reflections = path("M11 766H94M316 785H387M43 821H122M291 850H336M5 873H67")
     return {
         sun(Offset(331f, 489f), 35f)
@@ -76,7 +77,7 @@ private fun glacierLake(): DrawScope.() -> Unit {
 private fun peachCanyon(): DrawScope.() -> Unit {
     val mesas = path("M-1 916V621H58L69 674H99L110 734H287L310 609H329L338 532H390L406 615H414V916Z")
     val cliffs = path("M-1 916V686L75 706 103 823H298L322 705 414 664V916Z")
-    val floor = path("M-1 916V803Q165 896 414 786V916Z")
+    val floor = path("M-1 ${sceneBottom}V803Q165 896 414 786V${sceneBottom}Z")
     return {
         sun(Offset(75f, 562f), 48f)
         drawPath(mesas, Color(0xffcd5275))
@@ -91,7 +92,7 @@ private fun crystalOrbit(): DrawScope.() -> Unit {
     val tips = listOf(560, 646, 665, 751, 770, 789, 875, 808, 741, 741, 674, 607, 607)
     val crystals = tips.map { y -> path("M-44 920L-23 ${y + 52}L0 ${y}L20 ${y + 55}L34 920Z") }
     val facet = path("M-23 52l23 -52 3 76Z")
-    val ground = path("M-1 916V733Q205 922 414 720V916Z")
+    val ground = path("M-1 ${sceneBottom}V733Q205 922 414 720V${sceneBottom}Z")
     return {
         roundAt(Offset(325f, 490f)) {
             translate(325f, 490f) {
@@ -117,7 +118,7 @@ private fun auroraPines(): DrawScope.() -> Unit {
     val hills = path("M-1 916V641Q71 597 179 751T414 578V916Z")
     val pine = path("M0 0L-28 85H-16L-42 148H-27L-60 224H-24V420H24V224H60L27 148H42L16 85H28Z")
     val tops = listOf(500, 591, 596, 687, 692, 697, 788, 793, 808, 737, 666, 681, 610, 539, 554)
-    val ground = path("M-1 916V732Q196 912 414 721V916Z")
+    val ground = path("M-1 ${sceneBottom}V732Q196 912 414 721V${sceneBottom}Z")
     return {
         drawPath(aurora, Color(0x339affcd))
         drawPath(hills, Color(0xff2f9996))
@@ -131,13 +132,13 @@ private fun auroraPines(): DrawScope.() -> Unit {
 }
 
 private fun midnightCity(): DrawScope.() -> Unit {
-    val moon = path("M68 481A51 51 0 1 0 131 549Q58 565 68 481Z")
+    val moon = path("M68 401A51 51 0 1 0 131 469Q58 485 68 401Z")
     val roofs = listOf(540, 593, 646, 699, 678, 731, 784, 763, 816, 809, 728, 721, 714, 633, 626, 619, 612)
     val towers = path("M-1 916V743L32 743V636L53 568L74 636V765H323V670L350 595L377 670V728H414V916Z")
     val lights = path("M43 651V683M62 651V683M340 683V714M360 683V714")
-    val ground = path("M-1 916V756Q206 921 414 749V916Z")
+    val ground = path("M-1 ${sceneBottom}V756Q206 921 414 749V${sceneBottom}Z")
     return {
-        roundAt(Offset(84f, 530f)) { drawPath(moon, Color(0xffffe39a)) }
+        roundAt(Offset(84f, 450f)) { drawPath(moon, Color(0xffffe39a)) }
         roofs.forEachIndexed { i, y ->
             translate(i * 26f, y.toFloat()) {
                 drawRoundRect(Color(0xff443781), Offset.Zero, Size(29f, 370f), CornerRadius(2f))
