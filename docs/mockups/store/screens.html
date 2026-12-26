@@ -9,10 +9,10 @@ text {font:800 16px "Segoe UI",sans-serif;text-anchor:middle}
 .title {font:400 20px "Cooper Black",serif}
 </style>
 <body>
-<!-- Open with ?screen=entry|locked|unlocked|selected|launchers|balloons|play and optionally &board -->
+<!-- Open with ?screen=entry|locked|unlocked|selected|launchers|balloons|return|play and optionally &board -->
 <script>
 const params=new URLSearchParams(location.search)
-const board=params.has('board'), screen=params.get('screen')||'locked'
+const board=params.has('board'), screen=params.get('screen')||'entry'
 const W=board?450:412,H=board?800:915,C=W/2
 const plum='#302054', cream='#fff9eb', gold='#ffcf47', mint='#78f0cd'
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -105,17 +105,17 @@ function header(title){
  (board?button(17,H-73,W-34,52,'Back to Family HQ',cream):'')
 }
 function card(tab,i,w,h){
- const selected=tab?i===1:screen==='selected'&&i===0
- const owned=selected||i===2||i===0&&(tab||screen==='unlocked')
+ const selected=tab?i===1:screen!=='locked'&&i===0
+ const owned=selected||i===2||i===0&&tab
  const ph=h-119
  const status=selected?'Selected':owned?'Unlocked':'Free'
  return box(0,4,w,h,21,plum)+box(0,0,w,h,21,selected?gold:cream)+
  `<clipPath id="clip${i}">${box(9,9,w-18,ph,13,cream,0)}</clipPath><g clip-path="url(#clip${i})">`+
  group(9,9,preview(tab,i,w-18,ph))+'</g>'+
  label(w/2,ph+32,names[tab][i],18,plum,true)+
- (owned?'':group(w/2-24,ph+55,lock,.72))+label(w/2+(owned?0:9),ph+55,selected?'Unlocked':status,15)+
+ (owned?'':group(w/2-24,ph+55,lock,.72))+label(w/2+(owned?0:9),ph+55,selected?(screen==='unlocked'?'Just unlocked!':'Unlocked'):status,15)+
  (selected?box(12,h-52,w-24,41,21,mint,2.5)+group(w/2-45,h-31,check)+label(w/2+10,h-32,status,17,plum,true):
- button(12,h-53,w-24,41,owned?'Select':'Unlock',owned?mint:gold,17))
+ button(12,h-53,w-24,41,owned?'Select':'Unlock &amp; use',owned?mint:gold,16))
 }
 function store(){
  const tab=screen==='launchers'?1:screen==='balloons'?2:0
@@ -129,26 +129,33 @@ function store(){
  return art
  }).join('')+
  repeat(4,i=>group(17+i%2*(w+12),y+Math.floor(i/2)*(h+14),card(tab,i,w,h)))+
- button(17,board?666:813,W-34,board?46:56,'Back to Settings',cream)+
- (board?'':label(C,895,'Unlocks are saved for Nico on this device.',15))
+ button(17,board?666:813,W-34,board?46:56,'Back to Nico',cream)+
+ (board?'':label(C,895,'Unlocked items belong to Nico.',15))
 }
-function entry(){
- const y=board?298:321,w=(W-70)/2
- const icons=[
- path('M-12 -9Q-6 -12 0 -7Q6 -12 12 -9V9Q6 6 0 11Q-6 6 -12 9Z M0 -7V11','none',plum,2.5),
- path('M-12 -5H-7L0 -11V11L-7 5H-12Z',plum)+path('M4 -5Q10 0 4 5M8 -9Q17 0 8 9','none',plum,2.6),
- path('M-6 7V-7L9 -10V4','none',plum,3)+dot(-9,7,5,plum)+dot(6,4,5,plum)]
- return header('Settings')+box(17,88,W-34,198,26)+
- ['How to play','Sound: On','Music: On'].map((t,i)=>button(33,101+i*60,W-66,48,t,i?cream:gold)+group(63,125+i*60,icons[i])).join('')+
- box(17,y,W-34,860,26)+group(61,y+37,orbit(.46))+label(C+18,y+36,'Nico’s store',22,plum,true)+
- button(33,y+70,W-66,54,'Open Store')+group(63,y+97,box(-11,-6,22,18,3,cream,2.5)+path('M-5 -4V-8A5 5 0 0 1 5 -8V-4','none',plum,2.5)+star(0,3,5))+
- label(C,y+152,'Backgrounds, launchers and balloons',16)+
- path('M36 '+(y+180)+'H'+(W-36),'none','#d9c9cd',2)+label(C,y+210,'Background for Nico',21,plum,true)+
- repeat(2,i=>group(30+i*(w+10),y+235,box(0,0,w,177,14,i?cream:gold,i?1:3)+
- `<svg x="8" y="8" width="${w-16}" height="112" viewBox="0 0 412 915" preserveAspectRatio="none">`+
- (i?box(0,0,412,915,0,'url(#lagoon)',0)+dust(412,800,47)+sun(315,568,45,112*412/((w-16)*915))+path('M0 758L102 497L196 737L307 619L412 766V915H0Z','#8ef5ff')+path('M0 758L102 497L58 758H219L307 619L280 758H412V915H0Z','#397dbe'):sky+clouds)+
- '</svg>'+label(w/2,136,i?'Glacier Lake':'Sunset Clouds')+label(w/2,158,i?'Free for now':'✓ Selected',14)))+
- repeat(2,i=>group(30+i*(w+10),y+422,box(0,0,w,177,14,cream,1)+box(8,8,w-16,112,8,i?'url(#dome)':'url(#mill)',0)+group(10,10,dust(w-24,90,20))+group(9,9,star(30,32,6))+label(w/2,136,i?'Crystal Orbit':'Peach Canyon')+label(w/2,158,'Free for now',14)))
+function playerMenu(){
+ const changed=screen==='return'
+ const top=board?237:278,row=board?99:114,w=W-34
+ const sunset=box(0,0,112,76,0,'url(#sunset)',0)+dust(112,65,20)+star(26,21,7)+star(82,32,5,cream)+
+ group(0,48,path('M0 0Q20 -3 27 12Q38 7 47 21Q60 12 69 18Q74 6 88 11Q98 -3 112 0V30H0Z','#ffcdd0'))+
+ path('M0 58Q16 54 23 66Q34 61 44 75H75Q80 60 92 66Q102 53 112 58V76H0Z',cream)
+ const items=[changed?names[0][0]:'Sunset Clouds',names[1][+changed],names[2][+changed]]
+ const storeY=top+3*row+12, playY=storeY+(board?97:112)
+ const bag=box(-12,-6,24,20,3,cream,2.5)+path('M-6 -4V-9A6 6 0 0 1 6 -9V-4','none',plum,2.5)+star(0,4,6)
+ return (board?button(17,12,192,49,'Back to Family HQ',cream,16):'')+
+ button(W-145,12,128,49,'⚙ Settings',cream,16)+
+ group(C,board?113:131,label(0,4,'Star Sling',45,plum,true)+
+ '<g stroke="'+plum+'" stroke-width="6" paint-order="stroke">'+label(0,0,'Star Sling',45,gold,true)+'</g>')+
+ box(17,top-70,w,storeY-top+144,26,plum)+box(17,top-74,w,storeY-top+144,26)+
+ group(C-49,top-36,orbit(.78))+label(C+38,top-37,'Nico',31,plum,true)+
+ items.map((name,i)=>group(32,top+i*row,
+ box(0,0,w-30,row-9,17,'#ffebbb',2)+
+ '<clipPath id="thumb'+i+'">'+box(9,(row-85)/2,112,76,11,cream,0)+'</clipPath><g clip-path="url(#thumb'+i+')">'+
+ group(9,(row-85)/2,!i&&!changed?sunset:preview(i,changed&&i>0?1:0,112,76))+'</g>'+
+ group((w+91)/2-48,row/2-20,check,.8)+label((w+91)/2+9,row/2-20,['Background','Launcher','Balloons'][i],14)+
+ label((w+91)/2,row/2+7,name,20,plum,true))).join('')+
+ button(33,storeY-4,W-66,54,'Open Store',mint,21)+group(C-86,storeY+22,bag)+
+ button(17,playY,w,72,'Play',gold,34)+group(C-67,playY+36,path('M-8 -13L12 0L-8 13Z',plum))+
+ button(17,playY+89,w,52,'Switch player',cream,19)
 }
 function play(){
  const t=board?72:10,s=(H-t-110)/800,p=(H+t-10)/2+310*s
@@ -162,7 +169,7 @@ function play(){
  box(C-149,H-55,298,46,23,gold)+label(C,H-32,'Tap to launch')
 }
 document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${board?1080:824}" height="${board?1920:1830}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>`+
- (screen==='play'?play():sky+clouds+(screen==='entry'?`<svg width="${W}" height="${board?710:H}">${entry()}</svg>`+(board?button(17,H-73,W-34,52,'Back to Family HQ',cream):''):store()))+'</svg>'
+ (screen==='play'?play():sky+clouds+(['entry','return'].includes(screen)?playerMenu():store()))+'</svg>'
 </script>
 </body>
 </html>
