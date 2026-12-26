@@ -36,7 +36,7 @@ The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Ne
 
 ## Cloudflare operations
 
-See [Worker deployment](README.md#worker-deployment). Preview with `node scripts/cloudflare/run.mjs` followed by the operation. After enrollment and validation, use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` for execution. Keep 0006 held on live. The owner alone runs enrollment. Keep Android signing separate.
+See [Worker deployment](README.md#worker-deployment). Preview with `node scripts/cloudflare/run.mjs` followed by the operation. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` for execution. Keep 0006 held on live. The owner alone runs enrollment. Keep Android signing separate.
 
 ## Perfect-shot validation
 
