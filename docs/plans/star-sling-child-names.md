@@ -89,3 +89,9 @@ Through `anu_sync` / `anu_run` only, run `fastCheck`, `androidDebug` and `androi
 ## Chosen scope
 
 Approved by Skippy 2026-12-26: names are added by any admitted family device that answered as adult ("from the parent's own account" was Skippy's wording; the owner's words are "Lets do that then and get to work"). Parent accounts take over once they exist (follow-up filed). Build after release 1 lands; run the plan trimmer first.
+
+Amended 2026-12-26 (Skippy: owner has spare capacity, build now on the release-1 candidate `ac668d1`; it still ships after release 1). Trimmer run; C1–C3 all kept, no Owner asks row changed.
+
+- Keep the `roster=1` flag (old clients see the exact same response).
+- Cut: moving the existing standings read into `roster.ts` (it holds only new code), moving Manage names into `FamilyPlayers.kt` (only the new form and unscored row go there), extracting a strict validator (call `name.allowedOn(1L, existing = false)`).
+- Live migration: `scripts/cloudflare/data.mjs` holds 0006, so 0007 can reach live only after release 1 applies 0006.
