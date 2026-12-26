@@ -10,6 +10,11 @@ Lead decision after the plan trimmer, 2026-12-26. It overrides the sections belo
 
 Cut: broker strict flag, TOML grammar checker, mutation records, nine-file split, full failure matrices, D1 create right on the runtime token.
 
+**Amendment, 2026-12-26 (owner answer in Mailbox):** "Account-wide key, guarded to Star Sling (Recommended)". The feasibility stop in item 0 is resolved for D1 only:
+- D1 access is account-wide by Cloudflare's design; the guard is the containment. The runner accepts only live D1 `042df20f-2b0c-4933-87b4-bfa70fa54495` and staging D1 `5d659e2e-718d-4c25-85e0-139f8e42f0dd` (from config and docs, not yet checked live) and Star Sling's own Worker scripts, and refuses anything else. This replaces the account-wide D1 fail-closed rule in S2 step 5 and owner ask 2's "D1 ... for the star-sling resources only".
+- Workers rights stay limited to Star Sling's own scripts. No Workers Admin or other broader grant; if per-Worker grants cannot be issued, stop and report.
+- The login command prints the sign-in URL and never opens a browser itself (Skippy).
+
 ## Owner asks (verbatim)
 
 **Needs owner OK only if Cloudflare cannot enforce the requested resource scope.** Account-wide D1 access would be a broader grant. Do not silently substitute it or introduce recurring approvals.
@@ -166,7 +171,7 @@ No local Gradle, emulator or windowed tests. No Android release, live board migr
 - **Method:** Independent `validator` agent under `agents/validator.md` on Valhalla. Before developer dispatch, record the pre-change SHA, actual Command Deck classification and existing held-request evidence from the accounts handoff. Do not retry a held FCC request. On the candidate, observe the one enrollment, inspect the real token policy, and use fresh agent sessions with FCC unavailable. Invoke the exact broker tool with the project reference and strict service-only flag. Run live `bookmark`, `inventory`, `moderate devices` and private `export`. Independently inspect the private export in a restricted local SQLite database and compare counts and canonical row digests without publishing rows. Run staging `create`, `migrate --ref 7702f68` and deployments at `off`, `on`, then `family`. Against the deployed F2 Worker, authenticated `GET /v2/board` must return `(sharingEnabled, createEnabled)` of `(false,false)`, `(true,true)` and `(true,false)` respectively. Exercise moderation mutations only on disposable staging records. Verify live migration has no unexpected pending files, deploy the unchanged approved live Worker with sharing closed, confirm the binding, hostname and 401 probe, and repeat inventory during a quiet interval. Inspect actual authorization history and Wrangler log locations. Leave staging in `family`.
 - **Runs:** 1 deterministic acceptance sequence per SHA where applicable, with a second fresh agent session on the candidate to establish credential reuse.
 - **Target:** One attended command, zero subsequent authorization requests or desktop prompts, all required operations successful, all three staging modes correct, no unauthorized scope, no live `0006`, identical live score and picture counts/hashes, zero leaked credentials or signed URLs. Any failure keeps FCC available.
-- **Baseline:** pending
+- **Baseline:** main `0a0e656`, 2026-12-26. `scripts/cloudflare/` holds only `deploy.mjs` and `moderate.mjs` and there is no Star Sling token, so no approval-free independent path exists. The FCC staging migrate (request `40e02590-244a-4a16-b126-69b0d10f933b`) was held for approval, not run, and is not to be retried.
 
 ## Docs
 
