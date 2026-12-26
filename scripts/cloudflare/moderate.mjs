@@ -3,33 +3,57 @@ import { spawnSync } from "node:child_process";
 const args = process.argv.slice(2);
 const live = args.at(-1) === "--live";
 if (live) args.pop();
-const [action, id] = args;
+
+const [action, ...params] = args;
+const number = (value) =>
+  /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
+const boardArg =
+  action === "remove" ||
+  (["names", "members", "reports"].includes(action) && params.length > 0);
+const board = boardArg ? params.shift() : "0";
+if (!number(board)) throw new Error("Invalid board");
+const [id] = params;
+const scores = board === "0" ? "shot_scores" : "board_scores";
+const scope = board === "0" ? "1" : "board=" + board;
+const names = `SELECT canonical FROM ${scores} WHERE ${scope}
+ UNION SELECT canonical FROM player_pictures WHERE board=${board}`;
 const list = {
-  names:
-    "SELECT hex(canonical) AS id,name,score FROM shot_scores ORDER BY name",
+  names: `SELECT hex(n.canonical) AS id,coalesce(s.name,n.canonical) AS name,s.score,p.picture_id
+ FROM (${names}) n LEFT JOIN ${scores} s ON n.canonical=s.canonical AND ${board === "0" ? "1" : "s.board=" + board}
+ LEFT JOIN player_pictures p ON p.canonical=n.canonical AND p.board=${board} ORDER BY name`,
+  reports: `SELECT board,hex(canonical) AS id,canonical,device_id,reason FROM name_reports
+ ${boardArg ? "WHERE board=" + board : ""} ORDER BY board,canonical`,
   devices:
     "SELECT id,datetime(last_seen,'unixepoch') AS last_seen,revoked FROM devices ORDER BY id",
+  members: `SELECT d.id, datetime(d.last_seen,'unixepoch') AS last_seen, d.revoked
+    FROM board_members m JOIN devices d ON d.id=m.device_id
+    WHERE m.board=${board} ORDER BY d.id`,
 };
 let command;
-if (args.length === 1 && Object.hasOwn(list, action)) command = list[action];
-if (args.length === 2) {
-  if (action === "delete" && /^(?:[A-F0-9]{2}){1,128}$/.test(id))
-    command =
-      "DELETE FROM player_pictures WHERE board=0 AND hex(canonical)='" +
-      id +
-      "'; DELETE FROM shot_scores WHERE hex(canonical)='" +
-      id +
-      "' RETURNING name";
-  if (
-    action === "revoke" &&
-    /^[1-9][0-9]*$/.test(id) &&
-    Number.isSafeInteger(Number(id))
-  )
-    command = "UPDATE devices SET revoked=1 WHERE id=" + id + " RETURNING id";
+
+if (params.length === 0 && Object.hasOwn(list, action)) command = list[action];
+if (params.length === 1) {
+  if (action === "remove" && /^(?:[A-F0-9]{2}){1,128}$/.test(id)) {
+    const match = "hex(canonical)='" + id + "'";
+    command = `INSERT INTO removed_names(board,canonical) SELECT ${board}, canonical FROM (${names})
+ WHERE ${match} ON CONFLICT DO NOTHING;
+ DELETE FROM player_pictures WHERE board=${board} AND ${match};
+ DELETE FROM ${scores} WHERE ${scope} AND ${match} RETURNING name`;
+  }
+  if (number(id) && id !== "0") {
+    if (action === "revoke")
+      command = "UPDATE devices SET revoked=1 WHERE id=" + id + " RETURNING id";
+    if (action === "admit")
+      command = `INSERT INTO board_members(device_id, board)
+        SELECT id, 0 FROM devices WHERE id=${id} AND revoked=0
+        ON CONFLICT(device_id) DO NOTHING RETURNING device_id`;
+    if (action === "unadmit")
+      command = `DELETE FROM board_members WHERE board=0 AND device_id=${id} RETURNING device_id`;
+  }
 }
 if (!command)
   throw new Error(
-    "Expected names | devices | delete <id> | revoke <id> [--live]",
+    "Expected names [board] | reports [board] | devices | members [board] | remove <board> <hex> | revoke <id> | admit <id> | unadmit <id> [--live]",
   );
 if (!live) console.log("Dry run:", command);
 else {

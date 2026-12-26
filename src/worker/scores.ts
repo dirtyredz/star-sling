@@ -1,5 +1,5 @@
-const limit = 1024;
-
+import { namedBody, publish, scoreSource, type Member } from "./names.ts";
+import { memberSql } from "./boards.ts";
 // v0.1.1 posts unversioned scores after a full flight.
 function minimumMsV011(score: number) {
   if (!score) return 3600;
@@ -64,55 +64,12 @@ export const shots = {
   },
 };
 
-export async function namedBody(request: Request) {
-  if (
-    request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
-    "application/json"
-  )
-    return 415;
-  const reader = request.body?.getReader();
-  if (!reader) return 400;
-  const bytes = new Uint8Array(limit);
-  let used = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (used + value.length > limit) {
-        await reader.cancel();
-        return 413;
-      }
-      bytes.set(value, used);
-      used += value.length;
-    }
-    const data = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(
-        bytes.subarray(0, used),
-      ),
-    );
-    if (typeof data?.name !== "string") return 400;
-    const name = data.name
-      .replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "")
-      .normalize("NFC");
-    if ([...name].length > 24 || !/^\p{L}+(?:['’-]\p{L}+)*$/u.test(name))
-      return 400;
-    const letters = name
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[^a-z]/g, "");
-    if (["fuck", "shit", "bitch", "cunt", "asshole"].includes(letters))
-      return 400;
-    return { name, key: name.toLowerCase(), data };
-  } catch {
-    return 400;
-  }
-}
-
 export async function submission(request: Request) {
   const input = await namedBody(request);
   if (typeof input === "number") return input;
   const { name, key, data } = input;
   if (
+    typeof data.score !== "number" ||
     !Number.isInteger(data.score) ||
     data.score < 0 ||
     !shots.valid(
@@ -135,35 +92,42 @@ function legacy(row: Score) {
 
 export async function submit(
   db: D1Database,
+  member: Member,
   { name, key, score }: Score & { key: string },
   totals: boolean,
 ) {
-  const row = await db
-    .prepare(
-      `
-    INSERT INTO shot_scores (canonical, name, score) VALUES (?, ?, ?)
-    ON CONFLICT(canonical) DO UPDATE SET
-      name = CASE WHEN excluded.score > score THEN excluded.name ELSE name END,
-      score = max(score, excluded.score)
-    RETURNING name, score
-  `,
-    )
-    .bind(key, name, score)
-    .first<Score>();
-  if (!row) throw new Error("Missing score");
-  return totals ? row : legacy(row);
+  const family = member.board === 0;
+  const row = await publish<Score>(
+    db,
+    member,
+    name,
+    key,
+    family
+      ? "INSERT INTO shot_scores(canonical,name,score) SELECT ?,?,?"
+      : "INSERT INTO board_scores(board,canonical,name,score) SELECT ?,?,?,?",
+    family ? [key, name, score] : [member.board, key, name, score],
+    `ON CONFLICT DO UPDATE SET
+ name = CASE WHEN excluded.score > score THEN excluded.name ELSE name END,
+ score = max(score,excluded.score)
+ RETURNING name,score`,
+  );
+  return typeof row === "number" || totals ? row : legacy(row);
 }
 
-export async function standings(db: D1Database, totals: boolean) {
+export async function standings(
+  db: D1Database,
+  { id, board }: Member,
+  totals: boolean,
+) {
   const { results } = await db
     .prepare(
-      `
-    SELECT s.name, s.score, COALESCE(p.extra_id, p.picture_id) AS pictureId
-    FROM shot_scores s LEFT JOIN player_pictures p
-      ON p.board = 0 AND p.canonical = s.canonical
-    ORDER BY s.score DESC, s.canonical ASC
-  `,
+      `SELECT s.name,s.score,COALESCE(p.extra_id, p.picture_id) AS pictureId
+ FROM ${scoreSource(board)} s LEFT JOIN player_pictures p
+ ON p.board=? AND p.canonical=s.canonical
+ WHERE EXISTS (${memberSql})
+ ORDER BY s.score DESC,s.canonical ASC`,
     )
+    .bind(board, id, board)
     .all<Score & { pictureId: number | null }>();
   return results.map(({ name, score, pictureId }) => {
     const row = totals ? { name, score } : legacy({ name, score });

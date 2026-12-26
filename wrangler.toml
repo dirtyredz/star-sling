@@ -5,6 +5,9 @@ workers_dev = false
 preview_urls = false
 routes = [{ pattern = "starsling.dirtyredz.com", custom_domain = true }]
 
+[vars]
+BOARD_SHARING = "off"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "star-sling"
