@@ -5,7 +5,7 @@ Choose a background in Settings after selecting a player. It starts on Sunset Cl
 
 The curved bow string releases as soon as you tap, then rebounds.
 
-The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Each install registers automatically. Anyone can register and read first names, chosen pictures and scores, so use only a first name or nickname.
+The app saves bests locally and synchronizes with the family Worker when Gradle receives STAR_SLING_API_BASE (an HTTPS origin). The release workflow supplies the public URL. Fixture mode stays local. Device play works offline. Family scores require membership. Choose Online options to check a member’s one-use code and accept the rules. Keep personal details out of nicknames.
 
 See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen references](docs/mockups/README.md) and [fast gate](CLAUDE.md). The ANU `androidDebug` command targets `src/android/app/build/outputs/apk/debug/app-debug.apk` with application ID `com.dirtyredz.starsling.debug`.
 
@@ -13,13 +13,11 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 `npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
-The first deployment is done. For a rebuild from nothing, inject `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through the project vault. Set the D1 ID to all zeros and use `npm run deploy -- --live --create` once to provision D1 and write its public ID to `wrangler.toml`. Review and commit the ID. If the database already exists, set its ID directly and omit `--create`.
-
-`npm run deploy -- --live` applies remote migrations, deploys the custom domain and checks that unauthenticated reads fail. If a step fails after database creation, retain the ID and retry without creation. No FCC credentials belong here.
+Live changes are held for the [family boards cutover](docs/plans/star-sling-family-boards.md#chosen-scope). Keep the private bookmark and export, compare every score and picture, and review seeded installations. Never roll back to unrestricted access over the migrated database.
 
 ## Leaderboard moderation
 
-Use `node scripts/cloudflare/moderate.mjs names` or `node scripts/cloudflare/moderate.mjs devices`. Replace the last argument with `delete <name-id>` or `revoke <device-id>` using the exact ID from the corresponding listing. All four commands preview SQL by default. Append `--live` with the Cloudflare deploy credentials to execute against remote D1. Device IDs are independent of names. Revocation blocks that installation token. Deleting a name removes the shared score row and its chosen picture, and a later run can submit it again.
+Preview board 0 with `node scripts/cloudflare/moderate.mjs names 0`, `members 0` or `reports 0`. Removal uses `remove <board> <name-id>` and prevents replay. The FCC broker already supports pinned 0006, membership listing and device removal. Only the lead coordinates live changes.
 
 ## Owner provisioning and signing profile
 
