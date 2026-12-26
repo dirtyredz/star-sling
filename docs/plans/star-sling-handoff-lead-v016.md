@@ -10,7 +10,7 @@ The lead reports to Skippy only. Never run Gradle on Valhalla (ANU only). Code c
 ## Next step (slice 2, dk-14706238)
 1. Mockups before any app work: `decide visual`, phone and board, about five sheets (entry and safety reminder, create and join by code, scores with hide and report, manage and parent switch, settings), in a fresh worktree.
 2. Send Skippy the mockup paths together with the device question; Skippy puts both to the owner in one Needs You.
-3. Device question and recommendation: the owner's phone owns the family board. The device list has only row id, last-seen time and revoked flag, so the owner cannot recognise devices by name. Read it live at S2a time (`scripts/cloudflare/moderate.mjs devices --live`; no access path was tried from a lead session), compare the count and last-seen times with the devices the family actually uses, and revoke the rest.
+3. Device question and recommendation: the owner's phone owns the family board. The device list has only row id, last-seen time and revoked flag, so the owner cannot recognise devices by name. Read it live at S2a time (`scripts/cloudflare/run.mjs moderate devices --live`; no access path was tried from a lead session), compare the count and last-seen times with the devices the family actually uses, and revoke the rest.
 4. Then S2a (Worker family boundary, staging Worker and D1 first), S2b (board API), S2c (app).
 
 ## Known issues
