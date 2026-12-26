@@ -74,10 +74,6 @@ export function bookmark(result) {
   );
   return result.bookmark;
 }
-// Overwrites the whole database. Returns the bookmark that undoes the restore.
-export function restore(to, apply) {
-  return bookmark({ bookmark: apply(["--bookmark=" + to]).previous_bookmark });
-}
 const score = (r) => [r.canonical, r.name, r.score];
 const tables = {
   scores: score,
@@ -113,6 +109,15 @@ const pins = {
   "0006_private_boards.sql":
     "4509ec693fd89f4d3dfac7c71745e35f8f293f4163b7cb2a610227bb1708ff9f",
 };
+// Refuses a pinned migration whose bytes changed. False for unpinned ones.
+export function pinned(name, content) {
+  if (!Object.hasOwn(pins, name)) return false;
+  requireSafe(
+    createHash("sha256").update(content).digest("hex") === pins[name],
+    "Edited migration pin",
+  );
+  return true;
+}
 export function pending(files, history, allow0006) {
   const names = Object.keys(files).sort();
   requireSafe(
@@ -125,13 +130,7 @@ export function pending(files, history, allow0006) {
   const todo = names.slice(history.length);
   for (const name of todo) {
     requireSafe(allow0006 || !name.startsWith("0006_"), "0006 held on live");
-    if (Object.hasOwn(pins, name)) {
-      requireSafe(
-        createHash("sha256").update(files[name]).digest("hex") === pins[name],
-        "Edited migration pin",
-      );
-      continue;
-    }
+    if (pinned(name, files[name])) continue;
     const sql = String(files[name]).replace(
       /'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g,
       " ",

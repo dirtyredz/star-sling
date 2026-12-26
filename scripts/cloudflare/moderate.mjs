@@ -88,14 +88,6 @@ export function moderate(args, boards = false) {
     }
   }
 
-  // Re-applies a board 0 best lost to a restore. It can only raise a score.
-  if (action === "raise" && board === "0" && params.length === 2) {
-    const best = params[1];
-    if (/^(?:[A-F0-9]{2}){1,128}$/.test(id) && number(best) && best <= 9999)
-      command = `UPDATE shot_scores SET score=${best}
- WHERE hex(canonical)='${id}' AND score<${best} RETURNING name,score`;
-  }
-
   requireSafe(command, "Invalid moderation arguments");
   return command;
 }

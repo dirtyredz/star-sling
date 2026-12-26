@@ -5,9 +5,7 @@ import { migrate } from "../../scripts/cloudflare/data.mjs";
 import { rollback } from "../../scripts/cloudflare/deploy.mjs";
 import { live, staging, root } from "../../scripts/cloudflare/targets.mjs";
 import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { rehearse } from "../../scripts/cloudflare/rehearse.mjs";
-import { moderate } from "../../scripts/cloudflare/moderate.mjs";
 import { join } from "node:path";
 
 const version = "5843e909-8443-4137-9477-d5e281025870";
@@ -110,27 +108,4 @@ test("offline rehearsal keeps the inventory and seeds unrevoked devices", () => 
     after.match(/shot_scores:.*/)[0],
   );
   assert.match(after, /Seeded members 1/);
-});
-
-test("raise restores a higher best and never lowers one", () => {
-  const db = new DatabaseSync(":memory:");
-  try {
-    db.exec(
-      "CREATE TABLE shot_scores(canonical,name,score); INSERT INTO shot_scores VALUES('ava','Ava',9)",
-    );
-    for (const [best, expected] of [
-      [12, 12],
-      [3, 12],
-    ]) {
-      db.prepare(moderate(["raise", "617661", String(best)])).all();
-      assert.equal(
-        db.prepare("SELECT score FROM shot_scores").get().score,
-        expected,
-      );
-    }
-    for (const bad of ["raise 617661", "raise 617661 10000", "raise ava 3"])
-      assert.throws(() => moderate(bad.split(" ")), bad);
-  } finally {
-    db.close();
-  }
 });

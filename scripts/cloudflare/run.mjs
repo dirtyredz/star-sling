@@ -15,10 +15,10 @@ import {
   exportPath,
   inventory,
   migrate,
-  restore,
   tableNames,
 } from "./data.mjs";
 import { deploy, rollback, versions, wrangler } from "./deploy.mjs";
+import { recover } from "./recover.mjs";
 
 export function parse(argv) {
   const args = [...argv];
@@ -39,6 +39,18 @@ export function parse(argv) {
   if (verb === "restore" && args.length === 2 && args[0] === "--bookmark") {
     plan.bookmark = bookmark({ bookmark: args[1] });
     return plan;
+  }
+  if (verb === "recover") {
+    const [key, value] = args;
+    if (key === "--reapply" && args.length === 2) {
+      plan.recovery = { from: value };
+      return plan;
+    }
+    if (key === "--bookmark" && args.length === 4 && args[2] === "--capture") {
+      const to = bookmark({ bookmark: value });
+      plan.recovery = { to, capture: exportPath(args[3]) };
+      return plan;
+    }
   }
   if (verb === "rollback" && args.length === 1) {
     requireSafe(
@@ -97,7 +109,7 @@ export async function run(
       target.name,
       verb,
       plan.args?.[0],
-      plan.bookmark ?? plan.version,
+      plan.bookmark ?? plan.version ?? plan.recovery?.to,
       plan.release0006 && "release-0006",
       sharing,
       work.sha,
@@ -154,15 +166,28 @@ export async function run(
       await deploy(plan, work, (args) => launch(work, args), api, request);
     if (verb === "moderate") return runModeration(plan.args, rows);
     if (verb === "inventory") return inventory(tableNames(rows), rows);
-    if (verb === "restore") {
-      const undo = restore(plan.bookmark, (args) =>
-        json(["time-travel", "restore", target.name, ...args]),
-      );
-      return label + " OK. Undo bookmark: " + undo;
-    }
+    // Overwrites the whole database. Returns the bookmark that undoes it.
+    const restore = (to) =>
+      bookmark({
+        bookmark: json([
+          "time-travel",
+          "restore",
+          target.name,
+          "--bookmark=" + to,
+        ]).previous_bookmark,
+      });
+    if (verb === "restore")
+      return label + " OK. Undo bookmark: " + restore(plan.bookmark);
+    if (verb === "recover")
+      return label + " OK. " + recover(plan.recovery, rows, restore);
     if (verb === "versions") return versions(target, api);
     if (verb === "rollback")
-      await rollback(target, plan.version, tableNames(rows), api);
+      await rollback(
+        target,
+        plan.version,
+        target === live ? tableNames(rows) : [],
+        api,
+      );
     if (verb === "migrate")
       migrate(
         work.dir,

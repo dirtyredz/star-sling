@@ -38,10 +38,21 @@ Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Stag
 1. **[read]** `staging inventory --live`, `staging moderate names 0 --live`, `staging versions --live` (record the newest ID as `STAGING_VERSION`).
 2. **[mutates]** `staging migrate --live` (expected no-op), then `staging deploy --sharing family --live`.
 3. **[read]** `staging bookmark --live` (record `STAGING_MARK`).
-4. **[mutates]** A best written after the snapshot: `staging moderate raise <HEXID> <higher score> --live` on a synthetic name. Then `staging moderate names 0 --live` and save it.
-5. **[mutates]** `staging restore --bookmark STAGING_MARK --live`. Record the printed undo bookmark.
-6. **[read]** `staging moderate names 0 --live`: the raised best is gone, and `staging inventory --live` equals step 1.
-7. **[mutates]** `staging moderate raise <HEXID> <higher score> --live` again from the file saved in step 4; read it back.
+4. **[mutates]** Writes after the snapshot. Save this as `C:\private\star-sling\f3\synthetic.json`, using an existing synthetic name for `ava` with a score above its best, then run `staging recover --reapply C:\private\star-sling\f3\synthetic.json --live`:
+
+    ```json
+    {
+      "scores": [
+        { "canonical": "ava", "name": "Ava", "score": 999 },
+        { "canonical": "zed", "name": "Zed", "score": 7 }
+      ],
+      "pictures": [{ "canonical": "zed", "picture_id": 0, "extra_id": 14 }]
+    }
+    ```
+
+5. **[read]** `staging moderate names 0 --live` and save it.
+6. **[mutates]** `staging recover --bookmark STAGING_MARK --capture C:\private\star-sling\f3\staging-capture.json --live`. Record the printed undo bookmark.
+7. **[read]** `staging moderate names 0 --live` must equal step 5: the new name, the raised best and the picture survived. This is also the first real run of the upload block; any failure stops the cutover.
 8. **[mutates]** Worker rollback: `staging rollback STAGING_VERSION --live`, **[read]** `staging versions --live`, then **[mutates]** `staging deploy --sharing family --live` to return.
 
 ## C. Live cutover (quiet window)
@@ -71,17 +82,23 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
 ## D. Rollback
 
-Never put the old Worker over migrated data; the runner refuses a live `rollback` while the membership tables exist.
+Restore D1 first, then the Worker. Never put the old Worker over migrated data; the runner refuses a live `rollback` while the membership tables exist.
 
-1. **[read]** `moderate names 0 --live`, `inventory --live` and `export --output C:\private\star-sling\f3\failed.sql --live`, so writes made since the baseline are kept.
-2. **[mutates, overwrites the whole database]** `restore --bookmark MARK --live`. Record the undo bookmark. If the new Worker is deployed it answers 503 until step 3; apps keep pending scores.
-3. **[mutates]** Only if C6 ran: `rollback OLD_VERSION --live`, then **[read]** `versions --live`.
-4. **[read]** `inventory --live` and `moderate names 0 --live` must equal the baseline.
-5. **[mutates]** For each best in step 1 that is higher than the baseline: `moderate raise <HEXID> <score> --live`. It only raises an existing board 0 name.
+1. **[mutates, overwrites the whole database]** `recover --bookmark MARK --capture C:\private\star-sling\f3\capture.json --live`. In one run it blocks score and picture uploads, captures every board 0 name, best and picture, restores, then puts back missing names, higher bests and changed pictures. It never lowers a best. Record the undo bookmark.
+    - The apps keep a refused upload queued. With the new Worker deployed, the restored database answers 503 to everything until step 2.
+    - If it fails before restoring, it reopens uploads; run it again with a new capture file.
+    - If it fails after the capture file is written and the restore happened, run **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`. Never rerun `--bookmark` for this: the new capture would hold only the restored data.
+2. **[mutates]** Only if C6 ran: `rollback OLD_VERSION --live`, then **[read]** `versions --live`.
+3. **[read]** `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
 
-The runner cannot re-apply a name first played, or a picture changed, after the baseline. Both are in `failed.sql`; tell Skippy.
+Residual risk:
 
-A fault only in sharing (invitations, joining) does not need D: **[mutates]** `deploy --sharing off --live` blocks codes while member sync continues.
+- Removals made by members after the baseline come back; repeat them with `moderate delete`.
+- A phone that registered after the baseline loses its registration.
+- If C6 never ran, the old Worker accepts uploads again as soon as the restore lands. Scores are safe. A picture changed in the seconds before the reapply is overwritten by the captured one.
+- If the run is killed between blocking and restoring, uploads stay refused (and queued) until `recover` is run again.
+
+A fault only in sharing (invitations, joining) does not need D: **[mutates]** `deploy --sharing off --live` blocks codes while member sync continues. It does not stop score or picture writes.
 
 ## Not built
 
@@ -90,5 +107,5 @@ A fault only in sharing (invitations, joining) does not need D: **[mutates]** `d
 | Migration 0007, membership generation, repeat reconciliation | Cut | Yes: C4 and C5 reconcile once. Devices registering after 0006 are not members. |
 | Maintenance mode and drain | Cut | Yes in a quiet window: C3 compares and D restores. A turn played during C2 to C5 is saved by the old Worker. |
 | Legacy bridge and retirement window | Cut | Yes: older apps on member devices keep syncing. |
-| 0005 to 0006 apply on staging | Not possible, already applied | Covered by A8 and tests. Restore and Worker rollback are rehearsed in B. |
+| 0005 to 0006 apply on staging | Not possible, already applied | Covered by A8 and tests. Recovery and Worker rollback are rehearsed in B. |
 | Device names or app versions in `moderate devices` | Never planned | Yes: devices are matched by last seen (A5). |

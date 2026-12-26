@@ -34,7 +34,7 @@ Lead decision after the plan trimmer, 2026-12-25. It overrides the sections belo
 - Cutover: D1 bookmark and snapshot of devices and names; apply pinned 0006; compare members with the approved list (owner step; ask Skippy "ready" first); deploy in `family` mode; check one allowed and one denied path; then ship the APK and have the owner confirm the family data, including the `nolo` picture.
 
 **Score preservation gate (row 16; overrides the cuts below on rollback)**
-- Before the live 0006: D1 Time Travel bookmark plus a full production export to a private gitignored location (`.tmp/private/`), never to staging. Record row counts and per-name bests and pictures before and after. Any mismatch means immediate rollback.
+- Before the live 0006: D1 Time Travel bookmark plus a full production export to a private directory outside Git (see the [F3 runbook](star-sling-f3-runbook.md)), never to staging. Record row counts and per-name bests and pictures before and after. Any mismatch means immediate rollback.
 - Rollback is tested in the rehearsal. Cut over in a quiet window; after any restore, compare against the export and re-apply any higher best written in between.
 - App upgrades install over the old app on every family device, wall board included. No reinstall or clear-data steps.
 
@@ -106,12 +106,7 @@ Diagnosis: none for the feature changes (settled product amendments).
 
 ### F3 — Live cutover
 
-1. Finish v0.1.10 first. The handoff is stale here. `work/dk-e0deeb76/s1` already includes audio at `bd8b732`, code 11. Use the actual released main SHA and advance beyond 11.
-2. Obtain independent rehearsal, review and sign-off, including outstanding S2 reviews. Confirm Skippy authorization and FCC broker support. The broker already pins 0006 and lists board-0 members, contrary to S2d's README. It still needs approved 0007 handling, service-mode controls, full picture inventory, reconciliation and report inspection. Coordinate with the FCC lead.
-3. Confirm live 0005. Deploy the 0005-compatible maintenance state, drain traffic, verify closure and obtain a recovery bookmark. Privately review installations including Lorelei, the owner phone and wall. Exclude unknown devices. Capture the complete score/picture union before migration.
-4. Through the approved FCC broker, apply **0006 then 0007 under continuous closure**. Verify the applied versions and repeat reconciliation. Compare exact membership, canonical keys, recorded spellings, maxima, picture IDs and picture-only rows. Stop on any unexplained discrepancy.
-5. Deploy the restricted Worker, verify authorized and denied paths, then reopen family mode. Distribute the compatible signed direct APK only after those checks. Keep external creation closed.
-6. On failure return to maintenance, preserve migrated data and restore the last compatible restricted Worker. Never reopen the unrestricted main Worker over migrated data.
+Run the [F3 runbook](star-sling-f3-runbook.md). It replaces the earlier broker, maintenance-mode and 0007 procedure, which the Chosen scope cut.
 
 ## Tests
 
