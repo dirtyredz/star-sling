@@ -24,7 +24,7 @@ internal fun skyOffset(flightNanos: Long, height: Float): Float =
     height * skyTravel * (exp(-flightNanos / 2e9) - 1).toFloat()
 
 @Composable
-internal fun Sky(scene: Scene, flightNanos: () -> Long = { 0L }) {
+internal fun Sky(scene: SkyScene, flightNanos: () -> Long = { 0L }) {
     Spacer(Modifier.fillMaxSize().graphicsLayer {
         translationY = skyOffset(flightNanos(), size.height)
     }.drawWithCache {
@@ -37,7 +37,7 @@ internal fun Sky(scene: Scene, flightNanos: () -> Long = { 0L }) {
         val outline = Stroke(1.3f, join = StrokeJoin.Round)
         val cream = Color(0xfffff9ec)
         val gradient = scene.gradient()
-        val landscape = scene.scenery()
+        val landscape = scene.scenery(size)
         onDrawBehind {
             drawRect(gradient)
             repeat(84) { i ->
@@ -54,7 +54,7 @@ internal fun Sky(scene: Scene, flightNanos: () -> Long = { 0L }) {
                     }
                 }
             }
-            scale(sx, sy, Offset.Zero, landscape)
+            landscape()
         }
     })
 }
