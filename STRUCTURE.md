@@ -12,7 +12,7 @@ scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
 src/worker/           scores API
-tests/cloudflare/     offline operations, enrollment and staging command tests
+tests/cloudflare/     offline operations and enrollment tests
 tests/releases/       publisher tests
 tests/worker/         API tests
 tests/android/        ANU measurement command tests
@@ -26,7 +26,7 @@ tests/android/        ANU measurement command tests
 - Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API with membership and invitations in `boards.ts`, shared name policy in `names.ts`, reports and removal in `moderation.ts`, and picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
-- `scripts/cloudflare/` owns owner enrollment: login.mjs takes the pasted token and writes the vault item, token.mjs holds the dashboard link and read-only checks, and enrollment/ holds the isolated vault SDK installed from its lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and applies pending migrations, and moderate.mjs owns schema detection, SQL mutations and output columns. staging.mjs is the separate synthetic-data staging command (create, migrate, deploy, seed, sql, teardown), not yet folded into run.mjs.
+- `scripts/cloudflare/` owns owner enrollment: login.mjs takes the pasted token and writes the vault item, token.mjs holds the dashboard link and read-only checks, and enrollment/ holds the isolated vault SDK installed from its lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and applies pending migrations, and moderate.mjs owns schema detection, SQL mutations and output columns. run.mjs is the only entry point for remote staging work. It never creates or deletes a Worker or D1.
 - `scripts/ci-runner/` installs the ANU release runner (in `G:\star-sling-runner` on ANU) and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.

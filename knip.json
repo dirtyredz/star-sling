@@ -3,7 +3,7 @@
     "tests/worker/*.test.ts",
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs",
-    "scripts/cloudflare/{run,login,staging}.mjs",
+    "scripts/cloudflare/{run,login}.mjs",
     "tests/cloudflare/*.test.mjs",
     "tests/android/*.test.mjs",
     "scripts/android/measurement.mjs"

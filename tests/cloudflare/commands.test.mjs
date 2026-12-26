@@ -243,3 +243,50 @@ test("staging create verifies only, and moderation filters unexpected fields", a
     /hidden|token_hash/,
   );
 });
+
+test("no shipped staging entry point creates or deletes resources", async () => {
+  const dir = join(root, "scripts/cloudflare");
+  for (const name of readdirSync(dir).filter((n) => n.endsWith(".mjs")))
+    assert.doesNotMatch(
+      readFileSync(join(dir, name), "utf8"),
+      /"d1",\s*"(create|delete)"|\[\s*"delete",/,
+      name,
+    );
+  assert.ok(!existsSync(join(dir, "staging.mjs")));
+  for (const verb of ["teardown", "delete", "sql", "seed"])
+    assert.throws(() => parse(["staging", verb]), /Unknown operation/);
+  const calls = [];
+  await run(["staging", "create", "--live"], {
+    token: "test-only",
+    launch: (_, args) => {
+      calls.push(args);
+      return JSON.stringify([staging]);
+    },
+  });
+  assert.deepEqual(calls, [["d1", "list", "--json"]]);
+});
+
+test("a mismatched D1 UUID is refused before any mutation", async () => {
+  const uuid = "11111111-2222-3333-4444-555555555555";
+  for (const operation of [
+    "create",
+    "migrate",
+    "deploy --sharing off",
+    "moderate delete AB",
+    "moderate admit 1",
+  ]) {
+    const calls = [];
+    await assert.rejects(
+      run(["staging", ...operation.split(" "), "--live"], {
+        token: "test-only",
+        request: () => assert.fail("request"),
+        launch: (_, args) => {
+          calls.push(args);
+          return JSON.stringify([{ name: staging.name, uuid }]);
+        },
+      }),
+      /mismatched/,
+    );
+    assert.deepEqual(calls, [["d1", "list", "--json"]], operation);
+  }
+});

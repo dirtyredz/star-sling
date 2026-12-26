@@ -52,7 +52,7 @@ The family board runs a device-owner lock task. A second package installs but ca
 ## Holds
 
 - **Live 0006 migrate and deploy, and the S2c APK: held** until the accounts plan says whether S2 stands.
-- Staging stays up (`https://star-sling-staging.dirtyredz60.workers.dev`, synthetic data). Teardown after device validation. Staging Cloudflare steps are owner-tier; run from the lead's root session only.
+- Staging stays up (`https://star-sling-staging.dirtyredz60.workers.dev`, synthetic data). Teardown after device validation (superseded 2026-12-26: never tear it down, `scripts/cloudflare/run.mjs` pins its D1 ID). Staging Cloudflare steps are owner-tier; run from the lead's root session only.
 
 ## Accounts (`dk-7fed9e04`)
 

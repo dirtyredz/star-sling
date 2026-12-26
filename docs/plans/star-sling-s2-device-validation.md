@@ -50,7 +50,7 @@ node $d $s staging trace
 adb -s $s emu kill
 ```
 
-Use a dedicated AVD per historical role. For an in-place upgrade use the printed debug APK paths, the same debug signer and one AVD. The staging package has a different application ID. Run node $d $s debug install <old-apk>, seed once before first launch, then node $d $s debug phone. Earn bests and leave one improvement and picture pending offline. Install HEAD over that package with node $d $s debug install <candidate-apk>. Never seed an existing installation. Stop the dedicated adb server after the last AVD if you started it.
+Use a dedicated AVD per historical role. No command creates `devices.json`. Use the lead's existing file, or launch once so the install registers, then admit it with `node scripts/cloudflare/run.mjs staging moderate devices` and `staging moderate admit <id>` (add `--live` as under README agent operations). For an in-place upgrade use the printed debug APK paths, the same debug signer and one AVD. The staging package has a different application ID. Run node $d $s debug install <old-apk>, seed once before first launch, then node $d $s debug phone. Earn bests and leave one improvement and picture pending offline. Install HEAD over that package with node $d $s debug install <candidate-apk>. Never seed an existing installation. Stop the dedicated adb server after the last AVD if you started it.
 
 ## Readouts
 
