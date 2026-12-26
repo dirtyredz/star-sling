@@ -2,8 +2,8 @@
 
 Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed.
 
-0. **Feasibility first:** confirm an OAuth login can get account_api_tokens:create, and that a token can be limited to the two Workers and the Star Sling D1. If not, ask the owner before writing code (account-wide D1 would also reach Family HQ data).
-1. **One owner command** `login.mjs` (dry-run default, `--live`): OAuth, create staging D1 if missing, mint the scoped token, verify its policy, create-only write to Agents, revoke on failure. No MCP inside the script.
+0. **Feasibility first:** confirm the token can be limited to the two Workers and the Star Sling D1. If not, ask the owner before writing code (account-wide D1 would also reach Family HQ data).
+1. **One owner command** `login.mjs` (dry-run default, `--live`): check the pasted dashboard token and create-only write it to Agents (S2). No MCP inside the script.
 2. **One guarded runner** `run.mjs` plus data and moderate modules: fixed verbs and IDs, clean environment, WRANGLER_WRITE_LOGS=false, export output suppressed and path-guarded, additive migration scan with 0006 held on live, deploy requires clean origin/main and a REQUIRED --sharing flag, staging create/migrate/deploy with --ref.
 3. Ordinary run_with_secrets; no broker change.
 4. Validator, inventory comparison, focused tests, then FCC retires its Star Sling commands.
@@ -13,12 +13,8 @@ Cut: broker strict flag, TOML grammar checker, mutation records, nine-file split
 **Amendment, 2026-12-26 (owner answer in Mailbox):** "Account-wide key, guarded to Star Sling (Recommended)". The feasibility stop in item 0 is resolved for D1 only:
 - D1 access is account-wide by Cloudflare's design; the guard is the containment. The runner accepts only live D1 `042df20f-2b0c-4933-87b4-bfa70fa54495` and staging D1 `5d659e2e-718d-4c25-85e0-139f8e42f0dd` (from config and docs, not yet checked live) and Star Sling's own Worker scripts, and refuses anything else. This replaces the account-wide D1 fail-closed rule in S2 step 5 and owner ask 2's "D1 ... for the star-sling resources only".
 - Workers rights stay limited to Star Sling's own scripts. No Workers Admin or other broader grant; if per-Worker grants cannot be issued, stop and report.
-- The login command prints the sign-in URL and never opens a browser itself (Skippy).
 
-**Amendment 2, 2026-12-26 (owner, Mailbox "How do we get the key?"):** "A: I make it in the dashboard, then one command stores it (Recommended)", note: "but use computer use to vet as far as you can to make it easy for me". This replaces the OAuth enrollment in S2 (cloudflare/cf issue 607) and owner ask 4's "login/token command" wording.
-- The owner creates one account API token in the dashboard from exact settings (a pre-filled link if Cloudflare supports one).
-- `node scripts/cloudflare/login.mjs --live` asks for the pasted token with hidden input, checks it, and creates the concealed vault item (create-only). Preview by default. The `cf` CLI enrollment and its dependencies are removed.
-- The checks are behavior probes with the token itself (both pinned D1 IDs reachable, both Star Sling Workers reachable, another Worker script refused); the command states plainly anything it could not check.
+**Amendment 2, 2026-12-26 (owner, Mailbox "How do we get the key?"):** "A: I make it in the dashboard, then one command stores it (Recommended)", note: "but use computer use to vet as far as you can to make it easy for me". It narrows owner ask 4's "login/token command" wording and is folded into S2.
 
 ## Owner asks (verbatim)
 
@@ -45,8 +41,8 @@ Diagnosis: none (new credential provisioning and operational tooling under `dk-d
 
 | File | Responsibility |
 |---|---|
-| `scripts/cloudflare/login.mjs` | Owner-only enrollment entry point, dry-run default, one attended invocation and bounded cleanup. |
-| `scripts/cloudflare/token.mjs` | Cloudflare permission selection, token creation, verification and rollback. Keep provisioning separate from ordinary operations. |
+| `scripts/cloudflare/login.mjs` | Owner-only enrollment entry point, dry-run default. Read the pasted token hidden and write the vault item. |
+| `scripts/cloudflare/token.mjs` | Dashboard token link and read-only checks of the pasted token. Keep enrollment separate from ordinary operations. |
 | `scripts/cloudflare/run.mjs` | Sole remote operations entry point. Parse the closed command grammar and dispatch validated operations. |
 | `scripts/cloudflare/targets.mjs` | Fixed live and staging identities, config validation, staging commit snapshots and generated configuration. |
 | `scripts/cloudflare/wrangler.mjs` | Extract the existing process launcher from `deploy.mjs`. Own sanitized child environments, captured output, failure reporting and safe mutation records. |
@@ -77,16 +73,14 @@ The exact vault MCP tool is explicitly `tool.ordinary` in `src/api/contracts/aut
 
 ### S2 — essential — One owner enrollment
 
-Provide `node scripts/cloudflare/login.mjs` for preview and **`node scripts/cloudflare/login.mjs --live`** as the sole owner command. Preview must touch neither Cloudflare nor the vault.
+The owner creates one account API token in the dashboard from exact settings, using a pre-filled link where Cloudflare supports one. `node scripts/cloudflare/login.mjs` previews and **`node scripts/cloudflare/login.mjs --live`** is the sole owner command. Preview touches neither Cloudflare nor the vault.
 
-1. Use a fixed local MCP client invocation of `run_with_secrets` for the attended provisioning child. Keep enrollment inaccessible from `run.mjs`. The child may use the vault project's existing attended SDK client for the **create-only** write, following `agent-eye/src/android/signing/vault/vault.mjs`. The general service account stays read-only. No secret reads outside `run_with_secrets`.
-2. Use Cloudflare's supported browser OAuth enrollment with a pinned Cloudflare CLI and an isolated temporary profile. Request token provisioning and the minimum rights required for this enrollment. Capture all CLI output privately. The browser login and attended vault write occur within this invocation. Cloudflare documents OAuth account-token creation through `account_api_tokens:create` in its [token provisioning announcement](https://developers.cloudflare.com/changelog/post/2026-10-01-account-api-token-provisioning/) and [account token API](https://developers.cloudflare.com/api/accounts/tokens/methods/create/).
-3. Before minting, check the exact account, discover permission groups, resolve the two known resource names and inspect available resource selectors. Use the attended session to ensure staging exists where resource-level grants require existing resources. Never recreate live resources.
-4. Create a dedicated, non-expiring account token with Editor rights on the two existing Workers and minimum D1 rights. Exclude token administration, unrelated products and unrelated resources. Preserve the existing custom domain without changing routes. Verify actual permission IDs and resource selectors before accepting the result. Cloudflare now documents [individual Worker grants](https://developers.cloudflare.com/workers/authorization/workers/), superseding FCC ADR-125's blanket Worker-scope assumption. Its [general permissions documentation](https://developers.cloudflare.com/workers/authorization/) makes resource-level availability product-dependent.
-5. **Fail closed on missing D1 scope or creation rights.** Establish whether this account can grant the exact D1 resources and support the required staging creation contract. Do not automatically grant account-wide D1 or Workers Admin. Record the precise unsupported capability if encountered.
-6. Create one concealed field in the dedicated `Agents` item. Refuse duplicate or ambiguous items. Verify using the normal strict broker path, returning only success and nonsecret resource identity. On failure revoke the newly minted token, clean up only newly created vault state and discard the temporary OAuth profile. Report sanitized recovery status if cleanup fails. Never overwrite existing credentials.
+1. Refuse an existing or ambiguous `Agents` item before asking for the token.
+2. Read the pasted token with hidden input in an interactive terminal.
+3. Check it with read-only behavior probes using the token itself: active, non-expiring, both pinned D1 IDs reachable, both Star Sling Workers reachable and another Worker script refused. State plainly anything that could not be checked.
+4. Create one concealed field in the dedicated `Agents` item with the attended SDK client, create-only. Confirm it, and remove only the newly created item if confirmation fails. Never overwrite existing credentials.
 
-FCC's `scripts/secrets/cloudflare/create-scoped-token.mjs` supplies the permission-building precedent. Its manually supplied bootstrap token, subsequent dashboard revocation and FCC vault slot do not meet this brief. `dirtyredz.com/scripts/review/mint-tokens.ps1` supplies the rollback precedent. Do not copy its `op` calls or Star Sling's signing provisioner.
+The token has Editor rights on the two Star Sling Workers and account-wide D1 (see the amendment above). No Workers Admin or other broader grant. Enrollment stays inaccessible from `run.mjs`.
 
 ### S3 — essential — Guarded execution and backups
 
@@ -138,7 +132,7 @@ The current checkout has neither the F2 Worker nor `0006`. F2 owns those changes
 
 ## Tests
 
-- `login.test.mjs` — preview has no side effects, exact account and scoped permission selection, missing capabilities, existing item refusal, rollback after mint/write/readback failures, sanitized output and no bootstrap retention.
+- `login.test.mjs` — preview has no side effects, hidden input, token probes, existing item refusal, removal of an unconfirmed new item and sanitized output.
 - Broker `service-only.test.mjs` — opt-in strict injection for both fields and documents, legacy and incompatible broker refusals, no desktop fallback, existing default callers unchanged.
 - `commands.test.mjs` — complete grammar, dry-run defaults, command separation, rejected extra arguments, missing project credentials, malicious inherited settings, safe child argv and environment, suppressed signed URLs on success and failure.
 - `targets.test.mjs` — actual committed TOML, live identity and clean-tree checks, unexpected settings, staging UUID isolation, commit snapshot restrictions, all six target/mode combinations and concurrent temporary directories.
@@ -200,7 +194,7 @@ Overrides the Method above where they differ.
 ## Open questions / assumptions
 
 - **Resource scope is the material feasibility question.** Cloudflare documents individual existing Worker grants. Exact D1 resource-level writes and creation of a missing database under such a grant remain unverified. Plan under the strict requested scope. If unavailable, report the provider limitation before issuance. Broader account rights require a recorded owner ruling.
-- **Enrollment assumption.** The single owner command includes browser consent and the attended SDK vault write within its broker-launched child. The existing general `run_with_secrets` implementation cannot itself create vault items or accept interactive stdin. The provisioning design must demonstrate this complete flow before cutover. Never introduce manual dashboard token preparation, an `op` command or a second owner command.
+- **Enrollment assumption.** The owner makes the token in the dashboard and runs `login.mjs --live` in an interactive terminal. The vault write uses the attended SDK client, and no `op` command is involved.
 - **Broker dependency.** The current MCP schema lacks the underlying client's strict-service switch. Exposing it is a small external dependency justified by the absolute no-prompt requirement. A service-mode preflight alone cannot guarantee operation-time enforcement.
 - **Scope tradeoff.** Port the small, proven FCC guards into Star Sling instead of introducing a shared deployment package. This duplicates some validation logic deliberately and removes the runtime dependency. Arbitrary staging SQL, seeding, teardown, live resource creation and secret deletion are outside the requested command set.
 - **Evidence limits.** This is a read-only plan. No build, credential provisioning or remote validation was performed. `dk show` reported that this sandbox checkout was not recognized as a Git worktree, so the checked-in item body was read directly. No Docket state was changed.
