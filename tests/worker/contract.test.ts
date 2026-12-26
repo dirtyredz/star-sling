@@ -592,5 +592,7 @@ test("operators preview board-scoped names, reports and durable removals", async
   assert.equal(sql.prepare("SELECT board FROM removed_names").get()?.board, 1);
   assert.equal(sql.prepare("SELECT * FROM board_scores").get(), undefined);
   assert.equal(sql.prepare(moderation("names")).get()?.picture_id, 2);
+  sql.exec("UPDATE player_pictures SET extra_id=17 WHERE board=0");
+  assert.equal(sql.prepare(moderation("names")).get()?.picture_id, 17);
   assert.notEqual(preview("remove", "1 OR 1", "617661").status, 0);
 });
