@@ -58,7 +58,10 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
         }
     }
 
-    Sky(sceneForLevel(level))
+    Sky(sceneForLevel(level)) {
+        tick
+        run.flightElapsedNanos
+    }
     val unit = LocalZoom.current
     // The launch surface is the whole screen; buttons consume their own taps first.
     Column(Modifier.fillMaxSize().pointerInput(run, model.paused) {

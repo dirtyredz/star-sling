@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.PathParser
 import com.dirtyredz.starsling.Plum
+import kotlin.math.exp
 
 private val highStars = listOf(
     Offset(126f, 32f), Offset(276f, 62f), Offset(50f, 142f), Offset(332f, 181f),
@@ -17,9 +18,16 @@ private val highStars = listOf(
     Offset(29f, 235f), Offset(302f, 393f), Offset(110f, 461f), Offset(52f, 91f)
 )
 
+internal const val skyTravel = .10f
+
+internal fun skyOffset(flightNanos: Long, height: Float): Float =
+    height * skyTravel * (exp(-flightNanos / 2e9) - 1).toFloat()
+
 @Composable
-internal fun Sky(scene: Scene) {
-    Spacer(Modifier.fillMaxSize().graphicsLayer().drawWithCache {
+internal fun Sky(scene: Scene, flightNanos: () -> Long = { 0L }) {
+    Spacer(Modifier.fillMaxSize().graphicsLayer {
+        translationY = skyOffset(flightNanos(), size.height)
+    }.drawWithCache {
         val sx = size.width / sceneWidth
         val sy = size.height / sceneHeight
         val unit = size.minDimension / sceneWidth
