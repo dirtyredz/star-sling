@@ -21,6 +21,15 @@ Replaces the original validation section below. Independent `validator`, compare
 - Target: visible upward travel without seams; correct independent selection, sunset default, no cycling; clear sky under the moon; p95 not worse beyond run noise; zero missing or changed records.
 - Baseline: pending (measured in the compare run).
 
+**Amendment, 2026-12-26 (performance leg only; Skippy, answer c7c85aa6).** The p95 frame-time metric and target above are replaced. Reason: headless emulator frame timing cannot tell the difference (100-250 ms run-to-run noise against a 27 ms delta), and the change only moves an already cached layer. The other legs and their 2026-12-26 PASS results stand.
+
+- Metric: scenery draw work during arrow flight, counted not timed: executions of Sky's `drawWithCache` build block (cache/bitmap rebuilds) and of its `onDrawBehind` block, per flight.
+- Method: in throwaway worktrees of both SHAs only, add the same temporary log line to each of those two blocks in `play/Sky.kt` (never committed); build fixture debug APKs; on one headless emulator, clear logcat once aiming has settled, fire a shot, and count the lines from launch until the arrow exits (before the next level or result replaces the scene). Also record frames rendered during the same window to show frames were produced. One flight per scene per SHA at phone size (the before SHA's scenes are those its level cycle shows) and one at board size.
+- Target: no meaningful increase: after-build rebuilds during flight are not above the before build, and draw executions during flight are not above the before build by more than 1.
+- Baseline: pending (measured in the compare run).
+
+Follow-up after install, not part of this gate: passive `gfxinfo` over a real game on the wall board, never during family use; a fix release if worse.
+
 Installed confirmation on phone and board happens at release (never uninstall or clear data).
 
 ## Owner asks (verbatim)
