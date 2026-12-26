@@ -1,73 +1,8 @@
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { boards, fixture } from "./fixture.ts";
 import worker from "../../src/worker/index.ts";
-
-async function fixture(t: test.TestContext, seed = "", beforeExtension = "") {
-  const sql = new DatabaseSync(":memory:");
-  t.after(() => sql.close());
-  sql.exec(readFileSync("db/migrations/0001_scores.sql", "utf8"));
-  sql.exec("INSERT INTO scores VALUES ('old','Old',17)");
-  sql.exec(readFileSync("db/migrations/0002_devices.sql", "utf8"));
-  sql.exec(readFileSync("db/migrations/0003_shots.sql", "utf8"));
-  sql.exec(seed);
-  sql.exec(readFileSync("db/migrations/0004_level_scores.sql", "utf8"));
-  sql.exec(readFileSync("db/migrations/0005_player_pictures.sql", "utf8"));
-  sql.exec(beforeExtension);
-  sql.exec(
-    readFileSync("db/migrations/0005_widen_player_pictures.sql", "utf8"),
-  );
-  assert.equal(sql.prepare("SELECT score FROM scores").get()?.score, 17);
-  const DB = {
-    prepare(query: string) {
-      const statement = sql.prepare(query);
-      return {
-        bind(...args: (string | number | null)[]) {
-          return {
-            first: () => statement.get(...args),
-            run: () => statement.run(...args),
-          };
-        },
-        all: () => ({ results: statement.all() }),
-      };
-    },
-  } as unknown as D1Database;
-  const env = { DB };
-  let bearer = "";
-  async function send(
-    method = "GET",
-    body?: string,
-    auth = bearer,
-    type = "application/json",
-    path = "/v2/scores",
-    ip = "192.0.2.1",
-  ) {
-    const request = new Request("https://example.invalid" + path, {
-      method,
-      ...(method === "POST" || method === "PUT" ? { body } : {}),
-      headers: {
-        "CF-Connecting-IP": ip,
-        Authorization: auth,
-        "Content-Type": type,
-      },
-    });
-    const res = await worker.fetch(request, env);
-    assert.equal(res.headers.get("Cache-Control"), "no-store");
-    return res;
-  }
-  const register = (ip?: string) =>
-    send("POST", undefined, "", undefined, "/v1/devices", ip);
-  const response = await register();
-  assert.equal(response.status, 201);
-  const { token } = (await response.json()) as { token: string };
-  bearer = "Bearer " + token;
-  const post = (name: unknown, score: unknown, durationMs: unknown = 2000000) =>
-    send("POST", JSON.stringify({ name, score, durationMs }));
-  return { sql, env, send, post, register, token };
-}
-
 test("both methods fail closed, including unavailable bindings", async (t) => {
   const { env, send } = await fixture(t);
   for (const method of ["GET", "POST"]) {
@@ -96,7 +31,10 @@ test("bounded JSON and first names", async (t) => {
     "x9",
     "a".repeat(25),
   ])
-    assert.equal((await post(name, 1)).status, 400);
+    assert.equal(
+      (await post(name, 1)).status,
+      typeof name === "string" ? 422 : 400,
+    );
   for (const score of [null, "1", true, -1, 31, 0.3])
     assert.equal((await post("A", score)).status, 400);
   for (const body of ["{", "null", '{"name":"A","score":1,"id":3}'])
@@ -198,7 +136,7 @@ test("one flight plus earliest launch for each hit window", async (t) => {
     assert.equal((await post("Ella", score, min - 1)).status, 400);
     assert.equal((await post("Ella", score, min)).status, 200);
   }
-  assert.equal((await post("Sh-?t", 0, 5000)).status, 400);
+  assert.equal((await post("Sh-?t", 0, 5000)).status, 422);
 });
 
 test("v0.1.2 requires swing and travel to the last hit", async (t) => {
@@ -349,37 +287,155 @@ test("the retired v0.1.0 route is gone", async (t) => {
     );
 });
 
+const preview = (...args: string[]) =>
+  spawnSync(process.execPath, ["scripts/cloudflare/moderate.mjs", ...args], {
+    encoding: "utf8",
+  });
+
 test("moderation previews target one stable key and reject SQL input", () => {
-  const preview = (...args: string[]) =>
-    spawnSync(process.execPath, ["scripts/cloudflare/moderate.mjs", ...args], {
-      encoding: "utf8",
-    });
   for (const args of [
     ["devices"],
     ["names"],
-    ["delete", "617661"],
+    ["remove", "0", "617661"],
     ["revoke", "1"],
   ]) {
     const result = preview(...args);
     assert.equal(result.status, 0);
     assert.match(result.stdout, /^Dry run:/);
   }
-  assert.notEqual(preview("delete", "1 OR 1").status, 0);
+  assert.notEqual(preview("remove", "0", "1 OR 1").status, 0);
   assert.notEqual(preview("revoke", "0;DELETE").status, 0);
+  for (const action of ["admit", "unadmit"])
+    for (const id of ["0", "9007199254740992", "1 OR 1"])
+      assert.notEqual(preview(action, id).status, 0);
 });
 
-test("moderation delete removes only that name's score and picture", async (t) => {
+function moderation(...args: string[]) {
+  const result = preview(...args);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^Dry run: /);
+  return result.stdout.replace("Dry run: ", "");
+}
+
+test("0006 preserves family data and admits legacy devices only once", async (t) => {
+  const { sql, send, register, env } = await fixture(
+    t,
+    "",
+    `
+    INSERT INTO devices(token_hash,last_seen,revoked) VALUES ('second',0,0),('blocked',0,1);
+    INSERT INTO shot_scores VALUES ('ava','Ava',9999);
+    INSERT INTO player_pictures(board,canonical,picture_id) VALUES (0,'ava',11),(0,'kim',0);
+  `,
+  );
+  await register();
+  sql.exec(boards);
+  const members = () =>
+    sql
+      .prepare("SELECT device_id FROM board_members ORDER BY device_id")
+      .all()
+      .map((row) => row.device_id);
+  assert.deepEqual(members(), [1, 2]);
+  sql.exec(moderation("unadmit", "2"));
+  sql.exec(boards);
+  assert.deepEqual(members(), [1]);
+  sql.exec(moderation("admit", "2"));
+  assert.deepEqual(
+    await (
+      await send("GET", undefined, undefined, undefined, "/v2/scores?totals=1")
+    ).json(),
+    {
+      scores: [{ name: "Ava", score: 9999, pictureId: 11 }],
+    },
+  );
+  assert.equal(
+    sql
+      .prepare("SELECT picture_id FROM player_pictures WHERE canonical='kim'")
+      .get()?.picture_id,
+    0,
+  );
+  sql.exec("UPDATE devices SET last_seen=0");
+  await worker.scheduled({} as ScheduledController, env);
+  assert.deepEqual(members(), [1, 2]);
+  assert.deepEqual(
+    sql
+      .prepare("SELECT id FROM devices ORDER BY id")
+      .all()
+      .map((row) => row.id),
+    [1, 2, 3],
+  );
+});
+
+test("only active family members can read or change family data", async (t) => {
+  const { sql, send, register } = await fixture(t);
+  const { token } = (await (await register()).json()) as { token: string };
+  const auth = "Bearer " + token;
+  async function denied(key: string, status: number) {
+    for (const [method, path, data] of [
+      ["GET", "/v2/scores", undefined],
+      ["GET", "/v2/scores?board=0", undefined],
+      ["POST", "/v2/scores", { name: "Ava", score: 17, durationMs: 5000 }],
+      ["PUT", "/v2/picture", { name: "Ava", pictureId: 1 }],
+    ] as const) {
+      const response = await send(
+        method,
+        JSON.stringify(data),
+        key,
+        undefined,
+        path,
+      );
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), { error: status });
+    }
+  }
+  await denied("Bearer " + "x".repeat(72), 401);
+  await denied(auth, 403);
+  const unadmit = moderation("unadmit", "2");
+  const admit = moderation("admit", "2");
+  const members = moderation("members");
+  sql.exec(
+    "INSERT INTO boards(id) VALUES (1); INSERT INTO board_members VALUES (2,1,3)",
+  );
+  sql.exec(admit);
+  await denied(auth, 403);
+  sql.exec(unadmit);
+  assert.equal(
+    sql.prepare("SELECT board FROM board_members WHERE device_id=2").get()
+      ?.board,
+    1,
+  );
+  sql.exec("DELETE FROM board_members WHERE device_id=2");
+  sql.exec(admit);
+  sql.exec(boards);
+  sql.exec(admit);
+  assert.deepEqual(
+    sql
+      .prepare(members)
+      .all()
+      .map((row) => row.id),
+    [1, 2],
+  );
+  assert.equal((await send("GET", undefined, auth)).status, 200);
+  sql.exec(unadmit);
+  sql.exec(boards);
+  await denied(auth, 403);
+  sql.exec(admit);
+  assert.equal((await send("GET", undefined, auth)).status, 200);
+  sql.exec(moderation("revoke", "2"));
+  await denied(auth, 403);
+  sql.exec("DELETE FROM board_members WHERE device_id=2");
+  sql.exec(admit);
+  assert.equal(sql.prepare(members).all().length, 1);
+  for (const table of ["shot_scores", "player_pictures"])
+    assert.equal(sql.prepare("SELECT * FROM " + table).get(), undefined);
+});
+
+test("moderation remove deletes only that name's score and picture", async (t) => {
   const { sql } = await fixture(t);
   sql.exec("INSERT INTO shot_scores VALUES ('ava','Ava',1),('kim','Kim',2)");
   sql.exec(
-    "INSERT INTO player_pictures VALUES (0,'ava',1,NULL),(0,'kim',2,NULL)",
+    "INSERT INTO player_pictures(board,canonical,picture_id) VALUES (0,'ava',1),(0,'kim',2)",
   );
-  const { stdout } = spawnSync(
-    process.execPath,
-    ["scripts/cloudflare/moderate.mjs", "delete", "617661"],
-    { encoding: "utf8" },
-  );
-  sql.exec(stdout.replace("Dry run: ", ""));
+  sql.exec(moderation("remove", "0", "617661"));
   for (const table of ["shot_scores", "player_pictures"])
     assert.deepEqual(
       sql
@@ -410,7 +466,7 @@ test("authenticated picture edits validate names, bounds and exact fields", asyn
   );
   for (const pictureId of [null, false, "1", -1, 18, 1.2, undefined])
     assert.equal((await put({ name: "Ava", pictureId })).status, 400);
-  assert.equal((await put({ name: "A B", pictureId: 1 })).status, 400);
+  assert.equal((await put({ name: "A B", pictureId: 1 })).status, 422);
   assert.equal(
     (await put({ name: "Ava", pictureId: 1, score: 1 })).status,
     400,
@@ -473,8 +529,9 @@ test("picture extension preserves boards, unscored choices and maxima", async (t
   const { sql, send } = await fixture(
     t,
     "",
+    "",
     `INSERT INTO shot_scores VALUES ('ava','Ava',72);
-     INSERT INTO player_pictures VALUES (0,'ava',11),(0,'pip',0),(2,'ava',6)`,
+     INSERT INTO player_pictures(board,canonical,picture_id) VALUES (0,'ava',11),(0,'pip',0),(2,'ava',6)`,
   );
   const inventory = () =>
     sql
@@ -521,4 +578,19 @@ test("picture extension preserves boards, unscored choices and maxima", async (t
     [0, "kim", 0, 12],
     ...original.slice(1),
   ]);
+});
+
+test("operators preview board-scoped names, reports and durable removals", async (t) => {
+  const { sql } = await fixture(t);
+  sql.exec(
+    "INSERT INTO boards(id) VALUES(1); INSERT INTO board_scores VALUES(1,'ava','Ava',9); INSERT INTO player_pictures(board,canonical,picture_id) VALUES(0,'ava',2),(1,'ava',3),(1,'pip',4); INSERT INTO name_reports VALUES(1,'ava',1,'bullying')",
+  );
+  assert.equal(sql.prepare(moderation("reports")).get()?.board, 1);
+  assert.equal(sql.prepare(moderation("reports", "0")).get(), undefined);
+  assert.equal(sql.prepare(moderation("names", "1")).all().length, 2);
+  sql.exec(moderation("remove", "1", "617661"));
+  assert.equal(sql.prepare("SELECT board FROM removed_names").get()?.board, 1);
+  assert.equal(sql.prepare("SELECT * FROM board_scores").get(), undefined);
+  assert.equal(sql.prepare(moderation("names")).get()?.picture_id, 2);
+  assert.notEqual(preview("remove", "1 OR 1", "617661").status, 0);
 });

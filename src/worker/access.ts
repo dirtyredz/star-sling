@@ -1,4 +1,4 @@
-async function hash(value: string) {
+export async function hash(value: string) {
   const bytes = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(value),
@@ -8,11 +8,12 @@ async function hash(value: string) {
   ).join("");
 }
 
-async function allowed(
+export async function allowed(
   db: D1Database,
   bucket: string,
   minute: number,
   limit: number,
+  window = 1,
 ) {
   return !!(await db
     .prepare(
@@ -22,7 +23,7 @@ async function allowed(
     WHERE hits < ? RETURNING hits
   `,
     )
-    .bind(minute + ":" + bucket, minute + 1, limit)
+    .bind(minute + ":" + bucket, minute + window, limit)
     .first());
 }
 
@@ -56,15 +57,31 @@ export async function access(
   if (!auth?.startsWith("Bearer ") || auth.length !== 79) return 401;
   const device = await db
     .prepare(
-      "UPDATE devices SET last_seen=? WHERE token_hash=? RETURNING id, revoked",
+      `UPDATE devices SET last_seen=? WHERE token_hash=?
+       RETURNING id, revoked,
+         (SELECT board FROM board_members WHERE device_id=devices.id) AS board, (SELECT terms_version FROM board_members WHERE device_id=devices.id) AS terms`,
     )
     .bind(now, await hash(auth.slice(7)))
-    .first<{ id: number; revoked: number }>();
+    .first<{
+      id: number;
+      revoked: number;
+      terms: number | null;
+      board: number | null;
+    }>();
   if (!device) return 401;
   if (device.revoked) return 403;
-  return (await allowed(db, "device:" + device.id, minute, 40)) ? 200 : 429;
+  return (await allowed(db, "device:" + device.id, minute, 40))
+    ? { ...device, minute, ip }
+    : 429;
 }
 
+export type Device = {
+  id: number;
+  board: number | null;
+  terms: number | null;
+  minute: number;
+  ip: string;
+};
 export async function expire(db: D1Database) {
   const now = Math.floor(Date.now() / 1000);
   await db
@@ -72,7 +89,10 @@ export async function expire(db: D1Database) {
     .bind(Math.floor(now / 60))
     .run();
   await db
-    .prepare("DELETE FROM devices WHERE revoked=0 AND last_seen < ?")
+    .prepare(
+      `DELETE FROM devices WHERE revoked=0 AND last_seen < ?
+       AND NOT EXISTS (SELECT 1 FROM board_members WHERE device_id=devices.id)`,
+    )
     .bind(now - 90 * 86400)
     .run();
 }
