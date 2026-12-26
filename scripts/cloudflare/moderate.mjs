@@ -18,7 +18,7 @@ const scope = board === "0" ? "1" : "board=" + board;
 const names = `SELECT canonical FROM ${scores} WHERE ${scope}
  UNION SELECT canonical FROM player_pictures WHERE board=${board}`;
 const list = {
-  names: `SELECT hex(n.canonical) AS id,coalesce(s.name,n.canonical) AS name,s.score,p.picture_id
+  names: `SELECT hex(n.canonical) AS id,coalesce(s.name,n.canonical) AS name,s.score,coalesce(p.extra_id,p.picture_id) AS picture_id
  FROM (${names}) n LEFT JOIN ${scores} s ON n.canonical=s.canonical AND ${board === "0" ? "1" : "s.board=" + board}
  LEFT JOIN player_pictures p ON p.canonical=n.canonical AND p.board=${board} ORDER BY name`,
   reports: `SELECT board,hex(canonical) AS id,canonical,device_id,reason FROM name_reports
