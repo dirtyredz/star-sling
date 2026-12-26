@@ -1,50 +1,76 @@
-import { spawnSync } from "node:child_process";
+import { requireSafe } from "./targets.mjs";
+export function moderate(args, boards = false) {
+  const [action, ...params] = args;
+  const number = (value) =>
+    /^(0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
+  const boardArg =
+    action === "remove" ||
+    (["names", "members", "reports"].includes(action) && params.length > 0);
+  const board = boardArg ? params.shift() : "0";
+  if (!number(board)) requireSafe(false, "Invalid board");
+  const [id] = params;
+  if (boards === false)
+    requireSafe(
+      board === "0" &&
+        !["members", "reports", "admit", "unadmit", "remove"].includes(action),
+      "Board schema required",
+    );
+  const scores = board === "0" ? "shot_scores" : "board_scores";
+  const scope = board === "0" ? "1" : "board=" + board;
+  const names = `SELECT canonical FROM ${scores} WHERE ${scope}
+ UNION SELECT canonical FROM player_pictures WHERE board=${board}`;
+  const list = {
+    names: `SELECT hex(n.canonical) AS id,coalesce(s.name,n.canonical) AS name,s.score,coalesce(p.extra_id,p.picture_id) AS picture_id
+ FROM (${names}) n LEFT JOIN ${scores} s ON n.canonical=s.canonical AND ${board === "0" ? "1" : "s.board=" + board}
+ LEFT JOIN player_pictures p ON p.canonical=n.canonical AND p.board=${board} ORDER BY name`,
+    reports: `SELECT board,hex(canonical) AS id,canonical,device_id,reason FROM name_reports
+ ${boardArg ? "WHERE board=" + board : ""} ORDER BY board,canonical`,
+    devices:
+      "SELECT id,datetime(last_seen,'unixepoch') AS last_seen,revoked FROM devices ORDER BY id",
+    members: `SELECT d.id, datetime(d.last_seen,'unixepoch') AS last_seen, d.revoked
+    FROM board_members m JOIN devices d ON d.id=m.device_id
+    WHERE m.board=${board} ORDER BY d.id`,
+  };
+  let command;
 
-const args = process.argv.slice(2);
-const live = args.at(-1) === "--live";
-if (live) args.pop();
-const [action, id] = args;
-const list = {
-  names:
-    "SELECT hex(canonical) AS id,name,score FROM shot_scores ORDER BY name",
-  devices:
-    "SELECT id,datetime(last_seen,'unixepoch') AS last_seen,revoked FROM devices ORDER BY id",
-};
-let command;
-if (args.length === 1 && Object.hasOwn(list, action)) command = list[action];
-if (args.length === 2) {
-  if (action === "delete" && /^(?:[A-F0-9]{2}){1,128}$/.test(id))
-    command =
-      "DELETE FROM player_pictures WHERE board=0 AND hex(canonical)='" +
-      id +
-      "'; DELETE FROM shot_scores WHERE hex(canonical)='" +
-      id +
-      "' RETURNING name";
-  if (
-    action === "revoke" &&
-    /^[1-9][0-9]*$/.test(id) &&
-    Number.isSafeInteger(Number(id))
-  )
-    command = "UPDATE devices SET revoked=1 WHERE id=" + id + " RETURNING id";
+  if (params.length === 0 && Object.hasOwn(list, action))
+    command = list[action];
+  if (params.length === 1) {
+    if (
+      ["remove", "delete"].includes(action) &&
+      /^(?:[A-F0-9]{2}){1,128}$/.test(id)
+    ) {
+      const match = "hex(canonical)='" + id + "'";
+      command =
+        (boards === true || action === "remove"
+          ? `INSERT INTO removed_names(board,canonical) SELECT ${board}, canonical FROM (${names})
+ WHERE ${match} ON CONFLICT DO NOTHING;`
+          : "") +
+        `
+ DELETE FROM player_pictures WHERE board=${board} AND ${match};
+ DELETE FROM ${scores} WHERE ${scope} AND ${match} RETURNING name`;
+    }
+    if (number(id) && id !== "0") {
+      if (action === "revoke")
+        command =
+          "UPDATE devices SET revoked=1 WHERE id=" + id + " RETURNING id";
+      if (action === "admit")
+        command = `INSERT INTO board_members(device_id, board)
+        SELECT id, 0 FROM devices WHERE id=${id} AND revoked=0
+        ON CONFLICT(device_id) DO NOTHING RETURNING device_id`;
+      if (action === "unadmit")
+        command = `DELETE FROM board_members WHERE board=0 AND device_id=${id} RETURNING device_id`;
+    }
+  }
+
+  requireSafe(command, "Invalid moderation arguments");
+  return command;
 }
-if (!command)
-  throw new Error(
-    "Expected names | devices | delete <id> | revoke <id> [--live]",
-  );
-if (!live) console.log("Dry run:", command);
-else {
-  const result = spawnSync(
-    process.execPath,
-    [
-      "node_modules/wrangler/bin/wrangler.js",
-      "d1",
-      "execute",
-      "star-sling",
-      "--remote",
-      "--command",
-      command,
-    ],
-    { stdio: "inherit" },
-  );
-  process.exitCode = result.status ?? 1;
+if (import.meta.main) {
+  try {
+    console.log("Dry run:", moderate(process.argv.slice(2), "preview"));
+  } catch {
+    console.error("Use run.mjs moderate <operation> [--live]");
+    process.exitCode = 1;
+  }
 }
