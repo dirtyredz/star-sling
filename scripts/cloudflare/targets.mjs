@@ -124,7 +124,7 @@ export async function workspace(plan, fn) {
   try {
     const file = join(dir, "wrangler.toml");
     writeFileSync(file, config(plan.target, plan.sharing));
-    if (["deploy", "migrate"].includes(plan.verb)) {
+    if (["deploy", "migrate"].includes(plan.verb) || plan.recovery?.to) {
       const entries = git(
         "ls-tree",
         "-r",
