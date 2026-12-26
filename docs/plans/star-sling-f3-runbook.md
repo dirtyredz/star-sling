@@ -23,7 +23,7 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 ## A. Live inventory (before the window)
 
 1. **[read]** `inventory --live`: row counts and digests for `scores`, `shot_scores`, `player_pictures`.
-2. **[read]** `moderate names 0 --live`: each name's best and picture ID. Note the `nolo` picture ID.
+2. **[read]** `moderate names 0 --live`: each name's best and picture ID. Note every picture ID; this list is the picture baseline. (The `nolo` picture named in the older plan is not on the server: production inventory of 2026-12-26 has no such name, so it is at most on a device, which the cutover does not touch.)
 3. **[read]** `moderate devices --live`: device ID, last seen, revoked.
 4. **[read]** `versions --live`: the version ID with the newest timestamp is the running Worker. Record it as `OLD_VERSION`.
 5. Build the approved list (owner step). Each family device (owner phone, Lorelei's, wall board, others) opens the standings at a noted time; repeat step 3 and match on last seen. Record the installed app versions too. Get the owner's approval of the device IDs.
@@ -78,7 +78,7 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
     Expect `Get 403` and `Post 403`.
 8. Allowed path: the owner opens family standings on an installed device and sees the names. **[read]** `moderate devices --live` shows that ID just seen.
-9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then does Skippy sign: **signing publishes** (`sign_android_release_profile` runs `src/android/releases/publish.mjs`, which ends by publishing the release to the family updater), so the draft stays unsigned until F3 is verified; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
+9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then does Skippy sign: **signing publishes** (`sign_android_release_profile` runs `src/android/releases/publish.mjs`, which ends by publishing the release to the family updater), so the draft stays unsigned until F3 is verified; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including each name's picture.
 
 ## D. Rollback
 
