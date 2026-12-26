@@ -14,7 +14,7 @@ class PackageInspector(
     private val flags: Int
         @Suppress("DEPRECATION")
         get() = if (Build.VERSION.SDK_INT >= 28) {
-            PackageManager.GET_SIGNING_CERTIFICATES
+            PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
         } else {
             PackageManager.GET_SIGNATURES
         }
@@ -35,15 +35,19 @@ class PackageInspector(
         } else {
             info.versionCode.toLong()
         }
-        val signatures = if (Build.VERSION.SDK_INT >= 28) {
+        val current = if (Build.VERSION.SDK_INT >= 28) {
             info.signingInfo?.apkContentsSigners
         } else {
-            info.signatures
+            null
         }
         return PackageIdentity(
             info.packageName,
             version,
-            signatures.orEmpty().map { sha256(it.toByteArray()) }.toSet()
+            selectSigners(current, info.signatures).map { sha256(it.toByteArray()) }.toSet()
         )
     }
 }
+
+// Android 9 and 10 leave signingInfo empty for archive APKs, so the legacy signatures fill in.
+internal fun <T> selectSigners(current: Array<T>?, legacy: Array<T>?): List<T> =
+    (current?.takeIf { it.isNotEmpty() } ?: legacy)?.toList().orEmpty()
