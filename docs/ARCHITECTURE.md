@@ -41,4 +41,4 @@ Phone Settings reads the public GitHub latest release on demand. The app checks 
 
 ## Cloudflare operations
 
-Owner enrollment uses a temporary Cloudflare CLI profile and an attended create-only vault write. Subsequent remote commands use a single injected project token. The runner generates config from fixed targets and snapshots only Worker sources and migrations from Git. Wrangler handles D1 and offline bundling. The Worker upload API preserves existing routes, followed by settings, schedule and unauthenticated endpoint checks. Staging uses its own D1 and workers.dev hostname.
+For enrollment the owner creates an account token in the dashboard. login.mjs reads it hidden, probes it read-only and makes an attended create-only vault write. Subsequent remote commands use a single injected project token. The runner generates config from fixed targets and snapshots only Worker sources and migrations from Git. Wrangler handles D1 and offline bundling. The Worker upload API preserves existing routes, followed by settings, schedule and unauthenticated endpoint checks. Staging uses its own D1 and workers.dev hostname.

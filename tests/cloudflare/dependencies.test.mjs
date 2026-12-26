@@ -10,13 +10,13 @@ function fixture(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(
     join(dir, "package.json"),
-    JSON.stringify({ dependencies: { cf: "1.0.0" } }),
+    JSON.stringify({ dependencies: { sdk: "1.0.0" } }),
   );
   const install = (version) => {
-    mkdirSync(join(dir, "node_modules/cf"), { recursive: true });
+    mkdirSync(join(dir, "node_modules/sdk"), { recursive: true });
     writeFileSync(
-      join(dir, "node_modules/cf/package.json"),
-      JSON.stringify({ name: "cf", version }),
+      join(dir, "node_modules/sdk/package.json"),
+      JSON.stringify({ name: "sdk", version }),
     );
   };
   return { dir, install };
