@@ -24,13 +24,14 @@ val Coral = Color(0xffff999a)
 
 @Composable
 fun BoardTitle(text: String) {
+    val art = remember { BalloonArt() }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
         for (index in 1 downTo 0) {
             Canvas(Modifier.size((34 * LocalZoom.current).dp)) {
                 translate(center.x, center.y) {
                     scale(size.width / (2.2f * Difficulty.radius(index)), androidx.compose.ui.geometry.Offset.Zero) {
-                        balloon(index)
+                        art.draw(this, index)
                     }
                 }
             }
