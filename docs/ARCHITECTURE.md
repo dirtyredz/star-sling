@@ -5,6 +5,8 @@ One activity hosts Compose. GameViewModel retains the player and engine over rot
 
 GameViewModel loads the active player's scene on start. BackgroundSetting stores Scene.name under PlayerName.key in private backgrounds preferences. PlayScreen uses that selection across levels. StarSlingApp draws sunset on menus and whenever SettingsHost hides the game.
 
+Sky accepts both Scene and StoreScene. Only Scene participates in the current picker and background preferences. Each background, launcher and balloon style has a permanent category-prefixed drawing ID independent of enum order. PlayfieldCanvas defaults to Star Sling and Smiles. All balloon markings use the same Difficulty radius.
+
 SlingArt samples the active aim and flight times from RunEngine. Aim time freezes at launch so an early shot starts from the current draw. Only the drawn tail adjusts during release. The tip and exit geometry stay on the engine trajectory.
 
 GameViewModel keeps SettingsRoute separate from the session screen. SettingsHost keeps covered menus composed but removes them from layout placement, focus and accessibility. This preserves the picker, input and scroll positions while saves finish. A run started under either page begins paused. On phones Back steps from the guide to Settings and then to the current screen. Board Back always exits.
