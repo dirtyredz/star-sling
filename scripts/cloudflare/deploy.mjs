@@ -5,6 +5,7 @@ import { devNull } from "node:os";
 import {
   root,
   account,
+  live,
   settings,
   requireSafe,
   checkConfig,
@@ -54,6 +55,36 @@ export function wrangler({ dir, file }, args, token, spawn = spawnSync) {
   );
   requireSafe(result.status === 0, "Wrangler failed");
   return result.stdout;
+}
+
+export async function versions(target, api) {
+  const { deployments } = await api(
+    "/workers/scripts/" + target.name + "/deployments",
+  );
+  return deployments
+    .map((d) => {
+      const ids = d.versions.map(
+        (v) => v.version_id + " " + v.percentage + "%",
+      );
+      return [d.created_on, ...ids].join(" ");
+    })
+    .join("\n");
+}
+// Puts an earlier uploaded version back. The pre-cutover Worker admits every
+// installation, so it may serve live only after D1 is back before 0006.
+export async function rollback(target, version, tables, api) {
+  requireSafe(
+    target !== live || !tables.includes("board_members"),
+    "Restore D1 before rolling back the live Worker",
+  );
+  await api("/workers/scripts/" + target.name + "/deployments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      strategy: "percentage",
+      versions: [{ version_id: version, percentage: 100 }],
+    }),
+  });
 }
 
 // Upload the bundle directly so deployment never reconciles domains or routes.
