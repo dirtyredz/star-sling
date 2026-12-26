@@ -25,3 +25,5 @@
 - 2026-12-25: Owner chose Level and progress at the side so balloons reach the top of the screen.
 - 2026-12-25: The owner chose a Settings button on menus and a Settings action inside Pause. This keeps launch taps and the playfield unchanged.
 - 2026-12-25 ? Family boards belong to all members so shared history survives the creator?s departure. Registration identifies an installation. Membership determines access. Board 0 keeps its original scores and pictures for published clients.
+
+- Family release 1 uses one membership per installation. Any member can play every shared name and manage the board. Leaving preserves other members’ access. Local play is immediate and separate. The age band belongs to the device. Under-13 online access remains disabled pending privacy review. Account recovery and World are deferred.

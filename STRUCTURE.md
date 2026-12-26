@@ -15,9 +15,11 @@ src/worker/           scores API
 tests/releases/       publisher tests
 tests/worker/         API tests
 tests/cloudflare/     staging command tests
+tests/android/        ANU measurement command tests
 ```
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. `scores/ReachedLevels.kt` saves the highest level each name has opened in its own `levels` preferences store, apart from the score database. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
+- Android `sharing/` owns membership, device age, join codes and management. `session/SharingSession.kt` coordinates the active database and network access across launches. `scores/BoardNames.kt` stores visibility and confirmation flags. `scripts/android/measurement.mjs` prepares isolated ANU measurement builds.
 - Android `play/Sky.kt` caches the star field and scenery and moves the layer during flight. `play/LevelScenery.kt` defines palettes and landscapes. Settings owns the six previews in `BackgroundPicker.kt` and per-player device preferences in `BackgroundSetting.kt`.
 - Android `play/SlingArt.kt` owns the bow, string motion and needle drawn by PlayfieldCanvas.
 - Android `play/GameAudio.kt` routes cues. `PopTrack.kt` owns streaming output and timing, `PopMixer.kt` owns pitch and overlap, and `GameMusic.kt` owns the app-wide loop.
