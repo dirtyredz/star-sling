@@ -129,7 +129,8 @@ internal class ProtectedPlayers(
     }
 
     fun edit(id: String, change: (Progress) -> Progress) {
-        val before = records.getValue(id)
+        // Another window may have deleted this player while its turn was still running.
+        val before = records[id] ?: return
         val after = change(before.data)
         if (after != before.data) store(before.copy(data = after, version = before.version + 1))
     }

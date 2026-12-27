@@ -48,6 +48,17 @@ class ProtectedPlayersTest {
         assertEquals(1, reopen().players("another").size)
     }
 
+    @Test fun lateTurnWritesForADeletedPlayerAreDropped() = runBlocking {
+        players.restore(api.account, listOf(remote))
+        val id = disk.keys.single()
+        players.clear(api.account, "a")
+        players.reached(id, 10)
+        players.edit(id) { it.copy(best = 500) }
+        players.edit(id) { it.equip(StoreCatalog.sling) }
+        assertFalse(id in disk)
+        assertTrue(players.players(api.account).isEmpty())
+    }
+
     @Test fun previewDoesNotAttachAndOnlyExplicitTargetCombines() = runBlocking {
         val preview = players.preview(api, device, "a")
         assertTrue(disk.isEmpty())
