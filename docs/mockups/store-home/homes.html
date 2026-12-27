@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Sling · Phone and wall homes</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#21173c; color:#302054; font: bold 16px "Segoe UI",sans-serif }
+main { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; padding:24px 0 }
+section {
+  position:relative; width:360px; height:780px; text-align:center;
+  background:linear-gradient(#4631ab,#8562ed 33%,#f49acb 67%,#ffbd9f);
+  --cream:#fff9eb; --gold:#ffcf47; --lilac:#e9e2ff;
+}
+.sky { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+header, article, footer { position:relative; margin:auto; width:330px }
+header { height:182px; display:flex; justify-content:center; align-items:end; padding-bottom:10px }
+h1,h2,p { margin:0 }
+h1 { color:var(--gold); font: bold 48px/1.2 Cambria,serif; -webkit-text-stroke:1px }
+h2 { font:bold 25px Cambria,serif }
+article {
+  height:405px; padding:10px; background:var(--cream); border:3px solid;
+  border-radius:25px; box-shadow:0 5px 9px #30205440;
+  display:flex; flex-direction:column; justify-content:space-between; align-items:stretch
+}
+a,button {
+  display:flex; align-items:center; justify-content:center; gap:8px; font:inherit;
+  min-height:48px; color:inherit; text-decoration:none; background:none; padding:0; border:none
+}
+.pill { background:var(--cream); border:3px solid; border-radius:40px; min-height:53px; font:bold 20px Cambria,serif }
+.settings { position:absolute; top:30px; right:0; min-height:48px; padding:0 12px; font-size:17px }
+footer { display:grid; gap:11px; margin-top:11px }
+.gold { background:var(--gold) }
+.lilac { background:var(--lilac) }
+.switch { justify-content:space-between; padding:0 6px; font:bold 20px Cambria,serif }
+.switch i { width:53px; padding:3px; background:var(--lilac); border:2px solid; border-radius:25px }
+.switch i:after { content:""; display:block; width:20px; height:20px; border-radius:50%; background:currentColor }
+.switch[aria-checked=true] i { background:var(--gold) }
+.switch[aria-checked=true] i:after { margin-left:auto }
+.hero { position:relative; display:grid; place-items:center; height:142px }
+.hero button { border-radius:50%; background:#ffe7b0; border:3px solid; width:134px; height:134px }
+.hero:before,.hero:after { content:"✦"; position:absolute; left:32px; top:24px; color:#ffbc34; font-size:34px; -webkit-text-stroke:2px #302054 }
+.hero:after { left:auto; right:32px; top:70px }
+.play { min-height:60px; font-size:24px }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+.tile { background:#ffe7b0; border:2px solid; border-radius:17px }
+.pink { background:#ffdded }
+.mint { background:#bdf8ef }
+.tile button { width:100% }
+.tile button:first-child { flex-direction:column; height:81px; gap:0; font:bold 19px Cambria,serif }
+.tile button+button { box-shadow:0 -2px currentColor }
+#quick .hero button:first-of-type { flex-direction:column; gap:0; font-size:14px }
+#quick .hero svg { width:88px; height:85px }
+#quick .hero .edit { position:absolute; right:14px; width:48px; height:48px; background:var(--lilac); font-size:26px }
+#quick .hero:after { display:none }
+#wall { width:450px; height:800px; overflow:hidden }
+#wall header { width:424px; height:109px; display:block; padding-top:46px; color:white; font-size:14px }
+#wall h1 { font-size:34px }
+#wall .pill { font-size:15px; min-height:34px; border-width:2px; padding:0 9px }
+#wall .settings { top:12px; color:#302054; min-height:28px }
+#wall .back { left:0; right:auto }
+#wall footer { position:absolute; bottom:26px; width:100%; padding:0 13px; grid-template-columns:1.2fr 1fr 1fr; gap:5px }
+#wall footer button { min-height:48px; padding:0 }
+.roster { position:relative; height:611px; overflow:hidden; padding:0 13px }
+.player { display:flex; align-items:center; gap:11px; margin-bottom:4px; background:var(--cream); border:2px solid; border-radius:18px; overflow:hidden; height:54px; padding-left:7px; text-align:left; box-shadow:0 3px 4px #30205444 }
+.player div { flex:1; font-size:13px }
+.player strong { display:block; font:bold 22px/1 Cambria,serif }
+.player .lilac { width:47px; height:100%; font-size:23px; border-left:1px solid #30205460 }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<!-- PlayerPictureArt.kt, centered on the Android 100-unit drawing area. -->
+<g id="Arcade" transform="rotate(0)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-28 8H28L44 24V40H-44V24Z" fill="#ff437c" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-28 8H28L44 24H-44Z" fill="#ffbc34" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-18 -20H-7V14H-18Z" fill="white" stroke="#302054" stroke-width="5.5"/>
+  <circle cx="-13" cy="-24" r="19" fill="#ff437c" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-23 -26Q-21 -33 -15 -33" fill="none" stroke="white" stroke-width="5"/>
+  <path d="M12 11H22" fill="none" stroke="#302054" stroke-width="9"/>
+  <path d="M12 9H22" fill="none" stroke="#49ffdd" stroke-width="5"/>
+  <path d="M-31 32H-16" fill="none" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Storm" transform="rotate(0)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-27 19C-54 19 -53 -17 -29 -17C-22 -49 20 -49 27 -18C54 -18 54 19 28 19Z" fill="#9573fa" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-19 -19Q-15 -30 -3 -30" fill="none" stroke="#ded6ff" stroke-width="5"/>
+  <path d="M-1 -11H22L7 7H24L-13 46L-6 20H-24Z" fill="#ffda33" stroke="#302054" stroke-width="5.5"/>
+</g>
+<g id="Prism" transform="rotate(0)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-45 -12L-25 -35H25L45 -12L0 42Z" fill="#22d8cd" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-45 -12L-25 -35L-15 -12L0 -35L15 -12Z" fill="#afffec" stroke="#302054" stroke-width="5.5"/>
+  <path d="M15 -12H45L0 42Z" fill="#148bcc" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-15 -12H15L0 42Z" fill="#65ffec" stroke="#302054" stroke-width="5.5"/>
+  <path d="M27 -46L32 -33L45 -28L32 -23L27 -10L22 -23L9 -28L22 -33Z" fill="#ffde43" stroke="#302054" stroke-width="5.5"/>
+</g>
+<g id="Rocket" transform="rotate(40)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-12 22Q-16 38 0 51Q16 38 12 22Z" fill="#ff8329" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-6 27L0 42L6 27Z" fill="#fff299"/>
+  <path d="M-16 -5Q-40 6 -37 35L-10 19H10L37 35Q40 6 16 -5Z" fill="#ff4167" stroke="#302054" stroke-width="5.5"/>
+  <path d="M0 -53Q-32 -23 -15 24H15Q32 -23 0 -53Z" fill="#fff7e6" stroke="#302054" stroke-width="5.5"/>
+  <path d="M0 -53Q-11 -42 -16 -26H16Q11 -42 0 -53Z" fill="#ff4167" stroke="#302054" stroke-width="5.5"/>
+  <circle cx="0" cy="-5" r="11" fill="#2ddedb" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-13 16H13" fill="none" stroke="#302054" stroke-width="5.5"/>
+</g>
+<g id="Orbit" transform="rotate(-25)" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="0" cy="0" r="35" fill="#8052ed" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-31 -11Q-18 -41 13 -30L25 -21H-10Q-18 -21 -18 -16T-10 -11H7Q15 -11 15 -6T7 -1H-32Z" fill="#c59aff"/>
+  <path d="M-29 15H29Q5 48 -29 15" fill="#5032ad"/>
+  <path d="M-35 -11C-70 -4 -58 17 0 17S70 -4 35 -11L35 -2C66 7 -66 7 -35 -2Z" fill="#ffcb39" stroke="#302054" stroke-width="5.5"/>
+  <path d="M42 -37L46 -28L55 -24L46 -20L42 -11L38 -20L29 -24L38 -28Z" fill="#ffcb39"/>
+</g>
+<g id="Shark" transform="rotate(-12)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-41 28Q-41 6 -24 -10Q-23 -27 -35 -39Q-8 -39 2 -22Q36 -25 47 -3L27 9L36 24Q27 35 -12 32L-32 40L-29 28Z" fill="#339aff" stroke="#302054" stroke-width="5.5"/>
+  <path d="M-24 27Q-5 -1 43 -3L24 8L33 23Q24 32 -11 29Z" fill="#e6ffff"/>
+  <path d="M-3 7L44 -3L23 18Z" fill="#302054"/>
+  <path d="M5 7L14 4L12 11ZM17 4L27 2L22 10Z" fill="white"/>
+  <path d="M2 -17L23 -11Q7 -1 2 -17" fill="#302054"/>
+  <path d="M-23 2L-26 12M-14 -3L-17 7" fill="none" stroke="#302054" stroke-width="4"/>
+</g>
+
+<path id="star" d="M0 -6L2 -2 6 -1 3 2 4 6 0 4 -4 6 -3 2 -6 -1 -2 -2Z" stroke="#302054" stroke-linejoin="round"/>
+<g id="scene">
+  <path fill="none" stroke="#fff9eb" opacity=".65" stroke-width="2.8" stroke-linecap="round"
+    d="M20 24h0 M41 48h0 M89 56h0 M109 80h0 M186 32h0 M235 40h0 M275 89h0 M326 98h0 M344 120h0 M53 152h0 M11 255h0 M355 220h0 M351 450h0 M10 475h0 M23 580h0 M279 708h0 M48 719h0"/>
+  <g fill="#ffcf47"><use href="#star" x="110" y="27"/><use href="#star" x="44" y="118"/></g>
+  <g fill="#fff9eb"><use href="#star" x="46" y="77"/><use href="#star" x="298" y="141"/></g>
+  <path fill="#ffced2" d="M0 648Q60 638 85 700Q113 689 130 713Q178 692 222 718Q240 680 278 694Q308 639 360 648V780H0Z"/>
+  <path fill="#ffe5c8" d="M0 684Q46 676 66 721Q110 712 131 748Q177 729 222 753Q241 713 287 724Q310 679 360 684V780H0Z"/>
+  <path fill="#fff9eb" d="M0 720Q44 712 66 758Q105 749 126 780H0ZM360 720Q316 713 293 757Q250 747 229 780H360Z"/>
+</g>
+</defs></svg>
+<main>
+<section id="one" aria-label="One player by default">
+  <svg class="sky" aria-hidden="true"><use href="#scene"/></svg>
+  <header>
+    <button class="pill settings"><svg width="16" height="16" viewBox="-10 -10 20 20" stroke="currentColor" stroke-width="2.5" fill="none"><circle r="7"/><circle r="1"/><path d="M0 -10v3M0 7v3M-10 0h3M7 0h3M-7 -7l2 2M5 5l2 2M-7 7l2 -2M5 -5l2 -2"/></svg>Settings</button>
+    <h1>Star Sling</h1>
+  </header>
+  <article>
+    <a class="switch" role="switch" aria-checked="false" href="#many">Show more players<i></i></a>
+    <div class="hero"><button aria-label="Edit Nico’s picture"><svg width="105" height="105" viewBox="-55 -55 110 110" aria-hidden="true"><use href="#Orbit"/></svg></button></div>
+    <button class="pill gold play"><svg width="18" height="20" fill="currentColor"><path d="M1 2Q1 0 3 1L17 9Q19 10 17 11L3 19Q1 20 1 18Z"/></svg>Play as Nico</button>
+    <button>Change primary player</button>
+    <button class="pill lilac"><svg width="18" height="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 9h14M9 2v14"/></svg>Add a player</button>
+  </article>
+  <footer>
+    <button class="pill">Family scores</button>
+    <button class="pill">Manage board</button>
+  </footer>
+</section>
+<section id="quick" aria-label="One player by default">
+  <svg class="sky" aria-hidden="true"><use href="#scene"/></svg>
+  <header>
+    <button class="pill settings"><svg width="16" height="16" viewBox="-10 -10 20 20" stroke="currentColor" stroke-width="2.5" fill="none"><circle r="7"/><circle r="1"/><path d="M0 -10v3M0 7v3M-10 0h3M7 0h3M-7 -7l2 2M5 5l2 2M-7 7l2 -2M5 -5l2 -2"/></svg>Settings</button>
+    <h1>Star Sling</h1>
+  </header>
+  <article>
+    <a class="switch" role="switch" aria-checked="false" href="#many">Show more players<i></i></a>
+    <div class="hero"><button aria-label="Open Nico’s hub"><svg width="105" height="105" viewBox="-55 -55 110 110" aria-hidden="true"><use href="#Orbit"/></svg>Store &amp; gear</button><button class="edit" aria-label="Edit picture">✎</button></div>
+    <button class="pill gold play"><svg width="18" height="20" fill="currentColor"><path d="M1 2Q1 0 3 1L17 9Q19 10 17 11L3 19Q1 20 1 18Z"/></svg>Play as Nico</button>
+    <button>Change primary player</button>
+    <button class="pill lilac"><svg width="18" height="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 9h14M9 2v14"/></svg>Add a player</button>
+  </article>
+  <footer>
+    <button class="pill">Family scores</button>
+    <button class="pill">Manage board</button>
+  </footer>
+</section>
+<section id="many" aria-label="Multiple players">
+  <svg class="sky" aria-hidden="true"><use href="#scene"/></svg>
+  <header>
+    <button class="pill settings"><svg width="16" height="16" viewBox="-10 -10 20 20" stroke="currentColor" stroke-width="2.5" fill="none"><circle r="7"/><circle r="1"/><path d="M0 -10v3M0 7v3M-10 0h3M7 0h3M-7 -7l2 2M5 5l2 2M-7 7l2 -2M5 -5l2 -2"/></svg>Settings</button>
+    <h1>Star Sling</h1>
+  </header>
+  <article>
+    <a class="switch" role="switch" aria-checked="true" href="#one">Show more players<i></i></a>
+    <h2>Who’s playing?</h2>
+    <p>Tap your player for Store &amp; Play</p>
+    <div class="grid">
+      <div class="tile"><button><svg width="43" height="43" viewBox="-55 -55 110 110" aria-hidden="true"><use href="#Orbit"/></svg>Nico</button><button aria-label="Edit Nico’s picture">Edit</button></div>
+      <div class="tile pink"><button><svg width="43" height="43" viewBox="-55 -55 110 110" aria-hidden="true"><use href="#Storm"/></svg>Zia</button><button aria-label="Edit Zia’s picture">Edit</button></div>
+      <div class="tile mint"><button><svg width="43" height="43" viewBox="-55 -55 110 110" aria-hidden="true"><use href="#Prism"/></svg>Pip</button><button aria-label="Edit Pip’s picture">Edit</button></div>
+    </div>
+    <button>Change primary player</button>
+    <button class="pill lilac"><svg width="18" height="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 9h14M9 2v14"/></svg>Add a player</button>
+  </article>
+  <footer>
+    <button class="pill">Family scores</button>
+    <button class="pill">Manage board</button>
+  </footer>
+</section>
+<section id="wall" aria-label="Family board">
+  <svg class="sky" viewBox="0 0 360 780" preserveAspectRatio="none"><use href="#scene"/></svg>
+  <header>
+    <button class="pill settings back">Back to Family HQ</button>
+    <button class="pill settings">⚙ Settings</button>
+    <h1>Who’s playing?</h1>
+    <p>Tap your row for Store &amp; Play</p>
+  </header>
+  <div class="roster"></div>
+  <footer>
+    <button class="pill">+ Add a nickname</button>
+    <button class="pill">Family scores</button>
+    <button class="pill lilac">Manage board</button>
+  </footer>
+</section>
+</main>
+<script>
+const players = ['Nico','Zia','Pip','Nova','Reef','Pixel','Atlas','Jett','Opal','Finn','Rex']
+const pictures = ['Orbit','Storm','Prism','Rocket','Shark','Arcade']
+document.querySelector('.roster').innerHTML = players.map((name,i) => {
+  const best = 132 - i*10
+  return `<div class="player">
+    <svg width="43" height="43" viewBox="-55 -55 110 110"><use href="#${pictures[i%6]}"/></svg>
+    <div><strong>${name}</strong>Level ${1+Math.floor(best/30)} · Best ${best}</div>
+    <button class="pill gold">Open ›</button>
+    <button class="lilac" aria-label="Edit picture">✎</button>
+  </div>`
+}).join('')
+</script>
+</html>
