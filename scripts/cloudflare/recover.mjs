@@ -6,12 +6,15 @@ import { Refusal, requireSafe } from "./targets.mjs";
 
 // Uploads fail while these exist, and the apps keep a failed upload queued.
 // Restoring rewinds them too, so `hold` must block the time after it.
+// Nothing updates family names, so only their inserts need blocking.
 const blocks = (...tables) =>
   tables.flatMap((table) =>
-    ["INSERT", "UPDATE"].map((verb) => ({
-      name: "recover_" + table + "_" + verb.toLowerCase(),
-      on: "BEFORE " + verb + " ON " + table,
-    })),
+    (table === "family_names" ? ["INSERT"] : ["INSERT", "UPDATE"]).map(
+      (verb) => ({
+        name: "recover_" + table + "_" + verb.toLowerCase(),
+        on: "BEFORE " + verb + " ON " + table,
+      }),
+    ),
   );
 const close = (...tables) =>
   blocks(...tables)

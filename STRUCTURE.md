@@ -11,6 +11,7 @@ scripts/cloudflare/   Cloudflare enrollment and guarded operations
 scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
+  app/src/main/kotlin/com/dirtyredz/starsling/sharing/  membership and family setup
 src/worker/           scores API
 tests/cloudflare/     offline operations and enrollment tests
 tests/releases/       publisher tests

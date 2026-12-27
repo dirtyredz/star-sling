@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -11,7 +12,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { run } from "../../scripts/cloudflare/run.mjs";
-import { root, staging } from "../../scripts/cloudflare/targets.mjs";
+import { tableNames } from "../../scripts/cloudflare/data.mjs";
+import { rollback } from "../../scripts/cloudflare/deploy.mjs";
+import { live, root, staging } from "../../scripts/cloudflare/targets.mjs";
 
 const dir = join(root, "db/migrations");
 const migrations = (...prefixes) =>
@@ -84,13 +87,28 @@ const api = (d1) => {
   return async (url, options) => {
     const path = String(url);
     let result = {};
-    if (path.endsWith("/versions")) {
+    // The deploy check's unauthenticated request.
+    if (path.endsWith("/v2/scores")) return { status: 401 };
+    if (path.endsWith("/settings"))
+      result = {
+        bindings: [
+          { type: "d1", name: "DB", id: staging.uuid },
+          { type: "plain_text", name: "BOARD_SHARING", text: "family" },
+        ],
+      };
+    else if (path.endsWith("/subdomain")) result = { enabled: true };
+    else if (path.endsWith("/schedules"))
+      result = { schedules: [{ cron: "*/5 * * * *" }] };
+    else if (options.method === "PUT") {
+      serving = "deployed";
+      d1.worker = "family";
+    } else if (path.endsWith("/versions")) {
       result = { id: "v" + (uploads.size + 2) };
       uploads.set(result.id, await options.body.get("index.js").text());
     } else if (options.method === "POST") {
       if (!d1.delayed) {
         serving = JSON.parse(options.body).versions[0].version_id;
-        d1.worker = uploads.get(serving).includes("503")
+        d1.worker = uploads.get(serving)?.includes("503")
           ? "maintenance"
           : "old";
       }
@@ -112,7 +130,14 @@ function remote() {
   };
   d1.db.exec(migrations("0007"));
   d1.request = api(d1);
-  d1.launch = (_, args) => {
+  d1.launch = (work, args) => {
+    if (args[0] === "deploy") {
+      const out = args.find((a) => a.startsWith("--outdir=")).slice(9);
+      mkdirSync(out, { recursive: true });
+      writeFileSync(join(out, "index.js"), "export default {}");
+      return "";
+    }
+    if (args[1] === "migrations") return apply(d1.db, work.dir);
     if (args[1] === "list") return JSON.stringify([staging]);
     if (args[1] === "time-travel") {
       assert.deepEqual(args.slice(2), [
@@ -133,6 +158,27 @@ function remote() {
     return JSON.stringify([{ success: true, results }]);
   };
   return d1;
+}
+// Wrangler's migration history, for the runbook's `migrate` steps.
+function withHistory(db, below = "9") {
+  db.exec("CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT)");
+  const insert = db.prepare("INSERT INTO d1_migrations(name) VALUES(?)");
+  for (const name of readdirSync(dir).sort())
+    if (name < below) insert.run(name);
+  return db;
+}
+function apply(db, source) {
+  const applied = db
+    .prepare("SELECT name FROM d1_migrations")
+    .all()
+    .map((r) => r.name);
+  const from = join(source, "db/migrations");
+  for (const name of readdirSync(from).sort()) {
+    if (applied.includes(name)) continue;
+    db.exec(readFileSync(join(from, name), "utf8"));
+    db.prepare("INSERT INTO d1_migrations(name) VALUES(?)").run(name);
+  }
+  return "";
 }
 const expected = {
   scores: [
@@ -366,3 +412,67 @@ test("a database without 0007 and a capture without names still recover", () =>
     d1.db = withNames();
     assert.match(await recover(d1, "--reapply", file), /Reapplied 2 names/);
   }));
+
+// The F3 runbook's section D, run on staging. The live rollback guard is
+// checked against the same database.
+const operate = (d1, command) =>
+  run(["staging", ...command.split(" "), "--live"], {
+    token: "fake",
+    launch: d1.launch,
+    request: d1.request,
+  });
+const liveRollback = (d1) =>
+  rollback(
+    live,
+    release1,
+    tableNames((sql) => d1.db.prepare(sql).all()),
+    async () => {},
+  );
+const release1 = "cde1be8d-341b-405f-aa45-a74fa8525af8";
+
+// A 0007 database restored to `mark`, with play and a family name since.
+async function restoreTo(mark, file) {
+  const d1 = remote();
+  d1.db = withHistory(withNames());
+  d1.restored = mark;
+  play(d1.db);
+  addName(d1.db, "nia", "Nia");
+  const result = await recover(d1, ...restoreArgs(file)).catch(
+    (e) => e.message,
+  );
+  assert.equal(d1.worker, "maintenance");
+  return { d1, result };
+}
+async function forward(d1, file) {
+  await operate(d1, "migrate");
+  await recover(d1, "--reapply", file);
+  await operate(d1, "deploy --sharing family");
+  assert.equal(d1.worker, "family");
+  assert.deepEqual(names(d1.db), ["Nia"]);
+  assert.deepEqual(board(d1.db), expected);
+}
+
+test("runbook D2: before 0006 the old Worker serves, names replay later", () =>
+  scratch(async (file) => {
+    const mark = () => withHistory(baseline(), "0006_");
+    const { d1, result } = await restoreTo(mark, file);
+    assert.match(result, /NOT 1 family names/);
+    await liveRollback(d1);
+    await operate(d1, "rollback " + release1);
+    assert.equal(d1.worker, "old");
+    assert.deepEqual(board(d1.db), expected);
+    await forward(d1, file);
+  }));
+
+for (const [schema, mark] of [
+  ["0006", () => withHistory(migrated(), "0007_")],
+  ["0007", () => withHistory(withNames())],
+])
+  test("runbook D3: a " + schema + " restore ends on a deployed Worker", () =>
+    scratch(async (file) => {
+      const { d1, result } = await restoreTo(mark, file);
+      assert.match(result, schema === "0006" ? /NOT 1 family/ : /1 family/);
+      await assert.rejects(liveRollback(d1), /Restore D1/);
+      await forward(d1, file);
+    }),
+  );
