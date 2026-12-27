@@ -10,7 +10,7 @@ Kept:
 - One short release-pair smoke: chosen background and a finished turn survive `install -r`.
 - Docs: STRUCTURE, DECISIONS, FEATURES, one GOTCHAS entry (permanent IDs, bare and companion keys), five cases in `CLAUDE.md`.
 
-Cut: separate pre-dispatch baseline run; staged default-rendering slice; full release-pair data diff; second switch position; v0.1.12 upgrade smoke; hand-earned score fixtures; departure/rejoin and request-inspection checks (diff review covers them); `androidStaging`; pre-change screenshots; appending to the old store plan; README unless it mentions the Settings chooser.
+Cut: separate pre-dispatch baseline run; staged default-rendering slice; full release-pair data diff; v0.1.12 upgrade smoke; hand-earned score fixtures; departure/rejoin and request-inspection checks (diff review covers them); `androidStaging`; pre-change screenshots; appending to the old store plan; README unless it mentions the Settings chooser.
 
 Deferred: 960x540 landscape, extra inventory scope tests, ARCHITECTURE note. Ten-player wall density check runs only if the merge changes `BoardPlayerList` layout.
 
@@ -189,36 +189,26 @@ The two deployment checks are offline dry runs. Game-services retains all backen
 
 ## Validation
 
-Independent `validator` under `agents/validator.md` owns the evidence. The orchestrator fills the baseline before developer dispatch. Retain SHAs, APK identities, device configurations, before/after comparisons, screenshots and verdicts privately.
+Amended 2026-12-26 to the Chosen scope (Skippy: validator uses a Folkvangr emulator; ANU's has been crashing). The independent `validator` under `agents/validator.md` owns the evidence.
 
-### V1 — In-place upgrade and saved data
-
-- **Claim:** Upgrading 0.1.15 preserves every existing player record and selection.
-- **Metric:** Changed, missing or newly fabricated saved records, by database and preference file.
-- **Method:** On preserved headless ANU API 36 AVDs, install `7c1735d` and create history through actual app interactions. Use multiple players, distinct pictures including an extended ID, a real zero, an earned 61, an opened level beyond the saved best, different non-default backgrounds and an explicitly chosen primary. Exercise both switch positions. Queue offline score and picture changes. Force-stop and privately capture the existing databases and preferences. Install the candidate with `adb install -r`, using the same package and signer. Verify installation continuity. Keep networking off through first launch, player selection, Store browsing and the second snapshot. Compare ordered `shot_bests` rows including pending, recent, duration and start level, `remembered`, `player_pictures` including pending/local-only flags, `board_names`, scoped `levels` and `backgrounds`, `phonePlayers` and membership preferences. Then switch away from and back to the previous scene, force-stop and reopen. Require only the intentional inventory changes. Include a background-upgrade smoke check from `v0.1.12` through 0.1.15.
-- **Runs:** One deterministic pass per upgrade path and switch position.
-- **Target:** Zero unexplained changes before intentional actions. Zero lost previous selections or ownership after switching.
-- **Baseline:** pending
-
-### V2 — Family authorization and collection isolation
-
-- **Claim:** Collections follow authorized players within the existing local score history without granting access or disturbing uploads.
-- **Metric:** Cross-history disclosures, unauthorized actions, unintended requests, missed or duplicated pending submissions.
-- **Method:** Follow the joined-phone precedent in `docs/plans/star-sling-phone-one-player.md`. Build matching nonfixture `.debug` APKs on ANU for both SHAs with `STAR_SLING_API_BASE=https://game-services-staging.dirtyredz60.workers.dev`. Use isolated test players created through the app. Join on 0.1.15, establish matching names in Device and Family, create a parent-entered unplayed player, earn scores and queue edits offline. Upgrade in place and compare before reconnecting. Exercise adult and Under-13 entry, picture names, roster selection, hide/restore, Device/Family switching, sharing off/on and disposable-cache departure/rejoin. Reconnect separately and verify ordinary uploads and acknowledgements. Inspect requests for cosmetic data. Never contact production or seed acceptance rows directly.
-- **Runs:** One deterministic pass per access and upgrade path.
-- **Target:** Zero scope leaks, unauthorized selections, fabricated standings or cosmetic requests. Existing eligible pending work survives upgrade and follows the existing acknowledgement rules.
-- **Baseline:** pending
-
-### V3 — Approved screens and wall-board behavior
-
-- **Claim:** The integrated entry flows retain the approved phone and compact wall layouts and deliver the approved one-tap Store.
-- **Metric:** Matching screen states, taps per unlock, fully visible wall rows and unreachable or incorrect actions.
-- **Method:** On ANU capture 824×1830 phone and 1080×1920 portrait board, with the wall launch extra `com.dirtyredz.starsling.extra.BOARD_MODE=true`. Inspect 960×540 landscape too. Compare the owner-approved revised entry flows and all eight Store/hub states per portrait target against `docs/mockups/store/index.html`. Establish Tide Gates ownership through the UI, return to defaults, then unlock Beacon Bay, Sunstrike and Starburst. Complete a real turn. Test the earned-level path, Back, Switch player, primary restoration, scored and unscored wall rows, pencil editing, fixed footer, explicit HQ exit, hardware Back and idle exit. At 160 dpi compare a joined wall roster containing at least ten actual players with the same roster on 0.1.15.
-- **Runs:** One deterministic walkthrough per SHA and target. Record pre-change Store screens as absent.
-- **Target:** All 16 approved portrait states accounted for, one tap per unlock-and-equip, three correct live selections, no unreachable actions or wall-row density regression, at least eight fully visible rows. Board exit works from both new screens.
-- **Baseline:** pending
-
-The offline release pair uses one throwaway signer for both revisions. The joined debug pair provides separate Family evidence because release builds accept only the production origin or local storage. Fixture and `.staging` builds cannot establish that joined upgrade result.
+- **Claim:** Upgrading 0.1.15 to the store build keeps every existing player record and selection, keeps Family and Under-13 access rules, and delivers the hub (option A) and Store.
+- **Metric:** changed, missing or fabricated saved records; unauthorized access or scope leaks; pass or fail per screen check with a screenshot.
+- **Method:** headless API 36 emulator on Folkvangr (ssh, one emulator job at a time). Matching debug APKs of both SHAs with `STAR_SLING_API_BASE` set to game-services staging, same signer; synthetic players, staging board 4, codes from `board.mjs`; never production.
+  1. Data: on 0.1.15 create Device history before joining and Family history after, with two or more players, distinct pictures (one extended ID), a zero, an earned level choice, non-default backgrounds, a chosen primary and a queued offline score and picture. `install -r` offline. Compare all `databases/` and `shared_prefs/` before, after browsing hub and Store, and after switching a background away and back.
+  2. Access: Under-13 cannot type and picture and board names reach hub, Store and play; adult entry works; Device and Family collections stay separate; a hidden player is unreachable by the new routes; after reconnecting, queued items upload once.
+  3. Screens: every player tap opens the hub (option A); approved Store and hub states at 824x1830 and 1080x1920; unlock all three kinds, one tap each; play, restart, reselect; sunset for a new player; level carry; Back, Switch player, HQ exit, idle exit.
+  4. Release pair (one throwaway signer): choose a background and finish a turn on 0.1.15, `install -r`, both survive.
+  5. Connected suite `scripts/android/perfect-tests.ps1 -Direct` on the candidate: five methods pass, none skipped.
+  6. Legs added after the bar check (2026-12-26):
+     - Store: all three kinds are free with no price, payment or balance shown; one tap unlocks and equips each, and a turn is finished wearing it.
+     - Collections: two or more players with distinct score histories keep their own collection and selections after switching players and an offline restart.
+     - Hub: from each phone and wall entry it shows the right player, the three current selections, Store and Play; Play is run with and without earned level choices.
+     - Navigation: Back and Switch player keep the home switch, in both switch positions; Levels and Store return to the hub; Play again keeps its shortcut; Settings and Pause offer no background chooser.
+     - Uploads: after one reconnect each queued item's pending flag clears and staging standings show that score and picture once under that name; a second reconnect changes no local record.
+- **Target:** zero unexplained record changes before intentional actions and only intentional inventory keys after; zero scope leaks or unauthorized selections; every screen check and all five connected methods pass.
+- **Baseline:** 0.1.15 (`7c1735d`), measured by the validator in the same run before the upgrade.
+- **Runs:** once.
+- **Recorded gap:** the joined checks run on debug builds, because release accepts only the production origin or local storage; the release pair covers the upgrade on the release artifact.
 
 ## Docs
 
