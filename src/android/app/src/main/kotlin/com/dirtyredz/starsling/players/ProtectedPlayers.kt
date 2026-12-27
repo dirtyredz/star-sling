@@ -84,6 +84,7 @@ internal interface PlayerAccount {
 /** Main-thread snapshots. Only the library owns operation IDs and pending request bodies. */
 internal class ProtectedPlayers(
     initial: List<PersonalPlayer>,
+    private val remove: (List<String>) -> Unit,
     private val persist: (PersonalPlayer) -> Unit
 ) {
     private val records = mutableStateMapOf<String, PersonalPlayer>().apply {
@@ -94,6 +95,25 @@ internal class ProtectedPlayers(
     fun players(account: String) = records.values.filter { it.account == account }.sortedWith(
         compareBy<PersonalPlayer> { it.profile == null }.thenBy { it.profile }.thenBy { it.localId }
     )
+
+    /** A successful recovery lists every acknowledged profile. Pending new attachments have no profile yet. */
+    suspend fun reconcile(api: PlayerAccount, recovered: Set<String>) = exchange.withLock {
+        val missing = players(api.account).filter { it.profile != null && it.profile !in recovered }
+        for (player in missing) {
+            if (api.status(player.localId).pending) api.discard(player.localId)
+        }
+        if (missing.isNotEmpty()) forget(missing.map { it.localId })
+    }
+
+    suspend fun clear(account: String, profile: String?) = exchange.withLock {
+        val ids = players(account).filter { profile == null || it.profile == profile }.map { it.localId }
+        forget(ids)
+    }
+
+    private fun forget(ids: List<String>) {
+        remove(ids)
+        ids.forEach { records.remove(it) }
+    }
 
     private fun store(player: PersonalPlayer): PersonalPlayer {
         persist(player)

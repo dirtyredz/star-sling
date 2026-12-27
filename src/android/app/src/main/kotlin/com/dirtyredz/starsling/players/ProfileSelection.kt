@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 @SuppressLint("ApplySharedPref")
-internal fun openProtectedPlayers(context: Context): ProtectedPlayers {
+internal fun openProtectedPlayers(context: Context, levels: MutableMap<String, Int>): ProtectedPlayers {
     val prefs = context.getSharedPreferences("personal-players", Context.MODE_PRIVATE)
     val initial = prefs.all.map { (id, raw) ->
         val row = JSONObject(raw as String)
@@ -19,7 +19,12 @@ internal fun openProtectedPlayers(context: Context): ProtectedPlayers {
         PersonalPlayer(row.getString("account"), id, row.slot("profile"), row.getLong("revision"),
             row.getLong("saved"), data, row.getLong("version"), row.getLong("queued"), row.getBoolean("review"))
     }
-    return ProtectedPlayers(initial) { player ->
+    return ProtectedPlayers(initial, { ids ->
+        val editor = prefs.edit()
+        ids.forEach { editor.remove(it) }
+        check(editor.commit())
+        ids.forEach { levels.remove(it) }
+    }) { player ->
         val data = player.data
         val row = JSONObject().put("account", player.account).put("profile", player.profile)
             .put("revision", player.revision).put("saved", player.saved)

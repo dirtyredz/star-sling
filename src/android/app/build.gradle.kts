@@ -27,13 +27,15 @@ val origins = mapOf(
     "staging" to if (fixture) "" else stagingOrigin
 )
 
-fun googleClientId(origin: String): String {
+fun googleClientId(variant: String, origin: String): String {
     val variable = when (origin) {
         productionOrigin -> "STAR_SLING_GOOGLE_WEB_CLIENT_ID"
         stagingOrigin -> "STAR_SLING_STAGING_GOOGLE_WEB_CLIENT_ID"
-        else -> return ""
+        else -> null
     }
-    return providers.environmentVariable(variable).orNull.orEmpty().trim().also {
+    val configured = variable?.let { providers.environmentVariable(it).orNull }
+    val fallback = if (variant == "debug" && fixture) providers.gradleProperty("debugGoogleWebClientId").orNull else null
+    return (configured ?: fallback).orEmpty().trim().also {
         require(it.isEmpty() || it.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))
     }
 }
@@ -64,7 +66,7 @@ android {
         }
     }
     for ((variant, origin) in origins) {
-        val clientId = googleClientId(origin)
+        val clientId = googleClientId(variant, origin)
         buildTypes.getByName(variant) {
             buildConfigField("String", "SCORE_BASE", "\"$origin\"")
             buildConfigField("String", "GOOGLE_CLIENT_ID", "\"$clientId\"")
@@ -102,7 +104,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 dependencies {
     implementation(project(":game-services"))
     for ((variant, origin) in origins) {
-        if (googleClientId(origin).isNotBlank()) {
+        if (googleClientId(variant, origin).isNotBlank()) {
             add("${variant}Implementation", libs.androidx.credentials.core)
             add("${variant}Implementation", libs.androidx.credentials.play)
             add("${variant}Implementation", libs.googleid)

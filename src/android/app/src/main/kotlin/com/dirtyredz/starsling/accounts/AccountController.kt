@@ -4,6 +4,9 @@ import androidx.compose.runtime.*
 import com.dirtyredz.gameservices.accounts.AccountRejected
 import com.dirtyredz.gameservices.accounts.Proof
 import com.dirtyredz.gameservices.sharing.DeviceAge
+import com.dirtyredz.gameservices.accounts.Devices
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -12,6 +15,8 @@ internal class Ticket(val value: String, val expires: Long)
 internal enum class Attempt { Create, Recover, Enroll }
 
 internal interface SignInService {
+    suspend fun management(): Management
+    fun disconnect()
     suspend fun submit()
     suspend fun signedIn(): Boolean
     suspend fun nonce(): Ticket
@@ -20,6 +25,11 @@ internal interface SignInService {
 }
 
 internal sealed interface Outcome {
+    object Verify : Outcome
+    object RecoverFirst : Outcome
+    class Listing(val devices: Devices, val epoch: Int) : Outcome
+    class Replacement(val ticket: Ticket, val epoch: Int) : Outcome
+    class Completed(val message: String) : Outcome
     object Ready : Outcome
     object Cancelled : Outcome
     object Expired : Outcome
@@ -33,12 +43,71 @@ internal sealed interface Outcome {
 internal class AccountController(
     val settings: ConsentSettings,
     private val service: SignInService,
+    private val refreshFamily: () -> Unit = {},
     private val now: () -> Long = { System.currentTimeMillis() / 1000 }
 ) {
     var busy by mutableStateOf(false)
         private set
     private var authenticated by mutableIntStateOf(-1)
     val signedIn get() = authenticated == settings.generation && settings.permission == Permission.On
+
+    var epoch by mutableIntStateOf(0)
+        private set
+    private var proofTime: Long? = null
+    private var needsRecovery = false
+
+    fun invalidate() {
+        authenticated = -1
+        proofTime = null
+        epoch++
+        service.disconnect()
+    }
+
+    private fun fresh() = proofTime?.let { now() - it in 0L until 300L } == true
+
+    suspend fun devices() = run {
+        if (!signedIn) return@run Outcome.Cancelled
+        try {
+            Outcome.Listing(service.management().devices(), epoch)
+        } catch (failure: Exception) {
+            if (!service.signedIn()) invalidate()
+            throw failure
+        }
+    }
+
+    suspend fun replacement(expected: Int) = run {
+        if (!signedIn || expected != epoch) return@run Outcome.Cancelled
+        if (!fresh()) return@run Outcome.Verify
+        val api = service.management()
+        checkActive()
+        if (expected != epoch || !fresh()) return@run Outcome.Verify
+        val ticket = api.replacement()
+        if (ticket.expires <= now()) Outcome.Expired else Outcome.Replacement(ticket, epoch)
+    }
+
+    suspend fun confirmChange(change: Change, expected: Int, saved: Boolean = false) = run {
+        if (!signedIn || expected != epoch) return@run Outcome.Cancelled
+        if (change is Change.Rotate && !saved) return@run Outcome.Cancelled
+        if (change != Change.Here && !fresh()) return@run Outcome.Verify
+        if (change is Change.Rotate && change.ticket.expires <= now()) return@run Outcome.Expired
+        val api = service.management()
+        checkActive()
+        if (expected != epoch) return@run Outcome.Cancelled
+        if (change != Change.Here && !fresh()) return@run Outcome.Verify
+        withContext(NonCancellable) {
+            try {
+                api.applyConfirmed(change)
+                if (change !is Change.Revoke) invalidate()
+                Outcome.Completed(change.completion())
+            } catch (_: Exception) {
+                invalidate()
+                needsRecovery = true
+                Outcome.RecoverFirst
+            } finally {
+                if (change is Change.Revoke || change == Change.AllPlayers || change == Change.Account) refreshFamily()
+            }
+        }
+    }
 
     suspend fun refresh(allow: Boolean = settings.enabled): Outcome {
         if (settings.age == null) return Outcome.Cancelled
@@ -49,7 +118,9 @@ internal class AccountController(
                 checkActive()
                 settings.acknowledged()
             }
-            authenticated = if (settings.enabled && service.signedIn()) generation else -1
+            if (needsRecovery && settings.enabled) return@run Outcome.RecoverFirst
+            if (settings.enabled && service.signedIn()) authenticated = generation
+            else if (authenticated != -1) invalidate()
             Outcome.Ready
         }
     }
@@ -94,12 +165,14 @@ internal class AccountController(
 
         suspend fun requireAccess(attempt: Attempt) {
             checkActive()
-            if (settings.permission != Permission.On || signedIn ||
+            if (settings.permission != Permission.On || signedIn && attempt != Attempt.Recover ||
                 settings.age == DeviceAge.Under13 && attempt != Attempt.Recover) throw Stale()
         }
 
         suspend fun exchange(attempt: Attempt, proof: Proof): Outcome {
             requireAccess(attempt)
+            val started = now()
+            if (signedIn) invalidate()
             try {
                 service.authenticate(attempt, proof)
             } catch (error: AccountRejected) {
@@ -108,6 +181,9 @@ internal class AccountController(
                 throw error
             }
             checkActive()
+            needsRecovery = false
+            proofTime = started
+            epoch++
             authenticated = generation
             return Outcome.Ready
         }
@@ -126,6 +202,8 @@ internal class AccountController(
         } catch (_: Stale) {
             Outcome.Cancelled
         } catch (error: AccountRejected) {
+            if (signedIn && error.status in listOf(401, 403)) invalidate()
+            if (error.status == 403) refreshFamily()
             when (error.status) {
                 400, 401, 409, 422 -> Outcome.WrongCredential
                 410 -> Outcome.Expired
