@@ -14,8 +14,15 @@ import com.dirtyredz.starsling.game.*
 import kotlin.math.*
 
 @Composable
-fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Unit) {
-    val art = remember { SlingArt() }
+internal fun PlayfieldCanvas(
+    run: RunEngine,
+    frame: () -> Long,
+    launcher: LauncherStyle = LauncherStyle.StarSling,
+    balloons: BalloonStyle = BalloonStyle.Smiles,
+    displayed: (Double) -> Unit
+) {
+    val art = remember(launcher) { SlingArt(launcher) }
+    val balloonArt = remember(balloons) { BalloonArt(balloons) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         frame()
@@ -36,7 +43,7 @@ fun PlayfieldCanvas(run: RunEngine, frame: () -> Long, displayed: (Double) -> Un
                     if (!lane.shouldDrawBalloon(i)) continue
                     translate(0f, -Difficulty.distance(i)) {
                         val travel = run.travelSinceHit(i)
-                        if (travel < 0f) balloon(i)
+                        if (travel < 0f) balloonArt.draw(this, i)
                         else if (travel < 240f) burst(i, travel / 240f)
                     }
                 }

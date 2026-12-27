@@ -43,11 +43,11 @@ internal fun PhonePlayerHome(
     }
     if (more) {
         Label("Who’s playing?", 25, title = true)
-        Label("Tap your name to play", 16)
+        Label("Tap your player for Store & Play", 16)
         players.chunked(3).forEach { RecentPlayers(it, model, phone = true, edit = edit) }
     } else {
         Portrait(model, primary) { edit(primary) }
-        PhoneButton("Play as ${primary.display}", "▶", Gold) { model.start(primary) }
+        PhoneButton("Play as ${primary.display}", "▶", Gold) { model.selectPlayer(primary) }
     }
     PhoneLink("Change primary player", change)
     PhoneButton("Add a player", "+", Lilac, add)
@@ -116,7 +116,7 @@ internal fun RecentPlayers(recent: List<PlayerName>, model: GameViewModel, phone
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         recent.forEachIndexed { i, row ->
             Column(Modifier.weight(1f).clip(shape).background(tileColors[i]).border(2.dp, Plum, shape)) {
-                Column(Modifier.fillMaxWidth().clickable { model.start(row) }.padding(vertical = (8 * zoom).dp),
+                Column(Modifier.fillMaxWidth().clickable { model.selectPlayer(row) }.padding(vertical = (8 * zoom).dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     PlayerPictureArt(model.picture(row), if (phone) 43 else 38)
                     Label(row.display, 18, title = true)

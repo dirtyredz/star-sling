@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.store.StoreScreen
+import com.dirtyredz.starsling.players.PlayerHubScreen
 import com.dirtyredz.starsling.players.LevelScreen
 import com.dirtyredz.starsling.players.NameScreen
 import com.dirtyredz.starsling.results.ResultScreen
@@ -47,10 +49,12 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                 SettingsHost(model, exitToBoard) { openSettings ->
                     if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard, openSettings)
                     else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
+                    else if (model.screen == Screen.Store) StoreScreen(model, exitToBoard)
                     else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
                             Screen.Boards -> BoardScreen(model, onTextInput, exitToBoard != null)
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
+                            Screen.Hub -> PlayerHubScreen(model)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage(boardMode = exitToBoard != null) }

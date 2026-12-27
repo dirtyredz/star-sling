@@ -29,7 +29,7 @@ fun ResultScreen(model: GameViewModel) {
             }
             Label((if (model.board.joined) "Family rank" else "Device rank") + "    #${model.scores.rank(model.best)}")
         }
-        Action("Play again") { model.start(player) }
+        Action("Play again") { model.begin() }
         Action(model.board.title, Cream) { model.leaderboard() }
         Action("Switch player", Cream) { model.switchPlayer() }
     }

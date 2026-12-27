@@ -10,20 +10,33 @@ internal const val sceneWidth = 412f
 internal const val sceneHeight = 915f
 private const val sceneBottom = sceneHeight * (1f + skyTravel) + 2f
 
-internal enum class Scene(val top: Long, val upper: Long, val lower: Long, val bottom: Long) {
-    SunsetClouds(0xff4631ab, 0xff8562ed, 0xfff49acb, 0xffffbd9f),
-    GlacierLake(0xff102d74, 0xff236abc, 0xff53d6d3, 0xffffe8ac),
-    PeachCanyon(0xff762776, 0xffd85792, 0xffff966e, 0xffffd568),
-    CrystalOrbit(0xff251657, 0xff4433a7, 0xff9863df, 0xfff9a9ea),
-    AuroraPines(0xff09385b, 0xff137990, 0xff61d5af, 0xfffceaa2),
-    MidnightCity(0xff101443, 0xff333080, 0xff6452c8, 0xffee8cb8);
-
-    fun gradient() = Brush.verticalGradient(
-        0f to Color(top), .333f to Color(upper), .667f to Color(lower), 1f to Color(bottom)
-    )
+internal sealed interface SkyScene {
+    val id: String
+    fun gradient(): Brush
+    fun scenery(viewport: Size): DrawScope.() -> Unit
 }
 
-internal fun Scene.scenery(): DrawScope.() -> Unit = when (this) {
+internal enum class Scene(
+    override val id: String, val top: Long, val upper: Long, val lower: Long, val bottom: Long
+) : SkyScene {
+    SunsetClouds("background.sunset-clouds", 0xff4631ab, 0xff8562ed, 0xfff49acb, 0xffffbd9f),
+    GlacierLake("background.glacier-lake", 0xff102d74, 0xff236abc, 0xff53d6d3, 0xffffe8ac),
+    PeachCanyon("background.peach-canyon", 0xff762776, 0xffd85792, 0xffff966e, 0xffffd568),
+    CrystalOrbit("background.crystal-orbit", 0xff251657, 0xff4433a7, 0xff9863df, 0xfff9a9ea),
+    AuroraPines("background.aurora-pines", 0xff09385b, 0xff137990, 0xff61d5af, 0xfffceaa2),
+    MidnightCity("background.midnight-city", 0xff101443, 0xff333080, 0xff6452c8, 0xffee8cb8);
+
+    override fun gradient() = Brush.verticalGradient(
+        0f to Color(top), .333f to Color(upper), .667f to Color(lower), 1f to Color(bottom)
+    )
+
+    override fun scenery(viewport: Size): DrawScope.() -> Unit {
+        val draw = landscape()
+        return { scale(viewport.width / sceneWidth, viewport.height / sceneHeight, Offset.Zero, draw) }
+    }
+}
+
+private fun Scene.landscape(): DrawScope.() -> Unit = when (this) {
     Scene.SunsetClouds -> sunsetClouds()
     Scene.GlacierLake -> glacierLake()
     Scene.PeachCanyon -> peachCanyon()
@@ -32,8 +45,8 @@ internal fun Scene.scenery(): DrawScope.() -> Unit = when (this) {
     Scene.MidnightCity -> midnightCity()
 }
 
-private fun path(data: String) = PathParser().parsePathString(data).toPath()
-private fun line(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+internal fun path(data: String) = PathParser().parsePathString(data).toPath()
+internal fun line(width: Float) = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
 private fun sunsetClouds(): DrawScope.() -> Unit {
     val clouds = path("M-5 760Q52 752 75 804Q120 793 148 836Q214 811 254 842Q277 792 328 807Q353 750 417 760V${sceneBottom}H-5Z")

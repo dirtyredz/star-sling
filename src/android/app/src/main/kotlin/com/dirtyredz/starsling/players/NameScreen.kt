@@ -109,7 +109,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
                     if (boardMode) {
                         Notices(model, showFamily = board.joined && !typing) { page = Page.Home }
                         if (!typing && recent.isNotEmpty()) {
-                            Label("Tap your name to play", 16)
+                            Label("Tap your player for Store & Play", 16)
                             RecentPlayers(recent, model, edit = edit)
                         }
                     }

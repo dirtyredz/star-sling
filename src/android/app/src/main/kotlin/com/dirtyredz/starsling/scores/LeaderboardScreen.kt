@@ -41,7 +41,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         },
         footer = {
-            if (current != null) MenuAction("Play as ${current.display}") { model.start(current) }
+            if (current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
             MenuAction(if (session.joined && board) "Choose a player" else "Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
         }
     ) {
@@ -108,7 +108,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                         if (!stacked) Label(row.score.toString(), 23, title = true, lines = Int.MAX_VALUE)
                     }
                     if (session.configured) {
-                        Action("Play as " + row.player.display, enabled = session.canPlay(row.player)) { model.start(row.player) }
+                        Action("Play as " + row.player.display, enabled = session.canPlay(row.player)) { model.selectPlayer(row.player) }
                         if (session.joined) NameControls(session, row.player)
                         Spacer(Modifier.height(10.dp))
                     }

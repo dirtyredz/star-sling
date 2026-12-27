@@ -21,7 +21,7 @@ fun UnscoredPlayer(model: GameViewModel, player: PlayerName, controls: @Composab
     Panel(Modifier.fillMaxWidth()) {
         PlayerPictureArt(model.picture(player), 50)
         Label(player.display, 22, title = true, lines = 3)
-        Action("Play as " + player.display, enabled = model.board.canPlay(player)) { model.start(player) }
+        Action("Play as " + player.display, enabled = model.board.canPlay(player)) { model.selectPlayer(player) }
         controls()
     }
 }

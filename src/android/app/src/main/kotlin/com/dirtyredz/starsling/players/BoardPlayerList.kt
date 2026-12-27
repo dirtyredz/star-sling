@@ -50,7 +50,7 @@ internal fun BoardPlayerList(model: GameViewModel, add: () -> Unit, edit: (Playe
                 .padding(top = (10 * zoom).dp, bottom = (16 * zoom).dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Label("Who’s playing?", 36, Gold, title = true)
-                Label("Tap your picture or name to play", 17, Color.White)
+                Label("Tap your row for Store & Play", 17, Color.White)
                 LazyColumn(Modifier.weight(1f).padding(vertical = (8 * zoom).dp),
                     verticalArrangement = Arrangement.spacedBy((size.gap * zoom).dp, Alignment.CenterVertically)) {
                     items(unscored) { player -> PlayerRow(model, player, null, size, edit) }
@@ -87,8 +87,8 @@ private fun PlayerRow(model: GameViewModel, player: PlayerName, score: Int?, siz
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).shadow((2 * zoom).dp, shape)
         .clip(shape).background(Cream).border(border, Plum, shape)) {
         Row(Modifier.weight(1f).heightIn(min = maxOf(48.dp, (size.height * zoom).dp))
-            .clickable(enabled = playable, role = Role.Button, onClickLabel = "Play as ${player.display}") {
-                model.start(player)
+            .clickable(enabled = playable, role = Role.Button, onClickLabel = "Open player ${player.display}") {
+                model.selectPlayer(player)
             }.padding(horizontal = (10 * zoom).dp),
             horizontalArrangement = Arrangement.spacedBy((12 * zoom).dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -102,7 +102,7 @@ private fun PlayerRow(model: GameViewModel, player: PlayerName, score: Int?, siz
             Box(Modifier.width((90 * zoom).dp).heightIn(min = (42 * zoom).dp)
                 .background(if (playable) Gold else Lilac, CircleShape).border(border, Plum, CircleShape),
                 contentAlignment = Alignment.Center) {
-                Label("▶ Play", 18, title = true)
+                Label("Open ›", 18, title = true)
             }
         }
         if (score != null) {

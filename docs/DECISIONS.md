@@ -1,6 +1,8 @@
 # Decisions
 
-- 2026-12-26 (dk-35a6a3d0). The joined wall board lists one player per row so many fit on screen; the owner picked rows over a grid. Tapping the row plays, editing the picture is a separate action on rows with a score, and the footer stays fixed below the scrolling list.
+- 2026-12-26 (dk-66784681). The owner approved the Store and player hub, then chose option A so every player can review gear before Play. Play again skips the hub. The Store replaces the Settings chooser. One tap unlocks and equips an item for free during testing. Collections follow the player within the current score history on this installation. Cross-device recovery waits for accounts.
+
+- 2026-12-26 (dk-35a6a3d0). The joined wall board lists one player per row so many fit on screen; the owner picked rows over a grid. Tapping the row opens the player hub, editing the picture is a separate action on rows with a score, and the footer stays fixed below the scrolling list.
 
 - 2026-12-26 (dk-3a609342). Phones remember Show more players across launches, initially off. Each score database keeps its own primary so guests can take turns without changing the default. On upgrade use the first eligible local recent, then remembered order. With no history the first completed turn counts, including zero. A hidden or unavailable primary keeps its place when restored unless someone explicitly chooses another.
 

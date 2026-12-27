@@ -60,6 +60,7 @@ class LevelPickerTest {
         driver.launch {
             ui.onNodeWithText("Show more players").assertIsOff()
             ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
+            ui.onNodeWithText("Play").performScrollTo().performClick()
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
             val levels = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().flatMap { node ->
                 node.config.getOrNull(SemanticsProperties.Text).orEmpty().mapNotNull { it.text.toIntOrNull() }

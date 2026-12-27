@@ -1,7 +1,7 @@
 # Star Sling
-Type a first name, pick one of eighteen pictures in an image-only grid (change it later with Edit under a recent name), then tap when the sling points straight up. Games start at level 1 at 60 degrees per second. Once a name has reached level 2 or higher, a second screen offers any reached level to start at; starting at level N begins the total at 30 x (N - 1). Clear all 30 balloons in one shot to advance and speed up by 10 degrees per second. A partial shot adds its pops and ends the game. Clear 30 and pop 10 more to score 40. Family scores keeps existing bests and shows each player's highest total.
+Type a first name, pick one of eighteen pictures in an image-only grid (change it later with Edit under a recent name), then choose Play on your player screen. Tap when the sling points straight up. Games start at level 1 at 60 degrees per second. Once a name has reached level 2 or higher, Play offers any reached level to start at; starting at level N begins the total at 30 x (N - 1). Clear all 30 balloons in one shot to advance and speed up by 10 degrees per second. A partial shot adds its pops and ends the game. Clear 30 and pop 10 more to score 40. Family scores keeps existing bests and shows each player's highest total.
 
-Choose a background in Settings after selecting a player. It starts on Sunset Clouds and rises with the arrow on every level.
+Choose Open Store on your player screen to unlock and use a background, launcher or balloon style in one tap. All items are free for now. Your collection stays on this installation, with your player in the active score history.
 
 The curved bow string releases as soon as you tap, then rebounds.
 

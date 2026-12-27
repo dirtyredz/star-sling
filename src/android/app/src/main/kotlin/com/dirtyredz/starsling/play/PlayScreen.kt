@@ -58,7 +58,8 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
         }
     }
 
-    Sky(model.background) {
+    val inventory = model.inventory
+    Sky(inventory.background.scene) {
         tick
         run.flightElapsedNanos
     }
@@ -76,7 +77,7 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
             val side = if (wide) maxWidth * .23f else minOf(maxWidth * .30f, (130 * unit).dp)
             Box(Modifier.fillMaxSize().padding(horizontal = if (wide) side else 0.dp,
                 vertical = if (wide) 0.dp else (52 * unit).dp)) {
-                PlayfieldCanvas(run, { tick }) {
+                PlayfieldCanvas(run, { tick }, inventory.launcher.style, inventory.balloons.style) {
                     display.angle = it
                     display.level = if (run.stage == Stage.Aim) run.level else 0
                 }
