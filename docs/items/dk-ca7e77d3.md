@@ -2,7 +2,7 @@
 id: dk-ca7e77d3
 type: task
 created: 2026-12-27
-status: todo
+status: verify
 since: 2026-12-27
 area:
 priority: P1

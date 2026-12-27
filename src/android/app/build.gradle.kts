@@ -34,11 +34,17 @@ fun googleClientId(variant: String, origin: String): String {
         else -> null
     }
     val configured = variable?.let { providers.environmentVariable(it).orNull }
+        ?: providers.gradleProperty("stagingGoogleWebClientId").orNull.takeIf { variant == "staging" && !fixture }
     val fallback = if (variant == "debug" && fixture) providers.gradleProperty("debugGoogleWebClientId").orNull else null
     return (configured ?: fallback).orEmpty().trim().also {
         require(it.isEmpty() || it.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))
     }
 }
+// The isolated staging key lives outside Git, see scripts/android/staging-signer.ps1.
+val stagingSignerPath = providers.gradleProperty("stagingSigningProperties").orNull
+val stagingSignerFile = stagingSignerPath?.let { rootProject.file(it) }?.takeIf { it.isFile }
+val stagingSigner = stagingSignerFile?.let { file -> Properties().apply { file.inputStream().use { load(it) } } }
+
 if (scoreBase.isNotEmpty()) require(scoreBase.matches(Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?")))
 if (providers.gradleProperty("unsignedRelease").orNull.toBoolean()) {
     require(scoreBase == productionOrigin) { "Release requires the production score origin" }
@@ -55,6 +61,16 @@ android {
         versionCode = appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
     }
+    signingConfigs {
+        if (stagingSigner != null) {
+            create("staging") {
+                storeFile = stagingSignerFile!!.resolveSibling(stagingSigner.getProperty("storeFile"))
+                storePassword = stagingSigner.getProperty("storePassword")
+                keyAlias = stagingSigner.getProperty("keyAlias")
+                keyPassword = stagingSigner.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -63,6 +79,7 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".staging"
             matchingFallbacks += "debug"
+            signingConfigs.findByName("staging")?.let { signingConfig = it }
         }
     }
     for ((variant, origin) in origins) {
@@ -98,6 +115,19 @@ val checkReleaseOrigin by tasks.registering {
     }
 }
 tasks.matching { it.name == "compileReleaseKotlin" }.configureEach { dependsOn(checkReleaseOrigin) }
+
+// A staging APK with Google sign-in must never carry the debug key.
+if (stagingSigner == null && googleClientId("staging", origins.getValue("staging")).isNotBlank()) {
+    val requireStagingSigner by tasks.registering {
+        doLast {
+            throw GradleException(
+                "Staging signer not found. Build on ANU, or set -PstagingSigningProperties to the file " +
+                    "made by scripts/android/staging-signer.ps1. Google sign-in cannot use the debug key."
+            )
+        }
+    }
+    tasks.matching { it.name == "packageStaging" }.configureEach { dependsOn(requireStagingSigner) }
+}
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 

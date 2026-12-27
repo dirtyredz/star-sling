@@ -41,7 +41,7 @@ tests/worker/         API tests
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
-- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs and `measurement.test.mjs` the ANU measurement commands. `updater-signer-check.ps1` compares the old and fixed updater on disposable Folkvangr emulators, with `updater-signer-kit.mjs` preparing its test-only sources and release feed.
+- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs and `measurement.test.mjs` the ANU measurement commands. `staging-signer.ps1` creates the `.staging` signing key on ANU and prints its fingerprints; `staging-signer-backup.ps1` keeps a DPAPI copy on Valhalla and verifies or restores it. `updater-signer-check.ps1` compares the old and fixed updater on disposable Folkvangr emulators, with `updater-signer-kit.mjs` preparing its test-only sources and release feed.
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/cloudflare/` tests enrollment and the guarded operations offline, with injected transports.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
