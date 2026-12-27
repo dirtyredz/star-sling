@@ -22,7 +22,7 @@ import com.dirtyredz.starsling.R
 
 @Composable
 fun TitledMenu(
-    title: String, back: () -> Unit, exitToBoard: (() -> Unit)?,
+    title: String?, back: () -> Unit, exitToBoard: (() -> Unit)?,
     status: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -47,7 +47,7 @@ fun TitledMenu(
                 Column(Modifier.weight(1f).heightIn(min = control).padding(horizontal = if (board) 0.dp else 6.dp),
                     verticalArrangement = Arrangement.Center) {
                     val size = if (status == null) (if (board) 42 else 36) else (if (board) 34 else 26)
-                    BoxWithConstraints {
+                    if (title != null) BoxWithConstraints {
                         MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth),
                             if (status == null) Gold else Cream)
                     }

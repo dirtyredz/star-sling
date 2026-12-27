@@ -1,5 +1,5 @@
 # Features
-Settings, Family scores and the player hub have a gold Back arrow beside the title. Family scores shows sync status below the title, with Refresh and Settings on the right when sharing is configured. On the wall board, Back to Family HQ sits below the content on both screens.
+Settings and Family scores have a gold Back arrow beside the title. The player hub has the same arrow and the Settings gear, with no title. Family scores shows sync status below the title, with Refresh and Settings on the right when sharing is configured. On the wall board, Back to Family HQ sits below the content on both screens.
 
 On a phone, tap **Play as** to open the primary player’s hub. Tap the portrait to edit it. **Show more players** opens a grid for taking turns. The phone remembers the switch across restarts. Playing as someone else keeps your default. Use **Change primary player** to choose a new one for the current score history.
 

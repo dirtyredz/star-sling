@@ -31,7 +31,7 @@ internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, o
         // Short phones shrink the gear cards so every button shows without scrolling.
         val compact = !boardMode && maxHeight < (810 * zoom).dp
         val spacing = ((if (compact) 6 else 9) * zoom).dp
-        TitledMenu("Star Sling", model::back, exitToBoard, wide = boardMode,
+        TitledMenu(null, model::back, exitToBoard, wide = boardMode,
             actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) }) {
             Panel(Modifier.fillMaxWidth(), gap = spacing) {
                 Row(verticalAlignment = Alignment.CenterVertically,
