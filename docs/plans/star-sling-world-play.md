@@ -1,282 +1,280 @@
 ## Chosen scope
 
-Written by the star-sling lead, 2026-12-27, after the plan trimmer. Build only against this. No build until Skippy agrees it and sees the mockups.
+Revised 2026-12-27 following the owner's mockup review, `dk-991b0719`. This section governs implementation. **The owner answered “Change something”. No build until the revised plan and phone and portrait wall-board mockups are approved.**
 
-| Item                                                                                                                                               | Decision                             | Why                                                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Mockups and baseline (S0)                                                                                                                          | keep                                 | Required before any build.                                                                                                    |
-| Vendor the shared library at one pinned SHA; storage adapter over the existing token                                                               | keep                                 | World needs only the token and registration.                                                                                  |
-| Full Family adoption, file deletions and token migration (S3)                                                                                      | defer, dk-8fac9a1a                   | Largest and riskiest; replaces working code on real family data. No owner ask needs it.                                       |
-| Game-services: closed-by-default switches, Store-ownership migration, report review command, rejected ranked turns leave the queue                 | keep                                 | World cannot open without them.                                                                                               |
-| First release: consent, Google or key, attach, restore all players including Store and reached levels, devices, deletion, support pages; World off | keep                                 | Owner asks 2 and 8.                                                                                                           |
-| Second release: World enrollment, standings, ranked turns, report, withdraw                                                                        | keep                                 | Owner ask 1.                                                                                                                  |
-| Player blocking and self-service alias change                                                                                                      | keep                                 | On the approved mockups; dropping them needs the owner's OK.                                                                  |
-| New sync classes, module splits, equipment validation and conflict screen                                                                          | cut                                  | The library already queues and retries; no reported failure behind the rest. Union owned items, last equipment save wins.     |
-| Separate reached-level sync                                                                                                                        | cut as separate machinery            | Carry the level in the same saved data as Store items.                                                                        |
-| New browser support-page mockups; long docs table                                                                                                  | cut                                  | Screenshot the existing pages; update only CLAUDE, FEATURES, ARCHITECTURE, DECISIONS, PRIVACY and the game-services API docs. |
-| Instrumented tests                                                                                                                                 | keep two new (recovery, ranked turn) | Current five cases stay.                                                                                                      |
-| Outside-top-100 check with real entries; three deletion timings                                                                                    | cut                                  | Server test, one deletion run.                                                                                                |
+**Needs owner OK** on automatic name changes and which previously earned or offline scores can become public. See [Open questions / assumptions](#open-questions--assumptions).
 
-### Answers for game-services (2026-12-27)
-
-1. **Publish:** no. The app does not use the library yet, and with Family adoption deferred (`dk-8fac9a1a`) Family names go through its own code, so no `AccountSession.publish` call is planned. Consequence: without published links, account or profile deletion does not remove that player's Family roster entries; member removal or reviewed support does, and the privacy copy must say so.
-2. **Separate module:** yes. The vendored library is its own Gradle module, and the app's own Family code also registers the installation, so `InstallationStorage.credential` must be public to give both one registration path.
+| Item                                                                                                                                       | Decision                                  | Why                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| Mockups and independent baseline (S0)                                                                                                      | keep                                      | Required before implementation.                                                        |
+| Shared library at one pinned SHA, storage adapter over the existing token                                                                  | keep                                      | Accounts and public scores share registration with Family.                             |
+| Full Family adoption, file deletions and token migration                                                                                   | defer, `dk-8fac9a1a`                      | Preserve working code and household history.                                           |
+| Game-services switches, Store migration, report review, rejected submissions leaving the queue                                             | keep                                      | Required for release.                                                                  |
+| First release — consent, Google or key, attachment, recovery of all players including Store and reached levels, devices, deletion, support | keep, World off                           | Protect progress independently of public visibility.                                   |
+| Second release — optional public scores, standings, safety and withdrawal                                                                  | revise                                    | One ordinary game, one Play button, one set of levels.                                 |
+| Public identity                                                                                                                            | revise                                    | Automatically generated name and the player's existing picture.                        |
+| Star Sling account wording                                                                                                                 | revise                                    | Every screen and support page speaks only about Star Sling and the player's account.   |
+| Blocking and self-service name change                                                                                                      | keep blocking, propose random replacement | Retain control without a name-building screen. Replacement needs owner OK.             |
+| New sync classes, module splits, equipment validation and conflict screen                                                                  | cut                                       | Use the library's existing queues. Union owned items and keep the last equipment save. |
+| Separate reached-level sync                                                                                                                | cut as separate machinery                 | Include the level in the Store save extension.                                         |
+| Browser mockups and expanded documentation                                                                                                 | cut                                       | Review screenshots of the actual support pages. Keep the living-doc updates below.     |
+| Instrumented tests                                                                                                                         | keep two new                              | Recovery and ordinary play with public scores. Retain the existing five.               |
+| Real population exceeding 100 entries and three deletion timings                                                                           | cut                                       | Cover the rank boundary in server tests. Validate one reviewed deletion.               |
 
 ## Owner asks (verbatim)
 
-**Approval required before any build.** Skippy must agree the plan and review the phone and portrait wall-board mockups. The previously settled account decisions remain in force. The treatment of two controls in the approved World mockups needs owner confirmation.
+Rows 12–15 come from the owner's **“Change something”** response, Mailbox `star-sling-world-play-approve-1227`, 2026-12-27. The proposed limitations in rows 12 and 15 await approval.
 
-| #   | Owner's words (verbatim, with source)                                                                                                                                                                                                                  | Slice      | Real-data acceptance check                                                                                                                                                                                          | Status |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | “Full world play (needs accounts)” — `dk-991b0719`, Mailbox, 2026-12-27                                                                                                                                                                                | S1–S10     | Two independently installed phones create accounts, compete through actual gameplay and see one another’s accepted scores and ranks.                                                                                | kept   |
-| 2   | “This acct thing needs to be planned properly assuming a work wide audience. A person can play locally but needs an acct Google play to join the world eye and preserve their scores, an acct recovery section is needed.” — `dk-7fed9e04`, 2026-12-25 | S4–S9      | Play offline immediately, protect earned progress using Google and independently using a recovery key, then recover on replacement phones. World requires authentication.                                           | kept   |
-| 3   | “I had lorelei install star sling and typed her name in and it recognized her previos account. Which I am glad it did but it needs to not do that in the future” — `dk-a46cb855`, 2026-12-25                                                           | S3, S5     | Preserve Lorelei’s existing family history. An unjoined installation typing the same name receives no shared or personal data. A legitimately joined device can play the shared name without acquiring the account. | kept   |
-| 4   | “I intend to reuse the same Account & Recovery setup planned for Star Sling in other apps too, including Math Hyperdrive.” — `dk-4f25f349`, 2026-12-26                                                                                                 | S2–S6      | Recover several earned Star Sling profiles through the pinned library. At Math adoption, recover independently earned progress in both games using the same credentials and verify game isolation.                  | kept   |
-| 5   | “That ask also applies to 13+ and kids names though.” — `dk-4f25f349`                                                                                                                                                                                  | S3, S4, S7 | Exercise all three age bands on installed clients. Verify an under-13 typed name stays local and no private name appears in real World responses or screens. Repeat at Math adoption.                               | kept   |
-| 6   | “Essentially our own plugin becuase math hyperdrive will have family boards and world leader board aswell” — `dk-4f25f349`                                                                                                                             | S2–S9      | Star Sling joins, recovers and competes through game-services. At Math adoption, independently join and compete in that game without inheriting Star Sling membership or rankings.                                  | kept   |
-| 7   | “no shared screens its api and app internals only each app build its own screens to connect” — game-services `docs/plans/game-services.md`, owner ruling, 2026-12-26                                                                                   | S2–S9      | Inspect the installed app’s account and World flows against the pinned headless library. Repeat using Math’s own screens at adoption.                                                                               | kept   |
-| 8   | “Each device supports multiple players. Account recovery restores all players on that account, with their scores and progress.” — accounts plan, owner ruling 10                                                                                       | S5, S6     | Recover several separately played profiles onto a clean phone, including same-spelling profiles, and compare every acknowledged best, level, picture and collection.                                                | kept   |
-| 9   | “A device identified as under 13 may join private family boards, but is excluded from the worldwide leaderboard, even when signed in.” — accounts plan, owner ruling 8                                                                                 | S4, S7, S8 | Join a real occupied Family board, correct a previously eligible installation to Under 13 and verify World access ends across every window and server operation.                                                    | kept   |
-| 10  | “Typed names stay on the device” — accounts plan, Mailbox, 2026-12-26                                                                                                                                                                                  | S3–S5      | Type a distinct local name on an under-13 installation, play, join and reconnect. Inspect actual outgoing data and another member’s roster.                                                                         | kept   |
-| 11  | “Yes, follow the player” — Store unlocks, `dk-66784681`, Mailbox, 2026-12-26                                                                                                                                                                           | S2, S5     | Unlock and equip different items for two players. Recover on a second phone and verify ownership, equipment and isolation.                                                                                          | kept   |
+| #   | Owner's words (verbatim, with source)                                                                                                                                                                                                                  | Slice      | Real-data acceptance check                                                                                                                                                                                               | Status         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| 1   | "Full world play (needs accounts)" - `dk-991b0719`, Mailbox, 2026-12-27                                                                                                                                                                                | S1–S10     | Two independently installed phones sign in, play normally and see each other's accepted scores and ranks.                                                                                                                | kept           |
+| 2   | "This acct thing needs to be planned properly assuming a work wide audience. A person can play locally but needs an acct Google play to join the world eye and preserve their scores, an acct recovery section is needed." - `dk-7fed9e04`, 2026-12-25 | S4–S9      | Play offline immediately. Protect and recover earned progress independently through Google and a recovery key. Require authentication for public scores.                                                                 | kept           |
+| 3   | "I had lorelei install star sling and typed her name in and it recognized her previos account. Which I am glad it did but it needs to not do that in the future" - `dk-a46cb855`, 2026-12-25                                                           | S3, S5     | Preserve Lorelei's existing Family history. A fresh installation using the same spelling receives no history or account. Joining permits Family play without personal ownership.                                         | kept           |
+| 4   | "I intend to reuse the same Account & Recovery setup planned for Star Sling in other apps too, including Math Hyperdrive." - `dk-4f25f349`, 2026-12-26                                                                                                 | S2–S6      | Recover several earned profiles through the pinned library. At Math adoption, recover independently earned progress using the same credentials and verify isolation.                                                     | kept           |
+| 5   | "That ask also applies to 13+ and kids names though." - `dk-4f25f349`                                                                                                                                                                                  | S3–S7      | Exercise all age bands on installed clients. Check actual requests and public responses for private names. Repeat at Math adoption.                                                                                      | kept           |
+| 6   | "Essentially our own plugin becuase math hyperdrive will have family boards and world leader board aswell" - `dk-4f25f349`                                                                                                                             | S2–S9      | Use Family, recovery and public scores through game-services. At Math adoption, independently join and compete without inheriting membership or rankings.                                                                | kept           |
+| 7   | "no shared screens its api and app internals only each app build its own screens to connect" - game-services `docs/plans/game-services.md`, owner ruling, 2026-12-26                                                                                   | S2–S9      | Inspect installed Star Sling screens using the pinned headless library. Repeat with Math's own screens at adoption.                                                                                                      | kept           |
+| 8   | "Each device supports multiple players. Account recovery restores all players on that account, with their scores and progress." - accounts plan, owner ruling 10                                                                                       | S5, S6     | Recover three separately played profiles, including matching names, onto a clean phone. Compare acknowledged bests, levels, pictures and collections.                                                                    | kept           |
+| 9   | "A device identified as under 13 may join private family boards, but is excluded from the worldwide leaderboard, even when signed in." - accounts plan, owner ruling 8                                                                                 | S4, S7, S8 | Join an occupied Family board. Correct an eligible installation to Under 13 and verify public access ends in every window and at the server.                                                                             | kept           |
+| 10  | "Typed names stay on the device" - accounts plan, Mailbox, 2026-12-26                                                                                                                                                                                  | S3–S5      | Type a distinctive name on an under-13 device, play, join and reconnect. Inspect outgoing requests and another member's roster.                                                                                          | kept           |
+| 11  | "Yes, follow the player" - Store unlocks, `dk-66784681`, Mailbox, 2026-12-26                                                                                                                                                                           | S2, S5     | Unlock and equip different items for two players. Recover both on another phone and verify ownership, equipment and isolation.                                                                                           | kept           |
+| 12  | "random account names created auto matically," - Mailbox `star-sling-world-play-approve-1227`, 2026-12-27                                                                                                                                              | S7, S9     | Enable public scores for two saved players without entering or selecting a name. Request another random name and verify the existing score survives.                                                                     | needs owner OK |
+| 13  | "the picture they choose for their game should be what the world sees," - same Mailbox response                                                                                                                                                        | S5, S7     | Choose a picture in the ordinary picker, publish a score and change the picture without improving the score. A second phone sees both choices after synchronization.                                                     | kept           |
+| 14  | "we shouldent be mentioning other games in this game." - same Mailbox response                                                                                                                                                                         | S4, S6, S7 | Exercise account creation, existing credentials, recovery, devices, errors, deletion and linked support pages. Inspect every visible message and accessibility label.                                                    | kept           |
+| 15  | "why are we seperating world play and local play they are the same the only thing you're doing is allowing your score to be public" - same Mailbox response                                                                                            | S7, S8     | Compare the same player's hub, levels, gameplay, Results and replay before and after sharing. Exercise a previous best, higher start, offline start and interrupted upload. Check the public outcome from another phone. | needs owner OK |
 
-The owner’s December 25 answers in the accounts plan settle Google **or** recovery key, equal Family membership, device-based age and the 30-day deletion target. The approved World sheets include player blocking and self-service alias changes. The later shared-service scope defers blocking and currently supplies operator alias reset only. **Needs owner OK** to omit either approved interaction from this release. S9 plans both unless that approval is recorded.
+The December 25 account rulings settle Google or recovery key, equal Family membership, device-based age and the 30-day deletion target. The latest review supersedes the separate competitive screens and manually constructed public identity.
 
 ## Goal
 
-Complete Release 2 protected accounts and recovery, then enable full opt-in World competition in Star Sling through the existing game-services backend and headless Android library. Preserve immediate guest play, existing Family history and the current player hub while making personal progress recoverable and worldwide rank independently earned.
+Let a player protect their progress, recover it on another phone and optionally make scores public without changing how they play. Preserve immediate offline play, household history, the ordinary player hub and the existing level progression.
 
-Diagnosis: none (new product integration and activation of previously planned functionality).
+Diagnosis: none (planned feature integration revised following owner design review).
 
 ## Placement
 
-### Retain and amend the existing plan
+`docs/plans/star-sling-accounts.md` remains the earlier product specification. This plan supersedes its separate competitive progression, word builder, legacy backend ownership and obsolete wall layouts. The checked-out Android app is `0.1.18`, code 19. Confirm the published baseline independently.
 
-`docs/plans/star-sling-accounts.md` remains the product specification. Add this implementation amendment ahead of its older draft.
-
-| Existing scope              | Disposition                                                                                                                                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1–A4 Family release        | Already delivered. Preserve equal membership, invitation-only admission, provisional upgrades, picked child names and the 18 permanent picture IDs. Discard obsolete individual grants and cutover instructions.                      |
-| A5–A7                       | Retain device consent, equivalent credentials, explicit profile attachment, recovery of all players, device management, scoped deletion and support. Adopt existing v3 implementations. Add the subsequent Store recovery commitment. |
-| A8–A9                       | Retain independent World enrollment, generated aliases, ranked attempts, bounded standings, own rank and moderation. Use the implemented rules and receipt protocol.                                                                  |
-| A10–A13                     | Keep Play Integrity, public Play packaging, broad rollout, earned words, pagination and scale infrastructure deferred. `dk-e82fda36` remains the Integrity follow-up.                                                                 |
-| Worker, D1 and distribution | `dk-43ef71a7` transferred backend authority permanently. The old plan’s Star Sling Worker changes, migration numbers, deployment instructions and proposed Maven publication are stale.                                               |
-| UI and progression          | The app tree is already at version `0.1.18`, with the revised hub and level picker. The old landscape account sheets and several level examples are stale. Confirm the actual released baseline before dispatch.                      |
-
-Game-services already contains migrations `0008_accounts.sql` and `0009_world.sql`, the Worker implementations and Android clients. Its S1 handoff records both databases migrated through 0009. The production entry still requires `TEST_ACCOUNTS === true` for v3, support pages and account cleanup. The guarded deploy runner pins `WORLD=off`. Both barriers must be addressed.
-
-### Game-services — separate implementation handoff
-
-Paths below are relative to `C:\Users\dirty\projects\game-services`. **Skippy must assign a game-services engineer/operator.** The Star Sling engineer consumes its reviewed revision. No backend edits or operations belong in Star Sling.
-
-`K/` = `src/android/game-services/src/main/kotlin/com/dirtyredz/gameservices/`.
-
-| Files                                                                                                                         | Responsibility                                                                                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/worker/index.ts`, new `src/worker/accounts/availability.ts`                                                              | Extract production account availability, permitted game selection, support-route exposure and scheduled cleanup gating. Retire the test-only activation mechanism.                                                   |
-| `src/worker/accounts/{accounts,eligibility,google,credentials,sessions}.ts`                                                   | Preserve game-bound authentication, consent, proof validation and revocation. Adjust callers for production availability and verify the shared-account boundary.                                                     |
-| `src/worker/accounts/{saves,progress,erasure}.ts`, new `src/worker/accounts/starSlingProgress.ts`                             | Extend personal saves with Star Sling-specific recoverable progress and inventory. Keep game-specific validation outside general account handling. Preserve attributable deletion.                                   |
-| `db/migrations/0010_star_sling_progress.sql`                                                                                  | Proposed next additive migration, subject to ledger confirmation. Store versioned Star Sling progress by immutable profile, including reached level, owned IDs and equipment. Leave historical migrations untouched. |
-| `src/worker/accounts/support.ts`, `src/worker/{pictures,moderation}.ts`                                                       | Make support routes operational. Reconcile explicit profile publication and removal with the current Family roster and stale-write barriers.                                                                         |
-| `src/worker/world/{enrollment,aliases,attempts,ranking}.ts`, new `src/worker/world/preferences.ts`                            | Retain existing ranked protocol and ranking queries. Isolate approved alias replacement and private blocking behaviour. Review the complete word catalogue.                                                          |
-| `db/migrations/0011_world_preferences.sql`                                                                                    | Add profile-scoped blocking if retained, using the next available migration number. Exclude personal identifiers from public responses.                                                                              |
-| `K/sharing/{BoardStore,FamilyState,SharingSession}.kt`, `K/scores/{BoardNames,ScoreStore}.kt`                                 | Bring the shared library up to the shipped app’s Family and phone-picker behaviour. Expose complete eligible recents, visibility and required score limits through public APIs.                                      |
-| `K/accounts/{AccountClient,AccountSession,PlayerSave}.kt`, new `K/accounts/{StarSlingProgress,SaveSync}.kt`                   | Extend the shared save model, reconciliation and retries. Preserve existing `CredentialStore` and the shared installation registrar.                                                                                 |
-| `K/world/WorldClient.kt`, new `K/world/RankedSync.kt`                                                                         | Keep existing World API. Own durable submission retry, terminal disposal, session invalidation and any approved preference operations inside the plugin.                                                             |
-| `scripts/cloudflare/{run,targets,deploy,data,rehearse,world}.mjs`, new `scripts/cloudflare/serviceModes.mjs`, `wrangler.toml` | Extract validated deployment modes. Update generated settings, upload bindings, served-version checks, probes, migration checks, rehearsal and guarded World moderation. Keep offline defaults closed.               |
-| `scripts/owner/star-sling-accounts.md`                                                                                        | Owner checklist for OAuth setup, legal/privacy review, support ownership, catalogue approval and activation. No credentials in source.                                                                               |
-
-The existing `starSlingRules.ts` remains the single server definition of competitive scoring. No new leaderboard or authentication implementation.
-
-### Star Sling — Android integration
+### Star Sling
 
 `A/` = `src/android/app/src/main/kotlin/com/dirtyredz/starsling/`.
 
-| Files                                                                                                                                                                                                               | Responsibility                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/android/{settings.gradle.kts,build.gradle.kts,gradle/libs.versions.toml,app/build.gradle.kts}`                                                                                                                 | Include the pinned Android library and Credential Manager dependencies. Configure distinct fixture, staging and release origins and OAuth audiences.                                                                                 |
-| `src/android/vendor/game-services/`, `scripts/android/sync-game-services.mjs`                                                                                                                                       | Import the library module’s build definition, manifest and production Kotlin from one reviewed game-services SHA. Record provenance and verify deterministic synchronization. Preserve offline builds and `git archive src/android`. |
-| `scripts/android/{measurement,measurement.test}.mjs`                                                                                                                                                                | Correct the retired staging origin to `https://game-services-staging.dirtyredz60.workers.dev`. Preserve the permanent freeze on Star Sling operational writes.                                                                       |
-| `A/session/StarSlingApplication.kt`, new `A/session/ServiceSessions.kt`                                                                                                                                             | Create one application-scoped shared Family storage, Family session and account client. Preserve process-scoped chosen levels.                                                                                                       |
-| Replace `A/session/SharingSession.kt` with `A/session/FamilyController.kt`                                                                                                                                          | Translate shared state and suspending actions into existing screen state, messages, navigation and phone-primary behaviour. Remove duplicate database, network and membership orchestration.                                         |
-| Remove `A/sharing/{BoardApi,BoardStore}.kt`, `A/players/{PlayerName,PlayerPicture,SharedNamePolicy,PictureRepository,PictureStore}.kt`, `A/scores/{BoardNames,ScoreApi,ScoreRepository,ScoreSchema,ScoreStore}.kt`  | Switch callers to their shared equivalents in one adoption slice. The vendor copy is the sole implementation.                                                                                                                        |
-| `A/sharing/{BoardScreen,FamilyPlayers}.kt`, `A/settings/SharingControls.kt`, `A/players/{NameScreen,PhonePlayerHome,PhonePlayerSettings,BoardPlayerList,PickedName,PicturePicker}.kt`, `A/play/PlayerPictureArt.kt` | Adapt existing screens and artwork to public library models, picked-name policy, visibility, origin and membership actions.                                                                                                          |
-| `A/session/GameViewModel.kt`, new `A/session/{PlayerSession,TurnSession}.kt`                                                                                                                                        | Extract selected identity, scoped progress and turn lifetime. Keep the view model responsible for navigation and presentation.                                                                                                       |
-| `A/StarSlingApp.kt`, `A/settings/{SettingsHost,SettingsRoute,SettingsScreen}.kt`                                                                                                                                    | Route account and World pages, restore foreground state and preserve Back, Pause and wall-board restrictions.                                                                                                                        |
-| New `A/accounts/{AccountScreen,CredentialScreen,RecoveryScreen,SavePreviewScreen,DevicesScreen,DeletionScreen}.kt`                                                                                                  | Star Sling’s own Compose screens for enrollment, recovery, attachment, devices and destructive actions.                                                                                                                              |
-| New `A/accounts/{AccountController,GoogleSignIn,ConsentSettings}.kt`                                                                                                                                                | Present shared account operations, obtain an interactive Google proof and supply live installation permissions. Keep credentials and protocol logic in the library.                                                                  |
-| New `A/players/{ProtectedPlayers,ProfileSelection}.kt`, `A/scores/ReachedLevels.kt`, `A/store/{PlayerInventory,StoreScreen}.kt`                                                                                     | Persist opaque personal identity mappings and apply restored gameplay progress. Adapt existing player-scoped preferences and equipment.                                                                                              |
-| New `A/world/{WorldController,WorldEntryScreen,WorldStandingsScreen,WorldPlayerOptions,RankedTurn}.kt`                                                                                                              | Present enrollment, public rows, safety actions and the association between a real `RunEngine` and a shared ranked attempt.                                                                                                          |
-| `A/scores/LeaderboardScreen.kt`, `A/players/{PlayerHubScreen,LevelScreen}.kt`, `A/play/{PlayScreen,SoundCues}.kt`, `A/results/ResultScreen.kt`                                                                      | Render the selected competition context, ranked start availability, verification state and return paths. Keep World rows outside Family scoring.                                                                                     |
-| `scripts/android/perfect-tests.ps1`, `anu.commands.json`, `.github/workflows/android-release.yml`                                                                                                                   | Maintain connected-test coverage, isolated staging builds, offline dependency readiness and production configuration checks.                                                                                                         |
-| `docs/mockups/accounts-*.html`, corresponding PNGs, `accounts-index.html`, `accounts-overview.png`, `README.md`                                                                                                     | Reviewable phone and portrait wall-board flows, including updated states below.                                                                                                                                                      |
+| Files                                                                                                                 | Responsibility                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/android/{settings.gradle.kts,build.gradle.kts,gradle/libs.versions.toml,app/build.gradle.kts}`                   | Include the pinned library and Credential Manager dependencies. Separate offline, staging and production configuration.                                    |
+| `src/android/vendor/game-services/`, `scripts/android/sync-game-services.mjs`                                         | Import the reviewed module's build definition, manifest and production Kotlin. Record the SHA and verify reproducible synchronization.                     |
+| `scripts/android/{measurement,measurement.test}.mjs`                                                                  | Replace the retired staging origin with `https://game-services-staging.dirtyredz60.workers.dev`. Preserve the operational freeze.                          |
+| `A/session/StarSlingApplication.kt`, new `A/accounts/AccountServices.kt`, `A/sharing/InstallationAdapter.kt`          | Own the application-scoped account client and adapt the existing `BoardStore` token. Keep account state separate from Family orchestration.                |
+| `A/session/SharingSession.kt`                                                                                         | Route initial registration and rejected-token replacement in `checkCode` through the shared registrar. Retain the current Family implementation.           |
+| `A/session/GameViewModel.kt`, new `A/session/{PlayerSession,TurnSession}.kt`                                          | Extract player identity, scoped progress and turn lifetime. Keep navigation and presentation in the view model.                                            |
+| `A/StarSlingApp.kt`, `A/settings/{SettingsHost,SettingsRoute,SettingsScreen,SharingControls}.kt`                      | Route phone account controls, enforce per-window board restrictions, refresh on foreground and describe the actual sharing settings.                       |
+| New `A/accounts/{AccountController,ConsentSettings,GoogleSignIn}.kt`                                                  | Coordinate consent, credential exchange, attachment, recovery and account actions through the library.                                                     |
+| New `A/accounts/{AccountScreen,CredentialScreen,RecoveryScreen,SavePreviewScreen,DevicesScreen,DeletionScreen}.kt`    | Own the Star Sling account screens and confirmations.                                                                                                      |
+| New `A/players/{ProtectedPlayers,ProfileSelection}.kt`, `A/players/{NameScreen,PhonePlayerHome,PicturePicker}.kt`     | Persist opaque player mappings, expose restored players and reuse the ordinary picture editor.                                                             |
+| `A/scores/ReachedLevels.kt`, `A/store/PlayerInventory.kt`                                                             | Read, apply and snapshot protected personal progress using the correct player identity. Preserve existing guest and Family preference keys.                |
+| New `A/world/{WorldController,PublicScoresSettings,WorldStandingsScreen,WorldPlayerOptions,PublicScoreSubmission}.kt` | Present visibility, standings and safety actions. Associate an ordinary turn with its optional server attempt. No second game session or submission queue. |
+| `A/players/PlayerHubScreen.kt`, `A/scores/LeaderboardScreen.kt`, `A/results/ResultScreen.kt`                          | Use the selected player's scoped data, offer World as a standings view and show concise publication status on ordinary Results.                            |
+| `scripts/android/perfect-tests.ps1`, `anu.commands.json`, `.github/workflows/android-release.yml`                     | Maintain the connected test inventory, offline dependency readiness and release configuration checks.                                                      |
+| `docs/mockups/world-play/{index.html,pack.js,sheets.html,sheets.js,sheets.css}` and eight PNGs                        | Revise the review pack and regenerate matching previews.                                                                                                   |
 
-Keep each implementation file below approximately 800 lines. The shared source snapshot duplicates files across repositories for reproducible builds. Its tradeoff is explicit synchronization and drift checking. No hand edits under `vendor/`.
+Keep `RunEngine`, `HubStart`, `LevelScreen`, `PlayScreen` and the existing art and scoring rules unchanged unless a caller signature requires adaptation. Keep implementation files under approximately 800 lines.
+
+Vendoring duplicates library source across repositories in exchange for reproducible offline builds and self-contained Android release archives. Never hand-edit the snapshot.
+
+### Game-services — separate implementation handoff
+
+Relative to `C:\Users\dirty\projects\game-services`, read alongside `docs/plans/game-services-world-play.md` and `docs/plans/game-services-handoff-2026-12-27.md`. Skippy assigns the engineer and operator. Star Sling consumes a reviewed SHA and performs no backend operations.
+
+**Answers to the December 27 handoff**
+
+1. **Publish — no.** Star Sling will not call `AccountSession.publish`. Drop G2.4 for this adoption. Existing Family entries remain independently managed. Never promise that deleting a protected player removes an unlinked Family name.
+2. **Separate module — yes.** Make `InstallationStorage.credential` public so the retained Family caller and `AccountClient` serialize registration and replacement against the same installation token.
+
+`W/` = `src/worker/`, `C/` = `scripts/cloudflare/`, `K/` = `src/android/game-services/src/main/kotlin/com/dirtyredz/gameservices/`.
+
+| Handoff                     | Files and required outcome                                                                                                                                                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 `dk-98de62d3`            | `W/index.ts`, `W/accounts/{accounts,support}.ts`, `wrangler.toml`, `C/{run,targets,deploy}.mjs`. Replace test-only activation with closed production switches. Restore Star Sling-specific support-page filtering for GET and POST. Remove the game selector and shared-account wording. |
+| G2 `dk-2873d237`            | `W/accounts/{progress,saves,erasure}.ts`, `K/accounts/{PlayerSave,AccountSession}.kt`, `K/sharing/InstallationStorage.kt`. Extend protected saves and recovery, expose the registrar and retain existing save receipts.                                                                  |
+| Migration                   | One proposed `db/migrations/0010_star_sling_progress.sql`, confirmed against the ledger, containing profile progress columns and private blocks. Update `C/{data,rehearse}.mjs` inventories. Retain all historical migration bytes.                                                      |
+| G3 `dk-1167b4bf`            | `C/{run,world}.mjs`. Provide guarded report review, reset and suspension with stale-review protection.                                                                                                                                                                                   |
+| G4 `dk-7ef1728c`            | `K/world/WorldClient.kt`, `K/accounts/AccountClient.kt`. Remove terminally rejected submissions without reviving invalid sessions or disturbing sibling attempts. Distinguish public-profile refusal from account authentication failure.                                                |
+| G5 `dk-4c0f334c`            | `W/world/{aliases,enrollment,ranking}.ts`, `W/accounts/{saves,erasure}.ts`, `K/world/WorldClient.kt`. Generate names automatically, support approved random replacement, retain blocking and synchronize the ordinary picture.                                                           |
+| Revised start authorization | `W/world/{attempts,enrollment}.ts`, `K/world/WorldClient.kt`. Implement the S8 start-level decision consistently in status, issuance, transactional guards, receipts and Android validation. Keep `W/starSlingRules.ts` authoritative.                                                   |
+
+Use the existing server catalogue and uniqueness constraint. The empty preview request already generates a random choice. The current enrollment guard prevents replacement and the stored public picture does not follow profile edits. Both require attention.
+
+The December 27 handoff records unified `GAME_SERVICES_CF_TOKEN` use, the FCC write freeze and the Android lint gate. Owner token narrowing and retirement of the old credential remain pending under `dk-86386f99` and `dk-3efd7654`. Skippy verifies the resulting access. A successful read alone does not establish deploy rights.
 
 ## Sequence
 
-### S0 — Agree the amendment and mockups — essential
+### S0 — Review the revised experience — essential
 
-Confirm the released `dk-b0c0a289` and small-phone hub baseline. Record the app and service SHAs, existing production version, migration ledger and disabled flags. Obtain independent pre-change validation before developer dispatch.
+Record both repository SHAs, installed versions, service version, migration ledger and disabled flags. Obtain independent baseline evidence before developer dispatch.
 
-Send Skippy a single indexed review pack **before any implementation build**.
+Prepare the indexed review pack described in [Mockup changes](#mockup-changes). Review phone layouts at 412×915 and 360×800, including a 720×1600 device at 320 dpi. Desktop means the 1080×1920 portrait wall board.
 
-| Surface                                    | Reuse                                                                                           | Required revision or additional state                                                                                                                                                                                                       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phone, 412×915                             | `accounts-start`, `accounts-scores`, `accounts-join`, `accounts-privacy`                        | Current one-player home, signed-out World entry, separate save and World permissions, skipped age, under-13 restrictions, service unavailable.                                                                                              |
-| Phone                                      | `accounts-protect`, `accounts-save`, `accounts-recovery`, `accounts-restore`                    | Google/key creation, saved-key confirmation, wrong login, cross-game enrollment, explicit attachment, duplicate names, picture conflict, pending saves, all-player restore and Store ownership.                                             |
-| Phone                                      | `accounts-devices`, `accounts-delete`                                                           | Lost-device revocation, key replacement, sign-out scope, delete player, remove this game, delete shared account, support request and completion.                                                                                            |
-| Phone                                      | `accounts-compete`, `accounts-world`                                                            | Generated alias with discriminator, public preview, ranked hub, first level choice, Change level, Play again, offline/local fallback, pending/rejected/expired verification, ties, own rank, report, blocking, alias change and withdrawal. |
-| Desktop/wall board, **1080×1920 portrait** | `accounts-wall-entry`, `accounts-wall-players`, `accounts-wall-scores`, `accounts-wall-privacy` | Redraw all four landscape sheets using the current scrolling roster, fixed footer and Family HQ return. Include restricted Settings, player hub and Results. No credential entry, personal recovery or World competition.                   |
-| Browser, desktop and mobile                | Existing game-services support pages                                                            | Recovery help, deletion request, ownership review instructions and reference confirmation.                                                                                                                                                  |
+Obtain the owner's decisions on names and public score eligibility. Send the updated handoff through Skippy before game-services implementation.
 
-Include small-phone 720×1600 at 320 dpi checks for the hub and new controls. Keep the approved visual language and existing artwork. Update inaccurate level examples, unsupported control promises and privacy copy before sign-off.
+### S1 — Establish release authority — essential
 
-### S1 — Establish release authority and real credentials — essential
+Skippy assigns the game-services engineer, authorized operator, support contact and moderation reviewer.
 
-Skippy assigns the game-services lead or engineer, vault-enabled operator, support contact and moderation reviewer. Agree the pinned API and Android delivery revision.
+The owner configures Google branding, audience, testers, Android application IDs and signing-certificate fingerprints for production and isolated staging. Supply matching public web client IDs to Android and the corresponding `GOOGLE_STAR_SLING` audiences to the Worker. Keep secrets out of the APK.
 
-**Owner-only runbook**
+Approve privacy disclosures, credential handling, alias catalogue, deletion review and backup expiry. Signing and production activation each require authorization.
 
-1. Select the Google Cloud project and configure branding, audience, approved testers and consent details.
-2. Register Android OAuth clients for the production application ID and actual signing certificate SHA-1, plus the isolated staging application ID and its stable test signer. Obtain the fingerprints through the signing owner. [Google client authentication](https://developers.google.com/android/guides/client-auth).
-3. Create the web OAuth client ID for each environment. Supply the matching public client ID to Android and `GOOGLE_STAR_SLING` to the Worker. Never distribute a client secret in the APK. [Credential Manager guidance](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation).
-4. Approve privacy disclosures, permitted audiences, account support and deletion verification, backup expiry, alias combinations and moderation responsibility.
-5. Approve signing and each production activation separately.
+### S2 — Complete the service contract — essential
 
-No Play Console release is implied by this slice.
+Deliver G1 and G2 first.
 
-### S2 — Complete the shared service contract — essential
+- `ACCOUNTS=off` and `WORLD=off` preserve existing Family service. `ACCOUNTS=star-sling` enables protected accounts, support and cleanup. Public scores require independent `WORLD=on`.
+- Reject invalid combinations, test bindings and incorrect audiences. Preserve `BOARD_SHARING=family` and verify the serving version and routes.
+- Add highest reached level, owned item IDs and equipped background, launcher and balloons to the existing profile save. Union ownership, preserve maxima and unknown owned IDs, and use the last supplied equipment selection. Omitted fields preserve prior values.
+- Preserve legacy receipt digests, revision guards, the 8,192-byte request limit, restoration and erasure.
+- Deliver the public registrar and the Star Sling-only support pages.
 
-Game-services implements the following as independently gated changes.
+Agree G3–G5 and the public start-level contract before finalizing the migration. Deliver those capabilities before the second release.
 
-1. Replace test-only admission with explicit production account availability, closed by default and restricted initially to Star Sling. Keep `WORLD` separately switchable. Preserve Family-only deployment, scheduled account cleanup and public help pages appropriate to each mode.
-2. Extend the guarded runner through parsing, generated config, upload, served-version inspection and mode-specific route probes. Reject inconsistent combinations, test bindings and unexpected audiences. Preserve `BOARD_SHARING=family`.
-3. Extend account saves and restore for Store ownership, equipment and separately reached personal levels. Union owned IDs, retain unknown IDs during reconciliation, validate equipped items and preserve maxima. Keep the existing best-derived progress field compatible. Include extensions in revision checks, idempotency and deletion.
-4. Verify explicit Family publication creates a visible roster entry and that profile erasure removes every attributable score, picture and roster entry with stale-write protection. Preserve unrelated board data.
-5. Close Android adoption gaps. The shared recents implementation currently truncates to three, unlike the shipped phone picker. Return complete eligible recents, expose the visibility needed by forms, preserve scoped preference cleanup and provide a supported way to test persisted uploads.
-6. Ensure terminal ranked rejections leave the retry queue and make moderation executable through the authorized operator path.
+### S3 — Connect the library without replacing Family — essential
 
-Exit with a reviewed service SHA, API and adoption documentation, offline gates and staging deployment with accounts enabled and World off.
+Import the reviewed snapshot. Open `AccountClient` once per application with the installation adapter over `BoardStore`. Update `SharingSession.checkCode` to use the same serialized registration and rejected-token replacement.
 
-### S3 — Adopt the shared Family library without account UI — essential
+Never construct the account HTTP client for a blank fixture origin.
 
-Sync the reviewed source snapshot. Replace duplicate Android internals and switch all existing callers listed in Placement.
+Preserve the schema-8 database, provisional upgrade checks, board 0, history selection, pending work, complete recents, phone primary, picked-name policy and disposable-cache cleanup. Leave the existing Family files in place.
 
-Open `SharingSession` asynchronously once using `AndroidFamilyStorage`, the configured origin and application scope. Pass that same storage object to `AccountClient`. Never construct an account HTTP client for a blank fixture origin.
+Verify same-signer upgrade and concurrent registration before exposing account controls.
 
-Preserve schema 8, legacy token migration, provisional checks, board 0, database selection, picked-name restrictions, pending queues, remembered order, phone primary and Show more players. Preserve the existing installation’s primary cleanup when deleting disposable Family caches.
+### S4 — Add consent, sign-in and recovery — essential
 
-Translate `FamilyState` into the host’s loading, error and navigation states. Reset every active window when the origin changes or a player becomes unavailable. Keep the unscored roster distinct from earned zeroes.
+Reuse the device age answer and grown-up controls. Saving and permission to share scores start off. No account activity on skipped age, disabled online access or fixture builds.
 
-Exit with successful same-signer upgrade and Family regression checks. Do not expose accounts yet.
+Expose **Settings → Account & recovery** on phones. Offer Google and saved-key creation or recovery. Obtain a fresh nonce for each deliberate Google attempt and require saved-key confirmation.
 
-### S4 — Add consent, sign-in and recovery entry — essential
+Handle cancellation, expired challenges and wrong credentials without creating a replacement account. If the service returns `enrollment_required`, offer a neutral **Set up your Star Sling saves** confirmation and obtain fresh proof. Never explain how the credential was recognized.
 
-Reuse the neutral device age screen and grown-up controls. Add separate save permission and World permission, initially off. Local play remains immediate. Unknown age, disabled sharing and fixture mode prevent automatic account activity.
+Submit changed eligibility only. The service invalidates sessions, challenges and outstanding attempts when eligibility changes. Clear restricted views immediately across windows and require recovery when necessary.
 
-On eligible phones expose Settings → Account & recovery. Offer explicit creation and recovery through Google or a saved key. Obtain a fresh server nonce for every deliberate Google attempt and return the proof through the shared client. Require confirmation before completing key registration.
+Under-13 devices keep Device and private Family play with picked or existing board names, no public surfaces, no Google initialization and no typed-name upload. Retain the reviewed closed-family recovery allowance.
 
-Handle cancellation, expired challenges, wrong credentials, `switch_credential` and `enrollment_required`. Require deliberate enrollment in another game. Never create accounts as a recovery fallback.
+### S5 — Protect and restore players — essential
 
-Update live consent before submitting changes. Every consent submission invalidates sessions and challenges, so avoid submitting unchanged policy on startup. Clear cached account and World views immediately on permission loss and require recovery after a change.
+Give each protected player a durable local ID mapped to account and immutable profile ID. Keep private display labels separate from public identity. Never infer ownership from spelling or attach a Family roster automatically.
 
-Under-13 devices retain Device and Family play, picked names and existing shared roster access. No World surface, Google initialization or typed-name upload. Restrict any permitted closed-family recovery to the reviewed shared policy.
+Offer deliberate attachment from the selected personal player. Preview the saved and device records, preserve the higher compatible personal progress, union owned items and retain the selected player's current picture and equipment. Keep an explicit option to save separately.
 
-### S5 — Attach and restore personal players — essential
+Recover all acknowledged players, including same-spelling profiles, without overwriting unrelated device history or unsent changes. Use the existing picture fallback when there is no saved choice.
 
-Introduce a durable opaque local player ID and explicit mapping to game, account and profile ID. Keep Device, Family and protected identities separate even when spelling matches.
+Persist edits locally before synchronization. Use `AccountSession.attach`, `save`, `status` and `sync` with one outstanding operation per player. Resnapshot newer local changes after acknowledgement. Reconcile lost responses and revision conflicts through the existing preview and receipt protocol.
 
-Offer attachment only from a deliberately selected player. Preview local and acknowledged data, resolve picture and equipment choices and preserve the higher compatible personal progress. Never bulk-import Family standings or infer personal ownership from a roster.
+Synchronize newly reached levels, picture edits and Store purchases or equipment changes even when the best score is unchanged. Keep excess scores above 9,999 locally.
 
-Recovery fetches all acknowledged profiles and makes each independently playable. Preserve other local players and unsent progress. Restore pictures, earned bests, reached levels and collections without populating Family or World queues.
+### S6 — Complete account management and ship recovery — essential
 
-Persist personal changes before network submission. Use shared operation receipts, one outstanding change per player, reconciliation after lost replies, revision-conflict previews and reconnect retries. Distinguish last successful save from pending work.
+Provide device listing, lost-device revocation, sign-out here or everywhere, backup-key replacement and fresh authentication within the service's five-minute window for sensitive actions.
 
-Store changes and newly reached levels must participate in personal synchronization even when a turn does not produce a new best. Excess scores remain local under the existing 9,999 sharing ceiling.
+Use distinct, accurate confirmations for deleting a player, clearing all saved Star Sling data, deleting the account and leaving Family. Describe credentials, saved progress, affected devices and irreversible consequences in ordinary language. Never display game identifiers, shared-account explanations or a “Remove this game” action.
 
-### S6 — Complete device management and deletion — essential
+Clear affected protected mappings, caches and pending operations only after confirmed deletion. Reconcile ambiguous responses by recovery. Refresh Family access following revocation. Explain that independently created Family entries require member removal or reviewed support.
 
-Expose device listing, lost-device revocation, sign-out, sign-out everywhere, backup-key replacement and fresh authentication for sensitive operations within the existing five-minute window.
+Enable `/recovery-help` and `/delete-account`. A request opens ownership review and returns a reference that grants no access.
 
-Separate leaving Family, withdrawing World, deleting a player, removing Star Sling enrollment and deleting the shared account. Explain effects across games and devices before confirmation.
+**First release boundary.** Require staging validator PASS for recovery, deletion and Family preservation. Release the approved APK with public scores disabled.
 
-Purge only affected local personal mappings, caches and pending work after confirmed deletion. Reconcile ambiguous failures through recovery. Refresh Family membership after revocation. Preserve guest history and unrelated members.
+### S7 — Add public visibility and standings — essential
 
-Enable `/recovery-help` and `/delete-account` with an operational support route. A browser request opens reviewed ownership verification. Its reference alone grants no access.
+Enable the feature on isolated staging first.
 
-This is the Release 2 acceptance boundary. Demonstrate recovery, deletion and Family preservation before enabling World.
+On eligible phones, offer **Make my scores public** for the selected saved player. Explain what will appear publicly in that setting. Obtain device permission and explicit profile consent without introducing another player-selection or naming journey.
 
-### S7 — Add World enrollment and standings — essential
+- Generate the public name automatically from the reviewed catalogue, for example `Amber Comet 047`. Store it once per profile. Resolve collisions automatically with a bounded retry and status reconciliation.
+- Use the picture already displayed for the player. `PlayerPicture.kt` defines 18 bundled illustrations, permanent IDs 0–17. There are no photos, camera imports or user-supplied images. An unchosen picture uses the existing canonical-name hash modulo twelve. Save its resolved ID before sharing.
+- Bind enrollment to the acknowledged profile picture. Update an enrolled entry atomically when an authorized picture edit is acknowledged, including edits without a new best. Reject stale enrollment data and preserve pending local choices. No separate public picture picker.
+- Keep the public profile hidden until an eligible score exists under the approved S8 rule.
 
-Enable World first on isolated game-services staging.
+Add World to **Scores** as a phone-only standings view. Opening it must not call `selectFamily`, change the active database, select a different player or alter the next turn.
 
-Add World alongside Device and Family on eligible phones. Signed-out players see account creation or recovery. Signed-in players choose an acknowledged profile, grant device permission and separately approve the exact public alias and picture.
+Render the leading 100 and nullable own row with server-provided tied ranks. Public rows contain only generated name, picture, best and rank. Opponents have report and block actions. Clear standings on permission, identity, session or service loss.
 
-Use the shared catalogue preview, reroll and selection functions. Display the server-generated color, object and three-digit discriminator. Resolve collisions by refreshing status and offering another choice.
+### S8 — Publish ordinary turns — essential
 
-Render the leading 100 in server order and the separate nullable own row. Preserve tied ranks. An enrolled profile without an accepted score has no ranked row.
+Use the following proposed rules pending owner approval.
 
-Show only generated alias, approved picture, accepted best and rank. Never provide Family-style “Play as” actions for World opponents. Keep standings ephemeral and clear them on identity, permission, session or service changes.
+**One game path.** `GameViewModel.begin`, `chooseLevel` and `playAgain` already converge on `play(level)`. Preserve that convergence in `TurnSession`. Keep the existing Store hub, first-choice picker, remembered level, Change level and direct replay.
 
-### S8 — Connect real ranked gameplay — essential
+The ordinary highest start remains the greater of `floor(personal best / 30) + 1` and the level recorded immediately on a clear. Key remembered choices by the same player and history regardless of visibility.
 
-Extract turn ownership from `GameViewModel`. Bind each turn to its selected identity, storage origin, session generation, play mode and optional issued attempt.
+**Server change.** Today the Worker and Android client permit starts only through `floor(accepted public best / 30) + 1`. This would force an experienced player to earn their levels again.
 
-1. Preserve the existing hub, first level choice, remembered level, Change level and Play again behaviour. Keep ranked choices separate from local choices.
-2. For ranked play, obtain fresh World status and successfully issue an attempt before starting the engine. A replay requires a new attempt.
-3. Use the service’s actual `maxStart = floor(accepted World best / 30) + 1`. A best of 30 opens level 2, 60 opens level 3 and 9,990 opens level 334. The earlier accounts draft’s formula is obsolete.
-4. Pass the existing carried total and active `RunEngine.durationMs`. Preserve the 2,500 ms minimum per newly completed stack, server elapsed-time checks, rules version and 9,999 ceiling.
-5. Commit the legitimate local turn independently. Persist the completed ranked attempt before submission. Retry identical pending submissions after reconnect or restart until acknowledgement or the 30-minute expiry.
-6. Display verified, pending, rejected, expired and local-only outcomes separately. Refresh status after a lost acknowledgement. Only accepted competitive progress unlocks ranked starts.
-7. Reject stale callbacks and avoid duplicate completion on rotation, retry or navigation. A failed issue offers local play explicitly. Never promote an offline turn retrospectively.
+For Star Sling, propose authorizing a public attempt through the greatest of the acknowledged personal best-derived level, acknowledged reached level and accepted public best-derived level, capped at 334. Check the owned profile transactionally during issuance. Never derive authorization from Family data or an arbitrary level supplied by Android.
 
-Personal saves and existing Family recording continue according to their own selected scope. World acceptance cannot erase or lower either.
+Update the Android `maxStart` checks for status and receipts accordingly. The returned limit governs submission eligibility only. It never restricts the ordinary picker.
+
+This intentionally trusts acknowledged personal progression for carried points. The existing save API accepts client-reported progress, so this weakens the current protection against forged higher starts. Owner approval is required before changing that trust boundary.
+
+**Attempt lifecycle**
+
+1. Before starting an eligible signed-in player's ordinary turn, silently request a fresh attempt for the chosen level. Repeat for every replay. No attempt for guests, unlinked Family identities, restricted devices or wall launches.
+2. Keep offline play immediate. Use a short bounded request opportunity when online. On timeout, refusal, unavailable service or an unsynchronized higher level, start the same ordinary turn at the selected level without an attempt. Ignore late issuance. Never open a fallback dialog.
+3. Bind an issued attempt to the player, session generation, originating storage scope, start level and `RunEngine` instance. Preserve the existing gameplay clock, scoring, pause and rotation behaviour.
+4. Commit the legitimate local result independently using the existing non-cancellable save. Capture the completed turn through `WorldClient.complete`, including turns below the previous personal best. Never reconstruct a turn from `shot_bests`.
+5. Submit the actual carried total and active duration. Keep rules version 1, 30 points per skipped level, 2,500 ms per newly completed stack, server elapsed-time checks, the 9,999 ceiling and the 30-minute attempt lifetime.
+6. Retry an identical completed submission after connectivity returns or the app restarts, within expiry. Match receipts and reconcile lost replies. Dispose an actual submit 409 or 422 without treating a refresh failure as a submission rejection.
+7. Results always retain the ordinary score, personal best and Play again. Add a small sharing status when relevant. A failed submission cannot undo progress or impose another level choice.
+
+| Situation                                               | Proposed public outcome                                                                                |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Best earned before enabling visibility                  | Retain privately. Do not manufacture a historical attempt.                                             |
+| New turn from an acknowledged higher personal level     | Authorize the selected level under the revised rule and accept the ordinary carried total if verified. |
+| Level opened locally before its save reaches the server | Play immediately. A later turn can qualify once progress is acknowledged.                              |
+| Offline before issuance                                 | Save personal progress. No retrospective public submission.                                            |
+| Offline after issuance                                  | Persist and retry the actual completion until expiry.                                                  |
+| Rejection, expiry or service shutdown                   | Preserve the ordinary result and explain its publication status briefly.                               |
+| Personal score above the sharing ceiling                | Preserve locally.                                                                                      |
 
 ### S9 — Finish safety and withdrawal — essential
 
-Provide alias and score reports against real ranked rows, operator review, alias reset, suspension and confirmed withdrawal.
+Retain report-name, report-score, private block and unblock. Apply blocks after global rank calculation. Keep the guarded operator review, name reset and suspension procedures.
 
-Implement the approved private blocking and alias-change controls through the shared service unless the owner accepts the later reduction. Blocking affects the viewer’s presentation without renumbering other players. Alias replacement must preserve the existing competitive best and reject collisions.
+Propose **Give me another random name** under public score settings. Generate a replacement automatically, preserve the public best and resolve collisions internally. Remove word selection and manual editing. Await owner approval for this reduction of the earlier name-change controls.
 
-Withdrawal removes the public entry and outstanding attempts. Rejoining starts fresh. Explain that disabling World on one device alone leaves an existing public entry elsewhere.
+Turning off **Make my scores public** withdraws that profile, removes its public entry and outstanding attempts, and preserves personal saves. Re-enabling starts a fresh public entry under the approved score rule.
 
-Verify that correcting age, switching accounts, revoking access and disabling the service immediately remove World state from every window.
+Distinguish withdrawal from disabling permissions on one device or signing out. Complete withdrawal while authorized. If offline, show that removal is awaiting confirmation and stop new submissions immediately.
 
 ### S10 — Release and controlled activation — essential
 
-1. Rehearse additive migrations against an authorized private export. Compare existing Family inventories and preserve the unusual staging migration order.
-2. Game-services verifies pinned targets, backup, bookmark, migration history and serving-version evidence. Apply only new approved migrations.
-3. Deploy accounts with World off. Validate v2 compatibility, v3, support pages, Google and key recovery, deletion and scheduled cleanup.
-4. Publish the approved compatible APK through Star Sling’s existing signing process.
-5. After independent acceptance and supervisor authorization, enable World through game-services. Run real competition, moderation and withdrawal checks.
-6. On failure, turn World off first while keeping account recovery and Family available. Restore the verified compatible Worker if necessary. Preserve D1 and all newly earned data.
-
-Rehearse that rollback before activation. The old S1 baseline rollback alone cannot serve as the normal post-account recovery procedure.
+1. Game-services verifies migration inventory, serving versions, target pins, backup and bookmark. Preserve the unusual staging migration order and existing Family data.
+2. Rehearse the account release and public-score shutdown independently. Reuse the existing guarded rollback facilities without rewinding D1.
+3. Obtain joint independent staging PASS before each production change.
+4. Publish the second approved APK through the existing Star Sling signing process and separately authorize public-score activation.
+5. Verify ordinary gameplay, publication, standings, moderation and withdrawal on installed clients.
+6. On failure disable World first. Keep Family, account recovery and deletion available.
 
 ## Tests
 
-Use mirrored production packages under `src/android/app/src/test/kotlin/com/dirtyredz/starsling/` and `src/android/app/src/androidTest/kotlin/com/dirtyredz/starsling/`.
+Use mirrored packages under the existing Android `test` and `androidTest` Kotlin source sets.
 
-| Location                                                                                                                                                                                                                              | Coverage                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| game-services `tests/worker/index.test.ts`, `tests/worker/accounts/{accountFixture,accounts,saves,deletion,world,attempts,ranking}.test.ts` where applicable, new `tests/worker/accounts/{availability,progress,preferences}.test.ts` | Deployment admission, genuine authorization boundaries, consent changes, credential decisions, game isolation, inventory reconciliation, deletion, alias operations, ranked rules and idempotency. Update the existing `accountFixture.ts` helper. |
-| game-services `tests/cloudflare/{commands,cutover,migrations}.test.mjs`                                                                                                                                                               | Closed defaults, valid and invalid flag combinations, binding verification, route probes, migration preservation, moderation and rollback. Exercise empty and previously populated account databases.                                              |
-| game-services Android `src/android/game-services/src/test/kotlin/com/dirtyredz/gameservices/`                                                                                                                                         | Extend `SharingSessionTest`, `SharedInstallationTest`, `BoardNamesTest`, `AccountClientTest`, `WorldClientTest`. Add `accounts/SaveSyncTest.kt` and `world/RankedSyncTest.kt` for persistence, races, retry disposal and revocation.               |
-| Star Sling `session/{FamilyControllerTest,PlayerSessionTest,TurnSessionTest}.kt`                                                                                                                                                      | Multiple windows, origin changes, full recents, phone primary, storage failures, cancellation, stale completion and scoped level selection.                                                                                                        |
-| Star Sling `accounts/{AccountControllerTest,ConsentSettingsTest}.kt`, `players/ProtectedPlayersTest.kt`, `store/PlayerInventoryTest.kt`, `scores/ReachedLevelsTest.kt`                                                                | No automatic enrollment, age correction, same-name isolation, all-player recovery, picture conflicts, owned-item union and missing catalog items.                                                                                                  |
-| Star Sling `world/{WorldControllerTest,RankedTurnTest}.kt`, `session/HubStartTest.kt`, `settings/SettingsRouteTest.kt`, `play/SoundCuesTest.kt`                                                                                       | Eligibility, pending results, replay, tied ranks, acknowledgement-only unlocks, Back and unavailable-service behaviour.                                                                                                                            |
-| Android instrumentation `scores/{ScoreUploadTest,BoardNamesPersistenceTest}.kt`, `players/LevelPickerTest.kt`, `session/PerfectRunTest.kt`, `store/StoreFlowTest.kt`                                                                  | Adapt existing tests to supported library boundaries without exposing private production internals. Retain all five current cases.                                                                                                                 |
-| New Android instrumentation `accounts/{RecoveryFlowTest,AccountUpgradeTest}.kt`, `world/{WorldFlowTest,WorldRestrictionsTest}.kt`                                                                                                     | Navigation, keyboard and recreation, scoped restore, restricted wall screens, ranked play and service loss. Reuse `play/ShotDriver.kt`. Update the runner’s exact expected test list and counts.                                                   |
-| `scripts/android/sync-game-services.test.mjs`, `measurement.test.mjs`                                                                                                                                                                 | Reproducible import, SHA drift, missing files, staging origin and release isolation.                                                                                                                                                               |
+| Location                                                                                                                                                                                                            | Coverage                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Game-services `tests/worker/index.test.ts`, `tests/worker/accounts/{accountFixture,worldFixture}.ts`, `{accounts,saves,deletion,world,attempts,ranking}.test.ts`, new `{availability,progress,preferences}.test.ts` | Closed defaults, support copy and form admission, profile isolation, progress reconciliation, automatic naming, picture propagation, blocks, erasure, authorized starts, carried totals, timing, expiry, idempotency, ties and own rank outside the top 100. |
+| Game-services `tests/cloudflare/{commands,cutover,data,migrations}.test.mjs`                                                                                                                                        | Mode validation, served bindings, migration preservation, report review, stale actions and rollback.                                                                                                                                                         |
+| Game-services Android `accounts/AccountClientTest.kt`, `sharing/SharedInstallationTest.kt`, `world/WorldClientTest.kt`                                                                                              | One registration, save receipts, revised start limits, random replacement, 409/422 disposal, refresh failure, sibling attempts, restart and revocation.                                                                                                      |
+| Star Sling `session/{PlayerSessionTest,TurnSessionTest,HubStartTest}.kt`                                                                                                                                            | Identical progression with sharing off and on, first picker, remembered choice, replay, higher starts, late issuance, rotation, cancellation, storage retry and multiple windows.                                                                            |
+| `accounts/{AccountControllerTest,ConsentSettingsTest}.kt`, `players/{ProtectedPlayersTest,PlayerPictureTest}.kt`, `scores/ReachedLevelsTest.kt`, `store/PlayerInventoryTest.kt`                                     | Age transitions, explicit attachment, all-player recovery, same-name isolation, fallback pictures, pending edits, owned-item union and immediate level persistence.                                                                                          |
+| `world/{WorldControllerTest,PublicScoreSubmissionTest}.kt`, `settings/SettingsRouteTest.kt`                                                                                                                         | Visibility without mode changes, no retrospective submissions, ordinary Results, lost acknowledgements, withdrawal, restricted routes and session invalidation.                                                                                              |
+| Existing instrumentation `scores/{ScoreUploadTest,BoardNamesPersistenceTest}.kt`, `players/LevelPickerTest.kt`, `session/PerfectRunTest.kt`, `store/StoreFlowTest.kt`                                               | Retain all five cases and small-phone hub visibility assertions.                                                                                                                                                                                             |
+| New instrumentation `accounts/RecoveryFlowTest.kt`, `world/PublicScoresFlowTest.kt`                                                                                                                                 | Two new cases covering recovery navigation and the unchanged ordinary game path with sharing enabled. Include restricted wall paths. Reuse `play/ShotDriver.kt`. Update the runner's exact inventory and counts to seven.                                    |
+| `scripts/android/{sync-game-services,measurement}.test.mjs`                                                                                                                                                         | Reproducible import, SHA drift, staging origin and release isolation.                                                                                                                                                                                        |
 
-Move duplicate implementation tests to game-services where coverage is missing. Retain host integration assertions in Star Sling. Fixture tests never establish real-world acceptance.
+Fixture tests establish integration behaviour. Real acceptance requires independently operated installations and actual earned scores.
 
 ## Verification
 
-**No local Gradle.** No windowed tests on Valhalla. The following are implementer gates, not results from this planning session.
+**No local Gradle. No windowed tests on Valhalla.** These are implementation gates. No builds, tests or deployments were performed during planning.
 
-**Star Sling**, Windows, Node 22.22.1, populated cache, in order:
+Star Sling, from the repository root with Node 22.22.1 and a populated cache, in order:
 
 ```powershell
 npm ci --offline --ignore-scripts --no-audit --no-fund
@@ -291,9 +289,9 @@ npm run deploy
 dk check
 ```
 
-The Star Sling Worker commands remain offline checks only. Never bypass `scripts/cloudflare/freeze.mjs`.
+Keep Star Sling's Worker checks offline. Never bypass `scripts/cloudflare/freeze.mjs`.
 
-**Game-services**, Windows, Node 22.22.1:
+Game-services, by its assigned engineer:
 
 ```powershell
 npm ci --offline
@@ -308,93 +306,174 @@ npm run deploy
 dk check
 ```
 
-**Android on ANU only**
+On ANU, use `anu_sync` for each committed revision, wait for completion and run `anu_run` with that SHA. Queue one heavy job at a time. Game-services runs `fastCheck`, including ktlint and warnings-as-errors. Star Sling runs `fastCheck`, `androidDebug` and `androidStaging`.
 
-- Sync committed revisions through `anu_sync`, wait for completion, then use `anu_run` with the corresponding SHA. Queue one heavy job at a time.
-- Game-services runs `fastCheck`. Star Sling runs `fastCheck`, `androidDebug` and `androidStaging`.
-- Prepare the exact offline Credential Manager dependencies and isolated test signer before connected testing.
-- Run the documented headless API 36 connected suite from the dedicated ANU checkout with `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\perfect-tests.ps1 -Direct`.
-- Verify the same-package, same-signer upgrade separately. A `.staging` APK cannot establish a `.debug` upgrade.
-- Inspect release configuration for the production origin, audience, disabled backup and exclusion of test credentials.
+Prepare cached credential dependencies and the isolated staging signer. Run the documented headless API 36 connected suite from the dedicated ANU checkout:
 
-Confirm guest play, Family roster and management, phone primary, hub, Store, Pause, Settings, foreground refresh, personal recovery and ranked Results on installed apps. Verify portrait wall-mode return and three-minute idle exit.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\perfect-tests.ps1 -Direct
+```
 
-For each repository, follow Docket’s guide before the first item write, claim work in its worktree, release when finished and run `dk check` before pushing.
+Verify same-package, same-signer upgrades separately. Inspect production origin, OAuth audience, disabled backup and release exclusion of test credentials.
+
+Confirm guest play, phone primary, Family management, Store, ordinary levels, Pause, Settings, recovery and optional publication on installed clients. Check portrait board return and three-minute idle exit.
+
+Follow each repository's Docket guide before the first item write. Claim implementation work in its worktree and release it when finished.
 
 ## Validation
 
-Independent `validator` agent under `agents/validator.md`. The orchestrator records both pre-change SHAs and the deployed service version **before developer dispatch**. Use actual installations, real credential exchanges and scores earned through gameplay. No inserted score rows, fabricated responses or producer screenshots as acceptance evidence.
+Independent `validator` under `agents/validator.md`, jointly for Star Sling and game-services. The orchestrator records both pre-change SHAs and serving version before developer dispatch. Use authorized staging credentials, independently installed clients and actual gameplay. No inserted scores, fabricated responses or producer screenshots as acceptance evidence.
 
-### Existing household and guest preservation
+### Household preservation and recovery
 
-- Claim: The upgrade preserves existing Family play and guest progress without granting ownership by spelling.
-- Metric: Changed historical values, missing eligible players, unintended account attachments and unauthorized disclosures, in counts.
-- Method: On preserved same-signer installations, inventory the existing Family roster, pictures, scores, reached levels, selections and phone primary. Upgrade without clearing data. Exercise the owner-authorized Lorelei installation and portrait wall board. Repeat with a fresh unjoined phone using the same spelling, then join through a real member invitation. Inspect independent before/after evidence privately.
-- Runs: 1 per SHA for each deterministic scenario.
-- Target: Zero unintended changes, zero unauthorized access, all existing members retain permitted play.
+- Claim: The upgrade preserves household history and restores every acknowledged personal player and their progress.
+- Metric: Missing or changed historical values, unauthorized attachments, incorrect restored fields and recovery time in seconds.
+- Method: Inventory preserved same-signer installations privately. Upgrade without clearing data. Check Lorelei's authorized history, a fresh device using the same spelling and a real invitation. On staging, earn different scores, levels, pictures and equipment for three profiles. Recover onto a replacement phone through each credential route. Exercise same-name profiles, unsent changes and lost-device revocation.
+- Runs: 3 per SHA per credential route for recovery time, 1 per SHA per deterministic scenario.
+- Target: Median recovery within 60 seconds under normal connectivity, all acknowledged values restored and zero unintended changes or transfers.
 - Baseline: pending
 
-### Accounts, recovery and Store
+### One game and public scores
 
-- Claim: An account restores every acknowledged player and their protected progress on a replacement phone.
-- Metric: Seconds from credential submission to playable restored roster, incorrect or missing recovered values, cross-profile contamination and accepted revoked operations.
-- Method: Use two isolated phones per credential route against the authorized staging Worker. Earn distinct scores, levels, pictures and gear for at least three profiles. Restore after reinstall and onto a replacement phone. Exercise wrong credentials, overlapping names, unsent progress, interrupted synchronization and lost-device revocation.
-- Runs: 3 per SHA per credential route for recovery time, 1 per SHA per deterministic failure case.
-- Target: Median recovery within 60 seconds under normal connectivity, every acknowledged value restored, zero unrelated transfers or accepted revoked operations.
-- Baseline: pending
-
-### World eligibility and privacy
-
-- Claim: Only eligible signed-in installations with explicit opt-in can access World, and no private player name is published.
-- Metric: Unauthorized successful requests, private identifiers in public payloads or displays and surviving restricted views, in counts.
-- Method: Exercise unknown, Under 13, 13–17 and 18+ device bands, including an eligible installation subsequently corrected to Under 13. Use distinctive private names on real household test profiles. Inspect actual public responses from another installation, the child’s outbound traffic and every visible phone and wall-board route. Repeat after sign-out, revocation and switch-off.
-- Runs: 1 per SHA per permission transition.
-- Target: Zero unauthorized access, zero private identifiers and zero retained World views after invalidation.
-- Baseline: pending
-
-### Competitive play and standings
-
-- Claim: World ranks actual accepted turns independently of personal and Family history.
-- Metric: Incorrect scores, ranks, unlocks, duplicate submissions and lost legitimate local results, in counts.
-- Method: Use independently installed clients and separate accounts. Earn a personal best before enrollment. Start World at level 1, earn real clears and ties, replay, change levels, interrupt connectivity after issue and after submission, restart, recover on another phone and withdraw. Compare the independent clients’ rankings with authorized service records. Verify the own-row boundary using an established pilot population exceeding 100 earned entries when available.
+- Claim: Enabling public scores preserves the ordinary play experience and publishes eligible turns under the approved rule.
+- Metric: Additional play choices, inaccessible earned levels, incorrect public scores or ranks, duplicate submissions and lost personal results, in counts.
+- Method: On two independently installed phones, earn a best of at least 120 before opting in. Record the normal level picker and replay. Enable sharing, start at level 5, earn an ordinary score, replay and change levels. Repeat offline before issuance, disconnected after issuance and after a lost response. Restart, reconnect and compare the other phone's standings. Exercise a real terminal rejection by withdrawing and re-enabling on a second installation while a completed attempt is offline.
 - Runs: 1 per SHA per deterministic scenario.
-- Target: Correct carried totals and tied ranks, no advancement before acknowledgement, no duplicate credit, no lost local turns and no private profile leakage. Keep the outside-top-100 acceptance open until sufficient real entries exist.
+- Target: Zero additional play choices, zero lost levels or results, correct carried totals and tied ranks, no duplicate credit and no terminal retry after restart. Historical and offline results follow the recorded owner decision.
 - Baseline: pending
 
-### Deletion, moderation and rollback
+### Identity, eligibility and wording
 
-- Claim: Public entries and deleted personal data cannot return through stale clients, and World can be disabled independently.
-- Metric: Remaining visible entries, successful revoked operations, unrelated record losses and elapsed days to reviewed erasure.
-- Method: Use accounts with acknowledged progress and two connected installations. Report an actual ranked entry, perform authorized operator review, withdraw, delete a profile and then a separate account. Reconnect stale clients. Submit a browser deletion request and complete the reviewed process. Exercise the staging World-off procedure while checking Family and recovery.
-- Runs: 1 per SHA per deterministic route, 3 reviewed requests per SHA for elapsed-time measurement.
-- Target: Immediate public suppression and session invalidation on confirmed removal, zero resurrection or unrelated losses, reviewed active-system erasure within 30 days, Family and recovery remain usable during World shutdown.
+- Claim: Public entries use automatic names and the player's ordinary picture, with no private-name disclosure or references to other games.
+- Metric: Unnecessary identity steps, mismatched pictures, unauthorized accesses, private identifiers and prohibited copy, in counts.
+- Method: Exercise unknown, Under 13, 13–17 and 18+ installations. Enable sharing on two eligible profiles, change one picture without improving the score and inspect the other phone. Correct an eligible device to Under 13. Inspect redacted requests, account and support flows, accessibility labels and all wall-board routes.
+- Runs: 1 per SHA per deterministic scenario.
+- Target: Zero naming or public-picture selection steps, zero mismatches after acknowledgement, zero prohibited disclosures and zero restricted access.
+- Baseline: pending
+
+### Safety, deletion and shutdown
+
+- Claim: Withdrawal, account deletion and moderation remove the intended public data without damaging unrelated progress.
+- Metric: Surviving entries, accepted revoked operations, unrelated losses and reviewed erasure completion within 30 days.
+- Method: Report, block, unblock and moderate actual entries. Exercise random replacement if approved. Withdraw, delete a protected player and delete a separate account. Reconnect stale installations. Complete one reviewed browser deletion request. Disable World on staging and verify Family and recovery remain usable.
+- Runs: 1 per SHA per deterministic route, one reviewed deletion.
+- Target: Immediate suppression on confirmed removal, no resurrection or unrelated loss, independently managed Family history preserved and reviewed active-system erasure within 30 days.
 - Baseline: pending
 
 ## Docs
 
-| Document                                                                                                            | Update                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Star Sling `docs/plans/star-sling-accounts.md`                                                                      | Add governing implementation amendment, superseded assumptions, shared dependency and release gates.                                                               |
-| Star Sling `CLAUDE.md`, `README.md`                                                                                 | Replace the obsolete no-accounts description. Retain backend freeze, signing and ANU boundaries.                                                                   |
-| Star Sling `STRUCTURE.md`                                                                                           | Update Layout for the pinned library, synchronization script, host controllers, account screens, World and mirrored tests.                                         |
-| Star Sling `docs/DECISIONS.md`                                                                                      | Record protected identity, consent scope, inventory recovery, ranked authority and approved wall restrictions.                                                     |
-| Star Sling `docs/FEATURES.md`                                                                                       | Explain creation, recovery, multiple profiles, verified turns, offline outcomes, safety and deletion.                                                              |
-| Star Sling `docs/ARCHITECTURE.md`                                                                                   | Document shared session ownership, scoped player storage, v2/v3 separation, progress reconciliation and attempt lifecycle.                                         |
-| Star Sling `docs/GOTCHAS.md`                                                                                        | Record staging origin, migration of the device bearer, phone-recents differences, session invalidation, signer constraints and terminal retries.                   |
-| Star Sling `docs/mockups/README.md`                                                                                 | Catalogue approved portrait replacements and the corrected account and World states.                                                                               |
-| Both repositories’ `docs/PRIVACY.md`                                                                                | Publish reviewed collection, age, consent, third-party credential, visibility, support and retention disclosures.                                                  |
-| Game-services `README.md`, `STRUCTURE.md`, `docs/{ADOPTION,API,ARCHITECTURE,DECISIONS,FEATURES,GOTCHAS,ROADMAP}.md` | Replace scaffold/test-only descriptions as each gate opens. Document production modes, new profile fields, library pin, safety operations, migration and rollback. |
-| Game-services `docs/plans/game-services.md`, `docs/plans/game-services-handoff-lead.md`                             | Record delivered S2–S5 capabilities, operator ownership, evidence and remaining Math adoption work.                                                                |
+- `CLAUDE.md` — replace the obsolete no-accounts description while retaining ANU and backend ownership boundaries.
+- `docs/FEATURES.md` — explain recovery, automatic public identity, visibility, ordinary gameplay and offline outcomes.
+- `docs/ARCHITECTURE.md` — document the shared registrar, opaque profile identity, save reconciliation, optional attempts and progression authority.
+- `docs/DECISIONS.md` — record the owner's approved score eligibility and random-name decisions, two releases and phone-only public controls.
+- `docs/PRIVACY.md` in both repositories — describe actual collection, consent, public fields, independent Family entries, support and retention.
+- Game-services `docs/API.md` — document production switches, save extension, picture synchronization, naming, start authorization, terminal responses and private blocking.
 
 ## Open questions / assumptions
 
-| Decision                | Planning assumption                                                                                                                                                                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Approved World controls | Include blocking and self-service alias change. Obtain recorded owner approval before reducing either interaction to the later service scope.                                                                                                                                 |
-| Desktop                 | The requested desktop game surface is the existing 1080×1920 portrait FCC wall board. Browser account support also receives desktop review. Credentials and competition remain phone-only.                                                                                    |
-| Under-13 accounts       | Preserve the shared plan’s closed-family recovery allowance only where reviewed and authorized. Device and Family remain available. World is always prohibited.                                                                                                               |
-| Progress                | Recover acknowledged personal bests, reached levels, pictures and Store unlocks. Keep competitive unlocks exclusively server-authorized. No currency or purchase implementation.                                                                                              |
-| Family attribution      | Preserve equal member powers. Explicitly published profile entries can be removed on deletion. Historical ownership cannot be inferred from names. Ambiguous history goes through reviewed support.                                                                           |
-| Math Hyperdrive         | Its `dk-1d117372` remains a later consumer. Shared credentials require explicit game enrollment. Membership, saves and rankings remain game-scoped. Math’s current patrol and promotion rules need their own adapter before World admission.                                  |
-| Release authority       | Skippy assigns the absent game-services lead and authorizes staging, signing and production operations. The existing Cloudflare credential does not itself grant release approval.                                                                                            |
-| Baseline evidence       | The checked-out app advertises `0.1.18`. Confirm release and deployment state independently. Docket read commands returned `DOCKET_NOT_A_REPO` in this sandbox, so the requested item bodies were read directly. No item writes, builds, tests or deployments were performed. |
+**Why were World and local play separated?** The server was designed to count only turns it knew about before they started, so someone couldn't simply upload a made-up high score. That led the earlier design to give public scores their own levels and Play button. We can keep one game and do the checks quietly.
+
+| Owner decision                                                                                           | Planning assumption                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Should turning on public scores show the best a player already has, including scores earned offline?** | Recommend counting new turns the server can check, while letting players start at any level already saved to their account. Existing bests and offline starts remain personal. This requires accepting the weaker protection around previously earned levels.                                                                                                                                                         |
+| **Would you prefer the public score to always match the player's saved personal best?**                  | If yes, game-services should publish the acknowledged personal maximum on opt-in and update it with subsequent saves, including offline progress after reconnect. This is the simplest exact match to the visibility-only request. It replaces mandatory pre-issued attempts as the condition for public ranking and accepts the resulting reduction in score verification. Record the choice before implementing S8. |
+| **Should players be able to ask for another random name?**                                               | Recommend keeping **Give me another random name** in settings. No word builder or initial naming step. This preserves self-service replacement with fewer choices and needs owner OK.                                                                                                                                                                                                                                 |
+
+Other assumptions remain settled.
+
+- Public visibility belongs to an explicitly selected protected profile. A shared Family name alone cannot authorize personal publication.
+- The player picture is bundled artwork. No photo support or image-upload service is required.
+- Desktop means the existing portrait FCC wall board. Credentials, personal recovery and public scores remain phone-only.
+- Backend account reuse and game-specific isolation remain intact. All visible Star Sling wording stays within this app.
+- Play Integrity, broad promotion, pagination and scale infrastructure remain deferred. `dk-e82fda36` remains the Integrity follow-up.
+- Skippy authorizes staging, signing and production separately. The service handoff records both ledgers through 0009. Confirm current deployment evidence independently.
+- Docket returned `DOCKET_NOT_A_REPO` in this planning environment. The relevant item bodies were read directly. Neither repository was modified.
+
+## Mockup changes
+
+Revise `docs/mockups/world-play/` before implementation approval. Retain the existing artwork, colour scheme and eight-sheet review format.
+
+Update `sheets.js`, `pack.js`, `sheets.html`, `sheets.css` and `index.html` together. Regenerate all PNGs, captions, thumbnail crops, navigation and frame links. Replace the review title with **Accounts & public scores**. Remove stale reuse links to competing-mode examples, particularly `accounts-scores.png` frame 3.
+
+### 01 — `access.png` — Home & permissions
+
+1. Keep the one-player home and ordinary **Play as Zavi**. Show the local-only explanation only when applicable.
+2. Keep skipped age and immediate play.
+3. Replace **Allow World play** with **Allow public scores**. Explain that each saved player chooses whether to share. Keep saving permission separate and initially off.
+4. Keep Under 13, picked names and Device/Family only.
+5. Replace the unavailable screen's **Play locally** branch with **Public scores are unavailable**, **Try again** and **Back**. Ordinary Play remains available.
+6. Add signed-out account entry offering creation or recovery without a competing-mode invitation.
+
+### 02 — `saves.png` — Save & restore
+
+1. Replace **Add this game?** with **Set up your Star Sling saves**. Remove the other title, account-origin explanation and game enrollment language.
+2. Keep explicit attachment, maximum progress and the option to save separately.
+3. Replace the picture and gear conflict screen with a single save summary showing the player's existing picture, current equipment and combined ownership. No additional picture selection.
+4. Keep the Store pending-save example.
+5. Keep restoration of all acknowledged players, pictures, levels and collections.
+6. Keep same-spelling players visibly separate and route either selection to the ordinary hub.
+
+### 03 — `control.png` — Account controls
+
+1. Remove the linked-games warning from key replacement. Explain that the old key stops working and sign-in will be required again.
+2. Keep sign-out choices and unsaved-progress warning.
+3. Correct player deletion to remove protected progress and public entry. Explain that independently added Family names remain.
+4. Replace **Remove game** with **Delete all saved players**. Explain deletion of Star Sling saves and affected device access, with the account retained.
+5. Replace **All games** and the multi-title roster with **Delete account forever**. Describe all account data, loss of credentials and affected devices.
+6. Keep reviewed deletion help and the warning about recovery keys.
+7. Replace shared-account completion with **Account deleted**, an accurate summary of what remains and **Back to Star Sling**.
+
+Check reused device-list and revocation frames for game identifiers. Review actual support pages after game-services removes the selector and cross-title copy.
+
+### 04 — `ranked.png` — Sharing & ordinary play
+
+Retain the filename for existing review links. Replace its title and all six frames.
+
+1. Selected saved player with **Make my scores public** off.
+2. Same setting with the automatic name and existing picture shown together, a short explanation of eligible scores and one confirmation. No word controls, picture chooser or separate naming page.
+3. The ordinary player hub with the existing gear, Store, one Play button, Change level and Switch player. No Local/Ranked selector.
+4. The ordinary picker showing levels 1–5 for a player with a best of 134. Remove verified-level restrictions.
+5. The same hub after choosing level 2. Play remembers the choice. No separate public-level memory.
+6. Replace the offline fallback dialog with an ordinary offline play example. No retry-before-play decision or additional Play button.
+
+### 05 — `turns.png` — Results
+
+Keep the five ordinary Results examples with identical scores, controls and navigation. Vary only the small publication message.
+
+1. **Score shared** with the accepted public best and rank.
+2. **Waiting to share** with the remaining retry window.
+3. **Score saved. Couldn't share this turn.** No repeated rejection.
+4. **Score saved. Sharing time expired.**
+5. **Score saved on this phone** for an offline start under the proposed eligibility rule.
+
+Remove public unlock announcements and mode-specific replay promises. Every frame has the same **Play again**, **Scores** and **Back to Zavi** actions. Adjust examples 2–5 if the owner chooses publication of all acknowledged personal bests.
+
+### 06 — `world.png` — Scores & safety
+
+1. Keep Device, Family and World standings tabs, ties, leading 100 and separate own rank. Remove **Play ranked**. Add the empty own-row state before a qualifying score.
+2. Keep name and score reporting and blocking.
+3. Keep the private blocked list and unblock action.
+4. Replace **My World entry** with **My public scores**. Show the automatic name and matching ordinary picture. Link picture editing to the existing player editor.
+5. Replace word steppers with **Give me another random name**, pending owner approval. Explain that the score and rank remain.
+6. Remove **Name taken**. Replace it with successful automatic replacement or a temporary failure that preserves the current name.
+7. Replace **Leave World** with **Stop sharing my scores**. State what disappears publicly and what remains saved. Include removal awaiting confirmation when offline.
+
+Use actual catalogue examples throughout, such as `Amber Comet 047`, `Blue Nova 082` and `Jade Orbit 031`. Remove invented colour/object combinations and two-digit discriminators.
+
+### 07 — `board.png` — Wall entry & play
+
+Keep all four 1080×1920 portrait frames.
+
+- Preserve Device entry, Family invitation, scrolling roster, fixed footer, ordinary hub and Results.
+- Keep **Back to Family HQ** throughout.
+- Ensure shared rendering helpers add no public names, permissions, credentials, submission statuses or public-score actions.
+- Retain existing Family pictures, levels and scores.
+
+### 08 — `family.png` — Wall scores & privacy
+
+Keep the three 1080×1920 portrait frames.
+
+- Show Device and Family standings only.
+- Preserve restricted Settings, sound, music and Family sharing controls.
+- Remove **Check for updates** from wall Settings to match the shipped phone-only updater.
+- Keep invitation, hide, report, removal and leave controls. No account, recovery or public-score entry points.
