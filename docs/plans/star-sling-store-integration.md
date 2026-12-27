@@ -1,3 +1,19 @@
+## Chosen scope
+
+Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed. **UI work waits for the owner's A/B pick (row 5).** Mockups: branch `work/dk-66784681/smockup-home`, `docs/mockups/store-home/`.
+
+Kept:
+
+- One merge slice (B and C together): storage contract, the three conflict resolutions, caller table, `canPlay` and `BoardScope` guards, schema 8.
+- Gate: ANU `fastCheck`, `androidDebug`, the five-case connected suite once; the root fast gate from `CLAUDE.md`; diff review against main for reversions.
+- One validator run, baseline 0.1.15 measured in the same run, on the joined `.debug` pair: Device and Family history before upgrade, offline whole-data diff of `databases/` and `shared_prefs/` (only intended inventory keys differ), Under-13 and adult access through the new routes, separate collections, hidden player unreachable, queued items upload once, approved Store and hub states on phone and wall, Back, HQ exit, idle exit.
+- One short release-pair smoke: chosen background and a finished turn survive `install -r`.
+- Docs: STRUCTURE, DECISIONS, FEATURES, one GOTCHAS entry (permanent IDs, bare and companion keys), five cases in `CLAUDE.md`.
+
+Cut: separate pre-dispatch baseline run; staged default-rendering slice; full release-pair data diff; second switch position; v0.1.12 upgrade smoke; hand-earned score fixtures; departure/rejoin and request-inspection checks (diff review covers them); `androidStaging`; pre-change screenshots; appending to the old store plan; README unless it mentions the Settings chooser.
+
+Deferred: 960x540 landscape, extra inventory scope tests, ARCHITECTURE note. Ten-player wall density check runs only if the merge changes `BoardPlayerList` layout.
+
 ## Owner asks (verbatim)
 
 **Needs owner OK before UI integration — row 5.** The approved hub predates the direct-play phone home and compact wall-board rows. The entry, return and Settings decisions below need reconciliation with the owner.
