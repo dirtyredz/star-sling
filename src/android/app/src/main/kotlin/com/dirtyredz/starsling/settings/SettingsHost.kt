@@ -12,13 +12,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.accounts.AccountScreen
 import com.dirtyredz.starsling.session.*
 
 @Composable
 fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Composable (() -> Unit) -> Unit) {
     val focus = LocalFocusManager.current
-    val route = model.settings
     val board = exitToBoard != null
+    val route = model.settings.forWindow(board, model.board.configured)
     val back = { model.settings = route.back() }
     Layer(!route.covered) {
         game {
@@ -33,6 +34,9 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
                     model.settings = SettingsRoute.HowToPlay
                 }
             }
+        }
+        if (route == SettingsRoute.Account) {
+            AccountScreen(model, back)
         }
         if (route == SettingsRoute.HowToPlay) {
             MenuPage(exitToBoard, back, guide = true) { HowToPlayScreen(board) }

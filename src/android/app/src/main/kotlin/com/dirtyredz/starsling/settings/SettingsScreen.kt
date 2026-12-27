@@ -25,7 +25,13 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         MenuAction("How to play", icon = R.drawable.settings_book, click = guide)
         if (model.board.configured) {
-            MenuAction("Score sharing", Cream, enabled = canInstall && model.screen !in listOf(Screen.Loading, Screen.Error)) {
+            val onlineSettings = canInstall && model.screen !in listOf(Screen.Loading, Screen.Error)
+            if (!boardMode) {
+                MenuAction("Account & recovery", Cream, enabled = onlineSettings) {
+                    model.settings = SettingsRoute.Account
+                }
+            }
+            MenuAction("Score sharing", Cream, enabled = onlineSettings) {
                 if (model.screen == Screen.Boards) model.settings = SettingsRoute.Closed
                 else model.boards()
             }
