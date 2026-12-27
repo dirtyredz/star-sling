@@ -44,6 +44,13 @@ internal data class Progress(
         owned = gear.owned + other.gear.owned
     )
 
+    /** An omitted slot keeps the account's choice, so send the default the player was shown. */
+    fun withExplicitGear() = copy(
+        background = background ?: gear.background.id,
+        launcher = launcher ?: gear.launcher.id,
+        balloons = balloons ?: gear.balloons.id
+    )
+
     fun payload(alreadyOwned: Set<String> = emptySet()) = PlayerSave(
         best.coerceAtMost(9999), picture = portrait.id, reachedLevel = level.coerceAtMost(334),
         ownedIds = (gear.owned - alreadyOwned).toList(),
@@ -66,7 +73,7 @@ internal data class SavePreview(
 ) {
     val result = (current?.let { device.combine(it.data) } ?: device).let { merged ->
         previous?.let { merged.combine(it.data) } ?: merged
-    }
+    }.withExplicitGear()
 }
 
 internal data class SaveState(val pending: Boolean, val receipt: Receipt?)

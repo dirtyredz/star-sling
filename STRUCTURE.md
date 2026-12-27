@@ -14,6 +14,8 @@ src/android/          Gradle build and app
   vendor/game-services/  imported account library, never edited here
   app/src/main/kotlin/com/dirtyredz/starsling/sharing/  membership and family setup
   app/src/main/kotlin/com/dirtyredz/starsling/accounts/ phone consent, credentials, recovery and save previews
+  app/src/google/       Google sign-in prompt for builds with an audience
+  app/src/noGoogle/     unavailable Google state for builds without one
 src/worker/           scores API
 tests/cloudflare/     offline operations and enrollment tests
 tests/releases/       publisher tests
@@ -22,7 +24,10 @@ tests/worker/         API tests
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. `scores/ReachedLevels.kt` saves the highest level each name has opened in its own `levels` preferences store, apart from the score database. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
 - Android `sharing/` owns membership, device age, join codes and management. `sharing/FamilyPlayers.kt` provides the adult setup form and unscored Play row. `BoardScreen.kt` owns Manage names. `session/SharingSession.kt` coordinates the active database and network access across launches. `scores/BoardNames.kt` stores visibility and confirmation flags. `scripts/android/measurement.mjs` prepares isolated ANU measurement builds.
-- `src/android/vendor/game-services/` is the production source of the game-services Android module at the commit in its `snapshot.json`. `scripts/android/sync-game-services.mjs` imports it and `sync-game-services.test.mjs` fails on any local edit. `accounts/AccountServices.kt` holds the one AccountClient. `ConsentSettings.kt` follows device eligibility and `AccountController.kt` coordinates the exchanges for `AccountScreen.kt` and `CredentialScreen.kt`. `app/src/google/` owns the Credential Manager prompt in `GoogleSignIn.kt`. `app/src/noGoogle/` provides the unavailable state for builds without an audience. `sharing/InstallationAdapter.kt` lends it the BoardStore token.
+- `src/android/vendor/game-services/` is the production source of the game-services Android module at the commit in its `snapshot.json`. `scripts/android/sync-game-services.mjs` imports it and `sync-game-services.test.mjs` fails on any local edit.
+- `src/android/app/src/main/kotlin/com/dirtyredz/starsling/accounts/` owns phone account access. `AccountServices.kt` holds the one AccountClient. `ConsentSettings.kt` follows device eligibility and `AccountController.kt` coordinates the exchanges for `AccountScreen.kt` and `CredentialScreen.kt`. `AccountNumbers.kt` numbers saved players for every screen and `CoalescedJob.kt` keeps one background save running. `sharing/InstallationAdapter.kt` lends the account client the BoardStore token.
+- `src/android/app/src/google/` owns the Credential Manager prompt in `GoogleSignIn.kt`.
+- `src/android/app/src/noGoogle/` provides the unavailable state for builds without an audience.
 - Android `session/PlayerSession.kt` keeps each window's selected player and routes level and Store changes. `players/ProtectedPlayers.kt` owns personal progress, merges and receipt reconciliation. `players/ProfileSelection.kt` persists the records. `accounts/PlayerSaves.kt` connects them to the signed-in session and `SavePreviewScreen.kt` presents attachment, conflict review and restore. `AccountManagement.kt` routes confirmed changes. `DevicesScreen.kt` lists devices and `DeletionScreen.kt` presents consequences and support links.
 - Android `play/Sky.kt` caches the star field and scenery and moves the layer during flight. `play/LevelScenery.kt` defines palettes and landscapes. `play/StoreScenery.kt` adds the four Store skies.
 - Android `players/PlayerHubScreen.kt` shows the selected gear, opens Play or Store, and offers Change level to reopen the level picker. `store/` owns StoreCatalog, PlayerInventory, ItemPreview and StoreScreen.

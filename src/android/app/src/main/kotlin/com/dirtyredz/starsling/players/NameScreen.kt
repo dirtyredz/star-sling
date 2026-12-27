@@ -83,15 +83,16 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         }
         if (!boardMode && !board.joined && !typing && page == Page.Home) {
             model.saves?.let { saves ->
-                saves.players.forEachIndexed { index, saved ->
+                val numbers = saves.numbers
+                saves.players.forEach { saved ->
                     key(saved.localId) {
                         Panel(Modifier.fillMaxWidth()) {
                             var editingPicture by remember { mutableStateOf(false) }
                             val data = saved.data
                             PlayerPictureArt(data.portrait, 56)
-                            Label("Account ${index + 1} · Level ${data.level} · Best ${data.best}", 16, lines = 2)
+                            Label("Account ${numbers.of(saved)} · Level ${data.level} · Best ${data.best}", 16, lines = 2)
                             Label(saved.saveMessage(), 15, lines = 3)
-                            Action("Play as ${data.label} · Account ${index + 1}") { model.selectPersonal(saved.localId) }
+                            Action("Play as ${data.label} · Account ${numbers.of(saved)}") { model.selectPersonal(saved.localId) }
                             if (editingPicture) {
                                 PictureGrid(data.portrait) { picture ->
                                     saves.edit(saved.localId) { it.copy(picture = picture) }

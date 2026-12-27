@@ -170,6 +170,26 @@ class ProtectedPlayersTest {
         assertFalse(disk.getValue(id).dirty)
     }
 
+    @Test fun confirmedDefaultReplacesEquipmentChosenOnAnotherDevice() = runBlocking {
+        val unset = remote.copy(data = remote.data.copy(launcher = null))
+        players.restore(api.account, listOf(unset))
+        val id = disk.keys.single()
+        players.reached(id, 9)
+        val other = unset.copy(revision = 7, data = unset.data.copy(launcher = StoreCatalog.launchers[1].id))
+        api.current = other
+        api.conflict = true
+        players.synchronize(api)
+        val preview = players.preview(api, disk.getValue(id).data, "a")
+        assertEquals(StoreCatalog.sling, preview.result.gear.launcher)
+        players.confirm(api, preview)
+        players.synchronize(api)
+        val sent = api.queued.last().data.payload()
+        val saved = other.copy(revision = 8, data = other.data.copy(launcher = sent.launcher ?: other.data.launcher))
+        val fresh = ProtectedPlayers(emptyList(), {}) {}
+        fresh.restore(api.account, listOf(saved))
+        assertEquals(StoreCatalog.sling, fresh.players(api.account).single().data.gear.launcher)
+    }
+
     private inner class Fake : PlayerAccount {
         override val account = "account"
         var current = remote
