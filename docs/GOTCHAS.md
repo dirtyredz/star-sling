@@ -22,7 +22,7 @@
 - No `local.properties` is committed.
 - Never edit `src/android/vendor/game-services/`. Change game-services, then run `node scripts/android/sync-game-services.mjs <full SHA>` (`--source <path>` if the checkout is not at `~/projects/game-services`). Without a SHA it reproduces the recorded one, and `--check` only compares.
 - Always pass `installation` to `AccountClient.open`. Without it the library's own store moves the token out of BoardStore's preferences and Family loses its membership.
-- Use STAR_SLING_GOOGLE_WEB_CLIENT_ID for the production origin and STAR_SLING_STAGING_GOOGLE_WEB_CLIENT_ID for staging. Both are public web audiences. Empty values disable Google. Never submit unchanged eligibility on resume because the library clears credentials during submission.
+- Use STAR_SLING_GOOGLE_WEB_CLIENT_ID for the production origin and STAR_SLING_STAGING_GOOGLE_WEB_CLIENT_ID for staging. Both are public web audiences. Empty values exclude the Google provider and its dependencies. Configured builds require cached credentials and credentials-play-services-auth 1.5.0 and googleid 1.1.1. Never submit unchanged eligibility on resume because the library clears credentials during submission.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
 - anu-mcp owns `G:\star-sling-ci` on ANU and its project purge deletes the whole folder. The release runner lives in `G:\star-sling-runner`; keep it outside.
 - Game-services permanently operates the backend (dk-43ef71a7). Every migration, moderation, enrollment and deploy step in these notes is historical and is refused here.

@@ -67,9 +67,14 @@ private fun AccountOptions(controller: AccountController, label: String, child: 
 
     Panel(Modifier.fillMaxWidth()) {
         Label("$label · This phone", 16)
-        Label("Save to an account", 23, title = true, lines = 2)
+        Label(if (child) "Family key recovery" else "Save to an account", 23, title = true, lines = 2)
         Label("Allow Star Sling to send this age group and your save permission. Changing permission signs you out.", 16, lines = 6)
-        Action(if (settings.enabled) "Turn saving off" else "Allow saving", Lilac, !controller.busy) {
+        val action = when {
+            child -> if (settings.enabled) "Turn recovery off" else "Allow key recovery"
+            settings.enabled -> "Turn saving off"
+            else -> "Allow saving"
+        }
+        Action(action, Lilac, !controller.busy) {
             settings.change(!settings.enabled)
         }
         if (settings.permission == Permission.Enabling || settings.permission == Permission.Disabling) {

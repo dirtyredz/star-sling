@@ -21,6 +21,12 @@ val scoreBase = if (fixture) "" else providers.environmentVariable("STAR_SLING_A
 val productionOrigin = "https://starsling.dirtyredz.com"
 val stagingOrigin = "https://game-services-staging.dirtyredz60.workers.dev"
 
+val origins = mapOf(
+    "debug" to scoreBase,
+    "release" to scoreBase.takeIf { it == productionOrigin }.orEmpty(),
+    "staging" to if (fixture) "" else stagingOrigin
+)
+
 fun googleClientId(origin: String): String {
     val variable = when (origin) {
         productionOrigin -> "STAR_SLING_GOOGLE_WEB_CLIENT_ID"
@@ -50,22 +56,21 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
-            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(scoreBase)}\"")
-        }
-        release {
-            val origin = if (scoreBase == productionOrigin) productionOrigin else ""
-            buildConfigField("String", "SCORE_BASE", "\"$origin\"")
-            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(origin)}\"")
         }
         create("staging") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".staging"
             matchingFallbacks += "debug"
-            val origin = if (fixture) "" else stagingOrigin
-            buildConfigField("String", "SCORE_BASE", "\"$origin\"")
-            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(origin)}\"")
         }
+    }
+    for ((variant, origin) in origins) {
+        val clientId = googleClientId(origin)
+        buildTypes.getByName(variant) {
+            buildConfigField("String", "SCORE_BASE", "\"$origin\"")
+            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"$clientId\"")
+        }
+        val provider = if (clientId.isBlank()) "noGoogle" else "google"
+        sourceSets.getByName(variant).java.srcDir("src/$provider/kotlin")
     }
     buildFeatures {
         compose = true
@@ -96,9 +101,13 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
     implementation(project(":game-services"))
-    implementation(libs.androidx.credentials.core)
-    implementation(libs.androidx.credentials.play)
-    implementation(libs.googleid)
+    for ((variant, origin) in origins) {
+        if (googleClientId(origin).isNotBlank()) {
+            add("${variant}Implementation", libs.androidx.credentials.core)
+            add("${variant}Implementation", libs.androidx.credentials.play)
+            add("${variant}Implementation", libs.googleid)
+        }
+    }
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
