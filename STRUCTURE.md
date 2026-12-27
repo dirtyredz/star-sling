@@ -11,6 +11,7 @@ scripts/cloudflare/   Cloudflare enrollment and guarded operations
 scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
+  vendor/game-services/  imported account library, never edited here
   app/src/main/kotlin/com/dirtyredz/starsling/sharing/  membership and family setup
 src/worker/           scores API
 tests/cloudflare/     offline operations and enrollment tests
@@ -20,6 +21,7 @@ tests/worker/         API tests
 
 - `src/android/` holds the Gradle build and one Compose app. Under the Star Sling package, game owns pure rules, play owns drawing, input and sound, session owns state, board owns the board-launch idle deadline, and players, results and scores own their screens and data. `scores/ReachedLevels.kt` saves the highest level each name has opened in its own `levels` preferences store, apart from the score database. The shared menu header, Settings navigation, offline guide and phone-only GitHub updater live in settings.
 - Android `sharing/` owns membership, device age, join codes and management. `sharing/FamilyPlayers.kt` provides the adult setup form and unscored Play row. `BoardScreen.kt` owns Manage names. `session/SharingSession.kt` coordinates the active database and network access across launches. `scores/BoardNames.kt` stores visibility and confirmation flags. `scripts/android/measurement.mjs` prepares isolated ANU measurement builds.
+- `src/android/vendor/game-services/` is the production source of the game-services Android module at the commit in its `snapshot.json`. `scripts/android/sync-game-services.mjs` imports it and `sync-game-services.test.mjs` fails on any local edit. `accounts/AccountServices.kt` holds the one AccountClient. `sharing/InstallationAdapter.kt` lends it the BoardStore token.
 - Android `play/Sky.kt` caches the star field and scenery and moves the layer during flight. `play/LevelScenery.kt` defines palettes and landscapes. `play/StoreScenery.kt` adds the four Store skies.
 - Android `players/PlayerHubScreen.kt` shows the selected gear, opens Play or Store, and offers Change level to reopen the level picker. `store/` owns StoreCatalog, PlayerInventory, ItemPreview and StoreScreen.
 - Android `play/SlingArt.kt` owns the bow, string motion and needle drawn by PlayfieldCanvas.

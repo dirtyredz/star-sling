@@ -20,6 +20,8 @@
 - Keep each SoundPool sample under 1 MB decoded. The 16-second mono loop uses 512,000 PCM bytes. Run `node --test scripts/android/sounds.test.mjs` to check levels, rates and byte-for-byte regeneration.
 - Read release pop timing with `adb logcat -s SlingTiming:I`. Check the path line for actual rate, buffer frames and granted mode. Times are monotonic nanoseconds. Each pop identifies its first written frame and the output timestamp as position@time when available. `latencyNs` estimates trigger to output from that timestamp. Display presentation and acoustic delay still need separate measurement. `ts=na` means no timestamp was available.
 - No `local.properties` is committed.
+- Never edit `src/android/vendor/game-services/`. Change game-services, then run `node scripts/android/sync-game-services.mjs <full SHA>` (`--source <path>` if the checkout is not at `~/projects/game-services`). Without a SHA it reproduces the recorded one, and `--check` only compares.
+- Always pass `installation` to `AccountClient.open`. Without it the library's own store moves the token out of BoardStore's preferences and Family loses its membership.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
 - anu-mcp owns `G:\star-sling-ci` on ANU and its project purge deletes the whole folder. The release runner lives in `G:\star-sling-runner`; keep it outside.
 - Game-services permanently operates the backend (dk-43ef71a7). Every migration, moderation, enrollment and deploy step in these notes is historical and is refused here.

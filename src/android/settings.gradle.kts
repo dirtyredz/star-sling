@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "star-sling"
 include(":app")
+include(":game-services")
+project(":game-services").projectDir = file("vendor/game-services")

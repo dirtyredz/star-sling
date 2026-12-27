@@ -29,6 +29,7 @@ class SharingSession(
     internal val phoneSettings = PhonePlayerSettings(app)
     val configured = BuildConfig.SCORE_BASE.isNotBlank()
     private val device = BoardStore(app)
+    internal val installation = InstallationAdapter(device)
     var state by mutableStateOf(device.load(configured))
         private set
     var databaseScope = BoardScope(state.online)
@@ -262,13 +263,7 @@ class SharingSession(
     fun checkCode(code: String) = action(reload = true) {
         check(state.online && state.membership.board == null)
         val existing = withContext(Dispatchers.IO) {
-            if (device.token == null) device.register(http.register())
-            val current = try {
-                api().current()
-            } catch (_: UnknownToken) {
-                device.register(http.register())
-                api().current()
-            }
+            val current = installation.registered(http::register) { api().current() }
             if (current.board == null) api().checkCode(code)
             current
         }

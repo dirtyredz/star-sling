@@ -1,0 +1,29 @@
+{
+  "sha": "db1ae6a43e2f969a9249319567b45b836cfe9b42",
+  "files": {
+    "build.gradle.kts": "1af1eafd485b16868e839e4b4e6bc48db0dee1d9",
+    "src/main/AndroidManifest.xml": "fbb2ef8380df607cdf94c72a1d30ee491932d94b",
+    "src/main/kotlin/com/dirtyredz/gameservices/GameServicesConfig.kt": "631d67d2dfd4ee78505ded0376014a9be2902a41",
+    "src/main/kotlin/com/dirtyredz/gameservices/accounts/AccountApi.kt": "9be6d0783f7fa08fac9299768414ca4d7e3764eb",
+    "src/main/kotlin/com/dirtyredz/gameservices/accounts/AccountClient.kt": "92ebadda0a82afef66cafc1add4401a26dddc941",
+    "src/main/kotlin/com/dirtyredz/gameservices/accounts/AccountSession.kt": "ef178357440331a741378422c2dc9e4f6241fc18",
+    "src/main/kotlin/com/dirtyredz/gameservices/accounts/CredentialStore.kt": "6ab8064201eb2b25b73b9226a67b37d5346898d4",
+    "src/main/kotlin/com/dirtyredz/gameservices/accounts/PlayerSave.kt": "610dc14a3e456168ebbdec5027dbc2c4ac075b72",
+    "src/main/kotlin/com/dirtyredz/gameservices/players/PictureRepository.kt": "dc136ef4f16f7da505687a8ecc76ffc9849b23d7",
+    "src/main/kotlin/com/dirtyredz/gameservices/players/PictureStore.kt": "aa29464ece744f9539cbe23c0f411777495c28a9",
+    "src/main/kotlin/com/dirtyredz/gameservices/players/PlayerName.kt": "ca77f9a148b4c7ff57ac3756fbb447a90ce533c1",
+    "src/main/kotlin/com/dirtyredz/gameservices/players/PlayerPicture.kt": "3ce8a0ec58315da8608214faba5312e9661c3cb0",
+    "src/main/kotlin/com/dirtyredz/gameservices/players/SharedNamePolicy.kt": "121299435c32305b0cadef14207c5d6821a5c762",
+    "src/main/kotlin/com/dirtyredz/gameservices/scores/BoardNames.kt": "eee20a7dd7a88f291a3848c0d2041254a976b908",
+    "src/main/kotlin/com/dirtyredz/gameservices/scores/ScoreApi.kt": "2c85d544f5391adaa700b82525fa95f802c54994",
+    "src/main/kotlin/com/dirtyredz/gameservices/scores/ScoreRepository.kt": "b3f307b2cafb2784d033a9d36b4afee46942eacb",
+    "src/main/kotlin/com/dirtyredz/gameservices/scores/ScoreSchema.kt": "862f005ce9174ab8b384ae63eaee4f6e44eedeea",
+    "src/main/kotlin/com/dirtyredz/gameservices/scores/ScoreStore.kt": "8de7825c056311e33dcbedf1e5d7b768adb2b8b3",
+    "src/main/kotlin/com/dirtyredz/gameservices/sharing/BoardApi.kt": "ab6c2fa70423dfa5a9c144d7bf00c3abc78662d5",
+    "src/main/kotlin/com/dirtyredz/gameservices/sharing/BoardStore.kt": "fad3dc75da932e30702713b1dfa439e115d4a32b",
+    "src/main/kotlin/com/dirtyredz/gameservices/sharing/FamilyState.kt": "2f9d3b20e1f8c22003acdef7e3d153155351eaf3",
+    "src/main/kotlin/com/dirtyredz/gameservices/sharing/InstallationStorage.kt": "02949858a5ce57f3a82afc6464f720e9e5ed0f7f",
+    "src/main/kotlin/com/dirtyredz/gameservices/sharing/SharingSession.kt": "b38690eb77d00be3d31a6a735926124ed2df82df",
+    "src/main/kotlin/com/dirtyredz/gameservices/world/WorldClient.kt": "fdda0c329721ce67e6582bf5131e4b3c2602d0c2"
+  }
+}

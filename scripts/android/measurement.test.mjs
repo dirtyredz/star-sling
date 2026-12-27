@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 import { clientRevision, device, verify, prepare } from "./measurement.mjs";
 
 const id = "com.dirtyredz.starsling.staging";
-const origin = "https://star-sling-staging.dirtyredz60.workers.dev";
+const origin = "https://game-services-staging.dirtyredz60.workers.dev";
 const serial = "emulator-5554";
 
 test("reject fixture, production and mixed APKs", () => {

@@ -11,7 +11,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { refuseWrite } from "../cloudflare/freeze.mjs";
 
-const origin = "https://star-sling-staging.dirtyredz60.workers.dev";
+const origin = "https://game-services-staging.dirtyredz60.workers.dev";
 const namespace = "com.dirtyredz.starsling";
 const options = { encoding: "utf8" };
 
