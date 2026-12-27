@@ -9,26 +9,35 @@ class StandingsLayoutTest {
     private val sam = requireNotNull(PlayerName.parse("Sam"))
     private val rows = listOf(Best(ava, 30), Best(sam, 0))
 
-    @Test fun onlyJoinedScoresHaveMenusAndZeroStillRanks() {
-        val family = phoneStandings(rows, emptyList(), ava, configured = true, joined = true)
-        assertTrue(family.all { it.offersPlay && it.offersMenu })
-        assertEquals(listOf(30, 0), family.map { it.best?.score })
+    private val names = listOf("Ava", "Sam", "Kim", "Lee").map { requireNotNull(PlayerName.parse(it)) }
+    private val four = names.mapIndexed { i, name -> Best(name, 40 - i) }
+
+    @Test fun familyPhoneStandsTheTopThreeAboveTheRestAndAllStayPlayable() {
+        val scores = phoneStandings(four, emptyList(), null, configured = true, joined = true)
+        assertEquals(names.take(3), scores.podium.map { it.player })
+        assertEquals(names.drop(3), scores.list.map { it.player })
+        assertEquals(4, four.rank(scores.list.first().best!!.score))
+        assertTrue((scores.podium + scores.list).all { it.offersPlay })
+    }
+
+    @Test fun onlyTheDeviceTabOfAnOnlineBuildHasNoPodium() {
         val device = phoneStandings(rows, emptyList(), null, configured = true, joined = false)
-        assertTrue(device.all { it.offersPlay && !it.offersMenu })
+        assertTrue(device.podium.isEmpty())
+        assertEquals(listOf(30, 0), device.list.map { it.best?.score })
     }
 
     @Test fun unconfiguredScoresKeepOnlyTheCurrentPlayerShortcut() {
         val local = phoneStandings(rows, emptyList(), PlayerName.parse("SAM"), configured = false, joined = false)
-        assertEquals(listOf(false, true), local.map { it.offersPlay })
-        assertFalse(local.any { it.offersMenu })
+        assertEquals(listOf(false, true), local.podium.map { it.offersPlay })
+        assertTrue(local.list.isEmpty())
         val firstTurn = phoneStandings(emptyList(), emptyList(), ava, configured = false, joined = false)
-        assertEquals(PhoneStanding(ava, null, offersPlay = true, offersMenu = false), firstTurn.single())
+        assertEquals(PhoneStanding(ava, null, offersPlay = true), firstTurn.list.single())
     }
 
     @Test fun unplayedFamilyPlayerAppearsOnceWithoutARank() {
         val family = phoneStandings(rows.take(1), listOf(sam), sam, configured = true, joined = true)
-        assertEquals(listOf(sam, ava), family.map { it.player })
-        assertEquals(PhoneStanding(sam, null, offersPlay = true, offersMenu = true), family.first())
+        assertEquals(listOf(ava), family.podium.map { it.player })
+        assertEquals(listOf(PhoneStanding(sam, null, offersPlay = true)), family.list)
     }
 
     @Test fun leaveRoomForNamesBetweenRankAndScore() {

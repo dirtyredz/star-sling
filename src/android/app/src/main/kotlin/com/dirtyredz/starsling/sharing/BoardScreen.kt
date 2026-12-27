@@ -1,46 +1,30 @@
 package com.dirtyredz.starsling.sharing
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.session.*
+import com.dirtyredz.starsling.R
+import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.SharingControls
+import com.dirtyredz.starsling.settings.TitledMenu
 import kotlinx.coroutines.delay
 
 val Lilac = Color(0xffe9e2ff)
 val Coral = Color(0xffff999a)
-
-@Composable
-fun BoardTitle(text: String) {
-    val art = remember { BalloonArt() }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween) {
-        for (index in 1 downTo 0) {
-            Canvas(Modifier.size((34 * LocalZoom.current).dp)) {
-                translate(center.x, center.y) {
-                    scale(size.width / (2.2f * Difficulty.radius(index)), androidx.compose.ui.geometry.Offset.Zero) {
-                        art.draw(this, index)
-                    }
-                }
-            }
-            if (index == 1) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Label(text, if (text == "Star Sling") 38 else 29, Gold, true, lines = 2)
-            }
-        }
-    }
-}
 
 @Composable
 private fun Rules(picked: Boolean) {
@@ -48,7 +32,7 @@ private fun Rules(picked: Boolean) {
         Label("Board rules & privacy", 21, title = true)
         if (picked) Label("Pick a family player or a picture name. Names typed on this device stay here.", 16, lines = 4)
         Label("Members see names, pictures and bests. Anyone can play any name, invite others and remove names.", 16, lines = 8)
-        Label((if (picked) "" else "Use a first name or nickname only. Keep other personal details out. ") + "Be kind. Hide or report unkind names.", 16, lines = 6)
+        Label((if (picked) "" else "Use a first name or nickname only. Keep other personal details out. ") + "Be kind.", 16, lines = 6)
         Label("Only share codes with people you trust.", 16, lines = 3)
     }
 }
@@ -100,43 +84,35 @@ private fun Code(invite: Invitation) {
 }
 
 @Composable
-fun NameControls(board: SharingSession, player: PlayerName) {
-    var reporting by remember(player.key) { mutableStateOf(false) }
-    if (!board.names.visible(player.key)) return
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.weight(1f)) {
-            Action("Hide here", Lilac, !board.busy) { board.hide(player) }
+private fun ManagedName(model: GameViewModel, player: PlayerName, score: Int?, remove: () -> Unit) {
+    val board = model.board
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlayerPictureArt(model.picture(player), 34)
+        Column(Modifier.weight(1f)) {
+            Label(player.display, 16, lines = 2)
+            if (score != null) Label("Best $score", 13)
         }
-        if (board.names.reportable(player.key)) Box(Modifier.weight(1f)) {
-            Action(if (reporting) "Cancel" else "Report", Cream, !board.busy) {
-                board.message = ""
-                reporting = !reporting
-            }
-        }
-    }
-    if (reporting && board.names.reportable(player.key)) {
-        Label("Pick a reason to send your report.", 16, lines = 2)
-        for (reason in Reason.entries) Action(reason.label, Lilac, !board.busy) {
-            board.report(player, reason)
-            reporting = false
+        if (board.names.onBoard(player.key)) Button(remove, Modifier.heightIn(min = 48.dp), enabled = !board.busy,
+            border = BorderStroke(2.dp, Plum), contentPadding = PaddingValues(horizontal = 12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Coral)) {
+            Label("Remove", 15)
         }
     }
 }
 
 @Composable
-fun RestoreNames(board: SharingSession) {
-    if (board.names.canUnhide) Action("Unhide all names", Lilac, !board.busy) { board.unhideAll() }
-}
-
-@Composable
-fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
+fun BoardScreen(
+    model: GameViewModel, onTextInput: () -> Unit, exitToBoard: (() -> Unit)?, openSettings: () -> Unit
+) {
+    val boardMode = exitToBoard != null
     val board = model.board
     val state = board.state
     val age = state.age
     val child = age == DeviceAge.Under13
     var leaving by remember { mutableStateOf(false) }
     var removal by remember { mutableStateOf<PlayerName?>(null) }
-    val target = removal?.takeIf { board.names.reportable(it.key) }
+    val target = removal?.takeIf { board.names.onBoard(it.key) }
     val back: () -> Unit = {
         when {
             leaving -> leaving = false
@@ -145,14 +121,17 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             else -> model.back()
         }
     }
-    Menu(page = Triple(leaving, target?.key, board.checkedCode != null)) {
-        BoardTitle(when {
-            age == null -> "This device"
-            leaving -> "Leave Family"
-            board.joined -> "Manage board"
-            boardMode -> "Family sharing"
-            else -> "Online options"
-        })
+    val title = when {
+        age == null -> "This device"
+        leaving -> "Leave Family"
+        board.joined -> "Manage board"
+        boardMode -> "Family sharing"
+        else -> "Online options"
+    }
+    TitledMenu(title, { if (!board.busy) back() }, exitToBoard,
+        actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) },
+        page = Triple(leaving, target?.key, board.checkedCode != null)
+    ) {
         if (board.message.isNotEmpty()) Panel { Label(board.message, 16, lines = 4) }
         when {
             age == null -> Panel(Modifier.fillMaxWidth()) {
@@ -160,7 +139,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                 for (choice in DeviceAge.entries) {
                     Action(choice.label, Lilac, !board.busy) { board.setAge(choice) }
                 }
-                Label("This age group applies to everyone on this device. We send it when you allow account saves.", 16, lines = 5)
+                Label("This age group applies to everyone on this device.", 16, lines = 5)
                 Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
             }
             else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
@@ -201,7 +180,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                     }
                     leaving -> Panel {
                         Label("Leave Family on this device?", 23, title = true, lines = 2)
-                        Label("This device will lose access to shared players. Unsent Family changes will be lost. Local players and account saves stay.", 16, lines = 6)
+                        Label("This device will lose access to shared players. Unsent Family changes will be lost. Local players stay.", 16, lines = 6)
                         Label("The board continues for everyone else. Ask any member for a code to return.", 16, lines = 5)
                         Action("Leave Family", Coral, !board.busy) { board.leave() }
                         Action("Stay on board", Cream, !board.busy, back)
@@ -227,16 +206,13 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                         Rules(child)
                         Action("Leave Family", Cream, !board.busy) { leaving = true }
                         Label("Manage names", 24, Gold, title = true)
-                        RestoreNames(board)
                         val players = board.unscored.map { it to null } + model.scores.map { it.player to it.score }
-                        for ((player, score) in players) key(player.key) {
-                            Panel(Modifier.fillMaxWidth()) {
-                                PlayerPictureArt(model.picture(player), 44)
-                                Label(player.display, 20, title = true, lines = 3)
-                                if (score != null) Label("Best $score", 16)
-                                NameControls(board, player)
-                                if (board.names.reportable(player.key)) {
-                                    Action("Remove from board", Coral, !board.busy) { removal = player }
+                        if (players.isNotEmpty()) Panel(Modifier.fillMaxWidth(),
+                            padding = PaddingValues(8.dp), gap = 0.dp) {
+                            players.forEachIndexed { index, (player, score) ->
+                                if (index > 0) HorizontalDivider(thickness = 2.dp, color = Plum.copy(alpha = .12f))
+                                key(player.key) {
+                                    ManagedName(model, player, score) { removal = player }
                                 }
                             }
                         }
@@ -245,6 +221,5 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             }
         }
         if (board.busy) Label("Working…", 16, Cream)
-        Action("Back", Cream, !board.busy, back)
     }
 }

@@ -12,11 +12,6 @@ data class Membership(val board: Long?, val terms: Int = 0,
     val accepted get() = terms == termsVersion && required == termsVersion
 }
 
-enum class Reason(val label: String, val wire: String) {
-    Rude("Rude name", "rude_name"), Personal("Personal info", "personal_info"),
-    Bullying("Bullying", "bullying"), Impersonation("Impersonation", "impersonation")
-}
-
 class Invitation(val code: String, val expires: Long)
 class SharingClosed : IOException()
 class UpdateRequired : IOException()
@@ -86,11 +81,6 @@ class BoardApi(private val http: WorkerTransport, private val token: String, pri
     fun leave() {
         verify()
         check(memberRequest { http.request(path, token, "DELETE") }.get("board") == JSONObject.NULL)
-    }
-
-    fun report(name: PlayerName, reason: Reason) {
-        val body = JSONObject().put("name", name.display).put("reason", reason.wire)
-        check(memberRequest { http.request("$path/report", token, "POST", body) }.getBoolean("reported"))
     }
 
     fun addPlayer(name: PlayerName) {

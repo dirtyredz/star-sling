@@ -60,7 +60,6 @@ internal fun BoardPlayerList(model: GameViewModel, add: () -> Unit, edit: (Playe
                     FooterButton(if (board.state.pickedNamesOnly) "Pick a picture name" else "+ Add a nickname",
                         Cream, Modifier.weight(1.17f), add)
                     FooterButton("Family scores", Cream, Modifier.weight(1f)) { model.leaderboard() }
-                    FooterButton("Manage board", Lilac, Modifier.weight(1f)) { model.boards() }
                 }
             }
         }

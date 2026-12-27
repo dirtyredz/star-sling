@@ -10,13 +10,11 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.play.star
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
-import com.dirtyredz.starsling.settings.MenuTitle
 import com.dirtyredz.starsling.store.*
 
 @Composable
@@ -29,7 +27,6 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
         val compact = !boardMode && maxHeight < (750 * zoom).dp
         val spacing = ((if (compact) 6 else 9) * zoom).dp
         Menu(wide = boardMode) {
-            MenuTitle("Star Sling", (43 * zoom).sp, Gold)
             Panel(Modifier.fillMaxWidth(), gap = spacing) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {

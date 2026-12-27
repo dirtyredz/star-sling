@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -42,6 +41,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         },
         footer = {
             if (board && current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
+            if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
             val destination = when {
                 !board -> "Main Menu"
                 session.joined -> "Choose a player"
@@ -68,8 +68,6 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         if (session.joined) {
             Panel(Modifier.fillMaxWidth()) {
                 Label("Everyone here can play any name. The score and picture are shared.", 16, lines = 4)
-                Action("Manage board", Lilac) { model.boards() }
-                RestoreNames(session)
             }
         }
         if (!board) {
@@ -77,25 +75,11 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             return@TitledMenu
         }
         val unscored = session.unscored
-        for (player in unscored) UnscoredPlayer(model, player) { NameControls(session, player) }
+        for (player in unscored) UnscoredPlayer(model, player)
         if (rows.isEmpty()) {
             if (unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        } else if (!session.configured) Row(Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.Bottom) {
-            val colors = listOf(Gold, Color(0xffd9daff), jewels[2])
-            for (i in listOf(1, 0, 2)) {
-                val row = rows.getOrNull(i) ?: continue
-                Panel(Modifier.weight(1f), colors[i],
-                    PaddingValues(horizontal = 4.dp, vertical = 14.dp), 6.dp) {
-                    PlayerPictureArt(model.picture(row.player), if (i == 0) 68 else 44)
-                    Rank(rows.rank(row.score))
-                    Label(row.player.display, 16, lines = Int.MAX_VALUE)
-                    Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true, lines = Int.MAX_VALUE)
-                    PlayerFlags(row, sharing, current?.key == row.player.key)
-                }
-            }
         }
+        Podium(model, rows, podium(rows, session.configured, session.joined && !board), phone = false)
         val listed = if (session.configured) rows else rows.drop(3)
         if (listed.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
@@ -118,7 +102,6 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                     }
                     if (session.configured) {
                         Action("Play as " + row.player.display, enabled = session.canPlay(row.player)) { model.selectPlayer(row.player) }
-                        if (session.joined) NameControls(session, row.player)
                         Spacer(Modifier.height(10.dp))
                     }
                 }
@@ -132,21 +115,6 @@ internal fun stackScore(width: Float, zoom: Float, fontScale: Float): Boolean {
     val portrait = 40 * zoom
     val rankNameAndScore = (40 + 100 + 64) * zoom * fontScale
     return width < paddingAndGaps + portrait + rankNameAndScore
-}
-
-@Composable
-private fun Rank(rank: Int) {
-    Box(Modifier.background(Plum, CircleShape).padding(horizontal = 11.dp, vertical = 3.dp)) {
-        Label("#$rank", 16, Cream, lines = Int.MAX_VALUE)
-    }
-}
-
-@Composable
-private fun PlayerFlags(row: Best, sharing: Sharing, current: Boolean) {
-    if (row.pending && sharing != Sharing.Local) Label(row.pendingLabel, 13, lines = Int.MAX_VALUE)
-    if (current) Box(Modifier.background(Cream, CircleShape).padding(horizontal = 12.dp, vertical = 2.dp)) {
-        Label("YOU", 13, lines = Int.MAX_VALUE)
-    }
 }
 
 @Composable
