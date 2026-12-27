@@ -85,6 +85,16 @@ class LevelPickerTest {
             tap("Change level")
             startWith("1", 1, 0)
             missTurn(1)
+            tap("Device scores")
+            ui.onNodeWithText("Play as Robin").assertDoesNotExist()
+            ui.onNodeWithText("Hide here").assertDoesNotExist()
+            ui.onNodeWithText("Wren").assertHasNoClickAction()
+            tap("Robin")
+            ui.onNodeWithText("Open Store").assertHasClickAction()
+            tap("Main Menu")
+            tap("Device scores")
+            tap("Main Menu")
+            ui.onNodeWithText("Play as Robin").assertHasClickAction()
         }
         driver.launch {
             ui.onNodeWithText("Play as Robin").performScrollTo().performClick()

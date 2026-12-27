@@ -41,8 +41,13 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         },
         footer = {
-            if (current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
-            MenuAction(if (session.joined && board) "Choose a player" else "Switch player", if (current == null && board) Gold else Cream, click = model::switchPlayer)
+            if (board && current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
+            val destination = when {
+                !board -> "Main Menu"
+                session.joined -> "Choose a player"
+                else -> "Switch player"
+            }
+            MenuAction(destination, if (current == null && board) Gold else Cream, click = model::switchPlayer)
         }
     ) {
         if (session.configured) {
@@ -67,18 +72,22 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                 RestoreNames(session)
             }
         }
+        if (!board) {
+            PhoneStandings(model, rows)
+            return@TitledMenu
+        }
         val unscored = session.unscored
         for (player in unscored) UnscoredPlayer(model, player) { NameControls(session, player) }
         if (rows.isEmpty()) {
             if (unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        } else if (!session.configured || session.joined && !board) Row(Modifier.fillMaxWidth().padding(top = if (board) 0.dp else 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(if (board) 6.dp else 5.dp),
+        } else if (!session.configured) Row(Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.Bottom) {
             val colors = listOf(Gold, Color(0xffd9daff), jewels[2])
             for (i in listOf(1, 0, 2)) {
                 val row = rows.getOrNull(i) ?: continue
                 Panel(Modifier.weight(1f), colors[i],
-                    PaddingValues(horizontal = 4.dp, vertical = if (board) 14.dp else 20.dp), 6.dp) {
+                    PaddingValues(horizontal = 4.dp, vertical = 14.dp), 6.dp) {
                     PlayerPictureArt(model.picture(row.player), if (i == 0) 68 else 44)
                     Rank(rows.rank(row.score))
                     Label(row.player.display, 16, lines = Int.MAX_VALUE)
@@ -91,10 +100,10 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         if (listed.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
             Panel(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp,
-                vertical = if (board) 8.dp else 4.dp), gap = 0.dp) {
+                vertical = 8.dp), gap = 0.dp) {
                 listed.forEachIndexed { i, row ->
                     if (i > 0) HorizontalDivider(thickness = 2.dp, color = Plum.copy(alpha = .12f))
-                    Row(Modifier.fillMaxWidth().heightIn(min = if (board) 65.dp else 76.dp)
+                    Row(Modifier.fillMaxWidth().heightIn(min = 65.dp)
                         .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Rank(rows.rank(row.score))

@@ -13,7 +13,9 @@ Pause or switch players. Each first name has its own best, even on a shared boar
 
 Tap Settings at the top of any menu, including Game complete. During play, tap Pause then Settings. Back returns to Paused so you can choose when to resume. How to play explains timing, level clears and scoring offline. Settings also shows the version and separate Sound and Music switches. On phones, finish your turn before installing an update. When a newer release is available, tap Install update and follow Android's prompts.
 
-On an adult device with current board terms, open Manage board, pass the grown-up check and use **Add family player**. Enter a first name or nickname with 2–12 Latin letters and tap **Add player** while online. Repeat for each player. On another phone, choose **Pick a family player** and refresh Family scores. Tap **Play as** to open the hub. Players get a rank only after finishing a turn. After restarting, refresh online to see unplayed players again.
+On an adult device with current board terms, open Manage board, pass the grown-up check and use **Add family player**. Enter a first name or nickname with 2–12 Latin letters and tap **Add player** while online. Repeat for each player. On another phone, choose **Pick a family player** and refresh Family scores. Tap a player’s row to open the hub. Players get a rank only after finishing a turn. After restarting, refresh online to see unplayed players again.
+
+On phone Scores, each row shows rank, picture, name, level and best. Tap a playable row to open that player’s hub. Tap **⋯** beside a family name for **Hide here** and, when available, **Report**. Tap **×** to close the menu. An up arrow marks a score waiting to share. **Main Menu** returns to the first screen.
 
 On the wall board, tap a player’s picture, name or **Open** to open the hub. Players without scores appear first. Scored rows show Level and Best, with a separate pencil to change the picture. Scroll the list to see more players. The buttons to add a player, view Family scores and manage the board stay at the bottom.
 
