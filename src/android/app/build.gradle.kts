@@ -18,10 +18,20 @@ require(signer.matches(Regex("[0-9a-f]{64}")))
 
 val fixture = providers.gradleProperty("fixtureMode").orNull.toBoolean()
 val scoreBase = if (fixture) "" else providers.environmentVariable("STAR_SLING_API_BASE").orNull.orEmpty().trimEnd('/')
-val connected = scoreBase.isNotEmpty()
 val productionOrigin = "https://starsling.dirtyredz.com"
 val stagingOrigin = "https://game-services-staging.dirtyredz60.workers.dev"
-if (connected) require(scoreBase.matches(Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?")))
+
+fun googleClientId(origin: String): String {
+    val variable = when (origin) {
+        productionOrigin -> "STAR_SLING_GOOGLE_WEB_CLIENT_ID"
+        stagingOrigin -> "STAR_SLING_STAGING_GOOGLE_WEB_CLIENT_ID"
+        else -> return ""
+    }
+    return providers.environmentVariable(variable).orNull.orEmpty().trim().also {
+        require(it.isEmpty() || it.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))
+    }
+}
+if (scoreBase.isNotEmpty()) require(scoreBase.matches(Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?")))
 if (providers.gradleProperty("unsignedRelease").orNull.toBoolean()) {
     require(scoreBase == productionOrigin) { "Release requires the production score origin" }
 }
@@ -41,10 +51,12 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "SCORE_BASE", "\"$scoreBase\"")
+            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(scoreBase)}\"")
         }
         release {
             val origin = if (scoreBase == productionOrigin) productionOrigin else ""
             buildConfigField("String", "SCORE_BASE", "\"$origin\"")
+            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(origin)}\"")
         }
         create("staging") {
             initWith(getByName("debug"))
@@ -52,6 +64,7 @@ android {
             matchingFallbacks += "debug"
             val origin = if (fixture) "" else stagingOrigin
             buildConfigField("String", "SCORE_BASE", "\"$origin\"")
+            buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${googleClientId(origin)}\"")
         }
     }
     buildFeatures {
@@ -83,6 +96,9 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
     implementation(project(":game-services"))
+    implementation(libs.androidx.credentials.core)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

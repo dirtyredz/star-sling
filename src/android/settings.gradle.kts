@@ -12,6 +12,8 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
+if (providers.gradleProperty("fixtureMode").orNull.toBoolean()) gradle.startParameter.isOffline = true
+
 rootProject.name = "star-sling"
 include(":app")
 include(":game-services")

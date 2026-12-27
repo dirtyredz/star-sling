@@ -241,7 +241,7 @@ class SharingSession(
         transition(state.copy(age = age), Screen.Boards)
     }
 
-    /** Undoes a mistaken Under 13 answer. Only offered behind the grown-ups check. */
+    /** Age corrections go through the grown-ups check. */
     fun clearAge() = action { transition(state.copy(age = null), Screen.Boards) }
 
     fun toggle() {

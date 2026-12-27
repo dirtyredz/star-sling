@@ -160,7 +160,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                 for (choice in DeviceAge.entries) {
                     Action(choice.label, Lilac, !board.busy) { board.setAge(choice) }
                 }
-                Label("We keep this age group on this device. Adding a player won’t change it.", 16, lines = 4)
+                Label("This age group applies to everyone on this device. We send it when you allow account saves.", 16, lines = 5)
                 Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
             }
             else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {

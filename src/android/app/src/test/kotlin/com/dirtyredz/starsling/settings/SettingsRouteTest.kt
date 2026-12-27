@@ -7,6 +7,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SettingsRouteTest {
+    @Test fun accountsAreOnlyRoutableOnConnectedPhones() {
+        val account = SettingsRoute.Account
+        assertEquals(account, account.forWindow(false, true))
+        assertEquals(SettingsRoute.Settings, account.forWindow(true, true))
+        assertEquals(SettingsRoute.Settings, account.forWindow(false, false))
+        assertEquals(SettingsRoute.Settings, account.back())
+        assertFalse(account.canInstall(Screen.Results))
+    }
+
     @Test fun backStepsThroughTheGuideUnlessTheBoardOwnsBack() {
         val settings = SettingsRoute.Closed.open()
         assertEquals(SettingsRoute.Settings, settings)
