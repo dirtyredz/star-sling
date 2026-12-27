@@ -141,15 +141,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     /** Hub Play: the picker appears until this player has picked a level. */
     fun begin() {
         val name = player?.takeIf(board::canPlay) ?: return
-        inventory = collection[name]
-        val chosen = chosenLevels[chosenKey(name)]
-        if (chosen == null && highestStart > 1) screen = Screen.Levels else play(chosen ?: 1)
+        val level = hubStartLevel(chosenLevels[chosenKey(name)], highestStart)
+        if (level == null) screen = Screen.Levels else play(level)
     }
 
     internal fun changeLevel() {
-        val name = player?.takeIf(board::canPlay) ?: return
-        inventory = collection[name]
-        screen = Screen.Levels
+        if (player?.let(board::canPlay) == true) screen = Screen.Levels
     }
 
     internal fun chooseLevel(level: Int) {
@@ -162,6 +159,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun play(level: Int) {
         val name = player?.takeIf(board::canPlay) ?: return
+        inventory = collection[name]
         runScope = board.databaseScope
         val progress = levels
         run = RunEngine(level) { progress.record(name, it) }
