@@ -152,8 +152,6 @@ fun BoardScreen(
                         }
                         if (state.membership.board == null) Join(board, onTextInput)
                     }
-                    !board.joined && state.membership.board != null ->
-                        Action("Open family scores", enabled = !board.busy) { board.selectFamily(true, Screen.Scores) }
                     !board.joined && board.checkedCode == null -> {
                         Join(board, onTextInput)
                         Panel(Modifier.fillMaxWidth(), Lilac) {
@@ -173,9 +171,9 @@ fun BoardScreen(
                         Action(if (board.joined) "Agree & share" else "Agree & join this board", enabled = !board.busy) {
                             if (board.joined) board.accept() else board.enter()
                         }
-                        Action("Play on this device", Cream, !board.busy) {
+                        Action(if (board.joined) "Not now" else "Play on this device", Cream, !board.busy) {
                             board.cancelCode()
-                            if (board.joined) board.selectFamily(false, Screen.Names) else model.switchPlayer()
+                            model.switchPlayer()
                         }
                     }
                     leaving -> Panel {

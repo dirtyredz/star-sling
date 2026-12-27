@@ -217,6 +217,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Names
     }
 
+    internal fun returnToPlayer() {
+        screen = Screen.Hub
+    }
+
     fun leaderboard() {
         screen = Screen.Scores
         refresh()

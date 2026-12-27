@@ -64,7 +64,7 @@ internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves, delete:
             Label("Couldn’t finish saving. Your changes stay on this phone.", 16, lines = 4)
             Action("Try again") { error = false; saves.refresh() }
         }
-        if (model.board.joined) Label("Switch to Device to play or save a personal player.", lines = 4)
+        if (model.board.joined) Label("Personal players can’t be played or saved while this phone is on a family board.", lines = 4)
         else if (device == null) Label("Choose a player on this phone and open Account from their hub to save them.", 16, lines = 5)
         else {
             Record("This phone", device)

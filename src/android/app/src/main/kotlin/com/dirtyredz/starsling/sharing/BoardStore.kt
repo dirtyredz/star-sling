@@ -17,15 +17,15 @@ enum class DeviceAge(val label: String) {
 data class Installation(
     val legacy: Boolean, val membership: Membership, val enabled: Boolean,
     val provisional: Boolean = false, val age: DeviceAge? = null,
-    val family: Boolean = true, val originalFamily: Boolean = legacy
+    val originalFamily: Boolean = legacy
 ) {
-    fun verified(member: Membership) = copy(membership = member, provisional = false, family = true)
+    fun verified(member: Membership) = copy(membership = member, provisional = false)
     /** A refused upgrade check stays provisional, so it can be retried. */
     fun withoutAccess() = copy(membership = Membership(null), originalFamily = holdsHistory)
     /** The upgraded device's old scores, until it is confirmed on and then leaves the original family. */
     private val holdsHistory get() = originalFamily && (provisional || membership.board != 0L)
     val online get() = enabled && age != null
-    val active get() = membership.board.takeIf { online && !provisional && family }
+    val active get() = membership.board.takeIf { online && !provisional }
     /** An under-13 device shares only picked names, never a typed one. */
     val pickedNamesOnly get() = active != null && age == DeviceAge.Under13
     val canAddPlayer get() = active != null && age == DeviceAge.Adult && membership.accepted
@@ -50,7 +50,7 @@ class BoardStore(private val prefs: SharedPreferences) {
         return Installation(legacy, member, configured && prefs.getBoolean("enabled", true),
             prefs.getBoolean("provisional", legacy && !prefs.contains("board")),
             DeviceAge.entries.find { it.name == prefs.getString("age", null) },
-            prefs.getBoolean("family", true), prefs.getBoolean("originalFamily", legacy))
+            prefs.getBoolean("originalFamily", legacy))
     }
 
     fun register(value: String) {
@@ -62,7 +62,7 @@ class BoardStore(private val prefs: SharedPreferences) {
         check(prefs.edit().putBoolean("provisional", state.provisional)
             .putBoolean("legacy", state.legacy).putBoolean("enabled", state.enabled)
             .putLong("board", member.board ?: -1L)
-            .putString("age", state.age?.name).putBoolean("family", state.family)
+            .putString("age", state.age?.name)
             .putBoolean("originalFamily", state.originalFamily)
             .putInt("terms", member.terms).putInt("required", member.required).commit())
     }

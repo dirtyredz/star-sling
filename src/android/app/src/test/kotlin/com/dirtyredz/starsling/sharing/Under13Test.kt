@@ -18,7 +18,6 @@ class Under13Test {
                 assertFalse(adult.copy(age = age).canAddPlayer)
             }
             assertFalse(adult.copy(enabled = false).canAddPlayer)
-            assertFalse(adult.copy(family = false).canAddPlayer)
             assertFalse(adult.copy(provisional = true).canAddPlayer)
             assertFalse(adult.copy(membership = Membership(null, termsVersion)).canAddPlayer)
             assertFalse(adult.copy(membership = Membership(board)).canAddPlayer)
@@ -36,7 +35,6 @@ class Under13Test {
     }
 
     @Test fun onlyUnder13FamilyIsLimitedToPickedNames() {
-        assertFalse(child.copy(family = false).pickedNamesOnly)
         assertFalse(child.copy(enabled = false).pickedNamesOnly)
         assertFalse(child.copy(provisional = true).pickedNamesOnly)
         assertFalse(child.copy(age = DeviceAge.Teen).pickedNamesOnly)

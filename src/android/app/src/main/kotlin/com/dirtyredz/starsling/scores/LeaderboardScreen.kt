@@ -20,7 +20,6 @@ import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.*
 import com.dirtyredz.starsling.sharing.*
-import com.dirtyredz.starsling.session.Screen
 import com.dirtyredz.starsling.game.Difficulty
 
 @Composable
@@ -41,27 +40,13 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         },
         footer = {
             if (board && current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
-            if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
+            if (board && session.joined) MenuAction("Manage board", Lilac) { model.boards() }
             // Phones leave with Back.
             if (board) MenuAction(if (session.joined) "Choose a player" else "Switch player",
                 if (current == null) Gold else Cream, click = model::switchPlayer)
         }
     ) {
-        if (session.configured) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (family in listOf(false, true)) Box(Modifier.weight(1f)) {
-                    Action(if (family) "Family" else "Device", if (family == session.joined) Gold else Lilac,
-                        enabled = !session.busy) {
-                        if (family != session.joined) {
-                            val state = session.state
-                            if (family && (!state.online || state.provisional || state.membership.board == null)) model.boards()
-                            else session.selectFamily(family, Screen.Scores)
-                        }
-                    }
-                }
-            }
-            if (session.message.isNotEmpty()) Panel { Label(session.message, 16, lines = 4) }
-        }
+        if (session.configured && session.message.isNotEmpty()) Panel { Label(session.message, 16, lines = 4) }
         if (session.joined) {
             Panel(Modifier.fillMaxWidth()) {
                 Label("Everyone here can play any name. The score and picture are shared.", 16, lines = 4)
@@ -69,6 +54,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         }
         if (!board) {
             PhoneStandings(model, rows)
+            if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
             return@TitledMenu
         }
         val unscored = session.unscored

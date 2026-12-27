@@ -23,10 +23,14 @@ class FamilyControlsTest {
 
     @Test fun manageBoardScrollsWithThePhoneListAndStaysInTheWallFooter() {
         val screen = sources.single { it.name == "LeaderboardScreen.kt" }.readText()
-        val footer = screen.substringAfter("footer = {").substringBefore("if (session.configured)")
+        val footer = screen.substringAfter("footer = {").substringBefore("if (session.configured")
         assertTrue(footer.contains("if (board && session.joined) MenuAction(\"Manage board\""))
         val phoneList = screen.substringAfter("if (!board) {").substringBefore("return@TitledMenu")
         assertTrue(phoneList.substringAfter("PhoneStandings(").contains("\"Manage board\""))
+    }
+
+    @Test fun nothingSwitchesAJoinedDeviceToDeviceScores() {
+        assertEquals(emptyList<String>(), sources.filter { "selectFamily" in it.readText() }.map { it.name })
     }
 
     @Test fun manageBoardUsesTheSharedHeader() {
