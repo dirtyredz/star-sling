@@ -35,7 +35,7 @@ dd {margin:0}
 <small>STAR SLING　★　S0 DESIGN REVIEW</small>
 <h1>Accounts <em>&amp; public scores</em></h1>
 <p>Read each sheet from left to right. Select a screen to open it at full size or open the PNG for the whole sequence. The controls in the mockups are illustrative.</p>
-<p><em>Needs owner OK</em> · Should earlier bests and offline starts stay private? Can players request another random name? See the captions on sheets 04–06.</p>
+<p><em>Needs owner OK</em> · Should earlier bests and offline starts stay private? Can players request another random name? See sheets 04–06. Compare the two footer labels on <a href="#scores">sheet 09</a>.</p>
 <nav></nav>
 <div id="gallery"></div>
 <section id="reuse">
@@ -69,7 +69,8 @@ const notes = [
   'The same score and replay controls appear in all five outcomes. Under the proposed rule, offline starts stay private.',
   'The top 100 scroll above your own rank. Blocking is private. The proposed random replacement keeps your score and rank.',
   'The player list scrolls between the header and fixed footer. Open leads to the player hub. Back to Family HQ exits the game.',
-  'The shared board offers Device and Family scores only. Sign-in, personal recovery and public scores stay on phones.'
+  'The shared board offers Device and Family scores only. Sign-in, personal recovery and public scores stay on phones.',
+  'Today shows the list below the podium. Compare A and B. Tap a Family row to play as that person or open ⋯ for Hide here and Report. World rows offer reporting and blocking only.'
 ]
 for (const [i,[key,[name,...frames]]] of Object.entries(pack).entries()) {
   const wall = ['board','family'].includes(key), w=wall?1080:412, h=wall?1920:915

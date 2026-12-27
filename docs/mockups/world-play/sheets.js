@@ -51,9 +51,43 @@ function result(status='') {
     go('Play again')+b(wall?'Family scores':'Scores','cream')+back,'result')
 }
 const publicRow = row(alias,'Rank #124 · Public best',92)
+const players = [
+  [1,'Lorelei','Fox',416],
+  [2,'Graeme','Orbit',352],
+  [3,'David','DJ',258]
+]
+function scoresPage(status,body) {
+  const header = '<header><span class="gold">←</span><div><h1>Scores</h1>'+status+
+    '</div><span>↻</span><span>⚙</span></header>'
+  return '<article class="scores">'+header+'<main>'+body+'</main></article>'
+}
+const updated = '<em>✓</em> Family scores updated'
+const badge = rank => '<b class="rank">#'+rank+'</b>'
+const levelLabel = best => 'Level '+(Math.floor(best/30)+1)
+function today() {
+  const rows = players.map(([rank,name,id,best])=>
+    '<div><div class="row">'+badge(rank)+pic(id,40)+'<div><b>'+name+'</b><small>'+levelLabel(best)+
+    '</small></div><strong>'+best+'</strong></div>'+go('Play as '+name)+
+    pair(b('Hide here'),b('Report','cream'))+'</div>').join('')
+  return scoresPage(updated,'<section class="today">'+rows+'</section>'+b('Switch player','cream'))
+}
+function scoreLine([rank,name,id,best],family=false,open=false) {
+  return '<div class="standing'+(open?' selected':'')+'">'+badge(rank)+pic(id,36)+
+    '<b>'+name+'</b>'+(family?'<small>'+levelLabel(best)+'</small>':'')+
+    '<strong>'+best+'</strong>'+b(open?'×':'⋯','more')+'</div>'
+}
+function familyScores(footer,menu=false) {
+  const rows = players.map(player=>{
+    const open = menu && player[1]==='Graeme'
+    return scoreLine(player,true,open)+(open?pair(b('Hide here'),b('Report','cream')):'')
+  }).join('')
+  return scoresPage(updated,tabs('Family')+'<section class="table">'+rows+'</section>'+
+    '<p class="light">Tap a row to play as that player.</p>'+b(footer,'cream'))
+}
 function standings(hasScore) {
-  return screen('Scores','Top 100',tabs('World')+card(row('Jade Orbit 031','Rank #1',236,'DJ'),
-    row(other,'Rank #2',189,'Orbit'),row('Amber Comet 063','Rank #2',189),b('Player options'))+
+  const top = [[1,'Jade Orbit 031','DJ',236],[2,other,'Orbit',189],[2,'Amber Comet 063','Fox',189]]
+  return scoresPage('World · Top 100',tabs('World')+
+    '<section class="table">'+top.map(player=>scoreLine(player)).join('')+'</section>'+
     card(title('Your rank'),hasScore?publicRow:note('Your rank will appear after your first shared score.'),b('My public scores')))
 }
 const familyTabs = tabs('Family',['Device','Family'])
@@ -148,6 +182,9 @@ const pages = {
     result("Score saved. Couldn't share this turn."),
     result('Score saved. Sharing time expired.'),
     result('Score saved on this phone')
+  ],
+  scores: [
+    today(),familyScores('Switch player'),familyScores('Main Menu'),familyScores('Switch player',true),standings(true)
   ],
   world: [
     standings(true),standings(false),
