@@ -4,7 +4,7 @@ Family timing game (balloon pop), a native Android app for a phone and the famil
 See `STRUCTURE.md`, `docs/`. Work items: Docket (`dk`, see AGENTS.md).
 
 - Original art, name, sounds, UI text and layout. Never copy another game's assets.
-- Standings contain first names and scores. Device token hashes and temporary IP hashes support abuse controls. No accounts or passwords.
+- Standings contain first names and scores. Device token hashes and temporary IP hashes support abuse controls. Optional phone accounts use Google or a recovery key. The service is off pending rollout.
 - No windowed tests on Valhalla: headless only.
 - Board tile work belongs to family-command-center's lead; never edit that repo from here.
 
