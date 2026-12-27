@@ -10,7 +10,7 @@ Kept:
 - One short release-pair smoke: chosen background and a finished turn survive `install -r`.
 - Docs: STRUCTURE, DECISIONS, FEATURES, one GOTCHAS entry (permanent IDs, bare and companion keys), five cases in `CLAUDE.md`.
 
-Cut: separate pre-dispatch baseline run; staged default-rendering slice; full release-pair data diff; second switch position; v0.1.12 upgrade smoke; hand-earned score fixtures; departure/rejoin and request-inspection checks (diff review covers them); `androidStaging`; pre-change screenshots; appending to the old store plan; README unless it mentions the Settings chooser.
+Cut: separate pre-dispatch baseline run; staged default-rendering slice; full release-pair data diff; v0.1.12 upgrade smoke; hand-earned score fixtures; departure/rejoin and request-inspection checks (diff review covers them); `androidStaging`; pre-change screenshots; appending to the old store plan; README unless it mentions the Settings chooser.
 
 Deferred: 960x540 landscape, extra inventory scope tests, ARCHITECTURE note. Ten-player wall density check runs only if the merge changes `BoardPlayerList` layout.
 
@@ -199,6 +199,12 @@ Amended 2026-12-26 to the Chosen scope (Skippy: validator uses a Folkvangr emula
   3. Screens: every player tap opens the hub (option A); approved Store and hub states at 824x1830 and 1080x1920; unlock all three kinds, one tap each; play, restart, reselect; sunset for a new player; level carry; Back, Switch player, HQ exit, idle exit.
   4. Release pair (one throwaway signer): choose a background and finish a turn on 0.1.15, `install -r`, both survive.
   5. Connected suite `scripts/android/perfect-tests.ps1 -Direct` on the candidate: five methods pass, none skipped.
+  6. Legs added after the bar check (2026-12-26):
+     - Store: all three kinds are free with no price, payment or balance shown; one tap unlocks and equips each, and a turn is finished wearing it.
+     - Collections: two or more players with distinct score histories keep their own collection and selections after switching players and an offline restart.
+     - Hub: from each phone and wall entry it shows the right player, the three current selections, Store and Play; Play is run with and without earned level choices.
+     - Navigation: Back and Switch player keep the home switch, in both switch positions; Levels and Store return to the hub; Play again keeps its shortcut; Settings and Pause offer no background chooser.
+     - Uploads: after one reconnect each queued item's pending flag clears and staging standings show that score and picture once under that name; a second reconnect changes no local record.
 - **Target:** zero unexplained record changes before intentional actions and only intentional inventory keys after; zero scope leaks or unauthorized selections; every screen check and all five connected methods pass.
 - **Baseline:** 0.1.15 (`7c1735d`), measured by the validator in the same run before the upgrade.
 - **Runs:** once.
