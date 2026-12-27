@@ -115,6 +115,16 @@ Use the existing server catalogue and uniqueness constraint. The empty preview r
 
 The December 27 handoff records unified `GAME_SERVICES_CF_TOKEN` use, the FCC write freeze and the Android lint gate. Owner token narrowing and retirement of the old credential remain pending under `dk-86386f99` and `dk-3efd7654`. Skippy verifies the resulting access. A successful read alone does not establish deploy rights.
 
+### Release 1 service slices and API contract (for the game-services lead)
+
+Release 1 is accounts and recovery with World off. Build in this order. The files are in the handoff table above.
+
+1. **G1 `dk-98de62d3`: production switches and support pages.** `ACCOUNTS=off|star-sling` and `WORLD=off|on`; both `off` leaves Family service as it is. Invalid combinations, test bindings and wrong audiences are rejected. `BOARD_SHARING=family` stays. Support pages (GET and POST) name Star Sling only.
+2. **G2 `dk-2873d237`: protected saves and recovery**, with migration `0010_star_sling_progress.sql` (confirm the number against the ledger). The existing profile save gains highest reached level, owned item IDs and equipped background, launcher and balloons. Owned IDs are unioned and unknown ones kept, levels and bests keep the maximum, equipment is last write wins, and omitted fields keep their values. Legacy receipt digests, revision guards, the 8,192-byte request limit, restore and erasure still hold.
+3. **Android library:** `InstallationStorage.credential` is public. Star Sling never calls `AccountSession.publish`.
+
+Game-services names the new wire fields and records them in its `docs/API.md` before Star Sling consumes a reviewed SHA. Agree the G3 to G5 and public start-level contract (S2, S8) before the migration is final. G3 to G5 ship with Release 2.
+
 ## Sequence
 
 ### S0 — Review the revised experience — essential
