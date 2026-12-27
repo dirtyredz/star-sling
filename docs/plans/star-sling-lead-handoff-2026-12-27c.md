@@ -13,7 +13,7 @@ Owner, verbatim, on 0.1.20 and main:
 
 **Open owner question (Skippy is asking): the Main Menu button.** Remove it from phone Scores (it is there now, beside the back button) or add one to Manage board (which never had one)? Leave it alone until Skippy answers.
 
-State: branch `work/dk-8a29a3f4/s1`, worktree `C:\Users\dirty\projects\.worktrees\star-sling\scores-feedback`, head `27e6961` (items a to g at `d32e244`, plus no accounts probe while offline and no account wording on Family pages). **Not merged.** No Android code from this branch has passed a build yet.
+State: branch `work/dk-8a29a3f4/s1`, worktree `C:\Users\dirty\projects\.worktrees\star-sling\scores-feedback`, head `7e2cee3` (items a to g, plus no accounts probe while offline, no account wording on Family pages and a `Podium.kt` compile fix). **Not merged.** ANU `fastCheck`, `androidDebug` and `googleDebug` pass at `7e2cee3`; nothing has been looked at on a screen.
 
 - "Account & recovery" shows only when `<SCORE_BASE>/recovery-help` returns 200 or the phone already holds a session (`accounts/AccountProbe.kt`). No build flag.
 - Thick border cause: `raised()` in `settings/TitledMenu.kt` (from `3f12369`) drew a dark copy under each menu button. Removed.
@@ -21,7 +21,7 @@ State: branch `work/dk-8a29a3f4/s1`, worktree `C:\Users\dirty\projects\.worktree
 
 Remaining, in order:
 
-1. ANU gates on `27e6961`: sync `j-my6bw6fmecab4ab0`, then `j-my6bx9ir4a628712`, `j-my6bxai01ee54f9f`, `j-my6bxbmuae2450e1` (fastCheck, androidDebug, googleDebug; confirm each with `anu_job get`). A developer was waiting on them; if it did not report, read the jobs yourself. Cancel nothing that is still useful. Fix any compile or test failure.
+1. ANU gates: done at `7e2cee3` (`j-my6cjufw43b6699c`, `j-my6covbf97150af7`, `j-my6cow3cdced0ced`).
 2. Merge into `main`.
 3. Screenshots on Folkvangr (`-gpu host`) of every changed screen: main menu title, player screen, Family scores with podium and Manage board at the bottom, Manage board (header, height), button borders. For the owner's check.
 4. Sign-off: `gate-cli.js take` on main, then `cli.js review-launch codex-review` (Skippy go-ahead was "fast gate, then sign-off and ship once green").
@@ -57,7 +57,7 @@ The release carries the hidden Release 1 account code. Release 1 itself is not v
 
 | Worktree | Branch | State |
 | --- | --- | --- |
-| `scores-feedback` | `work/dk-8a29a3f4/s1` `27e6961` | unmerged, in flight (next lead) |
+| `scores-feedback` | `work/dk-8a29a3f4/s1` `7e2cee3` | unmerged, in flight (next lead) |
 | `staging-signer` | `work/dk-ca7e77d3/s1` `5fc653a` | unmerged, in flight (next lead) |
 | `s3-library` | `work/dk-f5789d7b/s3` `49847bf` | landed; holds an untracked `.tmp` (empty) so the sweep keeps it; remove by hand |
 | `s4-signin` | `work/dk-d9ec1f20/s4` `b38e461` | landed, daily sweep |
