@@ -5,7 +5,7 @@
 | #   | Ask                                                                                                                                                                    | Check                                                                 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 1   | "Family boards dont need a hide or a report button, we also lost the top 3 stand above the list."                                                                      | V1, V2                                                                |
-| 2   | "lost the main menu button on the family board screen we have a back button"                                                                                           | Open: add or remove is the owner's call. Unchanged until they answer. |
+| 2   | "lost the main menu button on the family board screen we have a back button"                                                                                           | V10 (owner 2026-12-27: "Remove it from the Scores screen (back button is enough)") |
 | 3   | "the styling of the title of star sling on the player screen should be applied to the main menu screen, the player screen shouldent have the star sling title at all." | V3                                                                    |
 | 4   | "manage board for the family scores should be at the bottom there should not be a manage board on the main menu"                                                       | V4                                                                    |
 | 5   | "there is some extra thick boder on the bottom of bottoms on various screens"                                                                                          | V5                                                                    |
@@ -22,7 +22,7 @@ ANU `fastCheck`, `androidDebug`, `googleDebug`.
 
 ## Validation
 
-- Claim: the release build fixes asks 1 and 3 to 7, keeps previously hidden names visible, and offers no account entry.
+- Claim: the release build fixes asks 1 to 7, keeps previously hidden names visible, and offers no account entry.
 - Method: debug builds (`-PfixtureMode=true`) of both SHAs, one headless API 36 emulator on Folkvangr (`-gpu host`, 720x1600, 320 dpi), adb and uiautomator, synthetic adult names, no production services. A throwaway, uncommitted test seam or local fake is allowed to reach Family board screens if applied identically to both SHAs. One run per SHA, pass or fail per check, with a screenshot for each.
   - V1: no Hide, Report or Unhide control on any Family board screen.
   - V2: the top-three podium shows above the phone list.
@@ -33,6 +33,7 @@ ANU `fastCheck`, `androidDebug`, `googleDebug`.
   - V7: Manage board Back is at the top left, in the same bounds as other screens.
   - V8: hide a name on the before build, upgrade in place to the after build: the name shows again.
   - V9: Settings shows no Account & recovery entry.
+  - V10: the phone Scores screen has no Main Menu button, and Back still leaves it.
 - Runs: 1 per SHA.
-- Target: V1 to V9 pass on the after SHA.
-- Baseline: the validator measures `28f0475` (v0.1.20); V1 to V8 are expected to fail there.
+- Target: V1 to V10 pass on the after SHA.
+- Baseline: the validator measures `28f0475` (v0.1.20); V1 to V8 and V10 are expected to fail there.
