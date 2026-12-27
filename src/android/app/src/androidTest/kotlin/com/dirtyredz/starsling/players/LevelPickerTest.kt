@@ -18,9 +18,48 @@ class LevelPickerTest {
     @Test
     fun relaunchOffersReachedLevelsAndCarriesTheTotal() {
         val driver = ShotDriver(ui)
+        driver.finishMiss("Wren")
+        driver.launch {
+            ui.onNodeWithText("Show more players").assertIsOff()
+            ui.onNodeWithText("Change primary player").performScrollTo().performClick()
+            ui.onNodeWithText("Wren").performScrollTo().performClick()
+            ui.onNodeWithText("Play as Wren").assertHasClickAction()
+        }
+        driver.launch {
+            ui.onNodeWithText("Add a player").performScrollTo().performClick()
+            ui.onNode(hasSetTextAction()).performTextInput("Sam")
+            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
+            val pictures = mutableSetOf<String>()
+            repeat(3) {
+                val page = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+                    .fetchSemanticsNodes()
+                check(page.size == 6)
+                page.forEach { pictures.add(it.config[SemanticsProperties.ContentDescription].single()) }
+                ui.onNodeWithText("More pictures ›").performScrollTo().performClick()
+            }
+            check(pictures == PlayerPicture.entries.map { it.name }.toSet())
+            ui.onNodeWithText("Edit").performScrollTo().performClick()
+            ui.onNode(hasSetTextAction()).assertTextEquals("Sam")
+            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
+            ui.onNodeWithText("Cancel").performScrollTo().performClick()
+            ui.onNodeWithText("Play as Wren").assertHasClickAction()
+        }
         driver.earnBest("Robin")
         driver.launch {
-            ui.onNodeWithText("Robin").assertHasClickAction().performClick()
+            ui.onNodeWithText("Play as Wren").assertHasClickAction()
+            ui.onNodeWithText("Show more players").performClick()
+            ui.onNodeWithText("Robin").assertHasClickAction()
+        }
+        driver.launch {
+            ui.onNodeWithText("Show more players").assertIsOn()
+            ui.onNodeWithText("Change primary player").performScrollTo().performClick()
+            ui.onNodeWithText("Wren").assertIsSelected()
+            ui.onNodeWithText("Robin").performScrollTo().performClick()
+            ui.onNodeWithText("Show more players").assertIsOn().performClick()
+        }
+        driver.launch {
+            ui.onNodeWithText("Show more players").assertIsOff()
+            ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
             val levels = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().flatMap { node ->
                 node.config.getOrNull(SemanticsProperties.Text).orEmpty().mapNotNull { it.text.toIntOrNull() }

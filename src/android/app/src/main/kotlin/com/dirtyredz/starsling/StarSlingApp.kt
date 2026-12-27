@@ -33,6 +33,11 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         model.refresh()
         onStopOrDispose { }
     }
+    val board = model.board
+    if (exitToBoard == null && board.loaded) {
+        val origin = board.databaseScope
+        LaunchedEffect(origin) { model.seedPrimary(origin) }
+    }
     val audio = rememberGameAudio(model.screen, model.improved, model.paused)
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

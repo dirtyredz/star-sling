@@ -26,7 +26,7 @@ class SharingSession(
 
     private fun discarded(key: String) = games.forEach { it.discarded(key) }
 
-    internal val phonePlayers = PhonePlayerSettings(app)
+    internal val phoneSettings = PhonePlayerSettings(app)
     val configured = BuildConfig.SCORE_BASE.isNotBlank()
     private val device = BoardStore(app)
     var state by mutableStateOf(device.load(configured))
@@ -37,7 +37,7 @@ class SharingSession(
     private var http = transport(databaseScope)
     val joined get() = state.active != null
     fun canPlay(name: PlayerName) = !busy && loaded && eligible(name)
-    private fun eligible(name: PlayerName) = names.visible(name.key) &&
+    internal fun eligible(name: PlayerName) = names.visible(name.key) &&
         name.allowedOn(state.active, name.key in names.confirmed, state.pickedNamesOnly)
 
     var checkedCode by mutableStateOf<String?>(null)
@@ -67,7 +67,8 @@ class SharingSession(
     private lateinit var choices: PictureRepository
 
     private val writes = Mutex()
-    private var loaded = false
+    internal var loaded by mutableStateOf(false)
+        private set
 
     suspend fun load() = writes.withLock {
         if (!loaded) openDatabase()
@@ -101,7 +102,7 @@ class SharingSession(
                 scores.record(name, score, duration, level)
                 if (!boardMode && origin.canSaveTo(databaseScope) && eligible(name) &&
                     rows.any { it.recent && it.player.key == name.key }) {
-                    phonePlayers.initialize(state.preferenceSuffix, name)
+                    phoneSettings.initialize(state.preferenceSuffix, name)
                 }
             }
         }
@@ -116,7 +117,7 @@ class SharingSession(
                 if (previous.active != null && next.membership.board != previous.active &&
                     previous.database != "scores.db") {
                     check(app.deleteDatabase(previous.database) || !app.getDatabasePath(previous.database).exists())
-                    phonePlayers.clear(previous.preferenceSuffix)
+                    phoneSettings.clear(previous.preferenceSuffix)
                     for (key in listOf("levels", "backgrounds")) {
                         app.getSharedPreferences(key + previous.preferenceSuffix, 0).edit().clear().apply()
                     }
