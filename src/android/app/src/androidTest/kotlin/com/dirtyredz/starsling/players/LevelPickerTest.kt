@@ -95,7 +95,7 @@ class LevelPickerTest {
     // No scrolling first: every hub button must already sit inside the viewport.
     private fun assertHubFits() {
         val viewport = ui.onNode(hasScrollAction()).getBoundsInRoot()
-        for (text in listOf("Open Store", "Play", "Change level", "Switch player")) {
+        for (text in listOf("Open Store", "Play", "Change level", "Main Menu")) {
             val button = ui.onNodeWithText(text).getUnclippedBoundsInRoot()
             check(button.top >= viewport.top && button.bottom <= viewport.bottom) {
                 "$text spans ${button.top} to ${button.bottom}, viewport ${viewport.top} to ${viewport.bottom}"
