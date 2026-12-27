@@ -20,4 +20,4 @@ ANU `fastCheck` and `androidStaging`.
   - S4: restore into a new scratch folder verifies, and restore into an existing scratch folder with broader permissions writes no credential file there. Scratch folders only; remove them afterwards; never print key or password contents.
 - Runs: 1 per SHA.
 - Target: S1 to S4 pass on the after SHA.
-- Baseline: the validator measures `71b5a34`, where no isolated signer exists (S1, S2 expected to fail).
+- Baseline: the validator measures `71b5a34`, where no isolated signer exists (S1, S2, S3 expected to fail). S4 has no baseline: the restore script is new, so it is judged on the after SHA only.
