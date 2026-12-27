@@ -81,6 +81,7 @@ class LevelPickerTest {
             startWith("Play", 2, 30)
             missTurn(2)
             systemBack()
+            assertHubFits()
             tap("Change level")
             startWith("1", 1, 0)
             missTurn(1)
@@ -88,6 +89,17 @@ class LevelPickerTest {
         driver.launch {
             ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             startWith("Play", 1, 0)
+        }
+    }
+
+    // No scrolling first: every hub button must already sit inside the viewport.
+    private fun assertHubFits() {
+        val viewport = ui.onNode(hasScrollAction()).getBoundsInRoot()
+        for (text in listOf("Open Store", "Play", "Change level", "Switch player")) {
+            val button = ui.onNodeWithText(text).getUnclippedBoundsInRoot()
+            check(button.top >= viewport.top && button.bottom <= viewport.bottom) {
+                "$text spans ${button.top} to ${button.bottom}, viewport ${viewport.top} to ${viewport.bottom}"
+            }
         }
     }
 
