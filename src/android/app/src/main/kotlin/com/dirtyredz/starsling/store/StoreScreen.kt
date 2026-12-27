@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.players.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
 import com.dirtyredz.starsling.settings.TitledMenu
@@ -48,7 +49,8 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
             MenuAction("Back to " + player.display, Cream, click = model::back)
             if (exitToBoard == null) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Label("Unlocked items belong to " + player.display + ".", 15, lines = 3)
+                    val saved = model.personal
+                    Label(saved?.saveMessage() ?: "Unlocked items belong to " + player.display + ".", 15, lines = 3)
                 }
             }
         }) {
@@ -59,7 +61,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
             StoreCatalog.items(category).chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (item in pair) {
-                        ItemCard(item, model.inventory, unlocked == item, model.board.canPlay(player),
+                        ItemCard(item, model.inventory, unlocked == item, model.canPlay(player),
                             previewHeight, Modifier.weight(1f)) {
                             unlocked = if (model.equip(item)) item else null
                         }

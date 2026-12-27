@@ -2,7 +2,7 @@
 id: dk-2bdced69
 type: feature
 created: 2026-12-27
-status: todo
+status: wip
 since: 2026-12-27
 area: android
 priority: P1

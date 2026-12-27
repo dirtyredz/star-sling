@@ -36,9 +36,13 @@ internal fun menuWidth(wide: Boolean) = if (wide) 1032.dp else 420.dp * LocalZoo
 fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: GameViewModel = viewModel()) {
     LifecycleStartEffect(model) {
         model.refresh()
+        if (exitToBoard == null) model.refreshPlayers()
         onStopOrDispose { }
     }
     val board = model.board
+    LaunchedEffect(model.personalId, model.personal, exitToBoard != null) {
+        if (model.personalId != null && (model.personal == null || exitToBoard != null)) model.switchPlayer()
+    }
     if (exitToBoard == null && board.loaded) {
         val origin = board.databaseScope
         LaunchedEffect(origin) { model.seedPrimary(origin) }

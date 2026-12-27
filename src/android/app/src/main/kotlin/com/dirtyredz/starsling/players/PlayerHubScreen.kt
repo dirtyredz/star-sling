@@ -23,7 +23,7 @@ import com.dirtyredz.starsling.store.*
 internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     val zoom = LocalZoom.current
-    val enabled = model.board.canPlay(player)
+    val enabled = model.canPlay(player)
     BoxWithConstraints {
         // Short phones shrink the gear cards so every button shows without scrolling.
         val compact = !boardMode && maxHeight < (750 * zoom).dp
@@ -55,6 +55,12 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
             HubButton(play = true, enabled = enabled, click = model::begin)
             if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
             MenuAction("Main Menu", Cream, click = model::switchPlayer)
+            if (!boardMode && !model.board.joined && model.saves?.active != null) {
+                model.personal?.let { Panel { Label(it.saveMessage(), 16, lines = 3) } }
+                MenuAction(if (model.personal == null) "Save this player" else "Account saves", Cream) {
+                    model.settings = com.dirtyredz.starsling.settings.SettingsRoute.Account
+                }
+            }
         }
     }
 }

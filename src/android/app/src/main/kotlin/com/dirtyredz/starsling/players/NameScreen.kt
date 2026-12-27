@@ -80,7 +80,33 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
             if (boardMode && picking) Label("Pick a picture", 32, Gold, true)
             else Label("Star Sling", 45, Gold, true)
         }
+        if (!boardMode && !board.joined && !typing && page == Page.Home) {
+            model.saves?.let { saves ->
+                saves.players.forEachIndexed { index, saved ->
+                    key(saved.localId) {
+                        Panel(Modifier.fillMaxWidth()) {
+                            var editingPicture by remember { mutableStateOf(false) }
+                            val data = saved.data
+                            com.dirtyredz.starsling.play.PlayerPictureArt(data.portrait, 56)
+                            Label("Account ${index + 1} ? Level ${data.level} ? Best ${data.best}", 16, lines = 2)
+                            Label(saved.saveMessage(), 15, lines = 3)
+                            Action("Play as ${data.label}") { model.selectPersonal(saved.localId) }
+                            if (editingPicture) {
+                                PictureGrid(data.portrait) { picture ->
+                                    saves.edit(saved.localId) { it.copy(picture = picture) }
+                                    editingPicture = false
+                                }
+                            }
+                            PhoneLink(if (editingPicture) "Cancel" else "Edit picture") {
+                                editingPicture = !editingPicture
+                            }
+                        }
+                    }
+                }
+            }
+        }
         Panel(Modifier.fillMaxWidth()) {
+            if (!boardMode && !board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
             when {
                 primary != null && page == Page.Home -> {
                     Notices(model)

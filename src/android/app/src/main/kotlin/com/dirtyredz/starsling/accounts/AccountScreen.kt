@@ -35,7 +35,7 @@ internal fun AccountScreen(model: GameViewModel, back: () -> Unit) {
             GrownUpCheck("To manage account saves,") {
                 val controller = model.getApplication<StarSlingApplication>().accounts.controller
                 if (controller != null) {
-                    AccountOptions(controller, board.state.age?.label.orEmpty(), age == DeviceAge.Under13)
+                    AccountOptions(model, controller, board.state.age?.label.orEmpty(), age == DeviceAge.Under13)
                 }
             }
         }
@@ -43,7 +43,7 @@ internal fun AccountScreen(model: GameViewModel, back: () -> Unit) {
 }
 
 @Composable
-private fun AccountOptions(controller: AccountController, label: String, child: Boolean) {
+private fun AccountOptions(model: GameViewModel, controller: AccountController, label: String, child: Boolean) {
     val scope = rememberCoroutineScope()
     val settings = controller.settings
     var outcome by remember(settings.generation) { mutableStateOf<Outcome>(Outcome.Ready) }
@@ -101,7 +101,7 @@ private fun AccountOptions(controller: AccountController, label: String, child: 
             }
             when {
                 controller.signedIn -> {
-                    Label("Signed in", 24, title = true)
+                    model.saves?.let { SavePreviewScreen(model, it) }
                     Label("Signing in doesn’t add any players from this phone.", lines = 4)
                 }
                 result is Outcome.SaveKey && result.generation == settings.generation ->
