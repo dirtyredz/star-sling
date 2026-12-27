@@ -10,11 +10,11 @@
 
 ## Owner asks (verbatim)
 
-| # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |
-|---|---|---|---|---|
-| 1 | “This is the main screen and I'd like it to show one player by defaults and you have to make a selection an option to add a player to the screen that way I'm not left with you know typing a name or selecting somebody to play you know when there's a when there's an option to add a second player it should be a toggle right I want to be able to show multiple like this screen has now or so just the one primary player” — dk-3a609342 | A | Upgrade a phone with multiple played names. Play directly as the primary, toggle the grid, play another person, then toggle back to the original primary. | kept |
-| 2 | remember the "Show more players" switch across reopen — approved mockup, brief | A | Set each position, force-stop and reopen. Confirm the saved position both times. | kept |
-| 3 | the first player to finish a turn becomes primary when none is set. — approved mockup, brief | A | On a fresh phone, abandon one turn, finish another, reopen and confirm the finisher is primary. | kept |
+| #   | Owner's words (verbatim, with source)                                                                                                                                                                                                                                                                                                                                                                                                           | Slice | Real-data acceptance check                                                                                                                                | Status |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | “This is the main screen and I'd like it to show one player by defaults and you have to make a selection an option to add a player to the screen that way I'm not left with you know typing a name or selecting somebody to play you know when there's a when there's an option to add a second player it should be a toggle right I want to be able to show multiple like this screen has now or so just the one primary player” — dk-3a609342 | A     | Upgrade a phone with multiple played names. Play directly as the primary, toggle the grid, play another person, then toggle back to the original primary. | kept   |
+| 2   | remember the "Show more players" switch across reopen — approved mockup, brief                                                                                                                                                                                                                                                                                                                                                                  | A     | Set each position, force-stop and reopen. Confirm the saved position both times.                                                                          | kept   |
+| 3   | the first player to finish a turn becomes primary when none is set. — approved mockup, brief                                                                                                                                                                                                                                                                                                                                                    | A     | On a fresh phone, abandon one turn, finish another, reopen and confirm the finisher is primary.                                                           | kept   |
 
 ## Goal
 
@@ -26,15 +26,15 @@ Diagnosis: none (approved feature, no reported defect).
 
 Paths below are relative to `src/android/app/src/main/kotlin/com/dirtyredz/starsling/`.
 
-| File | Responsibility |
-|---|---|
-| `players/PhonePlayerSettings.kt` (new) | Private preferences and testable primary resolution. Follow `BackgroundSetting`’s injectable read/write pattern. |
-| `players/PhonePlayerHome.kt` (new) | Phone-only single-player card, switch, multi-player grid and primary chooser. Extract the existing recent-player tiles from `NameScreen.kt` for reuse. |
-| `players/NameScreen.kt` | Route phone home and explicit Add flow. Retain shared name validation, board notices, footer, picture editing and existing wall routing. |
-| `players/PicturePicker.kt` | Phone Add presentation with six pictures per page, More pictures, distinct Edit and Cancel actions. Preserve all 18 IDs and existing wall and edit grids. |
-| `scores/BoardNames.kt` | Keep `NameState.recents` as the uncapped, visible, canonical local-player list. `players/NameScreen.kt` applies `take(3)` for wall entry. |
-| `session/GameViewModel.kt` | Supply phone preferences and eligible players. Phone eligibility comes from `exitToBoard != null`, passed as `boardMode` through the existing finish and retry path. |
-| `session/SharingSession.kt` | Initialize an unset primary after a successful eligible phone record inside the existing guarded save. Clear scoped primary preferences alongside disposable board caches. |
+| File                                   | Responsibility                                                                                                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `players/PhonePlayerSettings.kt` (new) | Private preferences and testable primary resolution. Follow `BackgroundSetting`’s injectable read/write pattern.                                                           |
+| `players/PhonePlayerHome.kt` (new)     | Phone-only single-player card, switch, multi-player grid and primary chooser. Extract the existing recent-player tiles from `NameScreen.kt` for reuse.                     |
+| `players/NameScreen.kt`                | Route phone home and explicit Add flow. Retain shared name validation, board notices, footer, picture editing and existing wall routing.                                   |
+| `players/PicturePicker.kt`             | Phone Add presentation with six pictures per page, More pictures, distinct Edit and Cancel actions. Preserve all 18 IDs and existing wall and edit grids.                  |
+| `scores/BoardNames.kt`                 | Keep `NameState.recents` as the uncapped, visible, canonical local-player list. `players/NameScreen.kt` applies `take(3)` for wall entry.                                  |
+| `session/GameViewModel.kt`             | Supply phone preferences and eligible players. Phone eligibility comes from `exitToBoard != null`, passed as `boardMode` through the existing finish and retry path.       |
+| `session/SharingSession.kt`            | Initialize an unset primary after a successful eligible phone record inside the existing guarded save. Clear scoped primary preferences alongside disposable board caches. |
 
 ## Sequence
 
@@ -71,6 +71,9 @@ Use the matching package under `src/android/app/src/{test,androidTest}/kotlin/co
 - Target: saved data identical; every phone check passes; at least 8 rows fully visible without scrolling.
 - Baseline: 6accbdc (0.1.14), measured by the validator in the same run.
 - Runs: once.
+- Joined-phone checks (Skippy, 2026-12-26): **debug** builds of both SHAs, built with `STAR_SLING_API_BASE=https://game-services-staging.dirtyredz60.workers.dev`, synthetic players only, staging writes only. Join on 0.1.14, upgrade in place to 0.1.15, then run every check in the "existing joined phone" line under Verification.
+- Recorded gap: the joined-phone checks do not run on the release artifact, because release accepts only the production origin or local storage. The debug build differs in the debuggable flag, `.debug` app id and backend URL. The release-build upgrade and screen compare cover the release artifact.
+- Result (independent validator, 2026-12-26): PASS on every joined-phone item, 6accbdc to 7133e6f, existing data byte-identical, 10 full wall rows. Evidence: `.tmp/validate-joined/report.md`. The offline wall rows were seeded in the cache.
 
 ## Docs
 
