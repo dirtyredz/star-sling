@@ -39,6 +39,7 @@ internal fun AccountScreen(model: GameViewModel, back: () -> Unit) {
                 }
             }
         }
+        AccountHelp()
     }
 }
 
@@ -49,6 +50,8 @@ private fun AccountOptions(model: GameViewModel, controller: AccountController, 
     var outcome by remember(settings.generation) { mutableStateOf<Outcome>(Outcome.Ready) }
     var enrollGoogle by remember(settings.generation) { mutableStateOf(false) }
     var attempt by remember(settings.generation, controller.signedIn) { mutableStateOf<Attempt?>(null) }
+    val epoch = controller.epoch
+    var pending by remember(epoch, settings.generation) { mutableStateOf<Change?>(null) }
     var checking by remember { mutableStateOf(true) }
 
     fun submit(work: suspend () -> Outcome) {
@@ -83,13 +86,15 @@ private fun AccountOptions(model: GameViewModel, controller: AccountController, 
         }
     }
     val message = when (outcome) {
+        Outcome.Verify -> "For your protection, sign in again. Choose the action again within five minutes."
+        Outcome.RecoverFirst -> "We could not confirm the result. Recover your account and check your players and devices before trying again. If you cannot sign in, use Recovery help."
         Outcome.Cancelled -> "Sign-in cancelled."
         Outcome.WrongCredential -> "Couldn’t sign in. Check your key or try another login."
         Outcome.Expired -> "That request expired. Start again."
         Outcome.Unavailable -> "Account access is unavailable. Try again later."
         else -> null
     }
-    if (message != null) Panel { Label(message, lines = 4) }
+    if (message != null) Panel { Label(message, lines = Int.MAX_VALUE) }
     if (controller.busy) {
         Panel { Label("Please wait…") }
     } else if (!checking && settings.permission == Permission.On) {
@@ -97,15 +102,49 @@ private fun AccountOptions(model: GameViewModel, controller: AccountController, 
             val result = outcome
             fun reset() {
                 outcome = Outcome.Ready
+                pending = null
                 attempt = null
             }
             when {
+                result is Outcome.Completed -> {
+                    Label(result.message, lines = Int.MAX_VALUE)
+                    Action("Back to Star Sling") { model.settings = SettingsRoute.Closed }
+                    Action("Account & recovery", Lilac, onClick = ::reset)
+                }
+                result == Outcome.Verify || result == Outcome.RecoverFirst -> {
+                    val google = if (child) null else googleSignIn(LocalActivity.current, BuildConfig.GOOGLE_CLIENT_ID)
+                    RecoveryScreen(controller, Attempt.Recover, child, false, google, ::submit, ::reset)
+                }
                 controller.signedIn -> {
-                    model.saves?.let { SavePreviewScreen(model, it) }
+                    val saves = requireNotNull(model.saves)
+                    val change = pending
+                    if (change != null) {
+                        ConfirmChange(change, saves.players.any { it.dirty }, {
+                            pending = null
+                            submit { controller.confirmChange(change, epoch) }
+                        }, ::reset) {
+                            reset()
+                            saves.refresh()
+                        }
+                    } else if (result is Outcome.Replacement && result.epoch == epoch) {
+                        CredentialScreen(result.ticket, {
+                            submit { controller.confirmChange(Change.Rotate(result.ticket), epoch, saved = true) }
+                        }, ::reset, replacing = true)
+                    } else if (result is Outcome.Listing && result.epoch == epoch) {
+                        DevicesScreen(result.devices, { pending = it }, ::reset)
+                    } else {
+                        Action("Account devices") { submit { controller.devices() } }
+                        Action("Replace recovery key", Lilac) { submit { controller.replacement(epoch) } }
+                        Action("Sign out here", Lilac) { pending = Change.Here }
+                        Action("Sign out everywhere", Lilac) { pending = Change.Everywhere }
+                        SavePreviewScreen(model, saves) { pending = it }
+                        Action("Delete all saved players", Lilac) { pending = Change.AllPlayers }
+                        Action("Delete account forever", Lilac) { pending = Change.Account }
+                    }
                     Label("Signing in doesn’t add any players from this phone.", lines = 4)
                 }
                 result is Outcome.SaveKey && result.generation == settings.generation ->
-                    CredentialScreen(result, { submit { controller.confirm(result, true) } }, ::reset)
+                    CredentialScreen(result.ticket, { submit { controller.confirm(result, true) } }, ::reset)
                 result is Outcome.ConfirmSetup -> {
                     Label("Set up your Star Sling saves", 22, title = true, lines = 3)
                     Label("Confirm your login again to use this account for Star Sling saves.", lines = 5)

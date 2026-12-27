@@ -15,7 +15,29 @@ class AccountControllerTest {
     private var nonces = 0
     private var reject: AccountRejected? = null
     private val attempts = mutableListOf<Pair<Attempt, Proof>>()
+    private val calls = mutableListOf<String>()
+    private var lost = false
+    private var refreshes = 0
+    private val management = object : Management {
+        override val account = "a"
+        override suspend fun devices() = com.dirtyredz.gameservices.accounts.Devices("here", emptyList())
+        override suspend fun replacement() = Ticket("new", time + 30)
+        override suspend fun signOut() { calls += "here" }
+        override suspend fun signOutEverywhere() { calls += "everywhere" }
+        override suspend fun revoke(id: String) { calls += "revoke $id" }
+        override suspend fun rotate(key: String) { calls += "rotate $key" }
+        override suspend fun deletePlayer(id: String) = erase("player $id")
+        override suspend fun deletePlayers() = erase("players")
+        override suspend fun deleteAccount() = erase("account")
+        override suspend fun clear(profile: String?) { calls += "clear $profile" }
+        private fun erase(name: String) {
+            calls += name
+            if (lost) throw java.io.IOException()
+        }
+    }
     private val fake = object : SignInService {
+        override suspend fun management() = management
+        override fun disconnect() { calls += "disconnect" }
         override suspend fun submit() { submits++ }
         override suspend fun signedIn() = false
         override suspend fun nonce() = Ticket("nonce-${++nonces}", time + 10)
@@ -25,7 +47,74 @@ class AccountControllerTest {
             reject?.let { throw it }
         }
     }
-    private val controller = AccountController(settings, fake) { time }
+    private val controller = AccountController(settings, fake, { refreshes++ }) { time }
+
+    @Test fun confirmationsSendOnlyTheSelectedScopeAndClearAfterSuccess() = runBlocking {
+        controller.refresh(true)
+        val actions = listOf(Change.Player("p", "Zavi"), Change.AllPlayers, Change.Account)
+        assertEquals(3, actions.map { it.confirmation().first }.distinct().size)
+        for (action in actions) {
+            controller.recover("key")
+            assertTrue(controller.confirmChange(action, controller.epoch) is Outcome.Completed)
+            assertFalse(controller.signedIn)
+        }
+        assertEquals(listOf("player p", "clear p", "disconnect", "players", "clear null", "disconnect",
+            "account", "clear null", "disconnect"), calls)
+        assertEquals(2, refreshes)
+    }
+
+    @Test fun lostDeletionNeverClearsOrAutomaticallyRetries() = runBlocking {
+        controller.refresh(true)
+        lost = true
+        for (action in listOf(Change.Player("p", "Zavi"), Change.AllPlayers, Change.Account)) {
+            controller.recover("key")
+            val epoch = controller.epoch
+            assertEquals(Outcome.RecoverFirst, controller.confirmChange(action, epoch))
+            assertFalse(controller.signedIn)
+            assertEquals(Outcome.RecoverFirst, controller.refresh())
+            assertEquals(Outcome.Cancelled, controller.confirmChange(action, epoch))
+        }
+        assertEquals(listOf("player p", "disconnect", "players", "disconnect", "account", "disconnect"), calls)
+    }
+
+    @Test fun staleProofRequiresRecoveryAndNewConfirmation() = runBlocking {
+        controller.refresh(true)
+        controller.recover("key")
+        val old = controller.epoch
+        time += 300
+        assertEquals(Outcome.Verify, controller.confirmChange(Change.Account, old))
+        assertEquals(Outcome.Verify, controller.replacement(old))
+        assertTrue(calls.isEmpty())
+        controller.recover("key")
+        assertEquals(Outcome.Cancelled, controller.confirmChange(Change.Account, old))
+        time += 299
+        val list = controller.devices() as Outcome.Listing
+        controller.confirmChange(Change.Revoke("lost", "Device 2"), list.epoch)
+        assertEquals(listOf("disconnect", "revoke lost"), calls)
+        assertEquals(1, refreshes)
+        assertTrue(controller.signedIn)
+    }
+
+    @Test fun keyRotationAndBothSignOutChoicesEndAccessWithoutErasure() = runBlocking {
+        controller.refresh(true)
+        controller.recover("key")
+        val key = controller.replacement(controller.epoch) as Outcome.Replacement
+        val rotate = Change.Rotate(key.ticket)
+        assertEquals(Outcome.Cancelled, controller.confirmChange(rotate, key.epoch))
+        time += 30
+        assertEquals(Outcome.Expired, controller.confirmChange(rotate, key.epoch, true))
+        val next = controller.replacement(controller.epoch) as Outcome.Replacement
+        controller.confirmChange(Change.Rotate(next.ticket), next.epoch, true)
+        assertFalse(controller.signedIn)
+        controller.recover("key")
+        controller.confirmChange(Change.Everywhere, controller.epoch)
+        assertFalse(controller.signedIn)
+        controller.recover("key")
+        time += 301
+        controller.confirmChange(Change.Here, controller.epoch)
+        assertFalse(controller.signedIn)
+        assertEquals(listOf("rotate new", "disconnect", "everywhere", "disconnect", "here", "disconnect"), calls)
+    }
 
     @Test fun unchangedConsentNeverInvalidatesTheSession() = runBlocking {
         controller.refresh()

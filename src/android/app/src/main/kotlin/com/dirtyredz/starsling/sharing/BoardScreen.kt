@@ -148,7 +148,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
     Menu(page = Triple(leaving, target?.key, board.checkedCode != null)) {
         BoardTitle(when {
             age == null -> "This device"
-            leaving -> "Leave board"
+            leaving -> "Leave Family"
             board.joined -> "Manage board"
             boardMode -> "Family sharing"
             else -> "Online options"
@@ -200,10 +200,10 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                         }
                     }
                     leaving -> Panel {
-                        Label("Leave on this device?", 23, title = true, lines = 2)
-                        Label("This device will lose access to shared players. Unsent changes will be lost. Local players stay.", 16, lines = 6)
+                        Label("Leave Family on this device?", 23, title = true, lines = 2)
+                        Label("This device will lose access to shared players. Unsent Family changes will be lost. Local players and account saves stay.", 16, lines = 6)
                         Label("The board continues for everyone else. Ask any member for a code to return.", 16, lines = 5)
-                        Action("Leave board", Coral, !board.busy) { board.leave() }
+                        Action("Leave Family", Coral, !board.busy) { board.leave() }
                         Action("Stay on board", Cream, !board.busy, back)
                     }
                     target != null -> Panel {
@@ -225,7 +225,7 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
                             Label("A new code replaces the previous one. Every member can invite others.", 15, lines = 4)
                         }
                         Rules(child)
-                        Action("Leave board", Cream, !board.busy) { leaving = true }
+                        Action("Leave Family", Cream, !board.busy) { leaving = true }
                         Label("Manage names", 24, Gold, title = true)
                         RestoreNames(board)
                         val players = board.unscored.map { it to null } + model.scores.map { it.player to it.score }

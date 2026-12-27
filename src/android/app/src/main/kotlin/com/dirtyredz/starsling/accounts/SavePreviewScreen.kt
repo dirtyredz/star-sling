@@ -10,7 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves) {
+internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves, delete: (Change.Player) -> Unit) {
     val api = saves.active ?: return
     val scope = rememberCoroutineScope()
     val device = model.deviceProgress()
@@ -80,6 +80,9 @@ internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves) {
                 val label = local?.data?.label ?: remote.data.label
                 Record("Account ${index + 1}", remote.data.copy(label = label))
                 Label(lastSaved(remote.saved), 15)
+                Action("Delete saved player", Lilac) {
+                    delete(Change.Player(remote.id, "Account ${index + 1} ($label, level ${remote.data.level})"))
+                }
                 if (device != null && local?.dirty != true) {
                     Action("Combine these saves", Lilac) {
                         submit { preview = saves.preview(device, remote.id) }

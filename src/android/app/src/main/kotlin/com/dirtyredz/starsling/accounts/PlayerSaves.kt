@@ -39,9 +39,9 @@ private class SessionPlayers(private val session: AccountSession) : PlayerAccoun
     }
 }
 
-internal class PlayerSaves(context: Context, private val settings: ConsentSettings) {
+internal class PlayerSaves(context: Context, private val settings: ConsentSettings, levels: MutableMap<String, Int>) {
     private val scope = MainScope()
-    private val storage by lazy { openProtectedPlayers(context) }
+    private val storage by lazy { openProtectedPlayers(context, levels) }
     private var generation = -1
     private var session by mutableStateOf<PlayerAccount?>(null)
     val active get() = session?.takeIf { generation == settings.generation && settings.permission == Permission.On }
@@ -51,6 +51,19 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
     var failed by mutableStateOf(false)
         private set
     private var job: Job? = null
+
+    lateinit var invalidated: () -> Unit
+
+    suspend fun clear(account: String, profile: String?) {
+        job?.cancel()
+        storage.clear(account, profile)
+    }
+
+    private fun failed(api: PlayerAccount, error: Exception) {
+        if (api !== active) return
+        if (error is RecoveryRequired || error is AccountRejected && error.status in listOf(401, 403)) invalidated()
+        else failed = true
+    }
 
     fun connect(value: AccountSession?, restored: List<Profile>? = null) {
         val previous = active
@@ -69,6 +82,7 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
         job?.cancel()
         job = scope.launch {
             try {
+                if (restored != null) storage.reconcile(api, restored.map { it.id }.toSet())
                 val pending = players.any { it.dirty }
                 storage.synchronize(api)
                 val rows = if (pending || restored == null) api.restore() else restored.map { it.savedPlayer() }
@@ -79,8 +93,8 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
                 failed = false
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                if (api === active) failed = true
+            } catch (error: Exception) {
+                failed(api, error)
             }
         }
     }
@@ -116,8 +130,8 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
                 if (api === active) failed = false
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                if (api === active) failed = true
+            } catch (error: Exception) {
+                failed(api, error)
             }
         }
     }

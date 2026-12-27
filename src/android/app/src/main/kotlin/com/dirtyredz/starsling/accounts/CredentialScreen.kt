@@ -14,16 +14,17 @@ import com.dirtyredz.starsling.Label
 import com.dirtyredz.starsling.sharing.Lilac
 
 @Composable
-internal fun CredentialScreen(key: Outcome.SaveKey, confirm: () -> Unit, cancel: () -> Unit) {
+internal fun CredentialScreen(key: Ticket, confirm: () -> Unit, cancel: () -> Unit, replacing: Boolean = false) {
     var saved by remember(key) { mutableStateOf(false) }
     Label("Save your recovery key", 22, title = true, lines = 2)
-    SelectionContainer { Label(key.ticket.value, lines = Int.MAX_VALUE) }
+    SelectionContainer { Label(key.value, lines = Int.MAX_VALUE) }
     Label("Keep a copy away from this phone. Anyone with this key can open your account.", 16, lines = 5)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(saved, { saved = it })
         Label("I saved my key", lines = 2)
     }
-    Action("Create my account", enabled = saved, onClick = confirm)
+    if (replacing) Label(Change.Rotate(key).confirmation().second, 16, lines = 5)
+    Action(if (replacing) "Replace recovery key" else "Create my account", enabled = saved, onClick = confirm)
     Action("Cancel", Lilac, onClick = cancel)
 }
 

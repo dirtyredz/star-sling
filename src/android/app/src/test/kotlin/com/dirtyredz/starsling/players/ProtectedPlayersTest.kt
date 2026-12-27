@@ -14,9 +14,39 @@ class ProtectedPlayersTest {
     private val remote = SavedPlayer("a", 2, 100, device.copy(best = 165, picture = null,
         owned = setOf("future"), launcher = StoreCatalog.sling.id))
     private val disk = mutableMapOf<String, PersonalPlayer>()
-    private fun reopen() = ProtectedPlayers(disk.values.toList()) { disk[it.localId] = it }
+    private fun reopen() = ProtectedPlayers(disk.values.toList(), { ids -> ids.forEach { disk.remove(it) } }) { disk[it.localId] = it }
     private val players = reopen()
     private val api = Fake()
+
+    @Test fun recoveryDiscardsOnlyMissingAcknowledgedProfilesBeforeSync() = runBlocking {
+        players.restore(api.account, api.restore())
+        val id = players.players(api.account).single { it.profile == "a" }.localId
+        players.reached(id, 10)
+        api.lose = true
+        assertTrue(runCatching { players.synchronize(api) }.isFailure)
+        players.reconcile(api, setOf("a", "b", "c"))
+        assertTrue(api.pending)
+        val new = players.confirm(api, players.preview(api, device, null))
+        players.reconcile(api, setOf("b", "c"))
+        assertFalse(api.pending)
+        assertFalse(id in disk)
+        assertEquals(new, disk[new.localId])
+        assertEquals(3, reopen().players(api.account).size)
+    }
+
+    @Test fun confirmedDeletionIsDurableAndScopedEvenWithUnsentChanges() = runBlocking {
+        players.restore(api.account, api.restore())
+        players.restore("another", listOf(remote))
+        val id = players.players(api.account).single { it.profile == "a" }.localId
+        players.edit(id) { it.copy(best = 500) }
+        players.clear(api.account, "a")
+        assertFalse(id in disk)
+        assertEquals(2, reopen().players(api.account).size)
+        players.confirm(api, players.preview(api, device, null))
+        players.clear(api.account, null)
+        assertTrue(reopen().players(api.account).isEmpty())
+        assertEquals(1, reopen().players("another").size)
+    }
 
     @Test fun previewDoesNotAttachAndOnlyExplicitTargetCombines() = runBlocking {
         val preview = players.preview(api, device, "a")

@@ -10,14 +10,20 @@ import com.dirtyredz.gameservices.sharing.InstallationStorage
 class AccountServices(base: String, open: (String) -> AccountClient) {
     val client = if (base.isBlank()) null else open(base)
 
-    internal constructor(context: Context, base: String, installation: InstallationStorage, settings: ConsentSettings) :
+    internal constructor(context: Context, base: String, installation: InstallationStorage, settings: ConsentSettings,
+                         levels: MutableMap<String, Int>, refreshFamily: () -> Unit) :
         this(base, { origin ->
             AccountClient.open(context, GameServicesConfig("star-sling"), origin, installation) { settings.consent }
         }) {
         client?.let {
-            val players = PlayerSaves(context, settings)
+            val players = PlayerSaves(context, settings, levels)
             saves = players
-            controller = AccountController(settings, ClientSignIn(it, players))
+            val account = AccountController(settings, ClientSignIn(it, players), refreshFamily)
+            controller = account
+            players.invalidated = {
+                account.invalidate()
+                refreshFamily()
+            }
         }
     }
 
@@ -28,6 +34,8 @@ class AccountServices(base: String, open: (String) -> AccountClient) {
 }
 
 private class ClientSignIn(private val client: AccountClient, private val saves: PlayerSaves) : SignInService {
+    override suspend fun management() = SessionManagement(requireNotNull(client.current()), saves)
+    override fun disconnect() = saves.connect(null)
     override suspend fun submit() = client.submitConsent()
     override suspend fun signedIn() = client.current().also { saves.connect(it) } != null
     override suspend fun nonce() = client.googleNonce().let { Ticket(it.value, it.expires) }
