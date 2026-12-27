@@ -110,7 +110,16 @@ const pins = {
   "0006_private_boards.sql":
     "4509ec693fd89f4d3dfac7c71745e35f8f293f4163b7cb2a610227bb1708ff9f",
 };
-export function pending(files, history, isStaging) {
+// Refuses a pinned migration whose bytes changed. False for unpinned ones.
+export function pinned(name, content) {
+  if (!Object.hasOwn(pins, name)) return false;
+  requireSafe(
+    createHash("sha256").update(content).digest("hex") === pins[name],
+    "Edited migration pin",
+  );
+  return true;
+}
+export function pending(files, history, allow0006) {
   const names = Object.keys(files).sort();
   requireSafe(
     Array.isArray(history) &&
@@ -121,14 +130,8 @@ export function pending(files, history, isStaging) {
   );
   const todo = names.slice(history.length);
   for (const name of todo) {
-    requireSafe(isStaging || !name.startsWith("0006_"), "0006 held on live");
-    if (Object.hasOwn(pins, name)) {
-      requireSafe(
-        createHash("sha256").update(files[name]).digest("hex") === pins[name],
-        "Edited migration pin",
-      );
-      continue;
-    }
+    requireSafe(allow0006 || !name.startsWith("0006_"), "0006 held on live");
+    if (pinned(name, files[name])) continue;
     const sql = String(files[name]).replace(
       /'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g,
       " ",
@@ -155,7 +158,7 @@ export function pending(files, history, isStaging) {
 export const tableNames = (query) =>
   query("SELECT name FROM sqlite_master WHERE type='table'").map((r) => r.name);
 
-export function migrate(source, isStaging, query, apply) {
+export function migrate(source, isStaging, query, apply, release0006) {
   const tables = tableNames(query);
   const dir = join(source, "db/migrations");
   const files = Object.fromEntries(
@@ -169,5 +172,5 @@ export function migrate(source, isStaging, query, apply) {
   const history = tables.includes("d1_migrations")
     ? query("SELECT name FROM d1_migrations ORDER BY id")
     : [];
-  if (pending(files, history, isStaging).length) apply();
+  if (pending(files, history, isStaging || release0006).length) apply();
 }

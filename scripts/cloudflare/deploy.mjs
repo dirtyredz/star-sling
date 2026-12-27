@@ -5,6 +5,7 @@ import { devNull } from "node:os";
 import {
   root,
   account,
+  live,
   settings,
   requireSafe,
   checkConfig,
@@ -56,6 +57,94 @@ export function wrangler({ dir, file }, args, token, spawn = spawnSync) {
   return result.stdout;
 }
 
+export async function versions(target, api) {
+  const { deployments } = await api(
+    "/workers/scripts/" + target.name + "/deployments",
+  );
+  return deployments
+    .map((d) => {
+      const ids = d.versions.map(
+        (v) => v.version_id + " " + v.percentage + "%",
+      );
+      return [d.created_on, ...ids].join(" ");
+    })
+    .join("\n");
+}
+// Puts an earlier uploaded version back. The pre-cutover Worker admits every
+// installation, so it may serve live only after D1 is back before 0006.
+export async function rollback(target, version, tables, api) {
+  requireSafe(
+    target !== live || !tables.includes("board_members"),
+    "Restore D1 before rolling back the live Worker",
+  );
+  await activate(target, version, api);
+}
+
+async function activate(target, version, api) {
+  await api("/workers/scripts/" + target.name + "/deployments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      strategy: "percentage",
+      versions: [{ version_id: version, percentage: 100 }],
+    }),
+  });
+}
+
+// Answers everything with 503, so apps keep their uploads queued whatever D1
+// holds. It keeps the D1 binding that deploy expects to find.
+const maintenance = `export default {
+  fetch: () => new Response(null, { status: 503 }),
+  scheduled() {},
+};
+`;
+
+function script(target, source, more) {
+  const body = new FormData();
+  body.set(
+    "metadata",
+    JSON.stringify({
+      main_module: "index.js",
+      compatibility_date: settings.compatibilityDate,
+      ...more,
+      bindings: [
+        { name: settings.binding, type: "d1", id: target.uuid },
+        ...(more?.bindings ?? []),
+      ],
+    }),
+  );
+  body.set(
+    "index.js",
+    new Blob([source], { type: "application/javascript+module" }),
+    "index.js",
+  );
+  return body;
+}
+
+// Puts up the maintenance Worker, and refuses unless Cloudflare then reports
+// that very version as the only one serving.
+export async function maintain(target, api) {
+  const path = "/workers/scripts/" + target.name;
+  const confirm = (ok) =>
+    requireSafe(
+      ok,
+      "Maintenance Worker not confirmed as serving. Nothing was restored.",
+    );
+  // A version upload, because its response names the version.
+  const { id } = await api(path + "/versions", {
+    method: "POST",
+    body: script(target, maintenance),
+  });
+  confirm(typeof id === "string" && !!id);
+  await activate(target, id, api);
+  const [{ versions }] = (await api(path + "/deployments")).deployments;
+  confirm(
+    versions.length === 1 &&
+      versions[0].version_id === id &&
+      versions[0].percentage === 100,
+  );
+}
+
 // Upload the bundle directly so deployment never reconciles domains or routes.
 export async function deploy({ target, sharing }, work, bundle, api, request) {
   const path = "/workers/scripts/" + target.name;
@@ -82,26 +171,10 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
   await check(false);
   const out = join(work.dir, "bundle");
   bundle(["deploy", "--dry-run", "--outdir=" + out]);
-  const body = new FormData();
-  body.set(
-    "metadata",
-    JSON.stringify({
-      main_module: "index.js",
-      compatibility_date: settings.compatibilityDate,
-      keep_bindings: ["secret_text", "secret_key"],
-      bindings: [
-        { name: settings.binding, type: "d1", id: target.uuid },
-        { name: "BOARD_SHARING", type: "plain_text", text: sharing },
-      ],
-    }),
-  );
-  body.set(
-    "index.js",
-    new Blob([readFileSync(join(out, "index.js"))], {
-      type: "application/javascript+module",
-    }),
-    "index.js",
-  );
+  const body = script(target, readFileSync(join(out, "index.js")), {
+    keep_bindings: ["secret_text", "secret_key"],
+    bindings: [{ name: "BOARD_SHARING", type: "plain_text", text: sharing }],
+  });
   await api(path, { method: "PUT", body });
   await check(true);
   const subdomain = await api(path + "/subdomain");

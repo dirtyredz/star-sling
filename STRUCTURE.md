@@ -5,7 +5,7 @@
 .github/workflows/    CI and release workflows
 db/migrations/        D1 SQL
 docs/                 living docs
-scripts/android/      device install and sound synthesis
+scripts/android/      device install, verification (updater signer check kit) and sound synthesis
 scripts/ci-runner/    ANU release runner install
 scripts/cloudflare/   Cloudflare enrollment and guarded operations
 scripts/release/      credential provisioning
@@ -25,12 +25,12 @@ tests/worker/         API tests
 - Android `players/` owns permanent picture IDs, the shared three-column picker, pending edits and cache. `players/PickedName.kt` is the under-13 picture-as-name entry, and `players/SharedNamePolicy.kt` decides which names may be shared, enforced by `SharingSession.canPlay`. `play/PlayerPictureArt.kt` draws the approved paths. `scores/ScoreSchema.kt` owns SQLite creation and upgrades.
 - `src/worker/` holds the TypeScript scores API with membership and invitations in `boards.ts`, shared name policy in `names.ts`, family setup in `roster.ts`, the combined standings read in `scores.ts`, reports and removal in `moderation.ts`, and picture writes in `pictures.ts`. Root package and Wrangler files configure its tools and binding.
 - `db/migrations/` holds ordered D1 SQL.
-- `scripts/cloudflare/` owns owner enrollment: login.mjs takes the pasted token and writes the vault item, token.mjs holds the dashboard link and read-only checks, and enrollment/ holds the isolated vault SDK installed from its lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles and uploads, data.mjs handles backups and applies pending migrations, and moderate.mjs owns schema detection, SQL mutations and output columns. run.mjs is the only entry point for remote staging work. It never creates or deletes a Worker or D1.
+- `scripts/cloudflare/` owns owner enrollment: login.mjs takes the pasted token and writes the vault item, token.mjs holds the dashboard link and read-only checks, and enrollment/ holds the isolated vault SDK installed from its lockfile by dependencies.mjs. run.mjs dispatches guarded operations. targets.mjs pins identities and snapshots, deploy.mjs bundles, uploads, lists Worker versions, rolls one back and puts up the maintenance Worker, data.mjs handles backups and applies pending migrations, recover.mjs restores D1 and puts back what was played since, moderate.mjs owns schema detection, SQL mutations and output columns, and rehearse.mjs applies 0006 offline to a private export. run.mjs is the only entry point for remote staging work. It never creates or deletes a Worker or D1.
 - `scripts/ci-runner/` installs the ANU release runner (in `G:\star-sling-runner` on ANU) and its job-started capacity hook.
 - `src/android/releases/` owns unsigned provenance, the public certificate pin and the vault publisher.
 - `.github/workflows/` holds CI workflows. `android-release.yml` stages unsigned drafts on ANU.
 - `scripts/release/` provisions release credentials.
-- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs and `measurement.test.mjs` the ANU measurement commands.
+- `scripts/android/` installs releases on devices and generates the original effects and music: `generate-sounds.mjs` is the shared entry point and `music.mjs` renders the loop. `sounds.test.mjs` checks the committed WAVs and `measurement.test.mjs` the ANU measurement commands. `updater-signer-check.ps1` compares the old and fixed updater on disposable ANU emulators, with `updater-signer-kit.mjs` preparing its test-only sources and release feed.
 - `tests/releases/` tests the publisher's draft handling.
 - `tests/cloudflare/` tests enrollment and the guarded operations offline, with injected transports.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.

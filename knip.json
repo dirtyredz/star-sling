@@ -3,10 +3,11 @@
     "tests/worker/*.test.ts",
     "tests/releases/*.test.mjs",
     "src/android/releases/{stage,publish}.mjs",
-    "scripts/cloudflare/{run,login}.mjs",
+    "scripts/cloudflare/{run,login,rehearse}.mjs",
     "tests/cloudflare/*.test.mjs",
     "scripts/android/measurement.mjs",
-    "scripts/android/measurement.test.mjs"
+    "scripts/android/measurement.test.mjs",
+    "scripts/android/updater-signer-kit.mjs"
   ],
   "project": [
     "src/worker/**/*.ts",
