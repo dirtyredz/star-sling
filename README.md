@@ -11,7 +11,7 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 ## Worker deployment
 
-**Writes are disabled since the game-services takeover (dk-43ef71a7). Game-services alone deploys and writes.** The script command lines refuse writes before using a token or the network: `run.mjs` with `--live` for anything except the reads (`inventory`, `bookmark`, `versions`, `export`, `staging create` and `moderate names|members|reports|devices`), `login.mjs --live`, and `measurement.mjs seed|phone|wall`. There is no override. Game-services owns every write procedure; the ones described below are historical.
+**Game-services permanently operates the backend (dk-43ef71a7). Deploys and migrations happen there.** Star Sling keeps the app and read-only checks. The script command lines refuse writes before using a token or the network: `run.mjs` with `--live` for anything except the reads (`inventory`, `bookmark`, `versions`, `export`, `staging create` and `moderate names|members|reports|devices`), `login.mjs --live`, and `measurement.mjs seed|phone|wall`. There is no override. The write procedures described below are historical.
 
 `npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
