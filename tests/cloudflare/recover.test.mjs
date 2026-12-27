@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -8,16 +14,16 @@ import { run } from "../../scripts/cloudflare/run.mjs";
 import { root, staging } from "../../scripts/cloudflare/targets.mjs";
 
 const dir = join(root, "db/migrations");
-const migrations = (held) =>
+const migrations = (...prefixes) =>
   readdirSync(dir)
     .sort()
-    .filter((name) => name.startsWith("0006_") === held)
+    .filter((name) => prefixes.some((prefix) => name.startsWith(prefix)))
     .map((name) => readFileSync(join(dir, name), "utf8"))
     .join("\n");
 
 function baseline() {
   const db = new DatabaseSync(":memory:");
-  db.exec(migrations(false));
+  db.exec(migrations("0001", "0002", "0003", "0004", "0005"));
   db.exec(
     "INSERT INTO shot_scores VALUES('ava','Ava',9),('bo','Bo',20);" +
       "INSERT INTO player_pictures VALUES(0,'ava',1,NULL)",
@@ -42,6 +48,24 @@ const board = (db) => ({
     .all()
     .map((r) => [r.canonical, r.id]),
 });
+
+const migrated = () => {
+  const db = baseline();
+  db.exec(migrations("0006"));
+  return db;
+};
+const withNames = () => {
+  const db = migrated();
+  db.exec(migrations("0007"));
+  return db;
+};
+const addName = (db, key, name) =>
+  db.exec(`INSERT INTO family_names VALUES(0,'${key}','${name}')`);
+const names = (db) =>
+  db
+    .prepare("SELECT name FROM family_names ORDER BY canonical")
+    .all()
+    .map((r) => r.name);
 
 // The maintenance Worker refuses everything. The old one writes to any schema.
 function familyEdit(d1) {
@@ -81,12 +105,12 @@ const api = (d1) => {
 // D1 stand-in: executes the runner's SQL and restores to the baseline.
 function remote() {
   const d1 = {
-    db: baseline(),
+    db: migrated(),
     restored: baseline,
     onRead: () => {},
     worker: "old",
   };
-  d1.db.exec(migrations(true));
+  d1.db.exec(migrations("0007"));
   d1.request = api(d1);
   d1.launch = (_, args) => {
     if (args[1] === "list") return JSON.stringify([staging]);
@@ -210,11 +234,6 @@ function editDuringReplay(d1, lose = 0) {
 const kept = (d1, accepted) => {
   if (accepted.includes(true)) assert.equal(pictureOf(d1, "ava"), 16);
 };
-const migrated = () => {
-  const db = baseline();
-  db.exec(migrations(true));
-  return db;
-};
 
 for (const [mark, restored] of [
   ["before 0006", baseline],
@@ -275,4 +294,75 @@ test("nothing is restored when another deploy replaced the maintenance Worker", 
       (e) => assert.match(e.message, /not confirmed/),
     );
     assert.equal(restores, 0);
+  }));
+
+const restoreArgs = (file) => ["--bookmark", "0123-abcdef", "--capture", file];
+
+test("family names added after the bookmark survive recover and reapply", () =>
+  scratch(async (file) => {
+    const d1 = remote();
+    d1.restored = () => {
+      const db = withNames();
+      // Spelled differently at the bookmark, and left as it is.
+      addName(db, "pip", "PIP");
+      return db;
+    };
+    addName(d1.db, "pip", "Pip");
+    addName(d1.db, "nia", "Nia");
+    let refused = 0;
+    d1.onRead = (sql) => {
+      if (!sql.includes("FROM family_names")) return;
+      assert.throws(() => addName(d1.db, "late", "Late"), /recovery/);
+      refused++;
+    };
+    const result = await recover(d1, ...restoreArgs(file));
+    assert.match(result, /2 family names. Undo bookmark/);
+    assert.equal(refused, 1);
+    d1.onRead = () => {};
+    assert.deepEqual(names(d1.db), ["Nia", "PIP"]);
+    await recover(d1, "--reapply", file);
+    assert.deepEqual(names(d1.db), ["Nia", "PIP"]);
+    // A removal made after the capture holds.
+    d1.db.exec(
+      "DELETE FROM family_names WHERE canonical='nia';" +
+        "INSERT INTO removed_names VALUES(0,'nia')",
+    );
+    await recover(d1, "--reapply", file);
+    assert.deepEqual(names(d1.db), ["PIP"]);
+  }));
+
+for (const [mark, restored] of [
+  ["0006", baseline],
+  ["0007", migrated],
+])
+  test("a restore to before " + mark + " keeps names until migrated", () =>
+    scratch(async (file) => {
+      const d1 = remote();
+      d1.restored = restored;
+      play(d1.db);
+      addName(d1.db, "nia", "Nia");
+      await assert.rejects(
+        recover(d1, ...restoreArgs(file)),
+        /NOT 1 family names.*recover --reapply.*Undo bookmark: 4567-abcdef/,
+      );
+      // Scores and pictures are back regardless.
+      assert.deepEqual(board(d1.db), expected);
+      if (mark === "0006") d1.db.exec(migrations("0006"));
+      d1.db.exec(migrations("0007"));
+      await recover(d1, "--reapply", file);
+      assert.deepEqual(names(d1.db), ["Nia"]);
+    }),
+  );
+
+test("a database without 0007 and a capture without names still recover", () =>
+  scratch(async (file) => {
+    const d1 = remote();
+    d1.db = migrated();
+    d1.restored = migrated;
+    assert.match(await recover(d1, ...restoreArgs(file)), /Undo bookmark/);
+    const old = JSON.parse(readFileSync(file, "utf8"));
+    delete old.names;
+    writeFileSync(file, JSON.stringify(old));
+    d1.db = withNames();
+    assert.match(await recover(d1, "--reapply", file), /Reapplied 2 names/);
   }));

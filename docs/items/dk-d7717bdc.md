@@ -2,7 +2,7 @@
 id: dk-d7717bdc
 type: bug
 created: 2026-12-26
-status: todo
+status: done
 since: 2026-12-26
 area:
 priority: P2
