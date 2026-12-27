@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -25,13 +26,14 @@ fun TitledMenu(
     actions: @Composable RowScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
     wide: Boolean = false,
+    page: Any? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val board = exitToBoard != null
     val zoom = LocalZoom.current
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         val short = maxHeight < (420 * zoom).dp
-        val scroll = Modifier.verticalScroll(rememberScrollState())
+        val scroll = Modifier.verticalScroll(key(page) { rememberScrollState() })
         Column(Modifier.widthIn(max = menuWidth(wide)).fillMaxSize()
             .then(if (short) scroll else Modifier)
             .padding(horizontal = if (board) 14.dp else 16.dp)

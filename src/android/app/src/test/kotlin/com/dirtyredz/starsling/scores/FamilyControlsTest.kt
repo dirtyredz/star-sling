@@ -26,4 +26,10 @@ class FamilyControlsTest {
         val footer = screen.substringAfter("footer = {").substringBefore("if (session.configured)")
         assertTrue(footer.contains("\"Manage board\""))
     }
+
+    @Test fun manageBoardUsesTheSharedHeader() {
+        val screen = sources.single { it.name == "BoardScreen.kt" }.readText()
+        assertTrue(screen.contains("TitledMenu("))
+        assertFalse(screen.contains("Action(\"Back\""))
+    }
 }

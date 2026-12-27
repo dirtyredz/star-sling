@@ -1,7 +1,6 @@
 package com.dirtyredz.starsling.sharing
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -16,35 +15,17 @@ import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.play.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.session.*
+import com.dirtyredz.starsling.R
+import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.SharingControls
+import com.dirtyredz.starsling.settings.TitledMenu
 import kotlinx.coroutines.delay
 
 val Lilac = Color(0xffe9e2ff)
 val Coral = Color(0xffff999a)
-
-@Composable
-fun BoardTitle(text: String) {
-    val art = remember { BalloonArt() }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween) {
-        for (index in 1 downTo 0) {
-            Canvas(Modifier.size((34 * LocalZoom.current).dp)) {
-                translate(center.x, center.y) {
-                    scale(size.width / (2.2f * Difficulty.radius(index)), androidx.compose.ui.geometry.Offset.Zero) {
-                        art.draw(this, index)
-                    }
-                }
-            }
-            if (index == 1) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Label(text, if (text == "Star Sling") 38 else 29, Gold, true, lines = 2)
-            }
-        }
-    }
-}
 
 @Composable
 private fun Rules(picked: Boolean) {
@@ -122,7 +103,10 @@ private fun ManagedName(model: GameViewModel, player: PlayerName, score: Int?, r
 }
 
 @Composable
-fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
+fun BoardScreen(
+    model: GameViewModel, onTextInput: () -> Unit, exitToBoard: (() -> Unit)?, openSettings: () -> Unit
+) {
+    val boardMode = exitToBoard != null
     val board = model.board
     val state = board.state
     val age = state.age
@@ -138,14 +122,17 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             else -> model.back()
         }
     }
-    Menu(page = Triple(leaving, target?.key, board.checkedCode != null)) {
-        BoardTitle(when {
-            age == null -> "This device"
-            leaving -> "Leave Family"
-            board.joined -> "Manage board"
-            boardMode -> "Family sharing"
-            else -> "Online options"
-        })
+    val title = when {
+        age == null -> "This device"
+        leaving -> "Leave Family"
+        board.joined -> "Manage board"
+        boardMode -> "Family sharing"
+        else -> "Online options"
+    }
+    TitledMenu(title, { if (!board.busy) back() }, exitToBoard,
+        actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) },
+        page = Triple(leaving, target?.key, board.checkedCode != null)
+    ) {
         if (board.message.isNotEmpty()) Panel { Label(board.message, 16, lines = 4) }
         when {
             age == null -> Panel(Modifier.fillMaxWidth()) {
@@ -235,6 +222,5 @@ fun BoardScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolea
             }
         }
         if (board.busy) Label("Working…", 16, Cream)
-        Action("Back", Cream, !board.busy, back)
     }
 }

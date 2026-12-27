@@ -57,9 +57,9 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     if (model.screen == Screen.Playing) PlayScreen(model, audio, exitToBoard, openSettings)
                     else if (model.screen == Screen.Scores) LeaderboardScreen(model, exitToBoard, openSettings)
                     else if (model.screen == Screen.Store) StoreScreen(model, exitToBoard)
+                    else if (model.screen == Screen.Boards) BoardScreen(model, onTextInput, exitToBoard, openSettings)
                     else MenuPage(exitToBoard, openSettings) {
                         when (model.screen) {
-                            Screen.Boards -> BoardScreen(model, onTextInput, exitToBoard != null)
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Hub -> PlayerHubScreen(model, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
