@@ -17,6 +17,11 @@ Written by the star-sling lead, 2026-12-27, after the plan trimmer. Build only a
 | Instrumented tests                                                                                                                                 | keep two new (recovery, ranked turn) | Current five cases stay.                                                                                                      |
 | Outside-top-100 check with real entries; three deletion timings                                                                                    | cut                                  | Server test, one deletion run.                                                                                                |
 
+### Answers for game-services (2026-12-27)
+
+1. **Publish:** no. The app does not use the library yet, and with Family adoption deferred (`dk-8fac9a1a`) Family names go through its own code, so no `AccountSession.publish` call is planned. Consequence: without published links, account or profile deletion does not remove that player's Family roster entries; member removal or reviewed support does, and the privacy copy must say so.
+2. **Separate module:** yes. The vendored library is its own Gradle module, and the app's own Family code also registers the installation, so `InstallationStorage.credential` must be public to give both one registration path.
+
 ## Owner asks (verbatim)
 
 **Approval required before any build.** Skippy must agree the plan and review the phone and portrait wall-board mockups. The previously settled account decisions remain in force. The treatment of two controls in the approved World mockups needs owner confirmation.
