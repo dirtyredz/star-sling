@@ -19,12 +19,12 @@ fun LevelScreen(model: GameViewModel) {
             (1..model.highestStart).chunked(columns).forEach { levels ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     levels.forEach { level ->
-                        Box(Modifier.weight(1f)) { Action("$level") { model.play(level) } }
+                        Box(Modifier.weight(1f)) { Action("$level") { model.chooseLevel(level) } }
                     }
                     repeat(columns - levels.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
-        Action("Switch player", Cream) { model.switchPlayer() }
+        Action("Back to " + player.display, Cream, onClick = model::back)
     }
 }

@@ -39,3 +39,5 @@
 - 2026-12-26 (dk-da56e5fe). Star Sling owns a dedicated Agents credential injected through ordinary `run_with_secrets`. The owner accepted account-wide D1 Write for exports and migration. The runner limits operations to the two pinned ID/name pairs. Workers require Individual Workers Editor on exactly two existing script tags. Never substitute product Admin. Separate migrations from uploads so deploying a version cannot apply held schema changes. Keep FCC available pending independent validation.
 
 - 2026-12-26 (dk-a81c9954). Any admitted adult device with current terms can set up players because family boards have equal members and no parent accounts. Android checks the device age locally behind the grown-up check. The Worker verifies membership and terms. Setup shares the existing canonical identity, best and picture. Under-13 devices still pick picture names or board players and keep typed names local.
+
+- 2026-12-27 (dk-b0c0a289). Owner: level selection happens "the first time you go from player screen to playing"; afterwards Play again. The picked level is remembered per player until the process ends, and Change level on the hub reopens the picker.

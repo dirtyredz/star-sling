@@ -13,6 +13,7 @@ import com.dirtyredz.starsling.session.Screen
 
 class ShotDriver(private val ui: ComposeTestRule) {
     private lateinit var model: GameViewModel
+    private lateinit var scenario: ActivityScenario<MainActivity>
     private val clock get() = ui.mainClock
 
     private data class Frame(
@@ -26,7 +27,8 @@ class ShotDriver(private val ui: ComposeTestRule) {
     fun launch(actions: ShotDriver.() -> Unit) {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         check(target.packageName == "com.dirtyredz.starsling.debug" && BuildConfig.SCORE_BASE.isBlank())
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(MainActivity::class.java).use { launched ->
+            scenario = launched
             scenario.onActivity { model = ViewModelProvider(it)[GameViewModel::class.java] }
             try {
                 ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Names } }
@@ -59,10 +61,19 @@ class ShotDriver(private val ui: ComposeTestRule) {
     fun finishMiss(name: String) = launch {
         selectNewPlayer(name)
         startTurn()
-        shoot(1, -28.0..-20.0)
+        missTurn(1)
         check(frame().total == 0)
+    }
+
+    fun missTurn(level: Int) {
+        shoot(level, -28.0..-20.0)
         clock.autoAdvance = true
         ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Results } }
+    }
+
+    fun systemBack() {
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        ui.waitForIdle()
     }
 
     fun earnBest(name: String, beforePlay: () -> Unit = {}): Long {

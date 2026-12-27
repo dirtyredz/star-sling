@@ -20,6 +20,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         private set
     private val levels get() = ReachedLevels(getApplication<Application>(), board.state.preferenceSuffix)
     val board = (application as StarSlingApplication).board
+    private val chosenLevels = (application as StarSlingApplication).chosenLevels
+    private fun chosenKey(name: PlayerName) = board.state.preferenceSuffix + "/" + name.key
     private lateinit var runScope: BoardScope
 
     internal fun reset(destination: Screen) {
@@ -136,13 +138,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         return unlocked
     }
 
+    /** Hub Play: the picker appears until this player has picked a level. */
     fun begin() {
         val name = player?.takeIf(board::canPlay) ?: return
         inventory = collection[name]
-        if (highestStart > 1) screen = Screen.Levels else play(1)
+        val chosen = chosenLevels[chosenKey(name)]
+        if (chosen == null && highestStart > 1) screen = Screen.Levels else play(chosen ?: 1)
     }
 
-    fun play(level: Int) {
+    internal fun changeLevel() {
+        val name = player?.takeIf(board::canPlay) ?: return
+        inventory = collection[name]
+        screen = Screen.Levels
+    }
+
+    internal fun chooseLevel(level: Int) {
+        val name = player?.takeIf(board::canPlay) ?: return
+        chosenLevels[chosenKey(name)] = level
+        play(level)
+    }
+
+    fun playAgain() = play(run.startLevel)
+
+    private fun play(level: Int) {
         val name = player?.takeIf(board::canPlay) ?: return
         runScope = board.databaseScope
         val progress = levels
@@ -212,8 +230,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
             Screen.Playing -> paused = !paused
             Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
-            Screen.Levels, Screen.Store -> screen = Screen.Hub
-            Screen.Hub, Screen.Results -> switchPlayer()
+            Screen.Levels, Screen.Store, Screen.Results -> screen = Screen.Hub
+            Screen.Hub -> switchPlayer()
             else -> Unit
         }
     }
