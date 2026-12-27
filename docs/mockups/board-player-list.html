@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Sling · Wall board player picker</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #21173a; color: #fff9eb; font: 16px/1.45 "Segoe UI", sans-serif }
+  main { width: min(1104px, 100%); margin: auto; padding: 24px 0 48px }
+  h1, p { margin: 0 12px 12px }
+  p { max-width: 82ch }
+  a { color: #ffcf47 }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; margin: 24px 0 }
+  .board {
+    --ink: #302054;
+    --cream: #fff9eb;
+    --gold: #ffcf47;
+    --lilac: #e9e2ff;
+    width: 540px;
+    height: 960px;
+    flex: none;
+    position: relative;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    background: linear-gradient(#4631ab, #8562ed 38%, #f49acb 73%, #ffbd9f);
+    font: bold 18px/1.15 Georgia, serif;
+    text-align: center;
+    isolation: isolate;
+  }
+
+  .board:target { position: absolute; inset: 0; zoom: 2 }
+  main:has(:target), .pair:has(:target) { display: contents }
+  body:has(:target) main > :not(.pair), body:has(:target) .pair:not(:has(:target)),
+  body:has(:target) .board:not(:target) { display: none }
+  .sky { position: absolute; inset: 0; z-index: -1 }
+  svg { stroke-linejoin: round; stroke-linecap: round }
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+  header span, footer span, article, .play {
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--ink); background: var(--cream);
+    border-radius: 36px; min-height: 52px;
+  }
+  header span { padding: 0 15px; gap: 6px }
+  header small { color: var(--gold); font: 700 14px "Segoe UI", sans-serif }
+  h2 { margin: 10px 0 2px; font-size: 36px; color: var(--gold); text-shadow: 0 3px var(--ink) }
+  .hint { color: white; font: 700 17px/22px "Segoe UI", sans-serif }
+  section { display: grid; gap: 6px; margin: auto 0 }
+  article { height: 64px; border-radius: 21px; box-shadow: 0 2px #30205440 }
+  .pick { display: flex; align-items: center; flex: 1; padding: 0 10px; gap: 12px; text-align: left; align-self: stretch }
+  .badge { width: 52px; height: 52px }
+  strong { display: block; font-size: 23px }
+  .stats { font: 700 16px/1.35 "Segoe UI", sans-serif; color: #544470 }
+  .play { margin-left: auto; min-height: 42px; width: 90px; gap: 6px; background: var(--gold) }
+  .edit { width: 58px; align-self: stretch; border-left: 2px solid var(--ink); background: var(--lilac);
+    border-radius: 0 19px 19px 0; display: grid; place-content: center }
+  .edit svg { width: 23px; height: 23px }
+  footer span { flex: 1; font-size: 17px; min-height: 56px }
+  footer span:first-child { flex: 1.17 }
+  footer span:last-child { background: var(--lilac) }
+  .grid section { grid-template-columns: 1fr 1fr; gap: 10px }
+  .grid article { height: 130px }
+  .grid .pick { flex-direction: column; gap: 1px; justify-content: center; text-align: center; position: relative }
+  .grid .badge { width: 68px; height: 68px }
+  .grid .play { position: absolute; top: 10px; right: 9px; width: 33px; min-height: 33px }
+  .grid .edit { width: 50px }
+  .four section { gap: 14px }
+  .four article { height: 108px }
+  .four .badge { width: 82px; height: 82px }
+  .four strong { font-size: 27px }
+  .four .stats { font-size: 18px }
+  .four.grid article { height: 262px }
+  .four.grid .badge { width: 114px; height: 114px }
+  .four.grid .pick { gap: 8px }
+  .four.grid .play { position: static; width: 102px; min-height: 40px; margin: 0 }
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<!-- Approved badges from avatar-picker-board.html, also drawn by PlayerPictureArt.kt. -->
+<g id="Prism">
+  <path stroke="#302054" stroke-width="5.5" fill="#22d8cd" d="M-45 -12L-25 -35H25L45 -12L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#afffec" d="M-45 -12L-25 -35L-15 -12L0 -35L15 -12Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#148bcc" d="M15 -12H45L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#65ffec" d="M-15 -12H15L0 42Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffde43" d="M27 -46L32 -33L45 -28L32 -23L27 -10L22 -23L9 -28L22 -33Z"/>
+</g>
+<g id="Viper">
+  <path stroke="#302054" stroke-width="5.5" fill="#94dc39" d="M-14 41Q-10 28 -29 10C-69 -31 -18 -42 0 -40C18 -42 69 -31 29 10Q10 28 14 41Z"/>
+  <path fill="#268e61" d="M-38 -21L-18 -10L-23 0L-39 -11ZM38 -21L18 -10L23 0L39 -11Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffe45d" d="M-12 39V14H12V39Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#94dc39" d="M-28 -17Q0 -35 28 -17L17 10Q0 25 -17 10Z"/>
+  <path fill="#302054" d="M-23 -15L-5 -7Q-17 4 -23 -15M23 -15L5 -7Q17 4 23 -15M-12 6H12L0 14Z"/>
+  <path stroke-width="5.5" stroke="#ed225e" fill="none" d="M0 12V26L-6 32M0 26L6 32"/>
+</g>
+<g id="Fox">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff7726" d="M-39 -42L-11 -26Q0 -29 11 -26L39 -42L35 -6L44 9L0 43L-44 9L-35 -6Z"/>
+  <path fill="#302054" d="M-32 -31L-15 -22L-30 -13ZM32 -31L15 -22L30 -13Z"/>
+  <path fill="#fff6db" d="M-41 9Q-14 3 0 27Q14 3 41 9L0 40Z"/>
+  <path fill="#302054" d="M-30 -7L-7 1Q-20 12 -30 -7M30 -7L7 1Q20 12 30 -7M-10 23Q0 19 10 23L0 34Z"/>
+</g>
+<g id="Orbit" transform="rotate(-25)">
+  <circle stroke="#302054" stroke-width="5.5" r="35" fill="#8052ed"/>
+  <path fill="#c59aff" d="M-31 -11Q-18 -41 13 -30L25 -21H-10Q-18 -21 -18 -16T-10 -11H7Q15 -11 15 -6T7 -1H-32Z"/>
+  <path fill="#5032ad" d="M-29 15H29Q5 48 -29 15"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffcb39" d="M-35 -11C-70 -4 -58 17 0 17S70 -4 35 -11L35 -2C66 7 -66 7 -35 -2Z"/>
+  <path fill="#ffcb39" stroke-width="3.5" d="M42 -37L46 -28L55 -24L46 -20L42 -11L38 -20L29 -24L38 -28Z"/>
+</g>
+<g id="Shark" transform="rotate(-12)">
+  <path stroke="#302054" stroke-width="5.5" fill="#339aff" d="M-41 28Q-41 6 -24 -10Q-23 -27 -35 -39Q-8 -39 2 -22Q36 -25 47 -3L27 9L36 24Q27 35 -12 32L-32 40L-29 28Z"/>
+  <path fill="#e6ffff" d="M-24 27Q-5 -1 43 -3L24 8L33 23Q24 32 -11 29Z"/>
+  <path fill="#302054" d="M-3 7L44 -3L23 18Z"/>
+  <path fill="white" d="M5 7L14 4L12 11ZM17 4L27 2L22 10Z"/>
+  <path fill="#302054" d="M2 -17L23 -11Q7 -1 2 -17"/>
+  <path d="M-23 2L-26 12M-14 -3L-17 7" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Rocket" transform="rotate(40)">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff8329" d="M-12 22Q-16 38 0 51Q16 38 12 22Z"/>
+  <path fill="#fff299" d="M-6 27L0 42L6 27Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ff4167" d="M-16 -5Q-40 6 -37 35L-10 19H10L37 35Q40 6 16 -5Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fff7e6" d="M0 -53Q-32 -23 -15 24H15Q32 -23 0 -53Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ff4167" d="M0 -53Q-11 -42 -16 -26H16Q11 -42 0 -53Z"/>
+  <circle stroke="#302054" stroke-width="5.5" cy="-5" r="11" fill="#2ddedb"/>
+  <path stroke="#302054" stroke-width="5.5" d="M-13 16H13"/>
+</g>
+<g id="DJ">
+  <path stroke="#302054" stroke-width="5.5" fill="#614297" d="M-41 40Q-38 21 0 21T41 40Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#b96243" d="M-12 16V28Q0 43 12 28V16Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#e99159" d="M-29 -15Q-26 -40 0 -40T29 -15L25 10Q0 46 -25 10Z"/>
+  <path fill="#302054" d="M-32 -3Q-47 -35 -25 -35Q-17 -50 0 -43Q24 -53 30 -32Q44 -26 31 -2L19 -21Q0 -12 -17 -20Z"/>
+  <path fill="#27e7cd" d="M-27 -8H27L21 7H6L0 0L-6 7H-21Z"/>
+  <path stroke="#fff6db" stroke-width="4" d="M-4 15L5 13"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbe28" d="M-30 -11H-36Q-43 -11 -43 -4V8Q-43 15 -36 15H-30ZM30 -11H36Q43 -11 43 -4V8Q43 15 36 15H30Z"/>
+</g>
+<g id="Arcade">
+  <path stroke="#302054" stroke-width="5.5" fill="#ff437c" d="M-28 8H28L44 24V40H-44V24Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbc34" d="M-28 8H28L44 24H-44Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fff" d="M-18 -20H-7V14H-18Z"/>
+  <circle stroke="#302054" stroke-width="5.5" cx="-13" cy="-24" r="19" fill="#ff437c"/>
+  <path d="M-23 -26Q-21 -33 -15 -33" stroke="white" fill="none" stroke-width="5"/>
+  <path d="M12 11H22" stroke="#302054" stroke-width="9"/>
+  <path d="M12 9H22" stroke="#49ffdd" stroke-width="5"/>
+  <path d="M-31 32H-16" stroke="#302054" stroke-width="4"/>
+</g>
+<g id="Storm">
+  <path stroke="#302054" stroke-width="5.5" fill="#9573fa" d="M-27 19C-54 19 -53 -17 -29 -17C-22 -49 20 -49 27 -18C54 -18 54 19 28 19Z"/>
+  <path d="M-19 -19Q-15 -30 -3 -30" stroke="#ded6ff" stroke-width="5" fill="none"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffda33" d="M-1 -11H22L7 7H24L-13 46L-6 20H-24Z"/>
+</g>
+<g id="Hawk">
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbd26" d="M10 -17Q49 -17 43 15L28 7L12 17L-10 3Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#fff5d8" d="M-42 -16L-24 -17Q3 -47 29 -16L12 -6Q28 7 6 23L7 39L-13 27L-33 36L-28 16L-44 19L-32 0Z"/>
+  <path fill="#9e84de" d="M-36 -13L-13 -13L-18 3L-6 1L-18 20L-29 30L-24 12L-38 15L-28 0Z"/>
+  <path stroke="#302054" stroke-width="5.5" fill="#ffbf1e" d="M-11 -18L15 -7Q-6 9 -11 -18Z"/>
+  <circle cx="3" cy="-8" r="4" fill="#302054"/>
+</g>
+<path id="pencil" d="M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20zM14 6l4 4M4 16l4 4" fill="none" stroke="#302054" stroke-width="2"/>
+<path id="star" d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z" fill="#fff9eb"/>
+<g id="sky">
+  <circle cx="43" cy="19" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="236" cy="86" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="429" cy="153" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="82" cy="220" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="275" cy="287" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="468" cy="354" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="121" cy="421" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="314" cy="488" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="507" cy="555" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="160" cy="622" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="353" cy="689" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="6" cy="756" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="199" cy="823" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="392" cy="890" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="45" cy="55" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="238" cy="122" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="431" cy="189" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="84" cy="256" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="277" cy="323" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="470" cy="390" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="123" cy="457" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="316" cy="524" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="509" cy="591" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="162" cy="658" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="355" cy="725" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="8" cy="792" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="201" cy="859" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="394" cy="24" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="47" cy="91" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="240" cy="158" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="433" cy="225" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="86" cy="292" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="279" cy="359" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="472" cy="426" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="125" cy="493" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="318" cy="560" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="511" cy="627" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="164" cy="694" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="357" cy="761" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="10" cy="828" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="203" cy="895" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="396" cy="60" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="49" cy="127" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="242" cy="194" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="435" cy="261" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="88" cy="328" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="281" cy="395" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="474" cy="462" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="127" cy="529" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="320" cy="596" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="513" cy="663" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="166" cy="730" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="359" cy="797" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="12" cy="864" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="205" cy="29" r="1" fill="#fff9eb" opacity=".62"/>
+  <circle cx="398" cy="96" r="1.5" fill="#fff9eb" opacity=".62"/>
+  <circle cx="51" cy="163" r="2" fill="#fff9eb" opacity=".62"/>
+  <circle cx="244" cy="230" r="1" fill="#fff9eb" opacity=".62"/>
+  <use href="#star" x="94" y="101"/><use href="#star" x="451" y="121"/>
+  <use href="#star" x="33" y="178"/><use href="#star" x="487" y="807"/>
+  <use href="#star" x="80" y="841"/><use href="#star" x="388" y="856"/>
+  <path fill="#ffcdd0" d="M0 790Q51 771 75 819Q134 791 167 852Q220 829 267 884Q306 827 360 846Q390 788 453 810Q485 759 540 776V960H0Z"/>
+  <path fill="#ffe9cf" d="M0 842Q35 818 93 865Q153 843 184 895Q258 870 287 908Q349 858 405 875Q445 838 480 851Q498 823 540 820V960H0Z"/>
+</g>
+</defs>
+</svg>
+<main>
+<h1>Who’s playing?</h1>
+<p><b>Recommended · A. Rows</b> keep names aligned and give every player a visible Play button. B gives pictures more space for players who recognize their badge first. Both fit ten players and keep the pencil in a separate strip.</p>
+<p>Tap anywhere on the cream or gold area to play. Tap the lilac pencil to edit that player’s picture. The narrowest edit strip is 50 dp on a 540 × 960 dp canvas. Open a view at 1080 × 1920 below, then use browser Back to compare again.</p>
+
+<p>10 players · <a href="#rows-10">A · Rows</a> &nbsp; <a href="#grid-10">B · Picture grid</a></p>
+<div class="pair">
+<div id="rows-10" class="board rows ten">
+  <svg class="sky" width="540" height="960"><use href="#sky"/></svg>
+  <header>
+    <span>‹ Back to Family HQ</span>
+    <small>A · Recommended</small>
+    <span><svg width="21" height="21" viewBox="0 0 24 24" stroke="#302054" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Settings</span>
+  </header>
+  <h2>Who’s playing?</h2>
+  <div class="hint">Tap your picture or name to play</div>
+  <section>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Prism"/></svg>
+        <div><strong>Lorelei</strong><div class="stats">Level 14 · Best 416</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Lorelei"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Viper"/></svg>
+        <div><strong>Graeme</strong><div class="stats">Level 12 · Best 352</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Graeme"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Fox"/></svg>
+        <div><strong>Maya</strong><div class="stats">Level 10 · Best 275</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Maya"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Orbit"/></svg>
+        <div><strong>Jules</strong><div class="stats">Level 7 · Best 189</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Jules"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Shark"/></svg>
+        <div><strong>Theo</strong><div class="stats">Level 6 · Best 166</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Theo"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Rocket"/></svg>
+        <div><strong>Alexandra</strong><div class="stats">Level 5 · Best 133</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Alexandra"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#DJ"/></svg>
+        <div><strong>Kai</strong><div class="stats">Level 4 · Best 98</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Kai"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Arcade"/></svg>
+        <div><strong>Robin</strong><div class="stats">Level 3 · Best 72</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Robin"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Storm"/></svg>
+        <div><strong>Nora</strong><div class="stats">Level 2 · Best 44</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Nora"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Hawk"/></svg>
+        <div><strong>Max</strong><div class="stats">Level 1 · Best 16</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Max"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+  </section>
+  <footer><span>+ Add a nickname</span><span>Family scores</span><span>Manage board</span></footer>
+</div>
+<div id="grid-10" class="board grid ten">
+  <svg class="sky" width="540" height="960"><use href="#sky"/></svg>
+  <header>
+    <span>‹ Back to Family HQ</span>
+    <small>B · Picture grid</small>
+    <span><svg width="21" height="21" viewBox="0 0 24 24" stroke="#302054" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Settings</span>
+  </header>
+  <h2>Who’s playing?</h2>
+  <div class="hint">Tap your picture or name to play</div>
+  <section>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Prism"/></svg>
+        <div><strong>Lorelei</strong><div class="stats">Level 14 · Best 416</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Lorelei"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Viper"/></svg>
+        <div><strong>Graeme</strong><div class="stats">Level 12 · Best 352</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Graeme"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Fox"/></svg>
+        <div><strong>Maya</strong><div class="stats">Level 10 · Best 275</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Maya"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Orbit"/></svg>
+        <div><strong>Jules</strong><div class="stats">Level 7 · Best 189</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Jules"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Shark"/></svg>
+        <div><strong>Theo</strong><div class="stats">Level 6 · Best 166</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Theo"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Rocket"/></svg>
+        <div><strong>Alexandra</strong><div class="stats">Level 5 · Best 133</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Alexandra"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#DJ"/></svg>
+        <div><strong>Kai</strong><div class="stats">Level 4 · Best 98</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Kai"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Arcade"/></svg>
+        <div><strong>Robin</strong><div class="stats">Level 3 · Best 72</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Robin"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Storm"/></svg>
+        <div><strong>Nora</strong><div class="stats">Level 2 · Best 44</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Nora"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Hawk"/></svg>
+        <div><strong>Max</strong><div class="stats">Level 1 · Best 16</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg></span>
+      </div>
+      <div class="edit" title="Edit picture for Max"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+  </section>
+  <footer><span>+ Add a nickname</span><span>Family scores</span><span>Manage board</span></footer>
+</div>
+</div>
+
+<p>4 players · <a href="#rows-4">A · Rows</a> &nbsp; <a href="#grid-4">B · Picture grid</a></p>
+<div class="pair">
+<div id="rows-4" class="board rows four">
+  <svg class="sky" width="540" height="960"><use href="#sky"/></svg>
+  <header>
+    <span>‹ Back to Family HQ</span>
+    <small>A · Recommended</small>
+    <span><svg width="21" height="21" viewBox="0 0 24 24" stroke="#302054" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Settings</span>
+  </header>
+  <h2>Who’s playing?</h2>
+  <div class="hint">Tap your picture or name to play</div>
+  <section>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Prism"/></svg>
+        <div><strong>Lorelei</strong><div class="stats">Level 14 · Best 416</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Lorelei"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Viper"/></svg>
+        <div><strong>Graeme</strong><div class="stats">Level 12 · Best 352</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Graeme"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Fox"/></svg>
+        <div><strong>Maya</strong><div class="stats">Level 10 · Best 275</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Maya"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Orbit"/></svg>
+        <div><strong>Jules</strong><div class="stats">Level 7 · Best 189</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Jules"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+  </section>
+  <footer><span>+ Add a nickname</span><span>Family scores</span><span>Manage board</span></footer>
+</div>
+<div id="grid-4" class="board grid four">
+  <svg class="sky" width="540" height="960"><use href="#sky"/></svg>
+  <header>
+    <span>‹ Back to Family HQ</span>
+    <small>B · Picture grid</small>
+    <span><svg width="21" height="21" viewBox="0 0 24 24" stroke="#302054" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Settings</span>
+  </header>
+  <h2>Who’s playing?</h2>
+  <div class="hint">Tap your picture or name to play</div>
+  <section>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Prism"/></svg>
+        <div><strong>Lorelei</strong><div class="stats">Level 14 · Best 416</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Lorelei"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Viper"/></svg>
+        <div><strong>Graeme</strong><div class="stats">Level 12 · Best 352</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Graeme"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Fox"/></svg>
+        <div><strong>Maya</strong><div class="stats">Level 10 · Best 275</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Maya"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+    <article>
+      <div class="pick">
+        <svg class="badge" viewBox="-50 -50 100 100"><use href="#Orbit"/></svg>
+        <div><strong>Jules</strong><div class="stats">Level 7 · Best 189</div></div>
+        <span class="play"><svg width="13" height="16" viewBox="0 0 13 16"><path d="M2 2L12 8 2 14Z" fill="#302054" stroke="#302054" stroke-width="2"/></svg>Play</span>
+      </div>
+      <div class="edit" title="Edit picture for Jules"><svg viewBox="0 0 24 24"><use href="#pencil"/></svg></div>
+    </article>
+  </section>
+  <footer><span>+ Add a nickname</span><span>Family scores</span><span>Manage board</span></footer>
+</div>
+</div>
+<p>Profile picker references from memory</p>
+<p>Netflix uses a grid of pictures with names underneath and a separate profile management action. Disney+ pairs round character portraits with short names and separates editing from selection. Both let children choose by picture. Here the pencil stays beside each player so changing a picture takes one tap to find.</p>
+</main>
+</body>
+</html>
