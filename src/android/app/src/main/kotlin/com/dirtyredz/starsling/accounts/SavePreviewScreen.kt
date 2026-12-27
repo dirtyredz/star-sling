@@ -75,13 +75,14 @@ internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves, delete:
         if (available == null && !saves.failed) Label("Checking for saves…")
         if (!available.isNullOrEmpty()) {
             Label("Your account", 22, title = true)
-            available.forEachIndexed { index, remote ->
+            val numbers = saves.numbers
+            available.forEach { remote ->
                 val local = saves.players.find { it.profile == remote.id }
                 val label = local?.data?.label ?: remote.data.label
-                Record("Account ${index + 1}", remote.data.copy(label = label))
+                Record("Account ${numbers.of(remote.id)}", remote.data.copy(label = label))
                 Label(lastSaved(remote.saved), 15)
                 Action("Delete saved player", Lilac) {
-                    delete(Change.Player(remote.id, "Account ${index + 1} ($label, level ${remote.data.level})"))
+                    delete(numbers.deletion(remote.id, label, remote.data.level))
                 }
                 if (device != null && local?.dirty != true) {
                     Action("Combine these saves", Lilac) {

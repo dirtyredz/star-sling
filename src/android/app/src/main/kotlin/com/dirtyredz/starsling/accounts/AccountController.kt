@@ -109,20 +109,16 @@ internal class AccountController(
         }
     }
 
-    suspend fun refresh(allow: Boolean = settings.enabled): Outcome {
-        if (settings.age == null) return Outcome.Cancelled
-        if (allow != settings.enabled) settings.change(allow)
-        return run {
-            if (settings.permission == Permission.Enabling || settings.permission == Permission.Disabling) {
-                service.submit()
-                checkActive()
-                settings.acknowledged()
-            }
-            if (needsRecovery && settings.enabled) return@run Outcome.RecoverFirst
-            if (settings.enabled && service.signedIn()) authenticated = generation
-            else if (authenticated != -1) invalidate()
-            Outcome.Ready
+    suspend fun refresh() = run {
+        if (settings.permission == Permission.Enabling || settings.permission == Permission.Disabling) {
+            service.submit()
+            checkActive()
+            settings.acknowledged()
         }
+        if (needsRecovery && settings.enabled) return@run Outcome.RecoverFirst
+        if (settings.enabled && service.signedIn()) authenticated = generation
+        else if (authenticated != -1) invalidate()
+        Outcome.Ready
     }
 
     suspend fun requestKey() = run {

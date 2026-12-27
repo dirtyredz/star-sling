@@ -48,9 +48,11 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
     val players get() = active?.let { storage.players(it.account) }.orEmpty()
     var available by mutableStateOf<List<SavedPlayer>?>(null)
         private set
+    val numbers get() = AccountNumbers(available.orEmpty(), players)
     var failed by mutableStateOf(false)
         private set
     private var job: Job? = null
+    private val saving = CoalescedJob(scope) { synchronize() }
 
     lateinit var invalidated: () -> Unit
 
@@ -114,25 +116,23 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
 
     fun edit(id: String, change: (Progress) -> Progress) {
         storage.edit(id, change)
-        schedule()
+        saving.request()
     }
 
     fun reached(id: String, level: Int) {
         storage.reached(id, level)
-        schedule()
+        saving.request()
     }
 
-    private fun schedule() {
+    private suspend fun synchronize() {
         val api = active ?: return
-        scope.launch {
-            try {
-                storage.synchronize(api)
-                if (api === active) failed = false
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                failed(api, error)
-            }
+        try {
+            storage.synchronize(api)
+            if (api === active) failed = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            failed(api, error)
         }
     }
 }

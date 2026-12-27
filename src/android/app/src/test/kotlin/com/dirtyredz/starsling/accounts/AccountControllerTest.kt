@@ -49,8 +49,13 @@ class AccountControllerTest {
     }
     private val controller = AccountController(settings, fake, { refreshes++ }) { time }
 
+    private suspend fun allow(value: Boolean) {
+        settings.change(value)
+        controller.refresh()
+    }
+
     @Test fun confirmationsSendOnlyTheSelectedScopeAndClearAfterSuccess() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         val actions = listOf(Change.Player("p", "Zavi"), Change.AllPlayers, Change.Account)
         assertEquals(3, actions.map { it.confirmation().first }.distinct().size)
         for (action in actions) {
@@ -64,7 +69,7 @@ class AccountControllerTest {
     }
 
     @Test fun lostDeletionNeverClearsOrAutomaticallyRetries() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         lost = true
         for (action in listOf(Change.Player("p", "Zavi"), Change.AllPlayers, Change.Account)) {
             controller.recover("key")
@@ -78,7 +83,7 @@ class AccountControllerTest {
     }
 
     @Test fun staleProofRequiresRecoveryAndNewConfirmation() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         controller.recover("key")
         val old = controller.epoch
         time += 300
@@ -96,7 +101,7 @@ class AccountControllerTest {
     }
 
     @Test fun keyRotationAndBothSignOutChoicesEndAccessWithoutErasure() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         controller.recover("key")
         val key = controller.replacement(controller.epoch) as Outcome.Replacement
         val rotate = Change.Rotate(key.ticket)
@@ -119,22 +124,22 @@ class AccountControllerTest {
     @Test fun unchangedConsentNeverInvalidatesTheSession() = runBlocking {
         controller.refresh()
         assertEquals(0, submits)
-        controller.refresh(true)
-        controller.refresh(true)
+        allow(true)
+        allow(true)
         AccountController(ConsentSettings(phone, Permission.On), fake).refresh()
         assertEquals(1, submits)
-        controller.refresh(false)
+        allow(false)
         controller.refresh()
         assertEquals(2, submits)
     }
 
     @Test fun restrictedWindowsDiscardProofAndDoNotCallProviders() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         assertEquals(Outcome.Cancelled, controller.google(Attempt.Recover) {
             settings.device(phone.copy(enabled = false))
             "late"
         })
-        controller.refresh(true)
+        allow(true)
         controller.google(Attempt.Create) { error("Provider launched") }
         controller.recover("key")
         assertEquals(1, submits)
@@ -145,7 +150,7 @@ class AccountControllerTest {
 
     @Test fun privateFamilyChildCanOnlyRecoverWithAnExistingKey() = runBlocking {
         settings.device(phone.copy(age = DeviceAge.Under13, membership = Membership(5, termsVersion)))
-        controller.refresh(true)
+        allow(true)
         controller.google(Attempt.Recover) { error("Provider launched") }
         controller.requestKey()
         controller.recover("key", enroll = true)
@@ -159,14 +164,14 @@ class AccountControllerTest {
     }
 
     @Test fun keyMustBeSavedCurrentAndUnexpired() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         val key = controller.requestKey() as Outcome.SaveKey
         assertEquals(Outcome.Cancelled, controller.confirm(key, false))
         time += 10
         assertEquals(Outcome.Expired, controller.confirm(key, true))
         val other = controller.requestKey() as Outcome.SaveKey
-        controller.refresh(false)
-        controller.refresh(true)
+        allow(false)
+        allow(true)
         assertEquals(Outcome.Cancelled, controller.confirm(other, true))
         assertTrue(attempts.isEmpty())
         controller.confirm(controller.requestKey() as Outcome.SaveKey, true)
@@ -175,7 +180,7 @@ class AccountControllerTest {
     }
 
     @Test fun noProviderCancelExpiryAndWrongCredentialNeverCreate() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         assertEquals(Outcome.Unavailable, controller.google(Attempt.Create, null))
         assertEquals(0, nonces)
         assertEquals(Outcome.Cancelled, controller.google(Attempt.Create) { null })
@@ -189,7 +194,7 @@ class AccountControllerTest {
     }
 
     @Test fun enrollmentNeedsConfirmationAndFreshGoogleProof() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         reject = AccountRejected(409, "enrollment_required")
         assertTrue((controller.google(Attempt.Recover) { "first" } as Outcome.ConfirmSetup).google)
         assertEquals(1, attempts.size)
@@ -201,7 +206,7 @@ class AccountControllerTest {
     }
 
     @Test fun enrollmentRequiresKeyReentry() = runBlocking {
-        controller.refresh(true)
+        allow(true)
         reject = AccountRejected(409, "enrollment_required")
         assertFalse((controller.recover("first") as Outcome.ConfirmSetup).google)
         reject = null
