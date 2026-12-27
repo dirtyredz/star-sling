@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { requireSafe, Refusal } from "./targets.mjs";
-import { probe, templateUrl } from "./token.mjs";
+import { probe } from "./token.mjs";
 import { ensureDependencies } from "./dependencies.mjs";
 import { refuseWrite } from "./freeze.mjs";
 
@@ -144,9 +144,8 @@ export async function login(
     );
     if (!args.length) {
       log(
-        "Preview only. With --live: check Agents has no item, read the pasted token hidden, check it, create the Agents credential.",
+        "Preview only. Enrollment is retired: game-services owns backend writes and deploys (dk-43ef71a7).",
       );
-      log("Create the token first (steps in README.md): " + templateUrl);
     } else await enroll({ vault, read, request }, log);
     log("OK");
     return 0;

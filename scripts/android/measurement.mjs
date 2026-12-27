@@ -160,13 +160,14 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   // A seeded or launched client uploads scores to the staging Worker.
-  refuseWrite(["seed", "phone", "wall"].includes(process.argv[2]));
+  const [command, ...args] = process.argv.slice(2);
+  // For device commands that is: serial variant action.
+  refuseWrite(["seed", "phone", "wall"].includes(args[1]));
   if (
     hostname().toLowerCase() !== "anu" ||
     !process.cwd().toLowerCase().startsWith("g:\\star-sling-ci\\")
   )
     throw Error("Run only in the ANU project workspace");
-  const [command, ...args] = process.argv.slice(2);
   mkdirSync(".tmp", { recursive: true });
   if (command === "build") build(...args);
   else

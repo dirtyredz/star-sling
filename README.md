@@ -11,15 +11,15 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 ## Worker deployment
 
-**Writes are disabled since the game-services takeover (dk-43ef71a7). Game-services alone deploys and writes.** The script command lines refuse writes before using a token or the network: `run.mjs` with `--live` for anything except the reads (`inventory`, `bookmark`, `versions`, `export`, `staging create` and `moderate names|members|reports|devices`), `login.mjs --live`, and `measurement.mjs seed|phone|wall`. There is no override. The write instructions below are history.
+**Writes are disabled since the game-services takeover (dk-43ef71a7). Game-services alone deploys and writes.** The script command lines refuse writes before using a token or the network: `run.mjs` with `--live` for anything except the reads (`inventory`, `bookmark`, `versions`, `export`, `staging create` and `moderate names|members|reports|devices`), `login.mjs --live`, and `measurement.mjs seed|phone|wall`. There is no override. Game-services owns every write procedure; the ones described below are historical.
 
 `npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
-Live changes are held for the [family boards cutover](docs/plans/star-sling-family-boards.md#chosen-scope). Keep the private bookmark and export, compare every score and picture, and review seeded installations. Never roll back to unrestricted access over the migrated database.
+Historical: live changes were held for the [family boards cutover](docs/plans/star-sling-family-boards.md#chosen-scope). Keep the private bookmark and export, compare every score and picture, and review seeded installations. Never roll back to unrestricted access over the migrated database.
 
-### One-time enrollment
+### One-time enrollment (historical)
 
-The owner does this once.
+Already done. `login.mjs --live` is now refused.
 
 1. Open the [pre-filled token page](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&name=Star%20Sling) and pick the account. It fills in the name and D1 Edit. If the form does not open, go to Manage account > Account API tokens > Create token, name it Star Sling and add D1 Edit for the entire account.
 2. Select Add policy. Set the scope to Specified Workers, pick only `star-sling` and `star-sling-staging`, and choose Editor.
@@ -31,18 +31,21 @@ It ends with OK or FAILED. Omit `--live` to preview. It stops if the Agents item
 
 With `--live`, if the pinned dependency in `scripts/cloudflare/enrollment` is missing or stale, the script first runs `npm ci --ignore-scripts` from its lockfile (needs network). The offline root install leaves it alone. Keep FCC available until cutover. Do not grant Workers Admin or create a replacement database.
 
-### Agent operations
+### Agent operations (reads only)
 
 Preview with `node scripts/cloudflare/run.mjs <operation>`. For execution use the ordinary `mcp__onepassword-vault__run_with_secrets` tool with `cwd` set to this checkout and the following command and environment mapping. Substitute the selected operation and keep `--live` last. Never paste a token into a command.
 
 ```json
 {
-  "command": "node scripts/cloudflare/run.mjs staging deploy --ref 7702f68 --sharing family --live",
+  "command": "node scripts/cloudflare/run.mjs staging inventory --live",
   "env": { "STAR_SLING_CF_TOKEN": "op://Agents/Star Sling Cloudflare/credential" }
 }
 ```
 
 - `--live` executes against the selected target. Prefix any operation with `staging` for the isolated database and workers.dev host. Unprefixed execution requires clean HEAD at origin/main, including reads.
+
+Historical write procedures, now refused here and owned by game-services:
+
 - Take a `bookmark`, run `inventory` and `export --output C:\private\fresh.sql` in a quiet period before changes. Use a private directory outside Git. Compare inventory again afterward.
 - `migrate` applies reviewed pending SQL. Run `deploy --sharing off` separately. Both targets require an explicit deployment mode of `off`, `family` or `on`. Keep live sharing off during validation.
 - `recover --bookmark <bookmark> --capture <private file>` puts up a maintenance Worker that answers 503 to everything, restores the database and keeps board 0 names, bests and pictures played since, plus added family names (after a restore to before 0007 it fails until you `migrate` and `--reapply`); `recover --reapply <file>` puts a capture back again. The maintenance Worker stays until you `deploy` or `rollback` (live `rollback` only once the membership tables are gone). `versions` lists Worker versions and `rollback <version-id>` puts one back. Cutover use is in the [F3 runbook](docs/plans/star-sling-f3-runbook.md).
@@ -51,7 +54,7 @@ Preview with `node scripts/cloudflare/run.mjs <operation>`. For execution use th
 
 ## Leaderboard moderation
 
-Preview board 0 with `node scripts/cloudflare/run.mjs moderate names 0`, `members 0` or `reports 0`. Removal uses `remove <board> <name-id>`, deletes the player's score, picture and family roster row, and prevents replay. The FCC broker already supports pinned 0006, membership listing and device removal. Append `--live` to execute, as under Agent operations. Only the lead coordinates live changes.
+Preview board 0 with `node scripts/cloudflare/run.mjs moderate names 0`, `members 0` or `reports 0`. Removal is owned by game-services and refused here. Historically it used `remove <board> <name-id>`, deletes the player's score, picture and family roster row, and prevents replay. The FCC broker already supports pinned 0006, membership listing and device removal. Append `--live` to run a read, as under Agent operations.
 
 ## Owner provisioning and signing profile
 

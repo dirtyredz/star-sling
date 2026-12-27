@@ -196,7 +196,7 @@ export async function deploy({ target, sharing }, work, bundle, api, request) {
 if (import.meta.main) {
   if (process.argv.length !== 2) {
     console.error(
-      "Offline only. Use run.mjs migrate and run.mjs deploy --sharing off|family|on separately via run_with_secrets.",
+      "Offline only. Game-services owns migrations and deploys (dk-43ef71a7).",
     );
     process.exitCode = 1;
   } else {
