@@ -11,23 +11,28 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.play.star
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
+import com.dirtyredz.starsling.settings.MenuControl
+import com.dirtyredz.starsling.settings.TitledMenu
 import com.dirtyredz.starsling.store.*
 
 @Composable
-internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
+internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
+    val boardMode = exitToBoard != null
     val player = requireNotNull(model.player)
     val zoom = LocalZoom.current
     val enabled = model.canPlay(player)
-    BoxWithConstraints {
+    BoxWithConstraints(Modifier.safeDrawingPadding()) {
         // Short phones shrink the gear cards so every button shows without scrolling.
-        val compact = !boardMode && maxHeight < (750 * zoom).dp
+        val compact = !boardMode && maxHeight < (810 * zoom).dp
         val spacing = ((if (compact) 6 else 9) * zoom).dp
-        Menu(wide = boardMode) {
+        TitledMenu(null, model::back, exitToBoard, wide = boardMode,
+            actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) }) {
             Panel(Modifier.fillMaxWidth(), gap = spacing) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -48,11 +53,10 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
                         }
                     }
                 }
-                HubButton(play = false, enabled = enabled, click = model::openStore)
             }
             HubButton(play = true, enabled = enabled, click = model::begin)
             if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
-            MenuAction("Main Menu", Cream, click = model::switchPlayer)
+            HubButton(play = false, enabled = enabled, click = model::openStore)
             if (!model.board.joined && model.saves?.active != null &&
                 rememberAccountEntry(model.board.state.online, boardMode)) {
                 model.personal?.let { Panel { Label(it.saveMessage(), 16, lines = 3) } }

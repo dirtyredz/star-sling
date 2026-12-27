@@ -47,3 +47,5 @@
 - 2026-12-26 (dk-a81c9954). Any admitted adult device with current terms can set up players because family boards have equal members and no parent accounts. Android checks the device age locally behind the grown-up check. The Worker verifies membership and terms. Setup shares the existing canonical identity, best and picture. Under-13 devices still pick picture names or board players and keep typed names local.
 
 - 2026-12-27 (dk-b0c0a289). Owner: level selection happens "the first time you go from player screen to playing"; afterwards Play again. The picked level is remembered per player until the process ends, and Change level on the hub reopens the picker.
+
+- 2026-12-27 (dk-4718ee96). Owner: "Device tab: Remove it; Family only". Scores has no Device/Family toggle. A device on a family board always uses Family, including one that had chosen Device; a device that is not on a board keeps its own scores.

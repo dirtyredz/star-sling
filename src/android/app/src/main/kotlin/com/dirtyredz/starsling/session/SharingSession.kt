@@ -152,22 +152,6 @@ class SharingSession(
     private var refreshJob: Job? = null
     private var again = false
 
-    internal fun refreshAccess() {
-        if (joined) return refresh()
-        val expected = state.membership.board ?: return
-        if (!state.online || state.provisional) return
-        action {
-            try {
-                val member = withContext(Dispatchers.IO) { api().current() }
-                if (member.board != expected) lostAccess()
-            } catch (_: DeviceRevoked) {
-                lostAccess()
-            } catch (_: UnknownToken) {
-                lostAccess()
-            }
-        }
-    }
-
     fun refresh() {
         if (!joined || busy || !loaded || games.isEmpty()) return
         if (refreshJob?.isActive == true) {
@@ -266,11 +250,6 @@ class SharingSession(
         val previous = http
         scope.launch(Dispatchers.IO) { previous.disconnect() }
         action(reload = true) { transition(state.copy(enabled = !state.enabled), Screen.Boards) }
-    }
-
-    fun selectFamily(family: Boolean, destination: Screen) = action(reload = true) {
-        check(!family || state.online && !state.provisional && state.membership.board != null)
-        transition(state.copy(family = family), destination)
     }
 
     fun verifyUpgrade() = action(reload = true) {

@@ -119,7 +119,8 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
                     Label("Paused", 28, title = true)
                     Action("Resume") { model.paused = false }
                     Action("⚙  Settings", Cream, onClick = openSettings)
-                    Action("Switch player", Cream) { model.switchPlayer() }
+                    if (exitToBoard == null) Action("Return to player", Cream) { model.returnToPlayer() }
+                    else Action("Switch player", Cream) { model.switchPlayer() }
                 }
             }
         }

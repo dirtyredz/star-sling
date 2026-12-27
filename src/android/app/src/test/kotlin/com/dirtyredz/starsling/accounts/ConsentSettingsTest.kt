@@ -15,7 +15,7 @@ class ConsentSettingsTest {
         settings.change(true)
         assertEquals(Consent(Age.Teen, true, false), settings.consent)
         settings.acknowledged()
-        settings.device(device.copy(family = false))
+        settings.device(device.copy(membership = Membership(4, termsVersion)))
         assertEquals(Permission.On, settings.permission)
         settings.device(device.copy(age = DeviceAge.Adult))
         assertEquals(Consent(Age.Adult, false, false), settings.consent)

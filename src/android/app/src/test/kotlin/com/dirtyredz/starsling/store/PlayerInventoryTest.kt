@@ -40,7 +40,7 @@ class PlayerInventoryTest {
         }
         val legacy = Installation(true, Membership(0L), true, provisional = true, age = DeviceAge.Adult)
         val verified = legacy.verified(Membership(0L))
-        val device = verified.copy(family = false)
+        val device = verified.copy(enabled = false)
         assertEquals(Scene.GlacierLake, open(legacy)[ava].background.scene)
         assertEquals(Scene.GlacierLake, open(legacy.withoutAccess())[ava].background.scene)
         assertSame(StoreCatalog.sunset, open(verified.copy(age = DeviceAge.Under13))[ava].background)

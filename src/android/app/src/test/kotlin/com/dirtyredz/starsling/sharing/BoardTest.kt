@@ -44,7 +44,6 @@ class BoardTest {
         assertEquals("board-0.db", refused.copy(age = DeviceAge.Under13).verified(Membership(0)).database)
         val elsewhere = refused.verified(Membership(9))
         assertEquals("board-9.db", elsewhere.database)
-        assertEquals("scores.db", elsewhere.copy(family = false).database)
         assertEquals("scores.db", elsewhere.withoutAccess().database)
     }
 
@@ -52,9 +51,6 @@ class BoardTest {
         val verified = upgrade.copy(age = DeviceAge.Adult).verified(Membership(0))
         assertEquals("scores.db", verified.database)
         assertEquals("", verified.preferenceSuffix)
-        assertEquals("local.db", verified.copy(family = false).database)
-        assertTrue(verified.copy(family = false).online)
-        assertNotEquals("", verified.copy(family = false).preferenceSuffix)
         assertEquals("local.db", verified.withoutAccess().database)
         assertEquals("board-0.db", verified.withoutAccess().verified(Membership(0)).database)
     }
