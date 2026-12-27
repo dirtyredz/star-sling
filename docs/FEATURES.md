@@ -11,7 +11,9 @@ Pause or switch players. Each first name has its own best, even on a shared boar
 
 Tap Settings at the top of any menu, including Game complete. During play, tap Pause then Settings. Back returns to Paused so you can choose when to resume. How to play explains timing, level clears and scoring offline. Settings also shows the version and separate Sound and Music switches. On phones, finish your turn before installing an update. When a newer release is available, tap Install update and follow Android's prompts.
 
-On an adult device with current board terms, open Manage board, pass the grown-up check and use **Add family player**. Enter a first name or nickname with 2–12 Latin letters and tap **Add player** while online. Repeat for each player. On another phone, choose **Pick a family player** and refresh Family scores. On the wall, pick the name directly. Tap **Play as** to start. Players get a rank only after finishing a turn. After restarting, refresh online to see unplayed players again.
+On an adult device with current board terms, open Manage board, pass the grown-up check and use **Add family player**. Enter a first name or nickname with 2–12 Latin letters and tap **Add player** while online. Repeat for each player. On another phone, choose **Pick a family player** and refresh Family scores. Tap **Play as** to start. Players get a rank only after finishing a turn. After restarting, refresh online to see unplayed players again.
+
+On the wall board, tap a player’s picture, name or **Play** to start. Players without scores appear first. Scored rows show Level and Best, with a separate pencil to change the picture. Scroll the list to see more players. The buttons to add a player, view Family scores and manage the board stay at the bottom.
 
 Short sound effects play for the launch, each pop (rising slightly along a shot), a miss, a cleared level and a new best. Music continues across every screen, including pause, results, scores and settings. It goes silent when you turn Music off, leave the app or return to Family HQ. Both controls default to on, follow media volume and remember your choices on each phone or board.
 

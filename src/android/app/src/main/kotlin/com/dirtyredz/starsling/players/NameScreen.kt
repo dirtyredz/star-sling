@@ -24,9 +24,6 @@ import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.sharing.Lilac
-import com.dirtyredz.starsling.sharing.UnscoredPlayer
-import com.dirtyredz.starsling.game.Difficulty
-import com.dirtyredz.starsling.scores.standings
 
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
@@ -55,25 +52,14 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     var adding by rememberSaveable { mutableStateOf(false) }
     val recent = model.recentPlayers
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    if (boardMode && board.joined && !adding && !picking && editing == null) {
+        BoardPlayerList(model, add = { adding = true }, edit = { editName = it.display })
+        return
+    }
     key(choosing) {
         Menu {
             if (editing != null) {
                 EditPicture(model, editing, cancel)
-                return@Menu
-            }
-            if (boardMode && board.joined && !adding && !picking) {
-                Label("Who’s playing?", 32, Gold, true)
-                Action(if (picked) "Pick a picture name" else "Add a nickname") { adding = true }
-                Action("Family scores", Cream) { model.leaderboard() }
-                Action("Manage board", Lilac) { model.boards() }
-                for (name in board.unscored) UnscoredPlayer(model, name)
-                for (row in model.scores.standings()) Panel(Modifier.fillMaxWidth()) {
-                    PlayerPictureArt(model.picture(row.player), 50)
-                    Label(row.player.display, 22, title = true, lines = 3)
-                    Label("Level " + Difficulty.highestStart(row.score) + " · Best " + row.score, 17)
-                    Action("Play as " + row.player.display, enabled = board.canPlay(row.player)) { model.start(row.player) }
-                    Action("Edit picture", Lilac, !board.busy) { editName = row.player.display }
-                }
                 return@Menu
             }
             if (!typing) Label(when {
