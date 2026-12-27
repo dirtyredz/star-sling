@@ -16,7 +16,7 @@ Deferred: 960x540 landscape, extra inventory scope tests, ARCHITECTURE note. Ten
 
 ## Owner asks (verbatim)
 
-**Needs owner OK before UI integration — row 5.** The approved hub predates the direct-play phone home and compact wall-board rows. The entry, return and Settings decisions below need reconciliation with the owner.
+**Row 5 settled.** The approved hub predated the direct-play phone home; the owner picked option A (see Chosen scope).
 
 Rows 1–7 come from `docs/items/dk-66784681.md` and the branch’s `docs/plans/star-sling-store.md`. M1 is Mailbox `af988084-dfe5-4eb2-b3ae-8459fc5d072b`. M2 is Mailbox `64c9fa31-61ae-4431-a416-37289c5f880b`.
 
@@ -208,6 +208,7 @@ Amended 2026-12-26 to the Chosen scope (Skippy: validator uses a Folkvangr emula
 - **Target:** zero unexplained record changes before intentional actions and only intentional inventory keys after; zero scope leaks or unauthorized selections; every screen check and all five connected methods pass.
 - **Baseline:** 0.1.15 (`7c1735d`), measured by the validator in the same run before the upgrade.
 - **Runs:** once.
+- **Result (independent validator, 2026-12-26/27):** legs 1-4 and 6 PASS on `3ee323b` (`.tmp/validate-store/report.md`). The first leg 5 run was interrupted by a QEMU access violation; the single re-run with `-gpu host` passed 5/5 (`.tmp/validate-store2/`). After the footer and wall-width fix, the screen leg and `StoreFlowTest` passed on `79f422d` (`.tmp/validate-store3/report.md`).
 - **Recorded gap:** the joined checks run on debug builds, because release accepts only the production origin or local storage; the release pair covers the upgrade on the release artifact.
 
 ## Docs
