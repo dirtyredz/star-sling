@@ -23,10 +23,10 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 ## A. Live inventory (before the window)
 
 1. **[read]** `inventory --live`: row counts and digests for `scores`, `shot_scores`, `player_pictures`.
-2. **[read]** `moderate names 0 --live`: each name's best and picture ID. Note the `nolo` picture ID.
+2. **[read]** `moderate names 0 --live`: each name's best and picture ID. Note every picture ID; this list is the picture baseline. (The `nolo` picture named in the older plan is not on the server: production inventory of 2026-12-26 has no such name, so it is at most on a device, which the cutover does not touch.)
 3. **[read]** `moderate devices --live`: device ID, last seen, revoked.
 4. **[read]** `versions --live`: the version ID with the newest timestamp is the running Worker. Record it as `OLD_VERSION`.
-5. Build the approved list (owner step). Each family device (owner phone, Lorelei's, wall board, others) opens the standings at a noted time; repeat step 3 and match on last seen. Record the installed app versions too. Get the owner's approval of the device IDs.
+5. Approved list: **Skippy accepted the default 2026-12-26**: every unrevoked device stays approved (what 0006 seeds, and no more access than today's open board). No owner approval step; the owner can remove any device later (`moderate unadmit <id>`). A family device not in step 3 was never registered and needs a join code.
 6. **[read]** `bookmark --live`.
 7. **[read]** `export --output C:\private\star-sling\f3\before.sql --live`. D1 export can briefly interrupt the database. The plan names `.tmp/private/`; the runner refuses any path inside a repository.
 8. Offline, no token, real-data rehearsal of the migration, from the checkout: `node scripts/cloudflare/rehearse.mjs C:\private\star-sling\f3\before.sql`. The "Before 0006" digests must equal the "After 0006" ones and step 1's, `board_scores` must show 0 rows, and the seeded count must equal the unrevoked devices.
@@ -36,7 +36,7 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Staging already has 0006, so the 0005 to 0006 step cannot be repeated there (A8 and `npm test` cover it).
 
 1. **[read]** `staging inventory --live`, `staging moderate names 0 --live`, `staging versions --live` (record the newest ID as `STAGING_VERSION`).
-2. **[mutates]** `staging migrate --live` (expected no-op), then `staging deploy --sharing family --live`.
+2. **[mutates]** `staging deploy --sharing family --live`. Do not run `staging migrate`: staging applied its two 0005 files in another order, so the runner refuses it (`Unexpected migration history`) with nothing pending. Production order is correct.
 3. **[read]** `staging bookmark --live` (record `STAGING_MARK`).
 4. **[mutates]** Writes after the snapshot. Save this as `C:\private\star-sling\f3\synthetic.json`, using an existing synthetic name for `ava` with a score above its best, then run `staging recover --reapply C:\private\star-sling\f3\synthetic.json --live`:
 
@@ -78,7 +78,7 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
     Expect `Get 403` and `Post 403`.
 8. Allowed path: the owner opens family standings on an installed device and sees the names. **[read]** `moderate devices --live` shows that ID just seen.
-9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then publish release 0.1.13; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including the `nolo` picture.
+9. **[read]** `inventory --live` and `moderate names 0 --live` once more, compared with step 1. Only then does Skippy sign: **signing publishes** (`sign_android_release_profile` runs `src/android/releases/publish.mjs`, which ends by publishing the release to the family updater), so the draft stays unsigned until F3 is verified; follow [Family devices after publish](#family-devices-after-publish), install over the old app (no reinstall or data clear) and have the owner confirm the family data, including each name's picture.
 
 ## D. Rollback
 

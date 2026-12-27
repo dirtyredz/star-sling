@@ -13,10 +13,10 @@ See the latest report to Skippy. History fix, F3 tooling, updater kit and lens f
 
 ## Queue
 
-1. Push gate on local `main`: lenses done, sign-off through `cli.js review-launch codex-review`, `gate-cli.js clear`, push.
-2. Tag `v0.1.13` (`versionCode` 14). The tag workflow makes an unsigned draft; Skippy signs and **holds publishing until F3 is verified**.
+1. DONE: push gate passed (round 5 sign-off).
+2. DONE: `main` and tag `v0.1.13` pushed at `46d68c9`; unsigned draft from run `52024254840`. **Skippy signs = publishes** (`publish.mjs` ends with `gh release edit --draft=false --latest`); **only after F3 is verified**.
 3. F3 per `docs/plans/star-sling-f3-runbook.md`: live commands need clean `main` = `origin/main`. Report to Skippy before the live migration (inventory result, rollback rehearsal result, exact commands) and wait for confirmation. Quiet moment. Staging runs `7702f68`; rehearsal step B deploys HEAD and is the first real test of `recover` and Worker `rollback`.
-4. Verify live, then Skippy publishes. Wall board install: runbook section "Family devices after publish".
+4. Verify live, then Skippy signs, which publishes. Wall board install: runbook section "Family devices after publish".
 
 ## Done today
 
