@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.AccountProbe
+import com.dirtyredz.starsling.accounts.showAccountEntry
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
 import kotlinx.coroutines.*
@@ -33,7 +34,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
         MenuAction("How to play", icon = R.drawable.settings_book, click = guide)
         if (model.board.configured) {
             val onlineSettings = canInstall && model.screen !in listOf(Screen.Loading, Screen.Error)
-            if (!boardMode && (accountsOffered || model.saves?.active != null)) {
+            if (showAccountEntry(boardMode, accountsOffered)) {
                 MenuAction("Account & recovery", Cream, enabled = onlineSettings) {
                     model.settings = SettingsRoute.Account
                 }

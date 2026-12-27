@@ -25,6 +25,9 @@ internal class AccountProbe(private val base: String, private val status: (Strin
     }
 }
 
+/** A signed-in phone is deliberately no exception: only the live answer shows the entry. */
+internal fun showAccountEntry(boardMode: Boolean, recoveryHelpOk: Boolean) = !boardMode && recoveryHelpOk
+
 private fun pageStatus(address: String): Int {
     val connection = URL(address).openConnection() as HttpURLConnection
     return try {
