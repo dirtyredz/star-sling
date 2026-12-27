@@ -153,7 +153,19 @@ function Invoke-Restore {
   }
 
   # Same folder permissions as staging-signer.ps1: build jobs read the key but cannot replace it.
+  # An existing folder, such as one left by a failed run, is checked before each write and never loosened.
   $script = @'
+function Test-Restricted {
+  $acl = Get-Acl -LiteralPath $folder
+  $sid = [Security.Principal.SecurityIdentifier]
+  $jobs = (New-Object Security.Principal.NTAccount('anu-jobs')).Translate($sid).Value
+  $read = [int][Security.AccessControl.FileSystemRights]'Read, Synchronize'
+  $broad = $acl.GetAccessRules($true, $true, $sid) | Where-Object {
+    $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin 'S-1-5-18', 'S-1-5-32-544' -and
+    ($_.IdentityReference.Value -ne $jobs -or ([int]$_.FileSystemRights -band -bnot $read))
+  }
+  $acl.AreAccessRulesProtected -and -not $broad
+}
 if (-not (Test-Path -LiteralPath $folder)) {
   New-Item -ItemType Directory -Force $folder | Out-Null
   icacls $folder /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' 'anu-jobs:(OI)(CI)R' | Out-Null
@@ -164,11 +176,14 @@ foreach ($line in ([Console]::In.ReadToEnd() -split "`n")) {
   if ($line -notmatch '(staging\.(?:p12|properties)) ([A-Za-z0-9+/=]+)') { continue }
   $name = $Matches[1]
   $bytes = [Convert]::FromBase64String($Matches[2])
+  if (-not (Test-Restricted)) { "REFUSED $folder has broader permissions than the signing folder"; exit 0 }
   $stream = [IO.File]::Open((Join-Path $folder $name), 'CreateNew')
   try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
 }
 '@
-  Invoke-Anu $script @($needed | ForEach-Object { "$_ $([Convert]::ToBase64String($files[$_]))" }) | Out-Null
+  $result = Invoke-Anu $script @($needed | ForEach-Object { "$_ $([Convert]::ToBase64String($files[$_]))" })
+  $refused = $result | Where-Object { $_ -like 'REFUSED *' }
+  if ($refused) { throw "$refused. Nothing was written there. Fix or remove the folder, then run again." }
   $anu = Get-AnuHash
   foreach ($name in $needed) {
     if ($anu[$name] -ne (Get-Sha256 $files[$name])) { throw "$name was not restored correctly" }

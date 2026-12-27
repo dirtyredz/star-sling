@@ -116,13 +116,14 @@ val checkReleaseOrigin by tasks.registering {
 }
 tasks.matching { it.name == "compileReleaseKotlin" }.configureEach { dependsOn(checkReleaseOrigin) }
 
-// A staging APK with Google sign-in must never carry the debug key.
-if (stagingSigner == null && googleClientId("staging", origins.getValue("staging")).isNotBlank()) {
+// ANU always signs staging with the isolated key, and a Google sign-in build must never carry the debug key.
+val onAnu = providers.environmentVariable("COMPUTERNAME").orNull.equals("ANU", ignoreCase = true)
+if (stagingSigner == null && (onAnu || googleClientId("staging", origins.getValue("staging")).isNotBlank())) {
     val requireStagingSigner by tasks.registering {
         doLast {
             throw GradleException(
                 "Staging signer not found. Build on ANU, or set -PstagingSigningProperties to the file " +
-                    "made by scripts/android/staging-signer.ps1. Google sign-in cannot use the debug key."
+                    "made by scripts/android/staging-signer.ps1. ANU and Google sign-in builds cannot use the debug key."
             )
         }
     }
