@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.session
 import android.app.Application
 import androidx.compose.runtime.*
 import com.dirtyredz.starsling.BuildConfig
+import com.dirtyredz.starsling.accounts.ConsentSettings
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.sharing.*
@@ -32,6 +33,7 @@ class SharingSession(
     internal val installation = InstallationAdapter(device)
     var state by mutableStateOf(device.load(configured))
         private set
+    internal val consent = ConsentSettings.open(app, state)
     var databaseScope = BoardScope(state.online)
         private set
     private fun transport(database: BoardScope) = WorkerTransport(BuildConfig.SCORE_BASE) { database.canRequest }
@@ -111,6 +113,7 @@ class SharingSession(
     private suspend fun transition(next: Installation, destination: Screen = Screen.Names) = writes.withLock {
         databaseScope.close()
         val previous = state
+        consent.device(next)
         withContext(NonCancellable) {
             withContext(Dispatchers.IO) {
                 device.save(next)
@@ -165,6 +168,7 @@ class SharingSession(
                     val next = state.verified(member)
                     if (state != next) {
                         withContext(Dispatchers.IO) { device.save(next) }
+                        consent.device(next)
                         state = next
                     }
                     status = try {
@@ -288,6 +292,7 @@ class SharingSession(
         withContext(Dispatchers.IO) { api().accept() }
         val next = state.verified(state.membership.copy(terms = termsVersion))
         withContext(Dispatchers.IO) { device.save(next) }
+        consent.device(next)
         state = next
     }
 
