@@ -65,7 +65,12 @@ Use the matching package under `src/android/app/src/{test,androidTest}/kotlin/co
 
 ## Validation
 
-Validation: none (UI feature verified against the approved mockup).
+- Claim: 0.1.15 keeps player data on an in-place upgrade from 0.1.14 and shows the two approved screens (dk-3a609342, dk-35a6a3d0).
+- Metric: per check, pass or fail with a screenshot; saved names, bests, pictures and unlocked levels before and after; fully visible wall-board rows.
+- Method: release builds of both SHAs signed with one throwaway key, on a headless ANU emulator, never the live backend (network off or staging only; joined family state may be seeded). Upgrade in place, then: one-player home by default; switch on shows the grid and survives a force-stop and reopen, and off too; Add a player; on a fresh install abandon one turn, finish another, reopen and see the finisher as primary; joined wall board at 1080x1920, 160 dpi, shows rows with the fixed footer.
+- Target: saved data identical; every phone check passes; at least 8 rows fully visible without scrolling.
+- Baseline: 6accbdc (0.1.14), measured by the validator in the same run.
+- Runs: once.
 
 ## Docs
 
