@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Sling · World play review</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#24183f;color:#fff9eb;font:500 16px/1.5 "Segoe UI",sans-serif}
+main {max-width:1520px;margin:auto;padding:3vw}
+h1,h2,strong {font-family:"Cooper Black",Georgia,serif}
+h1 {font-size:clamp(32px,5vw,64px);line-height:1.1;margin:12px 0}
+h2 {font-size:25px;margin:0}
+em,h1,small {color:#ffcf47;font-style:normal}
+small {font-weight:800;letter-spacing:1.5px}
+p {max-width:80ch;margin:8px 0 16px}
+a {color:#a7f3e4;text-underline-offset:4px}
+a:hover,a:focus-visible {color:#ffcf47}
+nav,header,.views {display:flex;flex-wrap:wrap;gap:12px}
+nav {margin:24px 0}
+nav a,header a {background:#402b70;color:#fff9eb;padding:8px 15px;text-decoration:none;border-radius:24px;font-weight:700}
+section {border-top:1px solid #635386;padding:26px 0}
+header {align-items:center}
+h2 {margin-right:auto}
+.views a {width:clamp(155px,15%,214px);font-weight:600;font-size:14px;text-decoration:none}
+.views a.wall {width:clamp(225px,23%,320px)}
+.views span {display:block;background-repeat:no-repeat;border-radius:10px;margin:6px 0}
+.views a:hover span {outline:3px solid #ffcf47}
+dl {display:grid;grid-template-columns:minmax(120px,1fr) 4fr;gap:16px}
+dt {font-weight:bold;color:#ffcf47}
+dd {margin:0}
+@media(min-width:1130px){.views a {width:min(214px, calc((100% - 72px)/7))}}
+@media(max-width:600px){.views a,.views a.wall {width:calc(50% - 6px)} dl {display:block} dd {margin-bottom:16px}}
+</style>
+<main>
+<small>STAR SLING　★　S0 DESIGN REVIEW</small>
+<h1>World play <em>&amp; accounts</em></h1>
+<p>Read each sheet from left to right. Select a screen to open it at full size or open the PNG for the whole sequence. The controls in the mockups are illustrative.</p>
+<nav></nav>
+<div id="gallery"></div>
+<section id="reuse">
+<header><h2>Approved screens reused</h2><a href="../accounts-index.html">Original collection</a></header>
+<p>Use only the frames listed here from the earlier sheets. The new sheets replace older level examples, account scope and wall layouts.</p>
+<dl>
+<dt>Home &amp; permissions</dt>
+<dd><a href="../accounts-start.png">First launch</a> covers offline entry.
+<a href="../accounts-privacy.png">Privacy 1</a> shows age selection and Skip.
+<a href="../accounts-scores.png">Scores 3</a> shows signed-out World entry with create, recover and local play.
+<a href="../accounts-join.png">Join 1–3</a> covers separate local names, member codes and board consent.</dd>
+<dt>Save &amp; restore</dt>
+<dd><a href="../accounts-protect.png">Protect 1–3</a> shows Google or recovery key creation, saved-copy confirmation and Google success.
+<a href="../accounts-recovery.png">Recovery 2–4</a> covers sign-in, wrong login and key entry. The new Save &amp; restore sheet replaces the original Save and Restore examples.</dd>
+<dt>Account controls</dt>
+<dd><a href="../accounts-devices.png">Devices 1</a> lists devices and sign-out choices.
+<a href="../accounts-recovery.png">Recovery 5–6</a> shows the account menu and lost-phone revocation.
+<a href="../accounts-delete.png">Delete 2</a> shows leaving a Family board independently. Use the new controls for permanent deletion.</dd>
+<dt>World &amp; wall</dt>
+<dd>The new ranked, Results and scores sheets replace Compete and World. Wall entry and players appear on sheet 07. Wall scores and privacy appear on sheet 08. Browser support pages are outside this review.</dd>
+</dl>
+<a href="#top">Back to top ↑</a>
+</section>
+</main>
+<script src="pack.js"></script>
+<script>
+const notes = [
+  'Start locally. After age selection, saving and World play each need permission. Under 13 keeps Device and Family only.',
+  'These are separate examples. A first-time account has no Star Sling saves. A returning player can combine saves or keep two players with the same name.',
+  'Compare what stays after each action. The support screen opens the existing browser flow. Completion follows verified deletion.',
+  'Play starts at level 1 until a second level opens. With a verified best of 68, the first choice offers levels 1–3. Play remembers level 2. Change level opens the same picker.',
+  'Five alternative outcomes. Play again requests a fresh ranked turn after ranked play. Back to Zavi returns to the player hub.',
+  'The top 100 scroll above a separate rank. Blocking hides a player only for the viewer. A new World name keeps the verified score and rank.',
+  'The player list scrolls between the header and fixed footer. Open leads to the player hub. Back to Family HQ exits the game.',
+  'The shared board offers Device and Family scores only. Sign-in, personal recovery and ranked play stay on phones.'
+]
+for (const [i,[key,[name,...frames]]] of Object.entries(pack).entries()) {
+  const wall = i>=6, w=wall?1080:412, h=wall?1920:915
+  const full = frames.length*(w+14)-14
+  const number = String(i+1).padStart(2,'0')
+  document.querySelector('nav').innerHTML += `<a href="#${key}">${number}　${name}</a>`
+  const views = frames.map((caption,j)=>`<a class="${wall?'wall':''}" href="sheets.html?${key}#${j+1}">
+    <span style="aspect-ratio:${w}/${h};background-image:url(${key}.png);background-size:${100*full/w}% 100%;background-position:${100*j/(frames.length-1)}% 0"></span>
+    ${j+1} · ${caption}</a>`).join('')
+  document.querySelector('#gallery').innerHTML += `<section id="${key}">
+    <small>${wall?'WALL':'PHONE'}　${w} × ${h}</small>
+    <header><h2><em>${number}</em>　${name}</h2><a href="sheets.html?${key}">HTML</a><a href="${key}.png">PNG ↗</a></header>
+    <p>${notes[i]}</p><div class="views">${views}</div></section>`
+}
+document.querySelector('nav').innerHTML += '<a href="#reuse">Approved screens reused</a>'
+</script>
+</html>
