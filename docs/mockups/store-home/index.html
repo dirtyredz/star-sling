@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Sling · Home to player hub</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#100c22; color:#fff9eb; font:16px/1.4 "Segoe UI",sans-serif }
+section { background:#21183e; padding:32px; margin:0 auto 24px; max-width:1504px }
+header, h2 { display:flex; align-items:center; gap:14px }
+header { justify-content:space-between; margin-bottom:26px; border-bottom:1px solid #534677; padding-bottom:16px }
+h1,h2,p,figure { margin:0 }
+h1 { font:bold 34px Cambria,serif }
+header span,figcaption { color:#cabfea; font-weight:600 }
+.options,.strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px }
+.strip { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+article { --accent:#ffcf47 }
+article+article { --accent:#78f0cd }
+h2 { font-size:24px }
+b { background:var(--accent); border-radius:50%; width:38px; line-height:38px; text-align:center; color:#21183e }
+p { margin:12px 0 22px; max-width:64ch; font-size:17px }
+strong { color:var(--accent) }
+img { display:block; width:100%; border-radius:10px }
+figcaption { margin:0 0 10px; font-size:15px }
+#board { max-width:940px }
+#board .options { gap:24px }
+#board header { margin-bottom:12px }
+@media(max-width:1150px) {
+  #phones .options { grid-template-columns:1fr }
+  #phones { max-width:900px }
+}
+@media(max-width:650px) {
+  section { padding:16px }
+  header { display:block }
+  h1 { font-size:26px }
+  h2 { font-size:20px }
+  .strip,#board .options { grid-template-columns:1fr }
+}
+</style>
+<section id="phones">
+  <header><h1>Star Sling · Home to player hub</h1><span>Phone &nbsp; / &nbsp; 360 × 780 dp</span></header>
+  <div class="options">
+    <article>
+      <h2><b>A</b> Every player opens the hub</h2>
+      <p>Tap <strong>Play as Nico</strong> or Nico’s grid tile to review gear, then tap <strong>Play</strong>. The portrait still edits the picture.</p>
+      <div class="strip">
+        <figure><figcaption>One player</figcaption><a href="one.png"><img src="one.png" alt="Play as Nico opens the hub"></a></figure>
+        <figure><figcaption>Show more players</figcaption><a href="many.png"><img src="many.png" alt="Nico, Zia and Pip with separate Edit buttons"></a></figure>
+        <figure><figcaption>Player hub</figcaption><a href="phone-hub.png"><img src="phone-hub.png" alt="Nico’s current gear, Open Store, Play and Switch player"></a></figure>
+      </div>
+    </article>
+    <article>
+      <h2><b>B</b> Keep one-tap play</h2>
+      <p><strong>Play as Nico</strong> skips the hub. Tap the <strong>portrait</strong> or Nico’s grid tile to review gear and open the Store. The pencil edits the picture.</p>
+      <div class="strip">
+        <figure><figcaption>One player</figcaption><a href="quick.png"><img src="quick.png" alt="Store and gear on the portrait, pencil to edit, Play as Nico below"></a></figure>
+        <figure><figcaption>Show more players</figcaption><a href="many.png"><img src="many.png" alt="Nico, Zia and Pip with separate Edit buttons"></a></figure>
+        <figure><figcaption>Player hub</figcaption><a href="phone-hub.png"><img src="phone-hub.png" alt="Nico’s current gear, Open Store, Play and Switch player"></a></figure>
+      </div>
+    </article>
+  </div>
+</section>
+<section id="board">
+  <header><h1>Star Sling · Family board</h1><span>Wall &nbsp; / &nbsp; 1080 × 1920 px</span></header>
+  <p>Tap Nico’s row or <strong>Open</strong> to see his gear. The pencil still edits the picture. <strong>Play</strong> continues to level selection for returning players who reached Level 2.</p>
+  <div class="options">
+    <figure><figcaption>1 &nbsp; Choose a player</figcaption><a href="wall.png"><img src="wall.png" alt="Scrolling roster with Open and edit controls and a fixed footer"></a></figure>
+    <figure><figcaption>2 &nbsp; Visit the Store or play</figcaption><a href="wall-hub.png"><img src="wall-hub.png" alt="Family board hub for Nico with Sunset Clouds, Star Sling and Smiles selected"></a></figure>
+  </div>
+</section>
+</html>
