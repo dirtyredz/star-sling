@@ -31,10 +31,10 @@ The release carries the hidden Release 1 account code. Release 1 itself is not v
 
 ## 2. Staging signer (`dk-ca7e77d3`)
 
-- Branch `work/dk-ca7e77d3/s1`, worktree `...\star-sling\staging-signer`, head `157f8dc` when written. **Not merged.**
+- Branch `work/dk-ca7e77d3/s1`, worktree `...\star-sling\staging-signer`, head `5fc653a`. **Not merged.**
 - SHA-1 sent to Skippy and forwarded to game-services: package `com.dirtyredz.starsling.staging`, `68:57:7E:52:8F:A2:B2:FE:B8:55:11:5D:6E:9A:86:E0:5F:68:32:56`.
 - Key on ANU: `G:\star-sling-ci\signing\staging.p12` and `staging.properties`.
-- **Key backup in progress** (Skippy asked): a developer is using the vault MCP if it can write, else a DPAPI copy on Valhalla under `~/.local-state/star-sling/`, with a verify step, recorded in the checklist. Check for a new commit on the branch and that verify passed; redo if it did not finish.
+- **Key backed up and verified** at `5fc653a` on the branch: DPAPI copy in `C:\Users\dirty\.local-state\star-sling\staging-signer\` (no 1Password tool available). Restore with `scripts\android\staging-signer-backup.ps1 -Restore -Apply`.
 - Gates on `e2ddeb15` still needed: `j-my6bv67h00a02077` (androidStaging), `j-my6bv6tofac2786d`, `j-my6bv7l219d74283`, `j-my6bv8ejceb511d4`. Sync `j-my6bv3nvf24cec75`.
 - Checklist: `docs/plans/star-sling-release1-staging-acceptance.md` (on the branch).
 - Both branches touch docs, and the signer branch touches `gradle.properties` and `build.gradle.kts`; merge one, then check the other.
@@ -58,7 +58,7 @@ The release carries the hidden Release 1 account code. Release 1 itself is not v
 | Worktree | Branch | State |
 | --- | --- | --- |
 | `scores-feedback` | `work/dk-8a29a3f4/s1` `27e6961` | unmerged, in flight (next lead) |
-| `staging-signer` | `work/dk-ca7e77d3/s1` `157f8dc` | unmerged, in flight (next lead) |
+| `staging-signer` | `work/dk-ca7e77d3/s1` `5fc653a` | unmerged, in flight (next lead) |
 | `s3-library` | `work/dk-f5789d7b/s3` `49847bf` | landed; holds an untracked `.tmp` (empty) so the sweep keeps it; remove by hand |
 | `s4-signin` | `work/dk-d9ec1f20/s4` `b38e461` | landed, daily sweep |
 | `s5-players` | `work/dk-2bdced69/s5` `7ec6f22` | landed, daily sweep |
