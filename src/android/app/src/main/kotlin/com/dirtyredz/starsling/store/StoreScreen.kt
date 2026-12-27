@@ -32,10 +32,11 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
             unlocked = null
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val previewHeight = ((maxHeight - (if (exitToBoard == null) 320.dp else 358.dp)) / 2 -
+    val board = exitToBoard != null
+    BoxWithConstraints(Modifier.fillMaxSize().then(if (board) Modifier else Modifier.safeDrawingPadding())) {
+        val previewHeight = ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
-        TitledMenu("Store", model::back, exitToBoard, actions = {
+        TitledMenu("Store", model::back, exitToBoard, wide = board, actions = {
             Row(Modifier.widthIn(max = 140.dp * zoom).background(Cream, CircleShape)
                 .border(3.dp, Plum, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,

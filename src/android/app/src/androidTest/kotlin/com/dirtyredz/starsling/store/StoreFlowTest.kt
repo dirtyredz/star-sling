@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.store
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dirtyredz.starsling.play.ShotDriver
 import org.junit.Rule
@@ -28,6 +29,14 @@ class StoreFlowTest {
         val driver = ShotDriver(ui)
         driver.earnBest("Nico") {
             tap("Open Store")
+            val screen = ui.onRoot().getUnclippedBoundsInRoot()
+            if (screen.width in 359.dp..361.dp && screen.height in 799.dp..801.dp) {
+                val footer = ui.onNodeWithText("Back to Nico").getUnclippedBoundsInRoot()
+                for (title in listOf("Tide Gates", "Comet Ridge")) {
+                    val card = ui.onNodeWithText(title).getUnclippedBoundsInRoot()
+                    check(card.bottom <= footer.top) { "$title ends at ${card.bottom}, footer starts at ${footer.top}" }
+                }
+            }
             tap("Tide Gates")
             tap("Beacon Bay")
             ui.onNodeWithText("Beacon Bay").assertIsSelected().assert(hasText("Just unlocked!"))

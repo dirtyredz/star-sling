@@ -30,6 +30,9 @@ val Gold = Color(0xffffcf47)
 val LocalZoom = staticCompositionLocalOf { 1f }
 
 @Composable
+internal fun menuWidth(wide: Boolean) = if (wide) 1032.dp else 420.dp * LocalZoom.current
+
+@Composable
 fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: GameViewModel = viewModel()) {
     LifecycleStartEffect(model) {
         model.refresh()
@@ -54,7 +57,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                         when (model.screen) {
                             Screen.Boards -> BoardScreen(model, onTextInput, exitToBoard != null)
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
-                            Screen.Hub -> PlayerHubScreen(model)
+                            Screen.Hub -> PlayerHubScreen(model, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage(boardMode = exitToBoard != null) }
@@ -95,9 +98,10 @@ fun Panel(modifier: Modifier = Modifier, color: Color = Cream,
 }
 
 @Composable
-fun Menu(page: Any? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Menu(page: Any? = null, wide: Boolean = false,
+         content: @Composable ColumnScope.() -> Unit) {
     val scroll = key(page) { rememberScrollState() }
-    Column(Modifier.widthIn(max = (420 * LocalZoom.current).dp).fillMaxWidth()
+    Column(Modifier.widthIn(max = menuWidth(wide)).fillMaxWidth()
         .verticalScroll(scroll).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp), content = content)

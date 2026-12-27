@@ -26,6 +26,7 @@ fun TitledMenu(
     status: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
+    wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val board = exitToBoard != null
@@ -33,7 +34,7 @@ fun TitledMenu(
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         val short = maxHeight < (420 * zoom).dp
         val scroll = Modifier.verticalScroll(rememberScrollState())
-        Column(Modifier.widthIn(max = (420 * zoom).dp).fillMaxSize()
+        Column(Modifier.widthIn(max = menuWidth(wide)).fillMaxSize()
             .then(if (short) scroll else Modifier)
             .padding(horizontal = if (board) 14.dp else 16.dp)
             .padding(top = if (board) 18.dp else 12.dp, bottom = if (board) 30.dp else 20.dp)) {

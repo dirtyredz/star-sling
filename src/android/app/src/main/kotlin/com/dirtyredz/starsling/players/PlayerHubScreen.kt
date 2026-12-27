@@ -20,11 +20,11 @@ import com.dirtyredz.starsling.settings.MenuTitle
 import com.dirtyredz.starsling.store.*
 
 @Composable
-internal fun PlayerHubScreen(model: GameViewModel) {
+internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     val zoom = LocalZoom.current
     val enabled = model.board.canPlay(player)
-    Menu {
+    Menu(wide = boardMode) {
         MenuTitle("Star Sling", (43 * zoom).sp, Gold)
         Panel(Modifier.fillMaxWidth(), gap = (9 * zoom).dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
