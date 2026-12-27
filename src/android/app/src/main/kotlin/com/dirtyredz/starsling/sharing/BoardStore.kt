@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.sharing
 
 import android.content.Context
+import android.content.SharedPreferences
 
 class BoardScope(private val enabled: Boolean) {
     @Volatile private var closed = false
@@ -36,8 +37,9 @@ data class Installation(
     val preferenceSuffix get() = if (database == "scores.db") "" else "-$database"
 }
 
-class BoardStore(context: Context) {
-    private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
+class BoardStore(private val prefs: SharedPreferences) {
+    constructor(context: Context) : this(context.getSharedPreferences("device", Context.MODE_PRIVATE))
+
     val token get() = prefs.getString("token", null)
 
     fun load(configured: Boolean): Installation {

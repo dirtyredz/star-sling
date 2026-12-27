@@ -20,7 +20,7 @@ val fixture = providers.gradleProperty("fixtureMode").orNull.toBoolean()
 val scoreBase = if (fixture) "" else providers.environmentVariable("STAR_SLING_API_BASE").orNull.orEmpty().trimEnd('/')
 val connected = scoreBase.isNotEmpty()
 val productionOrigin = "https://starsling.dirtyredz.com"
-val stagingOrigin = "https://star-sling-staging.dirtyredz60.workers.dev"
+val stagingOrigin = "https://game-services-staging.dirtyredz60.workers.dev"
 if (connected) require(scoreBase.matches(Regex("https://[A-Za-z0-9.-]+(:[0-9]+)?")))
 if (providers.gradleProperty("unsignedRelease").orNull.toBoolean()) {
     require(scoreBase == productionOrigin) { "Release requires the production score origin" }
@@ -82,6 +82,7 @@ tasks.matching { it.name == "compileReleaseKotlin" }.configureEach { dependsOn(c
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
+    implementation(project(":game-services"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
