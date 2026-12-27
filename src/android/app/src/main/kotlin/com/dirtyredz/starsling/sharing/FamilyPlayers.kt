@@ -17,7 +17,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.SharingSession
 
 @Composable
-fun UnscoredPlayer(model: GameViewModel, player: PlayerName, controls: @Composable () -> Unit = {}) {
+fun UnscoredPlayer(model: GameViewModel, player: PlayerName, controls: @Composable () -> Unit) {
     Panel(Modifier.fillMaxWidth()) {
         PlayerPictureArt(model.picture(player), 50)
         Label(player.display, 22, title = true, lines = 3)

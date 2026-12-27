@@ -98,22 +98,23 @@ internal fun PagedPictures(selected: PlayerPicture?, choose: (PlayerPicture) -> 
     var page by rememberSaveable {
         mutableIntStateOf(phonePages.indexOfFirst { selected != null && selected in it }.coerceAtLeast(0))
     }
-    PictureGrid(selected, phonePages[page], choose)
+    PictureGrid(selected, phonePages[page], phone = true, choose = choose)
     PhoneLink("More pictures ›") { page = (page + 1) % phonePages.size }
 }
 
 @Composable
 internal fun PictureGrid(selected: PlayerPicture?, pictures: List<PlayerPicture> = PlayerPicture.entries,
+                         phone: Boolean = false,
                          choose: (PlayerPicture) -> Unit) {
     val zoom = LocalZoom.current
     val shape = RoundedCornerShape((20 * zoom).dp)
     Column(Modifier.widthIn(max = (322 * zoom).dp).fillMaxWidth().selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(((if (pictures.size == 6) 8 else 13) * zoom).dp)) {
+        verticalArrangement = Arrangement.spacedBy(((if (phone) 8 else 13) * zoom).dp)) {
         pictures.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((14 * zoom).dp)) {
                 row.forEach { picture ->
                     val active = picture == selected
-                    Box(Modifier.weight(1f).heightIn(min = 48.dp).aspectRatio(if (pictures.size == 6) 1.56f else 98f / 78f)
+                    Box(Modifier.weight(1f).heightIn(min = 48.dp).aspectRatio(if (phone) 1.56f else 98f / 78f)
                         .background(if (active) Color(0xffffdf74) else Color(0xffefe9ff), shape)
                         .border(((if (active) 3f else 1.5f) * zoom).dp,
                             if (active) Plum else Color(0xffded4f7), shape)
