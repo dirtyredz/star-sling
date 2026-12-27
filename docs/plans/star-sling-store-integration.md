@@ -1,6 +1,6 @@
 ## Chosen scope
 
-Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed. **UI work waits for the owner's A/B pick (row 5).** Mockups: branch `work/dk-66784681/smockup-home`, `docs/mockups/store-home/`.
+Lead decision after the plan trimmer, 2026-12-26. It overrides the sections below. No Owner asks row is cut or narrowed. **Owner picked A (Mailbox, 2026-12-26, answer operation d0bce947-ceed-4d37-aa91-b76fd9c663b7): "A: every player tap opens the hub".** This settles row 5 and every routing open question below: Play as, grid tile, wall recent and row, picked name, leaderboard Play as and unplayed family player all open the hub; Back and Switch player return home with the switch unchanged; Levels and Store go back to the hub; Play again keeps its shortcut. The Settings background chooser is removed, so no mid-game change from Pause. Labels and layouts follow `docs/mockups/store-home/` option A.
 
 Kept:
 
@@ -26,7 +26,7 @@ Rows 1–7 come from `docs/items/dk-66784681.md` and the branch’s `docs/plans/
 | 2 | "Approve as shown" — M1, Store, `2e1e9f5` | A, C–D | Compare installed phone and board Store states against the approved sheets using an actual saved collection. | kept |
 | 3 | "Yes, unlock and use in one tap" — M1 | B–D | Tap a locked card once, observe immediate selection and play wearing it. | kept |
 | 4 | "Yes, follow the player" — M1 | B–D, accounts release 2 | Switch real players and score histories, restart offline and verify independent collections. At accounts release, recover the linked player's unlocks on another installation. | kept |
-| 5 | "after clicking your player you should go into another main screen where you can see the store page see what's currently selected and a button to begin play" — M1 | A, C–D | Exercise each approved entry from the upgraded phone and wall roster. Verify the selected player, three current choices, Store and Play. | needs owner OK |
+| 5 | "after clicking your player you should go into another main screen where you can see the store page see what's currently selected and a button to begin play" — M1 | A, C–D | Exercise each approved entry from the upgraded phone and wall roster. Verify the selected player, three current choices, Store and Play. | kept (owner picked A) |
 | 6 | "Build after the background update ships." — M1 | A, D | Upgrade an installation with a background chosen in the shipped chooser and earned progress. | kept |
 | 7 | "Approve as shown" — M2, player hub, `21ea863` | A, C–D | Compare installed entry, return and play on both targets. Exercise players with and without earned level choices. | kept |
 | 8 | "there appears to only be 6 backgrounds, instead of repeating reserve these other backgrounds and purchasable background you can change, for now make a setting that allows a player to choose the background keep the first background default" — `dk-f8ab900f`, 2026-12-25 | B–D | On the installed build verify Sunset Clouds for a new player, preservation of a previous choice, switching back and persistence across levels and restart. | kept |
