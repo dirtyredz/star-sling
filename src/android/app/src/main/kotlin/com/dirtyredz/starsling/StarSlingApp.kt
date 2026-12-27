@@ -48,7 +48,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
                             Screen.Levels -> LevelScreen(model)
                             Screen.Results -> ResultScreen(model)
-                            Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage() }
+                            Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage(boardMode = exitToBoard != null) }
                             else -> CircularProgressIndicator(color = Cream)
                         }
                     }

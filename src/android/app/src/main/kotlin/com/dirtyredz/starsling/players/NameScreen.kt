@@ -50,7 +50,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
     val choosing = picking && !picked || editing != null
     BackHandler(!boardMode && !model.settings.covered && choosing, onBack = cancel)
     var adding by rememberSaveable { mutableStateOf(false) }
-    val recent = model.recentPlayers
+    val recent = model.recentPlayers.take(3)
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     if (boardMode && board.joined && !adding && !picking && editing == null) {
         BoardPlayerList(model, add = { adding = true }, edit = { editName = it.display })

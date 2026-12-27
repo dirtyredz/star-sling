@@ -122,7 +122,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Playing
     }
 
-    fun finish(finished: RunEngine = run) {
+    fun finish(finished: RunEngine, boardMode: Boolean) {
         val name = player ?: return
         if (finished !== run || !runScope.canSaveTo(board.databaseScope)) return
         val origin = runScope
@@ -131,7 +131,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                board.record(origin, name, score, finished.durationMs, finished.startLevel)
+                board.record(origin, name, score, finished.durationMs, finished.startLevel, boardMode)
                 if (origin.canSaveTo(board.databaseScope) && player == name) screen = Screen.Results
                 refresh()
             } catch (_: Exception) {
@@ -141,9 +141,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun retryStorage() {
+    fun retryStorage(boardMode: Boolean) {
         retryPicture?.let { retryPicture = null; it(); return }
-        if (player == null) load() else finish()
+        if (player == null) load() else finish(run, boardMode)
     }
 
     fun switchPlayer() {
