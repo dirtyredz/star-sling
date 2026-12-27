@@ -64,7 +64,7 @@ Phone Settings reads the public GitHub latest release on demand. The app checks 
 
 ## Cloudflare operations
 
-Game-services owns backend writes and deploys (dk-43ef71a7), and this repo's command lines refuse them. The write procedures below are historical.
+Game-services permanently operates this backend (dk-43ef71a7). Deploys and migrations happen there, its migration ledger (through 0009 at cutover) is ahead of this repo's `db/migrations`, and Star Sling keeps only the app and read-only checks. The write procedures below are historical.
 
 For enrollment the owner creates an account token in the dashboard. login.mjs reads it hidden, probes it read-only and makes an attended create-only vault write. Subsequent remote commands use a single injected project token. The runner generates config from fixed targets and snapshots only Worker sources and migrations from Git. Wrangler handles D1 and offline bundling. The Worker upload API preserves existing routes, followed by settings, schedule and unauthenticated endpoint checks. Staging uses its own D1 and workers.dev hostname.
 

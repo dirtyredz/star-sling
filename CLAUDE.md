@@ -32,11 +32,11 @@ Use ANU's `fastCheck` and `androidDebug` definitions in `anu.commands.json` for 
 .\gradlew.bat :app:assembleDebug -PfixtureMode=true --no-daemon
 ```
 
-The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Never run Gradle on Valhalla** (owner is using it): the two commands above are what ANU runs; run them only through `anu_sync` / `anu_run`, and put "no local Gradle" in every developer brief. Fixture mode always uses local scores and requires no credentials. Skippy approves deploys and signing.
+The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Never run Gradle on Valhalla** (owner is using it): the two commands above are what ANU runs; run them only through `anu_sync` / `anu_run`, and put "no local Gradle" in every developer brief. Fixture mode always uses local scores and requires no credentials. Skippy approves signing. Backend deploys happen in game-services.
 
 ## Cloudflare operations
 
-**Writes are disabled since the game-services takeover (dk-43ef71a7).** Only game-services deploys and writes. Reads still work. Never get around `scripts/cloudflare/freeze.mjs` or call Wrangler directly to write.
+**Game-services permanently operates the backend (dk-43ef71a7).** Deploys, migrations and all other writes happen there. Star Sling keeps the app and read-only checks. Never get around `scripts/cloudflare/freeze.mjs` or call Wrangler directly to write.
 
 See [Worker deployment](README.md#worker-deployment). Reads only, for example `node scripts/cloudflare/run.mjs staging inventory --live`. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` to execute. Keep Android signing separate.
 

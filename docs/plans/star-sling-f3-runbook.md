@@ -1,5 +1,7 @@
 # F3 runbook: rehearsal and live cutover (dk-7fed9e04)
 
+> **Retired (dk-43ef71a7).** Game-services is the permanent production operator of this backend. The deploy, migrate, rollback and recover steps below must not be run from Star Sling, and its command lines refuse them. Kept as history.
+
 Follows [Chosen scope](star-sling-family-boards.md#chosen-scope) and account step A4. The lead runs it in order. Skippy's "go" comes before section C. **Do not publish release 0.1.13 until C9 passes.**
 
 ## How to run a command
