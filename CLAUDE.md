@@ -36,9 +36,9 @@ The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Ne
 
 ## Cloudflare operations
 
-**Game-services permanently operates the backend (dk-43ef71a7).** Deploys, migrations and all other writes happen there. Star Sling keeps the app and read-only checks. Never get around `scripts/cloudflare/freeze.mjs` or call Wrangler directly to write.
+**Game-services permanently operates the backend (dk-43ef71a7).** Deploys, migrations, other writes and live reads happen there. Star Sling keeps the app. Never get around `scripts/cloudflare/freeze.mjs` or call Wrangler directly to write.
 
-See [Worker deployment](README.md#worker-deployment). Reads only, for example `node scripts/cloudflare/run.mjs staging inventory --live`. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` to execute. Keep Android signing separate.
+For a live backend read, ask the game-services lead, or Skippy when none is open. Do not use this repo's `--live` commands: the old "Star Sling Cloudflare" token they need is being deleted (2026-12-27). Keep Android signing separate.
 
 ## Perfect-shot validation
 
