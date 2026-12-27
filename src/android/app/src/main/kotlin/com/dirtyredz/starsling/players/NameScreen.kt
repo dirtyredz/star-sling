@@ -17,9 +17,18 @@ import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.scores.Sharing
+import com.dirtyredz.starsling.settings.MenuTitle
 import com.dirtyredz.starsling.sharing.Lilac
 
 private enum class Page { Home, Add, Picture, Primary }
+
+/** A joined board is managed from Family scores, so the main menu offers nothing for it. */
+internal fun mainMenuBoardAction(enabled: Boolean, joined: Boolean, boardMode: Boolean) = when {
+    !enabled -> "Board sharing is off"
+    joined -> null
+    boardMode -> "Join a family board"
+    else -> "Online options"
+}
 
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
@@ -79,7 +88,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         }
         if (!typing) {
             if (boardMode && picking) Label("Pick a picture", 32, Gold, true)
-            else Label("Star Sling", 45, Gold, true)
+            else MenuTitle("Star Sling", (43 * LocalZoom.current).sp, Gold)
         }
         if (!boardMode && !board.joined && !typing && page == Page.Home) {
             model.saves?.let { saves ->
@@ -155,12 +164,8 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         if (!typing && (!boardMode || !picking)) {
             if (!board.joined && board.configured && (boardMode || model.saves?.players.isNullOrEmpty())) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
             Action(model.board.title, Cream) { model.leaderboard() }
-            if (board.configured) Action(when {
-                !board.state.enabled -> "Board sharing is off"
-                board.joined -> "Manage board"
-                boardMode -> "Join a family board"
-                else -> "Online options"
-            }, Cream) { model.boards() }
+            val boardAction = mainMenuBoardAction(board.state.enabled, board.joined, boardMode)
+            if (board.configured && boardAction != null) Action(boardAction, Cream) { model.boards() }
         }
     }
 }

@@ -276,7 +276,7 @@ class ScoreRepositoryTest {
         val repo = ScoreRepository(cache, server, pictures, names, onRoster = { players = it }) { shown = it }
         roster = listOf(Standing(ava, null, PlayerPicture.Bee))
         assertEquals(Sharing.Shared, repo.refresh())
-        assertTrue(flags.reportable(ava.key))
+        assertTrue(flags.onBoard(ava.key))
         assertEquals(listOf(ava), players)
         assertTrue(shown.isEmpty())
         assertEquals(PlayerPicture.Bee, saved.getValue(ava.key).picture)
@@ -302,8 +302,8 @@ class ScoreRepositoryTest {
         assertFalse(shown.single().pending)
     }
 
-    @Test fun hidingPausesBothQueuesUntilUnhidden() = runBlocking {
-        var flags = NameState(hidden = setOf(ava.key))
+    @Test fun anUnavailableNamePausesBothQueuesUntilItReturns() = runBlocking {
+        var flags = NameState(unavailable = setOf(ava.key))
         val names = object : NameCache {
             override fun markMissing(keys: Set<String>) = error("Unexpected missing score")
             override fun read() = flags
@@ -318,7 +318,7 @@ class ScoreRepositoryTest {
         post = { posts++; it }
         put = { posts++ }
         assertFalse(flags.visible(ava.key))
-        assertFalse(flags.copy(confirmed = setOf(ava.key)).reportable(ava.key))
+        assertFalse(flags.copy(confirmed = setOf(ava.key)).onBoard(ava.key))
         assertEquals(Sharing.Shared, repo.refresh { })
         assertEquals(0, posts)
         assertTrue(cache.read().single().pending)

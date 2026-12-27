@@ -1,0 +1,22 @@
+package com.dirtyredz.starsling.accounts
+
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+
+class AccountProbeTest {
+    private val base = "https://scores.example"
+
+    @Test fun accountsAreOfferedOnlyWhenRecoveryHelpAnswers200() = runBlocking {
+        val asked = mutableListOf<String>()
+        assertTrue(AccountProbe(base) { asked.add(it); 200 }.available())
+        assertEquals(listOf("$base/recovery-help"), asked)
+        assertFalse(AccountProbe(base) { 404 }.available())
+        assertFalse(AccountProbe(base) { throw IOException() }.available())
+    }
+
+    @Test fun aBlankOriginSendsNoRequest() = runBlocking {
+        assertFalse(AccountProbe("") { error("Unexpected request") }.available())
+    }
+}

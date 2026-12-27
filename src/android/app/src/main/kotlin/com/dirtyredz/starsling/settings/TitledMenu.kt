@@ -6,11 +6,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -75,16 +73,10 @@ internal fun MenuTitle(title: String, size: TextUnit, color: Color) {
     }
 }
 
-private fun Modifier.raised() = drawBehind {
-    translate(top = 4.dp.toPx()) {
-        drawRoundRect(Plum, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
-    }
-}
-
 @Composable
 fun MenuControl(label: String, icon: Int, board: Boolean, color: Color = Cream,
                 enabled: Boolean = true, click: () -> Unit) {
-    Button(click, Modifier.size(if (board) 64.dp else 48.dp).raised(), enabled = enabled,
+    Button(click, Modifier.size(if (board) 64.dp else 48.dp), enabled = enabled,
         shape = CircleShape, border = BorderStroke(3.dp, Plum), contentPadding = PaddingValues(0.dp),
         colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream)) {
         Image(painterResource(icon), label, Modifier.fillMaxSize(.56f),
@@ -96,7 +88,7 @@ fun MenuControl(label: String, icon: Int, board: Boolean, color: Color = Cream,
 fun MenuAction(text: String, color: Color = Gold, icon: Int? = null,
                enabled: Boolean = true, click: () -> Unit) {
     val zoom = LocalZoom.current
-    Button(click, Modifier.fillMaxWidth().heightIn(min = (56 * zoom).dp).raised(), enabled = enabled,
+    Button(click, Modifier.fillMaxWidth().heightIn(min = (56 * zoom).dp), enabled = enabled,
         contentPadding = PaddingValues(horizontal = (14 * zoom).dp, vertical = 8.dp),
         border = BorderStroke(3.dp, Plum), colors = ButtonDefaults.buttonColors(containerColor = color, disabledContainerColor = Cream)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

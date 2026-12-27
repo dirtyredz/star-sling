@@ -326,25 +326,6 @@ class SharingSession(
 
     fun clearInvite() { invitation = null; cancelCode() }
 
-    fun hide(player: PlayerName) = action {
-        check(joined && names.visible(player.key))
-        withContext(Dispatchers.IO) { flags.hide(player.key) }
-        scores.load()
-        discarded(player.key)
-    }
-
-    fun unhideAll() = action(reload = true) {
-        check(joined)
-        withContext(Dispatchers.IO) { flags.unhideAll() }
-        scores.load()
-    }
-
-    fun report(player: PlayerName, reason: Reason) = action {
-        check(joined && names.reportable(player.key))
-        withContext(Dispatchers.IO) { api().report(player, reason) }
-        message = "✓ Report sent"
-    }
-
     fun addPlayer(origin: BoardScope, name: PlayerName, result: (String?) -> Unit) = action(reload = true) {
         if (!origin.canSaveTo(databaseScope) || !state.canAddPlayer) return@action
         if (!name.allowedOn(1L, existing = false)) {
@@ -370,7 +351,7 @@ class SharingSession(
     }
 
     fun remove(player: PlayerName) = action {
-        check(joined && state.membership.accepted && names.reportable(player.key))
+        check(joined && state.membership.accepted && names.onBoard(player.key))
         withContext(Dispatchers.IO) { api().remove(player) }
         scores.discard(player.key)
         message = "Name removed"

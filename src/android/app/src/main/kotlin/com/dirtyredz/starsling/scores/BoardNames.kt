@@ -3,20 +3,18 @@ package com.dirtyredz.starsling.scores
 import android.database.sqlite.SQLiteDatabase
 import com.dirtyredz.starsling.players.PlayerName
 
-data class NameState(val confirmed: Set<String> = emptySet(), val hidden: Set<String> = emptySet(),
-    val removed: Set<String> = emptySet(), val unavailable: Set<String> = emptySet()) {
-    val canUnhide get() = hidden.isNotEmpty()
+data class NameState(val confirmed: Set<String> = emptySet(), val removed: Set<String> = emptySet(), val unavailable: Set<String> = emptySet()) {
     fun present(rows: List<Best>) = rows.filter { visible(it.player.key) }
     fun unscored(roster: List<PlayerName>, rows: List<Best>): List<PlayerName> {
         val listed = rows.mapTo(mutableSetOf()) { it.player.key }
-        return roster.filter { reportable(it.key) && listed.add(it.key) }
+        return roster.filter { onBoard(it.key) && listed.add(it.key) }
     }
     fun recents(rows: List<Best>, remembered: List<PlayerName>) =
         (present(rows).filter { it.recent }.map { it.player } + remembered.filter { visible(it.key) })
             .distinctBy { it.key }
     fun missing(rows: List<Standing>) = confirmed - rows.map { it.player.key }.toSet()
-    fun reportable(key: String) = visible(key) && key in confirmed
-    fun visible(key: String) = key !in hidden && key !in removed && key !in unavailable
+    fun onBoard(key: String) = visible(key) && key in confirmed
+    fun visible(key: String) = key !in removed && key !in unavailable
 }
 
 interface NameCache {
@@ -28,20 +26,18 @@ interface NameCache {
 
 class BoardNames(private val store: ScoreStore) : NameCache {
     override fun read() = store.readableDatabase.rawQuery(
-        "SELECT canonical, confirmed, hidden, removed FROM board_names", null
+        "SELECT canonical, confirmed, removed FROM board_names", null
     ).use { cursor ->
         val confirmed = mutableSetOf<String>()
-        val hidden = mutableSetOf<String>()
         val unavailable = mutableSetOf<String>()
         val removed = mutableSetOf<String>()
         while (cursor.moveToNext()) {
             val key = cursor.getString(0)
             if (cursor.getInt(1) != 0) confirmed.add(key)
             if (cursor.getInt(1) == 2) unavailable.add(key)
-            if (cursor.getInt(2) != 0) hidden.add(key)
-            if (cursor.getInt(3) != 0) removed.add(key)
+            if (cursor.getInt(2) != 0) removed.add(key)
         }
-        NameState(confirmed, hidden, removed, unavailable)
+        NameState(confirmed, removed, unavailable)
     }
 
     private fun transaction(change: SQLiteDatabase.() -> Unit) {
@@ -57,13 +53,6 @@ class BoardNames(private val store: ScoreStore) : NameCache {
 
     override fun markMissing(keys: Set<String>) = transaction {
         for (key in keys) execSQL("UPDATE board_names SET confirmed=2 WHERE canonical=?", arrayOf(key))
-    }
-
-    fun unhideAll() = transaction { execSQL("UPDATE board_names SET hidden=0") }
-
-    fun hide(key: String) = transaction {
-        execSQL("INSERT OR IGNORE INTO board_names(canonical) VALUES (?)", arrayOf(key))
-        execSQL("UPDATE board_names SET hidden=1 WHERE canonical=?", arrayOf(key))
     }
 
     override fun confirm(keys: Collection<String>) = transaction {
