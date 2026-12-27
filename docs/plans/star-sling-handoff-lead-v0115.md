@@ -1,4 +1,4 @@
-# Star Sling lead handoff: 0.1.15 held at sign-off (2026-12-26)
+# Star Sling lead handoff: 0.1.15 tagged, awaiting signature (2026-12-26)
 
 Ask Skippy only. No Gradle or emulator on Valhalla. No score loss, ever.
 
@@ -16,7 +16,7 @@ Ask Skippy only. No Gradle or emulator on Valhalla. No score loss, ever.
 
 ## Next
 
-1. After Skippy signs and it is installed, close `dk-35a6a3d0` and `dk-3a609342` once installed.
+1. After Skippy signs and it is installed, close `dk-35a6a3d0` and `dk-3a609342`.
 2. Store s2, `dk-66784681` (it touches the same screens, so after 0.1.15).
 3. Review follow-ups: `dk-b1aa4d20`, `dk-95af7f2d`, `dk-f4a61182`, `dk-9595f8c7`, `dk-ac444e4f`.
 4. Skippy is having game-services track the FCC broker, which can still write to the backend. The script freeze also does not stop hand-run Wrangler or the old Cloudflare token.
