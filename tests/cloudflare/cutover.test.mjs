@@ -13,7 +13,7 @@ const version = "5843e909-8443-4137-9477-d5e281025870";
 test("live 0006 needs the explicit release option", () => {
   const applied = readdirSync(join(root, "db/migrations"))
     .sort()
-    .filter((name) => !name.startsWith("0006_"))
+    .filter((name) => name < "0006_")
     .map((name) => ({ name }));
   const query = (sql) =>
     sql.includes("sqlite_master") ? [{ name: "d1_migrations" }] : applied;
