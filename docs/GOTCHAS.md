@@ -21,6 +21,7 @@
 - No `local.properties` is committed.
 - Keep the permanent signing document and password through every update. A lost signing identity prevents in-place upgrades. Use board maintenance for installation. Calls may not ring while FCC is backgrounded.
 - anu-mcp owns `G:\star-sling-ci` on ANU and its project purge deletes the whole folder. The release runner lives in `G:\star-sling-runner`; keep it outside.
+- Game-services owns backend writes and deploys (dk-43ef71a7). Migration, moderation, enrollment and deploy steps in these notes are historical and are refused here.
 - Before live 0006, follow the family boards plan’s score preservation gate. Record a D1 bookmark and full private export in a private directory outside Git, never staging. Compare counts, per-name bests and pictures before and after. Roll back immediately on mismatch and reconcile intervening higher bests. Review seeded members before enabling family mode. `run.mjs moderate unadmit <id>` removes only board 0 membership. Keep the same app data on upgrades.
 
 - Under-13 Family shares only picture names and board-returned names (`allowedOn` in players/SharedNamePolicy.kt) and never opens scores.db or local.db. `PlayerPicture.sharedName` is the shared player name and keys stored history, so never change one. The arithmetic check guards accidental taps. The device switch stops scoring requests. Worker off still allows existing member sync.

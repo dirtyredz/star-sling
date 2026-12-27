@@ -38,7 +38,7 @@ The first compiles debug Kotlin, runs lint and executes headless JVM tests. **Ne
 
 **Writes are disabled since the game-services takeover (dk-43ef71a7).** Only game-services deploys and writes. Reads still work. Never get around `scripts/cloudflare/freeze.mjs` or call Wrangler directly to write.
 
-See [Worker deployment](README.md#worker-deployment). Preview with `node scripts/cloudflare/run.mjs` followed by the operation. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` for execution. Keep 0006 held on live. The owner alone runs enrollment. Keep Android signing separate.
+See [Worker deployment](README.md#worker-deployment). Reads only, for example `node scripts/cloudflare/run.mjs staging inventory --live`. The key is enrolled (2026-12-26). Use ordinary `run_with_secrets` with only `STAR_SLING_CF_TOKEN` from `op://Agents/Star Sling Cloudflare/credential`. Use `staging` before the verb for staging, and append `--live` to execute. Keep Android signing separate.
 
 ## Perfect-shot validation
 

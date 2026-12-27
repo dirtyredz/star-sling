@@ -39,9 +39,9 @@ test("every write command is refused", () => {
       "migrate --release-0006",
     ].map((c) => ["cloudflare/run.mjs", c + " --live"]),
     ["cloudflare/login.mjs", "--live"],
-    ["android/measurement.mjs", "seed emulator-5554 debug x phone"],
-    ["android/measurement.mjs", "phone emulator-5554 staging"],
-    ["android/measurement.mjs", "wall emulator-5554 staging"],
+    ["android/measurement.mjs", "emulator-5554 debug seed x phone"],
+    ["android/measurement.mjs", "emulator-5554 staging phone"],
+    ["android/measurement.mjs", "emulator-5554 staging wall"],
   ]) {
     const { status, output } = cli(script, command);
     assert.notEqual(status, 0, command);
