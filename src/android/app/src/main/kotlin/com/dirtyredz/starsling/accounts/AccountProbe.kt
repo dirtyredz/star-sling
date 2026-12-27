@@ -8,11 +8,11 @@ import kotlinx.coroutines.withContext
 
 /**
  * The service answers its recovery help page only while accounts are on.
- * The request carries no token or player data.
+ * No token or player data is sent, and nothing at all while online access is off.
  */
 internal class AccountProbe(private val base: String, private val status: (String) -> Int = ::pageStatus) {
-    suspend fun available(): Boolean {
-        if (base.isBlank()) return false
+    suspend fun available(online: Boolean): Boolean {
+        if (!online || base.isBlank()) return false
         return withContext(Dispatchers.IO) {
             try {
                 status("$base/recovery-help") == 200

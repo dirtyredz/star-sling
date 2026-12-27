@@ -21,9 +21,10 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
     var message by remember { mutableStateOf("") }
     var available by remember { mutableStateOf<String?>(null) }
     var accountsOffered by remember { mutableStateOf(false) }
-    // Asked once per visit to Settings. The wall board has no account entry.
-    LaunchedEffect(Unit) {
-        if (!boardMode) accountsOffered = AccountProbe(BuildConfig.SCORE_BASE).available()
+    // Asked on each visit to Settings while online. The wall board has no account entry.
+    val online = model.board.state.online
+    LaunchedEffect(online) {
+        if (!boardMode) accountsOffered = AccountProbe(BuildConfig.SCORE_BASE).available(online)
     }
 
     val inset = if (boardMode) 22.dp else 16.dp

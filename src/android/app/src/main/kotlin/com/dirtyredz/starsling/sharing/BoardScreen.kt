@@ -139,7 +139,7 @@ fun BoardScreen(
                 for (choice in DeviceAge.entries) {
                     Action(choice.label, Lilac, !board.busy) { board.setAge(choice) }
                 }
-                Label("This age group applies to everyone on this device. We send it when you allow account saves.", 16, lines = 5)
+                Label("This age group applies to everyone on this device.", 16, lines = 5)
                 Action("Skip & play locally", enabled = !board.busy) { model.switchPlayer() }
             }
             else -> SharingControls(board, showSwitch = !leaving && target == null && board.checkedCode == null) {
@@ -180,7 +180,7 @@ fun BoardScreen(
                     }
                     leaving -> Panel {
                         Label("Leave Family on this device?", 23, title = true, lines = 2)
-                        Label("This device will lose access to shared players. Unsent Family changes will be lost. Local players and account saves stay.", 16, lines = 6)
+                        Label("This device will lose access to shared players. Unsent Family changes will be lost. Local players stay.", 16, lines = 6)
                         Label("The board continues for everyone else. Ask any member for a code to return.", 16, lines = 5)
                         Action("Leave Family", Coral, !board.busy) { board.leave() }
                         Action("Stay on board", Cream, !board.busy, back)
