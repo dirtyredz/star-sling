@@ -54,7 +54,10 @@
       "profile": "android36-jdk21",
       "wrapper": "src/android/gradlew.bat",
       "project": "src/android",
-      "properties": { "fixtureMode": "false" },
+      "properties": {
+        "fixtureMode": "false",
+        "stagingSigningProperties": "G:/star-sling-ci/signing/staging.properties"
+      },
       "commands": {
         "androidStaging": {
           "tasks": [":app:assembleStaging", ":app:lintStaging"],
