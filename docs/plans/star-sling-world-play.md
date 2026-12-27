@@ -432,7 +432,7 @@ Retain the filename for existing review links. Replace its title and all six fra
 
 1. Selected saved player with **Make my scores public** off.
 2. Same setting with the automatic name and existing picture shown together, a short explanation of eligible scores and one confirmation. No word controls, picture chooser or separate naming page.
-3. The ordinary player hub with the existing gear, Store, one Play button, Change level and Switch player. No Local/Ranked selector.
+3. The ordinary player hub with the existing gear, Store, one Play button, Change level and Main Menu. No Local/Ranked selector.
 4. The ordinary picker showing levels 1–5 for a player with a best of 134. Remove verified-level restrictions.
 5. The same hub after choosing level 2. Play remembers the choice. No separate public-level memory.
 6. Replace the offline fallback dialog with an ordinary offline play example. No retry-before-play decision or additional Play button.

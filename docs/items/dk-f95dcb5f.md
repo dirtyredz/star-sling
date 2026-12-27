@@ -18,3 +18,12 @@ relates: []
 Owner asks (2026-12-27, from a screenshot of the player hub): "On this screen the bottom button should say Main Menu"
 
 The player hub bottom button reads "Switch player" today. It reads "Main Menu" and goes to the main menu.
+
+## Validation
+
+- Claim: the player hub bottom button reads "Main Menu" and tapping it opens the main menu (the first screen).
+- Metric: the hub button label, and the screen shown after tapping it.
+- Method: debug builds (`-PfixtureMode=true`) of v0.1.18 and 1d32036, one headless API 36 emulator on Folkvangr (`-gpu host`, 720x1600, 320 dpi), driven with adb and uiautomator: add a player, open the hub, read all four buttons and their bounds, tap the bottom one. Never production services.
+- Runs: one per build.
+- Target: before reads "Switch player"; after reads "Main Menu", all four buttons fully on screen, and the tap opens the main menu.
+- Baseline: pending
