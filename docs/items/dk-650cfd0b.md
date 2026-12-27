@@ -2,7 +2,7 @@
 id: dk-650cfd0b
 type: task
 created: 2026-12-26
-status: todo
+status: dropped
 since: 2026-12-26
 area:
 priority: P2
