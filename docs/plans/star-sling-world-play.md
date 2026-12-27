@@ -350,7 +350,7 @@ Independent `validator` under `agents/validator.md`, jointly for Star Sling and 
 - Method: Inventory preserved same-signer installations privately. Upgrade without clearing data. Check Lorelei's authorized history, a fresh device using the same spelling and a real invitation. On staging, earn different scores, levels, pictures and equipment for three profiles. Recover onto a replacement phone through each credential route. Exercise same-name profiles, unsent changes and lost-device revocation.
 - Runs: 3 per SHA per credential route for recovery time, 1 per SHA per deterministic scenario.
 - Target: Median recovery within 60 seconds under normal connectivity, all acknowledged values restored and zero unintended changes or transfers.
-- Baseline: pending
+- Baseline: 28f0475, median 0/3 players and 0/50 fields restored on a clean install (50/50 kept across restart), report C:/Users/dirty/projects/.worktrees/star-sling/world-evidence-28f0475/report.md. No duplicate-spelling second profile could be produced (the app reopens the existing one).
 
 ### One game and public scores
 
