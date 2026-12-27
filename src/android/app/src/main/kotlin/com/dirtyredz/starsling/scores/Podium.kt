@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.play.jewels
 import com.dirtyredz.starsling.session.GameViewModel
 
 /** The players who stand above the list: device-only scores, or a joined Family on a phone. */
