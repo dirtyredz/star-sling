@@ -47,6 +47,7 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
             HubButton(play = false, enabled = enabled, click = model::openStore)
         }
         HubButton(play = true, enabled = enabled, click = model::begin)
+        if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
         MenuAction("Switch player", Cream, click = model::switchPlayer)
     }
 }

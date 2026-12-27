@@ -68,9 +68,37 @@ class LevelPickerTest {
             // Best 61 reached level 3: the picker offers every level up to best / 30 + 1.
             check(levels.sorted() == listOf(1, 2, 3)) { "Offered $levels" }
             levels.forEach { ui.onNodeWithText(it.toString()).assertIsDisplayed().assertIsEnabled() }
-            ui.mainClock.autoAdvance = false
-            ui.onNodeWithText("2").performClick()
-            assertStart(2, 30)
+            // Backing out without picking leaves the picker to be offered again.
+            tap("Back to Robin")
+            tap("Play")
+            systemBack()
+            tap("Play")
+            startWith("2", 2, 30)
+            missTurn(2)
+            startWith("Play again", 2, 30)
+            missTurn(2)
+            tap("Back to Robin")
+            startWith("Play", 2, 30)
+            missTurn(2)
+            systemBack()
+            tap("Change level")
+            startWith("1", 1, 0)
+            missTurn(1)
         }
+        driver.launch {
+            ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
+            startWith("Play", 1, 0)
+        }
+    }
+
+    private fun tap(text: String) {
+        ui.onNodeWithText(text).performScrollTo().performClick()
+    }
+
+    private fun ShotDriver.startWith(button: String, level: Int, total: Int) {
+        val node = ui.onNodeWithText(button).performScrollTo()
+        ui.mainClock.autoAdvance = false
+        node.performClick()
+        assertStart(level, total)
     }
 }
