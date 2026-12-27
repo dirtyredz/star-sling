@@ -62,7 +62,7 @@ class StoreFlowTest {
             ui.onNodeWithText("Tide Gates").assertIsSelected().assert(hasText("Unlocked"))
             ui.onNodeWithContentDescription("Back").performClick()
             ui.onNodeWithText("Tide Gates").assertExists()
-            tap("Switch player")
+            tap("Main Menu")
             more.assertIsOn()
             if (expand) more.performClick()
             selectNewPlayer("Sage")
