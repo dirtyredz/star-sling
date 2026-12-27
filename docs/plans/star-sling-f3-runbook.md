@@ -96,7 +96,7 @@ Needed once the APK is published; `deploy` only checks that a request without a 
 
 1. **[read]** `moderate members 0 --live` and save it.
 2. **[mutates]** On that device, play a turn that beats that player's best (one queued while sync was down also counts), then open family standings and see them show and refresh. The app cannot do that unless the Worker returns `roster`.
-3. **[read]** `moderate names 0 --live` shows that score, and `moderate members 0 --live` is identical to step 1. Never post a made-up score to live.
+3. **[read]** `moderate names 0 --live` shows that score, and `moderate members 0 --live` has the same member IDs and `revoked` flags as step 1 (compare only those: `last_seen` changes when the device syncs). Never post a made-up score to live.
 
 ### D1. Restore (both cases)
 
