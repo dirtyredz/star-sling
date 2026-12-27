@@ -72,7 +72,7 @@ Through `anu_sync` / `anu_run` only, run `fastCheck`, `androidDebug` and `androi
 - Method: Independent validator on headless ANU API 36 using isolated staging and the device-validation runbook. Build each checked-out SHA with `node scripts/android/measurement.mjs build HEAD`. Preserve same-signer debug installations with genuinely earned bests and chosen pictures. Add two names on the adult phone, refresh the child phone and wall, play one name, restart and reconnect. Inspect request bodies with a successful picked-name upload as positive control. Compare actual inventories before and after.
 - Runs: 1 per SHA.
 - Target: Both names selectable before play, exactly one earned entry afterward, zero fabricated scores, sentinel transmissions or unintended data changes.
-- Baseline: pending
+- Baseline (measured): `46d68c9` (v0.1.13) has no adult add, 0 of 2 names selectable; `be6a814` 2 of 2 on both devices.
 
 ### Recovery
 
@@ -80,7 +80,7 @@ Through `anu_sync` / `anu_run` only, run `fastCheck`, `androidDebug` and `androi
 - Metric: Names, bests and pictures lost or lowered; service status.
 - Method: Staging. Take a bookmark; add names with `POST /v2/board/name` and a member token; snapshot authenticated standings; `staging recover --bookmark`; runbook D3, ending in `staging deploy --sharing family --ref`; then authenticated standings and a score `POST`.
 - Target: Zero lost or lowered, and 200 responses.
-- Baseline: main `26a816b` recovery does not capture `family_names` (names lost).
+- Baseline (measured on staging 2026-12-26): `46d68c9` recovery (same script as main `26a816b`) lost both post-bookmark names on all three devices (29 → 27), 7/7 HTTP 200. Candidate `cd70d92`: 0 lost (27 → 27), no changed bests or pictures, 7/7 HTTP 200. Validator report: `.tmp/recovery-compare.md` in the `validate-child-names` worktree.
 
 ## Docs
 
