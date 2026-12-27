@@ -32,8 +32,8 @@ Paths below are relative to `src/android/app/src/main/kotlin/com/dirtyredz/stars
 | `players/PhonePlayerHome.kt` (new) | Phone-only single-player card, switch, multi-player grid and primary chooser. Extract the existing recent-player tiles from `NameScreen.kt` for reuse. |
 | `players/NameScreen.kt` | Route phone home and explicit Add flow. Retain shared name validation, board notices, footer, picture editing and existing wall routing. |
 | `players/PicturePicker.kt` | Phone Add presentation with six pictures per page, More pictures, distinct Edit and Cancel actions. Preserve all 18 IDs and existing wall and edit grids. |
-| `scores/BoardNames.kt` | Extract the uncapped, visible, canonical local-player list from `NameState.recents`. Keep its existing three-player wrapper for existing callers. |
-| `session/GameViewModel.kt` | Identify phone launches from `BoardSession.EXTRA_BOARD_MODE` via `SavedStateHandle`. Supply phone preferences and pass phone eligibility through the existing finish/retry path. |
+| `scores/BoardNames.kt` | Keep `NameState.recents` as the uncapped, visible, canonical local-player list. `players/NameScreen.kt` applies `take(3)` for wall entry. |
+| `session/GameViewModel.kt` | Supply phone preferences and eligible players. Phone eligibility comes from `exitToBoard != null`, passed as `boardMode` through the existing finish and retry path. |
 | `session/SharingSession.kt` | Initialize an unset primary after a successful eligible phone record inside the existing guarded save. Clear scoped primary preferences alongside disposable board caches. |
 
 ## Sequence
