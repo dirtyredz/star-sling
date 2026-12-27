@@ -7,8 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
-import com.dirtyredz.starsling.accounts.AccountProbe
-import com.dirtyredz.starsling.accounts.showAccountEntry
+import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
 import kotlinx.coroutines.*
@@ -21,12 +20,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var available by remember { mutableStateOf<String?>(null) }
-    var accountsOffered by remember { mutableStateOf(false) }
-    // Asked on each visit to Settings while online. The wall board has no account entry.
-    val online = model.board.state.online
-    LaunchedEffect(online) {
-        if (!boardMode) accountsOffered = AccountProbe(BuildConfig.SCORE_BASE).available(online)
-    }
+    val accountsOffered = rememberAccountEntry(model.board.state.online, boardMode)
 
     val inset = if (boardMode) 22.dp else 16.dp
     val gap = if (boardMode) 18.dp else 12.dp
@@ -34,7 +28,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
         MenuAction("How to play", icon = R.drawable.settings_book, click = guide)
         if (model.board.configured) {
             val onlineSettings = canInstall && model.screen !in listOf(Screen.Loading, Screen.Error)
-            if (showAccountEntry(boardMode, accountsOffered)) {
+            if (accountsOffered) {
                 MenuAction("Account & recovery", Cream, enabled = onlineSettings) {
                     model.settings = SettingsRoute.Account
                 }

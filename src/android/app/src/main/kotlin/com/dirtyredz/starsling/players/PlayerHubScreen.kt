@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.play.star
 import com.dirtyredz.starsling.session.GameViewModel
@@ -52,7 +53,8 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
             HubButton(play = true, enabled = enabled, click = model::begin)
             if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
             MenuAction("Main Menu", Cream, click = model::switchPlayer)
-            if (!boardMode && !model.board.joined && model.saves?.active != null) {
+            if (!model.board.joined && model.saves?.active != null &&
+                rememberAccountEntry(model.board.state.online, boardMode)) {
                 model.personal?.let { Panel { Label(it.saveMessage(), 16, lines = 3) } }
                 MenuAction(if (model.personal == null) "Save this player" else "Account saves", Cream) {
                     model.settings = com.dirtyredz.starsling.settings.SettingsRoute.Account
