@@ -30,7 +30,7 @@ class StoreFlowTest {
         driver.earnBest("Nico") {
             tap("Open Store")
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
-            if (screen.width in 359.dp..361.dp && screen.height in 799.dp..801.dp) {
+            if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {
                 val footer = ui.onNodeWithText("Back to Nico").getUnclippedBoundsInRoot()
                 for (title in listOf("Tide Gates", "Comet Ridge")) {
                     val card = ui.onNodeWithText(title).getUnclippedBoundsInRoot()
