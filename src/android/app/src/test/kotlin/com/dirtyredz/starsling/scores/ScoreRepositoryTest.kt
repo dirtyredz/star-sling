@@ -21,12 +21,13 @@ class ScoreRepositoryTest {
     private var shown = emptyList<Best>()
     private var post: (Best) -> Best = { it }
     private var family = emptyList<Best>()
+    private var roster = emptyList<Standing>()
     private var familyPicture: PlayerPicture? = null
     private var put: (PictureChoice) -> Unit = { error("Unexpected picture") }
     private val server = object : ScoreApi {
         override fun putPicture(choice: PictureChoice) = put(choice)
         override fun submit(row: Best) = post(row)
-        override fun standings() = family.map { Standing(it, familyPicture) }
+        override fun standings() = family.map { Standing(it.player, it.score, familyPicture) } + roster
     }
     private fun repository(api: ScoreApi? = server) = ScoreRepository(cache, api) { shown = it }
 
@@ -260,6 +261,45 @@ class ScoreRepositoryTest {
         assertEquals(Sharing.Removed, repo.refresh())
         assertEquals(Sharing.Shared, repo.refresh())
         assertEquals(1, attempts)
+    }
+
+    @Test fun rosterSurvivesBothReadsAndFirstZeroBecomesAnEarnedBest() = runBlocking {
+        var flags = NameState()
+        val names = object : NameCache {
+            override fun read() = flags
+            override fun confirm(keys: Collection<String>) { flags = flags.copy(confirmed = flags.confirmed + keys) }
+            override fun markMissing(keys: Set<String>) = error("Roster player missing")
+            override fun discard(key: String) = error("Unexpected discard")
+        }
+        val pictures = PictureRepository(pictureCache) {}
+        var players = emptyList<PlayerName>()
+        val repo = ScoreRepository(cache, server, pictures, names, onRoster = { players = it }) { shown = it }
+        roster = listOf(Standing(ava, null, PlayerPicture.Bee))
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertTrue(flags.reportable(ava.key))
+        assertEquals(listOf(ava), players)
+        assertTrue(shown.isEmpty())
+        assertEquals(PlayerPicture.Bee, saved.getValue(ava.key).picture)
+        pictures.choose(ava, PlayerPicture.Fox)
+        assertEquals(Sharing.Shared, repo.refresh(allowUpload = false))
+        assertTrue(saved.getValue(ava.key).pending)
+        assertEquals(PlayerPicture.Fox, saved.getValue(ava.key).picture)
+        put = { roster = listOf(Standing(ava, null, it.picture)) }
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertFalse(saved.getValue(ava.key).pending)
+        assertTrue(cache.read().isEmpty())
+        repo.record(ava, 0, 3000)
+        assertTrue(flags.unscored(players, shown).isEmpty())
+        post = {
+            family = listOf(Best(it.player, it.score))
+            roster = emptyList()
+            family.single()
+        }
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertTrue(players.isEmpty())
+        assertEquals(0, shown.single().score)
+        assertTrue(shown.single().recent)
+        assertFalse(shown.single().pending)
     }
 
     @Test fun hidingPausesBothQueuesUntilUnhidden() = runBlocking {

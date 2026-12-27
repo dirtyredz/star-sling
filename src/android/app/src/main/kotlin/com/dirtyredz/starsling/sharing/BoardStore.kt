@@ -27,6 +27,7 @@ data class Installation(
     val active get() = membership.board.takeIf { online && !provisional && family }
     /** An under-13 device shares only picked names, never a typed one. */
     val pickedNamesOnly get() = active != null && age == DeviceAge.Under13
+    val canAddPlayer get() = active != null && age == DeviceAge.Adult && membership.accepted
     val database get() = when (val board = active) {
         null -> if (legacy && !holdsHistory) "local.db" else "scores.db"
         0L -> if (originalFamily && age != DeviceAge.Under13) "scores.db" else "board-0.db"

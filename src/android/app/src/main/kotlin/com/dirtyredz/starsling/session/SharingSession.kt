@@ -50,6 +50,8 @@ class SharingSession(
         private set
     var names by mutableStateOf(NameState())
         private set
+    private var roster by mutableStateOf(emptyList<PlayerName>())
+    val unscored get() = names.unscored(roster, rows)
     var rows by mutableStateOf(emptyList<Best>())
         private set
     var remembered by mutableStateOf(emptyList<PlayerName>())
@@ -78,7 +80,7 @@ class SharingSession(
         scores = ScoreRepository(store, server, choices, flags, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
-        }, ::discarded) { rows = it }
+        }, ::discarded, onRoster = { roster = it }) { rows = it }
         remembered = withContext(Dispatchers.IO) { store.remembered() }
         choices.load()
         scores.load()
@@ -114,6 +116,7 @@ class SharingSession(
             }
             checkedCode = null
             invitation = null
+            roster = emptyList()
             rows = emptyList()
             pictures = emptyMap()
             remembered = emptyList()
@@ -315,6 +318,30 @@ class SharingSession(
         check(joined && names.reportable(player.key))
         withContext(Dispatchers.IO) { api().report(player, reason) }
         message = "✓ Report sent"
+    }
+
+    fun addPlayer(origin: BoardScope, name: PlayerName, result: (String?) -> Unit) = action(reload = true) {
+        if (!origin.canSaveTo(databaseScope) || !state.canAddPlayer) return@action
+        if (!name.allowedOn(1L, existing = false)) {
+            result("Try another first name or nickname.")
+            return@action
+        }
+        try {
+            val board = api()
+            withContext(Dispatchers.IO) { board.addPlayer(name) }
+            result(null)
+        } catch (error: ScoreRejected) {
+            result(when (error.status) {
+                409 -> "All 32 spots are taken. Play an existing name."
+                410 -> "That name was removed. Choose another."
+                422 -> "That name isn’t allowed. Try another."
+                429 -> "Wait a minute and try again."
+                else -> "Couldn’t add this player. Refresh and try again."
+            })
+        } catch (error: java.io.IOException) {
+            if (error is DeviceRevoked || error is UnknownToken) throw error
+            result("You’re offline. Connect and try again.")
+        }
     }
 
     fun remove(player: PlayerName) = action {

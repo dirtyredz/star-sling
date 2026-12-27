@@ -78,6 +78,7 @@ const score = (r) => [r.canonical, r.name, r.score];
 const tables = {
   scores: score,
   shot_scores: score,
+  family_names: (r) => [r.board, r.canonical, r.name],
   board_scores: (r) => [r.board, ...score(r)],
   player_pictures: (r) => [
     r.board ?? 0,
@@ -118,11 +119,19 @@ export function pinned(name, content) {
   );
   return true;
 }
-export function pending(files, history, allow0006) {
+// Staging recorded these two in the reverse of file order. Live did not.
+const swapped = ["0006_private_boards.sql", "0005_widen_player_pictures.sql"];
+function fileOrder(history) {
+  const at = history.findIndex((row) => row?.name === swapped[0]);
+  return at >= 0 && history[at + 1]?.name === swapped[1]
+    ? history.toSpliced(at, 2, history[at + 1], history[at])
+    : history;
+}
+export function pending(files, history, allow0006, isStaging) {
   const names = Object.keys(files).sort();
   requireSafe(
     Array.isArray(history) &&
-      history.every(
+      (isStaging ? fileOrder(history) : history).every(
         (row, i) => typeof row?.name === "string" && row.name === names[i],
       ),
     "Unexpected migration history",
@@ -171,5 +180,6 @@ export function migrate(source, isStaging, query, apply, release0006) {
   const history = tables.includes("d1_migrations")
     ? query("SELECT name FROM d1_migrations ORDER BY id")
     : [];
-  if (pending(files, history, isStaging || release0006).length) apply();
+  if (pending(files, history, isStaging || release0006, isStaging).length)
+    apply();
 }

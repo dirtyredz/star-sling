@@ -24,6 +24,7 @@ import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.sharing.Lilac
+import com.dirtyredz.starsling.sharing.UnscoredPlayer
 import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.scores.standings
 
@@ -65,6 +66,7 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
                 Action(if (picked) "Pick a picture name" else "Add a nickname") { adding = true }
                 Action("Family scores", Cream) { model.leaderboard() }
                 Action("Manage board", Lilac) { model.boards() }
+                for (name in board.unscored) UnscoredPlayer(model, name)
                 for (row in model.scores.standings()) Panel(Modifier.fillMaxWidth()) {
                     PlayerPictureArt(model.picture(row.player), 50)
                     Label(row.player.display, 22, title = true, lines = 3)

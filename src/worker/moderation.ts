@@ -50,6 +50,11 @@ export async function moderate(
         `DELETE FROM player_pictures WHERE board=? AND canonical=? AND ${removed}`,
       )
       .bind(board, key, board, key),
+    db
+      .prepare(
+        `DELETE FROM family_names WHERE board=? AND canonical=? AND ${removed}`,
+      )
+      .bind(board, key, board, key),
     board === 0
       ? db
           .prepare(`DELETE FROM shot_scores WHERE canonical=? AND ${removed}`)

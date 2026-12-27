@@ -69,6 +69,35 @@ test("actual migrations, ordered prefix, pinned rebuild and live hold", async ()
       assert.throws(() => pending({ x: sql }, [], true));
   });
 });
+test("only staging tolerates its swapped 0005 widen and 0006 history", () => {
+  const names = [
+    "0005_player_pictures.sql",
+    "0005_widen_player_pictures.sql",
+    "0006_private_boards.sql",
+    "0007_family_names.sql",
+  ];
+  const files = Object.fromEntries(
+    names.map((name) => [name, "CREATE TABLE t(x)"]),
+  );
+  const rows = (...order) => order.map((i) => ({ name: names[i] }));
+  assert.deepEqual(pending(files, rows(0, 2, 1), true, true), [names[3]]);
+  assert.deepEqual(pending(files, rows(0, 2, 1, 3), true, true), []);
+  const refused = /Unexpected migration history/;
+  // Live, including the deliberate 0006 release.
+  for (const allow0006 of [false, true])
+    assert.throws(
+      () => pending(files, rows(0, 2, 1), allow0006, false),
+      refused,
+    );
+  for (const order of [
+    [1, 0],
+    [2, 0, 1],
+    [0, 2],
+    [0, 2, 3, 1],
+    [0, 3, 2, 1],
+  ])
+    assert.throws(() => pending(files, rows(...order), true, true), refused);
+});
 test("board operations fail closed on old schema and tombstone after F2", async (t) => {
   const db = new DatabaseSync(":memory:");
   try {

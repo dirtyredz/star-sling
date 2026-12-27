@@ -33,10 +33,10 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 
 ## B. Staging rehearsal
 
-Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Staging already has 0006, so the 0005 to 0006 step cannot be repeated there (A8 and `npm test` cover it).
+Release 1 is migrations 0001 to 0006 and **no 0007**. `HEAD` now includes 0007, so add `--ref 46d68c9` (release 1) to both `staging deploy` commands below; the family names rehearsal is E1. Staging already has 0006, so the 0005 to 0006 step cannot be repeated there (A8 and `npm test` cover it).
 
 1. **[read]** `staging inventory --live`, `staging moderate names 0 --live`, `staging versions --live` (record the newest ID as `STAGING_VERSION`).
-2. **[mutates]** `staging deploy --sharing family --live`. Do not run `staging migrate`: staging applied its two 0005 files in another order, so the runner refuses it (`Unexpected migration history`) with nothing pending. Production order is correct.
+2. **[mutates]** `staging deploy --ref 46d68c9 --sharing family --live`. No `staging migrate` is needed for this step. Staging recorded `0005_widen_player_pictures` after `0006_private_boards`, which the runner accepts on staging only. Production order is correct.
 3. **[read]** `staging bookmark --live` (record `STAGING_MARK`).
 4. **[mutates]** Writes after the snapshot. Save this as `C:\private\star-sling\f3\synthetic.json`, using an existing synthetic name for `ava` with a score above its best, then run `staging recover --reapply C:\private\star-sling\f3\synthetic.json --live`:
 
@@ -53,9 +53,11 @@ Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Stag
 5. **[read]** `staging moderate names 0 --live` and save it.
 6. **[mutates]** `staging recover --bookmark STAGING_MARK --capture C:\private\star-sling\f3\staging-capture.json --live`. Record the printed undo bookmark. This leaves the maintenance Worker on staging (503 to everything) until step 8. A failure saying the maintenance Worker was not confirmed restores nothing.
 7. **[read]** `staging moderate names 0 --live` must equal step 5: the new name, the raised best and the picture survived. This is also the first real run of the upload block; any failure stops the cutover.
-8. **[mutates]** Worker rollback: `staging rollback STAGING_VERSION --live`, **[read]** `staging versions --live`, then **[mutates]** `staging deploy --sharing family --live` to return.
+8. **[mutates]** Worker rollback: `staging rollback STAGING_VERSION --live`, **[read]** `staging versions --live`, then **[mutates]** `staging deploy --ref 46d68c9 --sharing family --live` to return.
 
 ## C. Live cutover (quiet window)
+
+Done: production is at 0006 with the release 1 Worker (v0.1.13 = `46d68c9`, version `cde1be8d-341b-405f-aa45-a74fa8525af8`). The next live change is [E](#e-family-names-rollout-migration-0007).
 
 There is no maintenance or closed state (cut from scope). The old Worker keeps serving through steps 2 to 5; it ignores membership, so keep family devices idle. Members are fixed before the new Worker is deployed, so it never serves an unreviewed member.
 
@@ -82,14 +84,55 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
 ## D. Rollback
 
-Restore D1 first, then the Worker. Never put the old Worker over migrated data; the runner refuses a live `rollback` while the membership tables exist.
+Restore D1 first, then put a Worker back that matches the restored schema. The bookmark decides which case applies. The runner refuses a live `rollback` while the membership tables exist.
 
-1. **[mutates, deploys the Worker and overwrites the whole database]** `recover --bookmark MARK --capture C:\private\star-sling\f3\capture.json --live`. In one run it blocks score and picture uploads, captures every board 0 name, best and picture, deploys a maintenance Worker that answers 503 to everything, confirms from the Cloudflare deployments API that it is the only version serving, restores, then puts back missing names, higher bests and changed pictures. It never lowers a best. Record the undo bookmark.
-    - The apps keep a refused upload queued. The restore removes the database block, so the maintenance Worker takes over until step 2, whatever the database holds and whether or not C6 ran.
-    - If it fails before restoring, including when the maintenance Worker is not confirmed, it drops the database block; run it again with a new capture file. The maintenance Worker may still be serving, so nothing syncs until a rerun finishes or a Worker is put back.
-    - If it fails after the capture file is written and the restore happened, run **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`, as often as needed. Never rerun `--bookmark` for this: the new capture would hold only the restored data.
-2. **[mutates]** Only after `recover` or `--reapply` has printed its "Reapplied" result, since this replaces the maintenance Worker and reopens uploads: `rollback OLD_VERSION --live`, then **[read]** `versions --live`. Needed even if C6 never ran.
-3. **[read]** `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
+**Once the family names APK is published, never deploy a Worker without the roster response** (the pre-0006 Worker, release 1 `cde1be8d` or `46d68c9`, or a revert to either). That APK requires `roster` in `/v2/scores?totals=1&roster=1`; without it family sync stops and queued scores stay on the devices, although `deploy`'s own checks still pass. The fallback is a roster-capable Worker: roll forward, or revert in a way that keeps the roster response.
+
+A fault in the Worker only, with good data, needs no restore: fix it on `main` (or revert, within the rule above), then **[mutates]** `deploy --sharing family --live`.
+
+### Check after any fallback Worker
+
+Needed once the APK is published; `deploy` only checks that a request without a token gets 401. Run it from an already approved family device with the installed app. Do not register or admit any device for it.
+
+1. **[read]** `moderate members 0 --live` and save it.
+2. **[mutates]** On that device, play a turn that beats that player's best (one queued while sync was down also counts), then open family standings and see them show and refresh. The app cannot do that unless the Worker returns `roster`.
+3. **[read]** `moderate names 0 --live` shows that score, and `moderate members 0 --live` has the same member IDs and `revoked` flags as step 1 (compare only those: `last_seen` changes when the device syncs). Never post a made-up score to live.
+
+### D1. Restore (both cases)
+
+**[mutates, deploys the Worker and overwrites the whole database]** `recover --bookmark <MARK> --capture C:\private\star-sling\f3\capture.json --live`, with a capture file that does not exist yet. In one run it blocks score, picture and family name writes, captures every board 0 name, best and picture and the whole `family_names` table, deploys a maintenance Worker that answers 503 to everything, confirms from the Cloudflare deployments API that it is the only version serving, restores, then puts back missing names, higher bests, changed pictures and missing family names (skipping removed ones, never respelling). It never lowers a best. Record the undo bookmark.
+
+- It ends in one of two results. `OK. Reapplied ...` means everything is back. A failure reading `Reapplied ... but NOT <n> family names` means the database now predates 0007: scores and pictures are back, family names are in the capture file only.
+- The apps keep a refused upload queued. The restore removes the database block, so the maintenance Worker takes over until D2 or D3 finishes, whatever the database holds.
+- If it fails before restoring, including when the maintenance Worker is not confirmed, it drops the database block; run it again with a new capture file. The maintenance Worker may still be serving, so nothing syncs until a rerun finishes or a Worker is put back.
+- If it fails after the capture file is written and the restore happened, without either result above, run **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`, as often as needed. Never rerun `--bookmark` for this: the new capture would hold only the restored data.
+
+Keep the capture file in all cases.
+
+### D2. The restore ends before 0006 (`MARK` from C1)
+
+**Only before the family names APK is published.** After that, do not put the old Worker back: installed new APKs could not sync with it. Leave the maintenance Worker up (scores stay queued) and go straight to the four "return to family boards" steps below, then run the [check](#check-after-any-fallback-worker).
+
+Before publication the old Worker comes back. It cannot show family names; the capture file keeps them for a later replay.
+
+1. **[mutates]** After either D1 result: `rollback OLD_VERSION --live`, where `OLD_VERSION` is the pre-0006 Worker from A4 (never `cde1be8d`, which needs the 0006 tables). Needed even if C6 never ran.
+2. **[read]** `versions --live`, `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
+
+To return to family boards later:
+
+1. **[mutates]** `migrate --release-0006 --live` (applies 0006 and 0007 from `HEAD`).
+2. **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`. This also puts the captured board 0 pictures back over any changed since.
+3. Review members again (C4 and C5): 0006 seeds every unrevoked device.
+4. **[mutates]** `deploy --sharing family --live`.
+
+### D3. The restore ends at 0006 or 0007 (includes a failed 0007 rollout, `MARK7` from E)
+
+The membership tables are there, so `rollback` is refused. Deploy a Worker instead. Live `deploy` uploads `HEAD`, which must equal `origin/main`, so `main` must hold the Worker you have verified.
+
+1. **[mutates]** `migrate --live`. It applies 0007 if the database is at 0006 and does nothing at 0007. No `--release-0006`.
+2. **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`. Required after a `NOT <n> family names` result, harmless after `OK`. Expect `Reapplied ... family names` when the capture had any.
+3. **[mutates]** `deploy --sharing family --live`. This replaces the maintenance Worker and reopens uploads.
+4. **[read]** `versions --live`, `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added. Once the APK is published, also run the [check](#check-after-any-fallback-worker).
 
 Residual risk:
 
@@ -100,6 +143,17 @@ Residual risk:
 - If the run is killed between blocking and restoring, uploads stay refused (and queued) until `recover` is run again.
 
 A fault only in sharing (invitations, joining) does not need D: **[mutates]** `deploy --sharing off --live` blocks codes while member sync continues. It does not stop score or picture writes.
+
+## E. Family names rollout (migration 0007)
+
+Lead runs it with Skippy's "go", in a quiet window.
+
+1. **[mutates staging]** Rehearse: `staging migrate --ref <sha> --live`, then `staging deploy --ref <sha> --sharing family --live`, with the same full `<sha>` of the commit to be released. Migrate first: that Worker reads `family_names`.
+2. **[read]** `inventory --live`, `moderate names 0 --live`, `versions --live`, `bookmark --live` (record as `MARK7`) and `export --output C:\private\star-sling\f3\before-0007.sql --live`.
+3. **[mutates]** `migrate --live`. No `--release-0006`: live history already holds 0006, so only 0007 is pending. The runner checks it is additive and applies it from `HEAD`. The release 1 Worker keeps serving and ignores the table.
+4. **[read]** `inventory --live`: equal to step 2 except `family_names: 0 rows`. Any other difference: D1 with `MARK7`, then D3.
+5. **[mutates]** `deploy --sharing family --live`, then **[read]** `versions --live`. A data problem: D1 with `MARK7`, then D3.
+6. Release the APK last. From then on the [roster rule in D](#d-rollback) applies to every deploy.
 
 ## Family devices after publish
 
@@ -114,7 +168,7 @@ After updating, a device that played before still shows its old names, bests, pi
 
 | Plan item | State | Safe without it? |
 |---|---|---|
-| Migration 0007, membership generation, repeat reconciliation | Cut | Yes: C4 and C5 reconcile once. Devices registering after 0006 are not members. |
+| Membership generation migration, repeat reconciliation | Cut | Yes: C4 and C5 reconcile once. Devices registering after 0006 are not members. |
 | Maintenance mode and drain | Cut | Yes in a quiet window: C3 compares and D restores. A turn played during C2 to C5 is saved by the old Worker. |
 | Legacy bridge and retirement window | Cut | Yes: older apps on member devices keep syncing. |
 | 0005 to 0006 apply on staging | Not possible, already applied | Covered by A8 and tests. Recovery and Worker rollback are rehearsed in B. |
