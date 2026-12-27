@@ -96,3 +96,13 @@ footer button:first-child {flex:1.17}
   .hub .row {min-height:48px}
   .hub h1 {height:76px}
 }
+figure {margin:0;flex:none;width:412px}
+.board figure {width:1080px}
+figcaption {color:#fff9eb;padding:14px 8px;font-size:16px}
+figcaption a {color:#a7f3e4}
+figcaption div {color:#ffcf47;margin-top:6px}
+.board figcaption {font-size:32px;padding:24px}
+.result aside {display:grid;place-content:center;min-height:68px}
+@media(max-width:380px){body:not(.board) figure {width:360px}}
+@media(min-width:381px){.board .hub .play {font-size:26px}}
+@media screen {figure:target figcaption {background:#49307d}}

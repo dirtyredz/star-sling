@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star Sling · World play review</title>
+<title>Star Sling · Accounts &amp; public scores</title>
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#24183f;color:#fff9eb;font:500 16px/1.5 "Segoe UI",sans-serif}
@@ -33,8 +33,9 @@ dd {margin:0}
 </style>
 <main>
 <small>STAR SLING　★　S0 DESIGN REVIEW</small>
-<h1>World play <em>&amp; accounts</em></h1>
+<h1>Accounts <em>&amp; public scores</em></h1>
 <p>Read each sheet from left to right. Select a screen to open it at full size or open the PNG for the whole sequence. The controls in the mockups are illustrative.</p>
+<p><em>Needs owner OK</em> · Should earlier bests and offline starts stay private? Can players request another random name? See the captions on sheets 04–06.</p>
 <nav></nav>
 <div id="gallery"></div>
 <section id="reuse">
@@ -44,7 +45,6 @@ dd {margin:0}
 <dt>Home &amp; permissions</dt>
 <dd><a href="../accounts-start.png">First launch</a> covers offline entry.
 <a href="../accounts-privacy.png">Privacy 1</a> shows age selection and Skip.
-<a href="../accounts-scores.png">Scores 3</a> shows signed-out World entry with create, recover and local play.
 <a href="../accounts-join.png">Join 1–3</a> covers separate local names, member codes and board consent.</dd>
 <dt>Save &amp; restore</dt>
 <dd><a href="../accounts-protect.png">Protect 1–3</a> shows Google or recovery key creation, saved-copy confirmation and Google success.
@@ -53,8 +53,8 @@ dd {margin:0}
 <dd><a href="../accounts-devices.png">Devices 1</a> lists devices and sign-out choices.
 <a href="../accounts-recovery.png">Recovery 5–6</a> shows the account menu and lost-phone revocation.
 <a href="../accounts-delete.png">Delete 2</a> shows leaving a Family board independently. Use the new controls for permanent deletion.</dd>
-<dt>World &amp; wall</dt>
-<dd>The new ranked, Results and scores sheets replace Compete and World. Wall entry and players appear on sheet 07. Wall scores and privacy appear on sheet 08. Browser support pages are outside this review.</dd>
+<dt>Scores &amp; wall</dt>
+<dd>Sheets 04–06 show one Play button and optional sharing. Wall entry and players appear on sheet 07. Wall scores and privacy appear on sheet 08. Browser support pages are outside this review.</dd>
 </dl>
 <a href="#top">Back to top ↑</a>
 </section>
@@ -62,22 +62,22 @@ dd {margin:0}
 <script src="pack.js"></script>
 <script>
 const notes = [
-  'Start locally. After age selection, saving and World play each need permission. Under 13 keeps Device and Family only.',
-  'These are separate examples. A first-time account has no Star Sling saves. A returning player can combine saves or keep two players with the same name.',
-  'Compare what stays after each action. The support screen opens the existing browser flow. Completion follows verified deletion.',
-  'Play starts at level 1 until a second level opens. With a verified best of 68, the first choice offers levels 1–3. Play remembers level 2. Change level opens the same picker.',
-  'Five alternative outcomes. Play again requests a fresh ranked turn after ranked play. Back to Zavi returns to the player hub.',
-  'The top 100 scroll above a separate rank. Blocking hides a player only for the viewer. A new World name keeps the verified score and rank.',
+  'Play immediately. Saving and public scores each need permission. Under 13 keeps Device and Family only.',
+  'Choose which players to save. Combine progress or keep two players with the same name. Either selection opens the ordinary hub.',
+  'Compare what stays after each action. Completion follows verified deletion.',
+  'Zavi keeps the Fox picture and all five levels. Play remembers level 2, even offline. The proposed rule counts new turns checked at the start from any saved level.',
+  'The same score and replay controls appear in all five outcomes. Under the proposed rule, offline starts stay private.',
+  'The top 100 scroll above your own rank. Blocking is private. The proposed random replacement keeps your score and rank.',
   'The player list scrolls between the header and fixed footer. Open leads to the player hub. Back to Family HQ exits the game.',
-  'The shared board offers Device and Family scores only. Sign-in, personal recovery and ranked play stay on phones.'
+  'The shared board offers Device and Family scores only. Sign-in, personal recovery and public scores stay on phones.'
 ]
 for (const [i,[key,[name,...frames]]] of Object.entries(pack).entries()) {
-  const wall = i>=6, w=wall?1080:412, h=wall?1920:915
+  const wall = ['board','family'].includes(key), w=wall?1080:412, h=wall?1920:915
   const full = frames.length*(w+14)-14
   const number = String(i+1).padStart(2,'0')
   document.querySelector('nav').innerHTML += `<a href="#${key}">${number}　${name}</a>`
   const views = frames.map((caption,j)=>`<a class="${wall?'wall':''}" href="sheets.html?${key}#${j+1}">
-    <span style="aspect-ratio:${w}/${h};background-image:url(${key}.png);background-size:${100*full/w}% 100%;background-position:${100*j/(frames.length-1)}% 0"></span>
+    <span style="aspect-ratio:${w}/${h};background-image:url(${key}.png);background-size:${100*full/w}% auto;background-position:${100*j/(frames.length-1)}% 0"></span>
     ${j+1} · ${caption}</a>`).join('')
   document.querySelector('#gallery').innerHTML += `<section id="${key}">
     <small>${wall?'WALL':'PHONE'}　${w} × ${h}</small>

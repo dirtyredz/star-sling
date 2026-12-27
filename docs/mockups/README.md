@@ -2,14 +2,20 @@
 
 A violet sunset, plum outlines and glossy balloons carry through the screens. Player pictures help players recognize their names on either device. All names and scores are examples.
 
-## Approved account screens
+## Accounts & public scores
 
-Release 1 uses start, Device and Family scores, join, privacy, member controls, leave and the Settings sharing entry. The wall implementation stacks the landscape panels at 1080 × 1920 portrait. Under-13 devices remain local pending review.
+Open the [eight-sheet review](world-play/index.html) for six phone sheets (412 × 915) and two portrait wall sheets (1080 × 1920). Each PNG includes review captions below the frames. Select a thumbnail to open that frame in HTML.
+
+The [revised plan](../plans/star-sling-world-play.md) keeps one Play button and one level picker. A saved player can share scores under an automatic name with their existing picture. Sheets 04–06 flag the proposed score rules and random name replacement for owner approval. The wall keeps Device and Family only.
+
+## Earlier account screens
+
+Release 1 uses start, Device and Family scores, join, privacy, member controls, leave and the Settings sharing entry. The wall implementation stacks the landscape panels at 1080 × 1920 portrait. See the revised review for current permissions.
 
 Open the [review index](accounts-index.html) or [PNG contact sheet](accounts-overview.png). The first twelve sheets follow the [account plan](../plans/star-sling-accounts.md) in order. Each phone frame is 412 × 915. Read across for related states and alternatives, including the two credential choices and the separate deletion actions. Codes are examples only.
 
 - [Joining](accounts-join.html) and [management](accounts-devices.html) revise S2. Any member can invite, moderate or remove names. Joining unlocks every shared player. Personal saves require [account recovery](accounts-recovery.html).
-- [Device settings](accounts-privacy.html) show Family access without a World tab on an under-13 phone. [World](accounts-compete.html) requires sign-in and a separate opt-in. Only verified turns unlock ranked starts.
+- [Device settings](accounts-privacy.html) show Family access without a World tab on an under-13 phone.
 - Landscape wall views at 960 × 540 cover [entry](accounts-wall-entry.html), [players](accounts-wall-players.html), [restricted scores](accounts-wall-scores.html) and [privacy](accounts-wall-privacy.html). Credentials stay on phones.
 
 The static HTML uses CSS and inline SVG. The PNGs capture headless Chromium. The age groups, consent wording and 30-day erasure target are proposals for review.
