@@ -119,6 +119,27 @@ class ProtectedPlayersTest {
         assertEquals(9, disk.getValue(id).data.level)
     }
 
+    @Test fun editDuringDiscardInvalidatesPreviewWithoutLosingChanges() = runBlocking {
+        players.restore(api.account, listOf(remote))
+        val id = disk.keys.single()
+        players.reached(id, 9)
+        api.conflict = true
+        players.synchronize(api)
+        val preview = players.preview(api, disk.getValue(id).data, "a")
+        api.onDiscard = { players.edit(id) { it.copy(picture = PlayerPicture.Shark) } }
+        assertTrue(runCatching { players.confirm(api, preview) }.isFailure)
+        assertEquals(PlayerPicture.Shark, disk.getValue(id).data.picture)
+        assertTrue(disk.getValue(id).review)
+    }
+
+    @Test fun editDuringRequestIsResnapshottedBeforeLeavingSync() = runBlocking {
+        val id = players.confirm(api, players.preview(api, device, null)).localId
+        api.onSync = { players.reached(id, 10) }
+        players.synchronize(api)
+        assertEquals(listOf(5, 10), api.queued.map { it.data.level })
+        assertFalse(disk.getValue(id).dirty)
+    }
+
     private inner class Fake : PlayerAccount {
         override val account = "account"
         var current = remote
@@ -126,12 +147,17 @@ class ProtectedPlayersTest {
         var conflict = false
         var pending = false
         var requests = 0
+        var onDiscard: () -> Unit = {}
+        var onSync: () -> Unit = {}
         var ack: Receipt? = null
         val queued = mutableListOf<PersonalPlayer>()
         override suspend fun restore() = listOf(current, current.copy(id = "b"), current.copy(id = "c"))
         override suspend fun preview(data: Progress, profile: String?) = current.takeIf { it.id == profile }
         override suspend fun status(id: String) = SaveState(pending, ack)
-        override suspend fun discard(id: String) { pending = false }
+        override suspend fun discard(id: String) {
+            pending = false
+            onDiscard()
+        }
         override suspend fun queue(player: PersonalPlayer) {
             check(!pending)
             pending = true
@@ -140,6 +166,7 @@ class ProtectedPlayersTest {
         override suspend fun sync(id: String): Receipt {
             check(pending)
             requests++
+            onSync()
             if (lose) {
                 lose = false
                 throw IOException("lost")

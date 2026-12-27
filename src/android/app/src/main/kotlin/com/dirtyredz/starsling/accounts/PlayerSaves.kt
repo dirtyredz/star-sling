@@ -73,8 +73,9 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
                 storage.synchronize(api)
                 val rows = if (pending || restored == null) api.restore() else restored.map { it.savedPlayer() }
                 if (api !== active) return@launch
-                available = rows
-                storage.restore(api.account, rows.filter { row -> players.any { it.profile == row.id } })
+                available = rows.sortedBy { it.id }
+                val known = players.mapNotNull { it.profile }.toSet()
+                storage.restore(api.account, rows.filter { it.id in known })
                 failed = false
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -112,6 +113,7 @@ internal class PlayerSaves(context: Context, private val settings: ConsentSettin
         scope.launch {
             try {
                 storage.synchronize(api)
+                if (api === active) failed = false
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -35,6 +35,8 @@
 
 - Family release 1 uses one membership per installation. Any member can play every shared name and manage the board. Leaving preserves other members’ access. Local play is immediate and separate. The age band belongs to the device. Under-13 devices join family boards with picked names only (owner ruling 2026-12-26, typed names stay on the device): the 18 picture names, or a player the board already lists. Their family cache is always a board file, never the device databases. World remains deferred.
 
+- 2026-12-27 (dk-2bdced69). Personal attachment copies a selected Device player so existing Device and Family history remain independent. Matching spelling grants no ownership. A confirmed combination keeps the higher personal progress, both collections and the selected player's picture and equipment. Typed labels stay local.
+
 - 2026-12-27 (dk-d9ec1f20). Phone account access reuses the device age and grown-up check. A saved key provides a route independent of Google. Creation and recovery are separate choices so a mistaken login cannot silently replace an account. Enrollment copy stays specific to Star Sling.
 - 2026-12-26 (dk-7fed9e04). Owner: "Fix it first: keep old scores visible, make traps recoverable". An upgraded device shows its old scores before membership is verified, reversing the family boards plan. A refused check keeps them and can be retried, and an Under 13 answer can be changed behind the grown-ups check. A confirmed departure still hides the old history.
 

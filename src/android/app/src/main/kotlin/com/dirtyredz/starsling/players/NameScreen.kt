@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.sharing.Lilac
 
@@ -87,10 +88,10 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
                         Panel(Modifier.fillMaxWidth()) {
                             var editingPicture by remember { mutableStateOf(false) }
                             val data = saved.data
-                            com.dirtyredz.starsling.play.PlayerPictureArt(data.portrait, 56)
-                            Label("Account ${index + 1} ? Level ${data.level} ? Best ${data.best}", 16, lines = 2)
+                            PlayerPictureArt(data.portrait, 56)
+                            Label("Account ${index + 1} · Level ${data.level} · Best ${data.best}", 16, lines = 2)
                             Label(saved.saveMessage(), 15, lines = 3)
-                            Action("Play as ${data.label}") { model.selectPersonal(saved.localId) }
+                            Action("Play as ${data.label} · Account ${index + 1}") { model.selectPersonal(saved.localId) }
                             if (editingPicture) {
                                 PictureGrid(data.portrait) { picture ->
                                     saves.edit(saved.localId) { it.copy(picture = picture) }
@@ -151,7 +152,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
             }
         }
         if (!typing && (!boardMode || !picking)) {
-            if (!board.joined && board.configured) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
+            if (!board.joined && board.configured && (boardMode || model.saves?.players.isNullOrEmpty())) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
             Action(model.board.title, Cream) { model.leaderboard() }
             if (board.configured) Action(when {
                 !board.state.enabled -> "Board sharing is off"

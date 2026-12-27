@@ -15,19 +15,13 @@ import kotlinx.coroutines.*
 enum class Screen { Boards, Names, Hub, Store, Levels, Playing, Results, Scores, Saving, Loading, Error }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
-    private val collection get() = PlayerInventory(getApplication<Application>(), board.state.preferenceSuffix)
-    private val accounts = (application as StarSlingApplication).accounts
-    internal val saves get() = accounts.saves
-    internal var personalId by mutableStateOf<String?>(null)
-        private set
-    internal val personal get() = personalId?.let { id -> saves?.players?.find { it.localId == id } }
-    internal val inventory get() = personal?.data?.gear ?: localInventory
-    private var localInventory by mutableStateOf(Inventory())
-        private set
-    private val levels get() = ReachedLevels(getApplication<Application>(), board.state.preferenceSuffix)
+    private val selection = PlayerSession(application as StarSlingApplication)
+    internal val saves get() = selection.saves
+    internal val personalId get() = selection.personalId
+    internal val personal get() = selection.personal
+    internal val inventory get() = selection.inventory
     val board = (application as StarSlingApplication).board
     private val chosenLevels = (application as StarSlingApplication).chosenLevels
-    private fun chosenKey(name: PlayerName) = personalId ?: board.state.preferenceSuffix + "/" + name.key
     private lateinit var runScope: BoardScope
 
     internal fun reset(destination: Screen) {
@@ -50,8 +44,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var screen by mutableStateOf(Screen.Loading)
         private set
     val scores get() = board.names.present(board.rows)
-    var player by mutableStateOf<PlayerName?>(null)
-        private set
+    val player get() = selection.player
     var run = RunEngine()
         private set
     var settings by mutableStateOf(SettingsRoute.Closed)
@@ -74,8 +67,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         return true
     }
 
-    val best get() = personal?.data?.best ?: scores.find { it.player.key == player?.key }?.score ?: 0
-    val highestStart get() = personal?.data?.level ?: player?.let { levels.highestStart(it, best) } ?: 1
+    val best get() = selection.best
+    val highestStart get() = selection.highestStart
 
     init {
         board.attach(this)
@@ -99,35 +92,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     internal fun refreshPlayers() {
-        val controller = accounts.controller ?: return
+        val controller = getApplication<StarSlingApplication>().accounts.controller ?: return
         if (controller.settings.permission == com.dirtyredz.starsling.accounts.Permission.On) {
             viewModelScope.launch { controller.refresh() }
         }
     }
 
-    internal fun deviceProgress(): Progress? {
-        val name = player ?: return null
-        if (personalId != null || board.joined || screen != Screen.Hub || !board.canPlay(name)) return null
-        val items = collection[name]
-        return Progress(name.display, picture(name), best, highestStart, items.owned,
-            items.background.id, items.launcher.id, items.balloons.id)
-    }
+    internal fun deviceProgress() = if (screen == Screen.Hub) selection.deviceProgress() else null
 
     internal fun selectPersonal(id: String) {
-        val selected = saves?.players?.find { it.localId == id } ?: return
-        if (board.joined || board.busy) return
-        personalId = id
-        player = requireNotNull(PlayerName.parse(selected.data.label))
-        settings = SettingsRoute.Closed
-        screen = Screen.Hub
+        if (selection.selectPersonal(id)) {
+            settings = SettingsRoute.Closed
+            screen = Screen.Hub
+        }
     }
 
-    internal fun canPlay(name: PlayerName) = if (personalId == null) board.canPlay(name)
-        else personal != null && !board.joined && !board.busy
-
-    fun picture(name: PlayerName) = personal?.takeIf { name === player }?.data?.portrait
-        ?: board.pictures[name.key] ?: PlayerPicture.fallback(name)
-
+    internal fun canPlay(name: PlayerName) = selection.canPlay(name)
+    fun picture(name: PlayerName) = selection.picture(name)
     private var retryPicture: (() -> Unit)? = null
 
     fun choosePicture(name: PlayerName, picture: PlayerPicture, playNow: Boolean) {
@@ -155,9 +136,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectPlayer(name: PlayerName) {
         if (!board.canPlay(name)) return
-        personalId = null
-        player = name
-        localInventory = collection[name]
+        selection.select(name)
         screen = Screen.Hub
     }
 
@@ -169,16 +148,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val name = player?.takeIf(::canPlay) ?: return false
         if (screen != Screen.Store) return false
         val unlocked = item.id !in inventory.owned
-        val id = personalId
-        if (id == null) localInventory = collection.use(name, item)
-        else saves?.edit(id) { it.equip(item) }
+        selection.equip(name, item)
         return unlocked
     }
 
     /** Hub Play: the picker appears until this player has picked a level. */
     fun begin() {
         val name = player?.takeIf(::canPlay) ?: return
-        val level = hubStartLevel(chosenLevels[chosenKey(name)], highestStart)
+        val level = hubStartLevel(chosenLevels[selection.chosenKey(name)], highestStart)
         if (level == null) screen = Screen.Levels else play(level)
     }
 
@@ -188,7 +165,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     internal fun chooseLevel(level: Int) {
         val name = player?.takeIf(::canPlay) ?: return
-        chosenLevels[chosenKey(name)] = level
+        chosenLevels[selection.chosenKey(name)] = level
         play(level)
     }
 
@@ -196,15 +173,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun play(level: Int) {
         val name = player?.takeIf(::canPlay) ?: return
-        val id = personalId
         runScope = board.databaseScope
-        if (id == null) {
-            localInventory = collection[name]
-            val progress = levels
-            run = RunEngine(level) { progress.record(name, it) }
-        } else {
-            run = RunEngine(level) { saves?.reached(id, it) }
-        }
+        run = selection.start(name, level)
         paused = settings.covered
         screen = Screen.Playing
     }
@@ -243,9 +213,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun switchPlayer() {
-        player = null
-        personalId = null
-        localInventory = Inventory()
+        selection.select(null)
         screen = Screen.Names
     }
 

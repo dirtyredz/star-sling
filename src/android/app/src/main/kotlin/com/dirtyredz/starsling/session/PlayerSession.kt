@@ -1,0 +1,74 @@
+package com.dirtyredz.starsling.session
+
+import androidx.compose.runtime.*
+import com.dirtyredz.starsling.game.RunEngine
+import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.scores.ReachedLevels
+import com.dirtyredz.starsling.store.*
+
+/** Selection is per window. Personal progress is shared by local ID across phone windows. */
+internal class PlayerSession(private val app: StarSlingApplication) {
+    private val board get() = app.board
+    val saves get() = app.accounts.saves
+    private val collection get() = PlayerInventory(app, board.state.preferenceSuffix)
+    private val levels get() = ReachedLevels(app, board.state.preferenceSuffix)
+    private var localInventory by mutableStateOf(Inventory())
+
+    var player by mutableStateOf<PlayerName?>(null)
+        private set
+    var personalId by mutableStateOf<String?>(null)
+        private set
+    val personal get() = personalId?.let { id -> saves?.players?.find { it.localId == id } }
+    val inventory get() = personal?.data?.gear ?: localInventory
+    val best get() = if (personalId != null) personal?.data?.best ?: 0
+        else board.names.present(board.rows).find { it.player.key == player?.key }?.score ?: 0
+    val highestStart get() = if (personalId != null) personal?.data?.level ?: 1
+        else player?.let { levels.highestStart(it, best) } ?: 1
+
+    fun chosenKey(name: PlayerName) = personalId ?: board.state.preferenceSuffix + "/" + name.key
+
+    fun select(name: PlayerName?) {
+        personalId = null
+        player = name
+        localInventory = if (name == null) Inventory() else collection[name]
+    }
+
+    fun selectPersonal(id: String): Boolean {
+        if (board.joined || board.busy) return false
+        val selected = saves?.players?.find { it.localId == id } ?: return false
+        personalId = id
+        player = requireNotNull(PlayerName.parse(selected.data.label))
+        return true
+    }
+
+    fun deviceProgress(): Progress? {
+        val name = player ?: return null
+        if (personalId != null || board.joined || !board.canPlay(name)) return null
+        val items = collection[name]
+        return Progress(name.display, picture(name), best, highestStart, items.owned,
+            items.background.id, items.launcher.id, items.balloons.id)
+    }
+
+    fun canPlay(name: PlayerName) = if (personalId == null) board.canPlay(name)
+        else personal != null && !board.joined && !board.busy
+
+    fun picture(name: PlayerName) = personal?.takeIf { name === player }?.data?.portrait
+        ?: board.pictures[name.key] ?: PlayerPicture.fallback(name)
+
+    fun equip(name: PlayerName, item: Item) {
+        val id = personalId
+        if (id == null) localInventory = collection.use(name, item)
+        else requireNotNull(saves).edit(id) { it.equip(item) }
+    }
+
+    fun start(name: PlayerName, level: Int): RunEngine {
+        val id = personalId
+        if (id != null) {
+            val account = requireNotNull(saves)
+            return RunEngine(level) { account.reached(id, it) }
+        }
+        localInventory = collection[name]
+        val progress = levels
+        return RunEngine(level) { progress.record(name, it) }
+    }
+}

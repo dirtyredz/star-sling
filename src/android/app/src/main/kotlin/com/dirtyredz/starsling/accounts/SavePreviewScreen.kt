@@ -76,9 +76,10 @@ internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves) {
         if (!available.isNullOrEmpty()) {
             Label("Your account", 22, title = true)
             available.forEachIndexed { index, remote ->
-                Record("Account ${index + 1}", remote.data)
-                Label(lastSaved(remote.saved), 15)
                 val local = saves.players.find { it.profile == remote.id }
+                val label = local?.data?.label ?: remote.data.label
+                Record("Account ${index + 1}", remote.data.copy(label = label))
+                Label(lastSaved(remote.saved), 15)
                 if (device != null && local?.dirty != true) {
                     Action("Combine these saves", Lilac) {
                         submit { preview = saves.preview(device, remote.id) }
@@ -96,7 +97,7 @@ internal fun SavePreviewScreen(model: GameViewModel, saves: PlayerSaves) {
                 }
             }
         }
-        saves.players.filter { it.review }.forEach { local ->
+        saves.players.filter { it.review && !model.board.joined }.forEach { local ->
             Record("Changed on another phone", local.data)
             Action("Review changes") {
                 submit { preview = saves.preview(local.data, local.profile) }

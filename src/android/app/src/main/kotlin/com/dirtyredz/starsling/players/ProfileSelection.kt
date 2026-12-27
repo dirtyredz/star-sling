@@ -36,8 +36,8 @@ internal fun lastSaved(seconds: Long): String =
     else "Last saved " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(seconds * 1000))
 
 internal fun PersonalPlayer.saveMessage() = when {
-    review -> "Review changes in Account ? " + lastSaved(saved)
-    dirty -> "Waiting to save ? " + lastSaved(saved)
+    review -> "Review changes in Account · " + lastSaved(saved)
+    dirty -> "Waiting to save · " + lastSaved(saved)
     else -> lastSaved(saved)
 }
 

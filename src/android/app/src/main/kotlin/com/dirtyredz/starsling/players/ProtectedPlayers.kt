@@ -64,7 +64,9 @@ internal data class PersonalPlayer(
 internal data class SavePreview(
     val account: String, val device: Progress, val current: SavedPlayer?, val previous: PersonalPlayer?
 ) {
-    val result = current?.let { device.combine(it.data) } ?: device
+    val result = (current?.let { device.combine(it.data) } ?: device).let { merged ->
+        previous?.let { merged.combine(it.data) } ?: merged
+    }
 }
 
 internal data class SaveState(val pending: Boolean, val receipt: Receipt?)
@@ -89,7 +91,9 @@ internal class ProtectedPlayers(
     }
     private val exchange = Mutex()
 
-    fun players(account: String) = records.values.filter { it.account == account }.sortedBy { it.localId }
+    fun players(account: String) = records.values.filter { it.account == account }.sortedWith(
+        compareBy<PersonalPlayer> { it.profile == null }.thenBy { it.profile }.thenBy { it.localId }
+    )
 
     private fun store(player: PersonalPlayer): PersonalPlayer {
         persist(player)
@@ -135,9 +139,10 @@ internal class ProtectedPlayers(
         val old = preview.previous
         check(remote == null || find(api.account, remote.id) == old)
         if (old?.review == true && api.status(old.localId).pending) api.discard(old.localId)
-        val data = old?.let { preview.result.combine(it.data) } ?: preview.result
+        // Edits are allowed during a network or credential-store suspension.
+        check(old == null || records[old.localId] == old)
         store(PersonalPlayer(api.account, old?.localId ?: UUID.randomUUID().toString(),
-            remote?.id, remote?.revision ?: 0, remote?.saved ?: 0, data, version = 1))
+            remote?.id, remote?.revision ?: 0, remote?.saved ?: 0, preview.result, version = 1))
     }
 
     suspend fun synchronize(api: PlayerAccount) = exchange.withLock {
