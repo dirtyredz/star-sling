@@ -1,6 +1,6 @@
 # Updater signer check on Android 9 and 10 (dk-90a633b9)
 
-The claim, metric and target are in the `## Validation` section of [the item](../items/dk-90a633b9.md). The kit has not yet run on an emulator.
+The claim, metric and target are in the `## Validation` section of [the item](../items/dk-90a633b9.md). A shakedown of the kit is not the validation.
 
 ## Method
 
@@ -19,23 +19,25 @@ Both builds differ from production in the same ways:
 
 Not covered: GitHub URLs, redirects and TLS, the production key, the permission screen, completing the install and upgrade, physical devices and vendor package installers, API 26, 27 and 30+.
 
-## ANU system images
+## Folkvangr
 
-Needed: `system-images;android-28;google_apis;x86_64` and `system-images;android-29;google_apis;x86_64`. On 2026-12-26 only `android-36` was installed. The SDK is shared under `C:\Tools\family-hq-ci`, so install once, when no Android job is running:
+The check runs on Folkvangr because ANU's emulators crash (dk-5dc488f9). It runs headless with `-gpu host` and follows the sharing rules in anu-mcp's `docs/runbooks/folkvangr.md` ("Android validator emulator"): it claims a free emulator port, shares the adb server and `ANDROID_USER_HOME`, and removes only its own directories.
+
+Needed: `system-images;android-28;google_apis;x86_64` and `system-images;android-29;google_apis;x86_64` (installed 2026-12-27). To reinstall them, when no emulator or Gradle job is running:
 
 ```powershell
-ssh anu '$env:JAVA_HOME=''C:\Tools\family-hq-ci\java''; C:\Tools\family-hq-ci\android-sdk\cmdline-tools\latest\bin\sdkmanager.bat ''system-images;android-28;google_apis;x86_64'' ''system-images;android-29;google_apis;x86_64'''
+ssh folkvangr '$env:JAVA_HOME="C:\Tools\family-hq-ci\java"; C:\Tools\family-hq-ci\android-sdk\cmdline-tools\latest\bin\sdkmanager.bat "system-images;android-28;google_apis;x86_64" "system-images;android-29;google_apis;x86_64"'
 ```
 
 ## Run
 
-From any checkout of this repo on Valhalla in PowerShell. The bundle carries the history the old build needs. Once the kit is merged, use `main` in place of the branch. Use a new checkout name if it exists.
+From any checkout of this repo on Valhalla in PowerShell. The bundle carries the history the old build needs. Until the port is merged, use `work/dk-90a633b9/sfolk` in place of `main`. Use a new checkout name if it exists. The emulator dies with the ssh session, so keep the last command's session open for the whole run.
 
 ```powershell
-git bundle create "$env:TEMP\updater-kit.bundle" work/updater-signer/kit
-scp "$env:TEMP\updater-kit.bundle" anu:G:/star-sling-ci/updater-kit.bundle
-ssh anu 'git clone -b work/updater-signer/kit G:\star-sling-ci\updater-kit.bundle G:\star-sling-ci\updater-check'
-ssh anu 'powershell -NoProfile -ExecutionPolicy Bypass -File G:\star-sling-ci\updater-check\scripts\android\updater-signer-check.ps1'
+git bundle create "$env:TEMP\updater-kit.bundle" main
+scp "$env:TEMP\updater-kit.bundle" folkvangr:C:/ci/validator/star-sling/updater-kit.bundle
+ssh folkvangr 'C:\Tools\family-hq-ci\git\cmd\git.exe clone -b main C:\ci\validator\star-sling\updater-kit.bundle C:\ci\validator\star-sling\updater-check'
+ssh -o ServerAliveInterval=30 folkvangr 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\ci\validator\star-sling\updater-check\scripts\android\updater-signer-check.ps1'
 ```
 
-The script needs 40 GB free on G:, no Gradle job and no other emulator. It runs outside ANU job admission. Gradle may download missing release dependencies into the Star Sling cache. `-Apis 29` runs one level. `-DryRun` reports the images only. It ends `OK` when old rejects the APK with empty archive signers and fixed hands it to the installer on every level, otherwise `FAILED`. Evidence (log, logcat, screenshots, server log, build logs) is in `.tmp\updater-check\<job>` in the checkout. The AVDs with their disks, sources, test key and APKs are deleted, also on failure.
+The script needs 40 GB free on C:, 8 GB free RAM, CPU below 50% and a free emulator port. It runs outside the Folkvangr queue's admission. Gradle downloads missing release dependencies into `C:\ci\validator\star-sling\cache\gradle`. The box reboots daily at 6 AM CT, which ends any run. `-Apis 29` runs one level. `-DryRun` reports the images only. It ends `OK` when old rejects the APK with empty archive signers and fixed hands it to the installer on every level, otherwise `FAILED`. Evidence (log, logcat, screenshots, server log, build logs) is in `.tmp\updater-check\<job>` in the checkout. The AVDs with their disks, sources, test key and APKs are deleted, also on failure.
