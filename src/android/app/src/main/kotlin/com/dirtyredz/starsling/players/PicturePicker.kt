@@ -54,38 +54,66 @@ fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit) {
 }
 
 @Composable
-fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, cancel: () -> Unit) {
+fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, edit: () -> Unit, cancel: () -> Unit) {
     var choice by rememberSaveable(player.key) { mutableStateOf<Int?>(null) }
     val selected = PlayerPicture.fromId(choice) ?: model.picture(player)
-    Label(if (model.board.joined) "Your nickname" else "Your first name", 16)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    if (boardMode) Label(if (model.board.joined) "Your nickname" else "Your first name", 16)
+    val shape = RoundedCornerShape((18 * LocalZoom.current).dp)
+    val summary = if (boardMode) Modifier else Modifier.background(Color(0xffffe5af), shape)
+        .border(2.dp, Plum, shape).padding(8.dp)
+    Row(Modifier.fillMaxWidth().then(summary), verticalAlignment = Alignment.CenterVertically) {
         PlayerPictureArt(selected, 48)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Label(player.display, 22, title = true, lines = 2)
         }
-        Box(Modifier.clickable(onClick = cancel).sizeIn(minWidth = 60.dp, minHeight = 48.dp),
+        Box(Modifier.clickable(onClick = edit).sizeIn(minWidth = 60.dp, minHeight = 48.dp),
             contentAlignment = Alignment.Center) { Label("Edit", 16) }
     }
     Label(if (model.board.joined) "Everyone here shares this score and picture." else "Same first name? You share a score.", 14, lines = 3)
-    if (!boardMode) Label("Pick your picture", 23, title = true)
-    PictureGrid(selected) { choice = it.id }
-    Action("Let’s play") {
+    val play = {
         if (choice == null) model.start(player)
         else model.choosePicture(player, selected, playNow = true)
     }
+    if (boardMode) {
+        PictureGrid(selected) { choice = it.id }
+        Action("Let’s play", onClick = play)
+    } else {
+        Label("Pick your picture", 23, title = true)
+        PagedPictures(selected) { choice = it.id }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { PhoneLink("Cancel", cancel) }
+            Box(Modifier.weight(2f)) { Action("Let’s play", onClick = play) }
+        }
+    }
+}
+
+private val phonePages = run {
+    val first = listOf(PlayerPicture.Arcade, PlayerPicture.Storm, PlayerPicture.Prism,
+        PlayerPicture.Rocket, PlayerPicture.Orbit, PlayerPicture.Shark)
+    (first + (PlayerPicture.entries - first.toSet())).chunked(6)
 }
 
 @Composable
-internal fun PictureGrid(selected: PlayerPicture?, choose: (PlayerPicture) -> Unit) {
+internal fun PagedPictures(selected: PlayerPicture?, choose: (PlayerPicture) -> Unit) {
+    var page by rememberSaveable {
+        mutableIntStateOf(phonePages.indexOfFirst { selected != null && selected in it }.coerceAtLeast(0))
+    }
+    PictureGrid(selected, phonePages[page], choose)
+    PhoneLink("More pictures ›") { page = (page + 1) % phonePages.size }
+}
+
+@Composable
+internal fun PictureGrid(selected: PlayerPicture?, pictures: List<PlayerPicture> = PlayerPicture.entries,
+                         choose: (PlayerPicture) -> Unit) {
     val zoom = LocalZoom.current
     val shape = RoundedCornerShape((20 * zoom).dp)
     Column(Modifier.widthIn(max = (322 * zoom).dp).fillMaxWidth().selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy((13 * zoom).dp)) {
-        PlayerPicture.entries.chunked(3).forEach { row ->
+        verticalArrangement = Arrangement.spacedBy(((if (pictures.size == 6) 8 else 13) * zoom).dp)) {
+        pictures.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((14 * zoom).dp)) {
                 row.forEach { picture ->
                     val active = picture == selected
-                    Box(Modifier.weight(1f).heightIn(min = 48.dp).aspectRatio(98f / 78f)
+                    Box(Modifier.weight(1f).heightIn(min = 48.dp).aspectRatio(if (pictures.size == 6) 1.56f else 98f / 78f)
                         .background(if (active) Color(0xffffdf74) else Color(0xffefe9ff), shape)
                         .border(((if (active) 3f else 1.5f) * zoom).dp,
                             if (active) Plum else Color(0xffded4f7), shape)

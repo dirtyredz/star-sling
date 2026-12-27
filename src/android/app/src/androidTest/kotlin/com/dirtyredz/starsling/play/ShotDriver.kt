@@ -40,14 +40,29 @@ class ShotDriver(private val ui: ComposeTestRule) {
         }
     }
 
+    private fun startNewPlayer(name: String) {
+        if (ui.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+            ui.onNodeWithText("Add a player").performScrollTo().performClick()
+        }
+        ui.onNode(hasSetTextAction()).performTextInput(name)
+        ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
+        val play = ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled()
+        clock.autoAdvance = false
+        play.performClick()
+    }
+
+    fun finishMiss(name: String) = launch {
+        startNewPlayer(name)
+        shoot(1, -28.0..-20.0)
+        check(frame().total == 0)
+        clock.autoAdvance = true
+        ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Results } }
+    }
+
     fun earnBest(name: String): Long {
         var duration = 0L
         launch {
-            ui.onNode(hasSetTextAction()).performTextInput(name)
-            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
-            val play = ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled()
-            clock.autoAdvance = false
-            play.performClick()
+            startNewPlayer(name)
             for (level in 1..2) {
                 shoot(level, -0.5..0.5)
                 assertStart(level + 1, level * 30)

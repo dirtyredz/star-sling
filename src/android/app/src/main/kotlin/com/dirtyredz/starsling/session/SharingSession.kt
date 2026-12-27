@@ -26,6 +26,7 @@ class SharingSession(
 
     private fun discarded(key: String) = games.forEach { it.discarded(key) }
 
+    internal val phoneSettings = PhonePlayerSettings(app)
     val configured = BuildConfig.SCORE_BASE.isNotBlank()
     private val device = BoardStore(app)
     var state by mutableStateOf(device.load(configured))
@@ -35,7 +36,8 @@ class SharingSession(
     private fun transport(database: BoardScope) = WorkerTransport(BuildConfig.SCORE_BASE) { database.canRequest }
     private var http = transport(databaseScope)
     val joined get() = state.active != null
-    fun canPlay(name: PlayerName) = !busy && loaded && names.visible(name.key) &&
+    fun canPlay(name: PlayerName) = !busy && loaded && eligible(name)
+    internal fun eligible(name: PlayerName) = names.visible(name.key) &&
         name.allowedOn(state.active, name.key in names.confirmed, state.pickedNamesOnly)
 
     var checkedCode by mutableStateOf<String?>(null)
@@ -65,7 +67,8 @@ class SharingSession(
     private lateinit var choices: PictureRepository
 
     private val writes = Mutex()
-    private var loaded = false
+    internal var loaded by mutableStateOf(false)
+        private set
 
     suspend fun load() = writes.withLock {
         if (!loaded) openDatabase()
@@ -92,10 +95,15 @@ class SharingSession(
         writes.withLock { if (origin.canSaveTo(databaseScope) && names.visible(name.key)) choices.choose(name, picture) }
     }
 
-    suspend fun record(origin: BoardScope, name: PlayerName, score: Int, duration: Long, level: Int) =
+    suspend fun record(origin: BoardScope, name: PlayerName, score: Int, duration: Long, level: Int, boardMode: Boolean) =
         withContext(NonCancellable) {
             writes.withLock {
-                if (origin.canSaveTo(databaseScope) && names.visible(name.key)) scores.record(name, score, duration, level)
+                if (!origin.canSaveTo(databaseScope) || !names.visible(name.key)) return@withLock
+                scores.record(name, score, duration, level)
+                if (!boardMode && origin.canSaveTo(databaseScope) && eligible(name) &&
+                    rows.any { it.recent && it.player.key == name.key }) {
+                    phoneSettings.initialize(state.preferenceSuffix, name)
+                }
             }
         }
 
@@ -109,6 +117,7 @@ class SharingSession(
                 if (previous.active != null && next.membership.board != previous.active &&
                     previous.database != "scores.db") {
                     check(app.deleteDatabase(previous.database) || !app.getDatabasePath(previous.database).exists())
+                    phoneSettings.clear(previous.preferenceSuffix)
                     for (key in listOf("levels", "backgrounds")) {
                         app.getSharedPreferences(key + previous.preferenceSuffix, 0).edit().clear().apply()
                     }

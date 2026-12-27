@@ -51,7 +51,7 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
                     aiming = run.stage == Stage.Aim
                 }
                 if (run.stage == Stage.Finished) {
-                    model.finish(run)
+                    model.finish(run, boardMode = exitToBoard != null)
                     break
                 }
             }

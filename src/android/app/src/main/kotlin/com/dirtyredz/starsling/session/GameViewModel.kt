@@ -50,6 +50,21 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var improved = false
         private set
     val recentPlayers get() = board.names.recents(board.rows, board.remembered)
+    internal val phonePlayers get() = recentPlayers.filter(board::eligible)
+
+    internal fun seedPrimary(origin: BoardScope) {
+        if (origin.canSaveTo(board.databaseScope) && board.loaded) {
+            board.phoneSettings.initialize(board.state.preferenceSuffix, phonePlayers.firstOrNull())
+        }
+    }
+
+    internal fun selectPrimary(origin: BoardScope, name: PlayerName): Boolean {
+        if (!origin.canSaveTo(board.databaseScope) || !board.canPlay(name) ||
+            phonePlayers.none { it.key == name.key }) return false
+        board.phoneSettings.select(board.state.preferenceSuffix, name)
+        return true
+    }
+
     val best get() = scores.find { it.player.key == player?.key }?.score ?: 0
     val highestStart get() = player?.let { levels.highestStart(it, best) } ?: 1
 
@@ -122,7 +137,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Playing
     }
 
-    fun finish(finished: RunEngine = run) {
+    fun finish(finished: RunEngine, boardMode: Boolean) {
         val name = player ?: return
         if (finished !== run || !runScope.canSaveTo(board.databaseScope)) return
         val origin = runScope
@@ -131,7 +146,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Saving
         viewModelScope.launch {
             try {
-                board.record(origin, name, score, finished.durationMs, finished.startLevel)
+                board.record(origin, name, score, finished.durationMs, finished.startLevel, boardMode)
                 if (origin.canSaveTo(board.databaseScope) && player == name) screen = Screen.Results
                 refresh()
             } catch (_: Exception) {
@@ -141,9 +156,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun retryStorage() {
+    fun retryStorage(boardMode: Boolean) {
         retryPicture?.let { retryPicture = null; it(); return }
-        if (player == null) load() else finish()
+        if (player == null) load() else finish(run, boardMode)
     }
 
     fun switchPlayer() {

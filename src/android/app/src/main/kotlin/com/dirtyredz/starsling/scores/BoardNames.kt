@@ -13,7 +13,7 @@ data class NameState(val confirmed: Set<String> = emptySet(), val hidden: Set<St
     }
     fun recents(rows: List<Best>, remembered: List<PlayerName>) =
         (present(rows).filter { it.recent }.map { it.player } + remembered.filter { visible(it.key) })
-            .distinctBy { it.key }.take(3)
+            .distinctBy { it.key }
     fun missing(rows: List<Standing>) = confirmed - rows.map { it.player.key }.toSet()
     fun reportable(key: String) = visible(key) && key in confirmed
     fun visible(key: String) = key !in hidden && key !in removed && key !in unavailable
