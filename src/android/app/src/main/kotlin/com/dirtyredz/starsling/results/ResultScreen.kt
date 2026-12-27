@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.players.saveMessage
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.scores.maxSharedScore
 import com.dirtyredz.starsling.scores.rank
@@ -23,6 +24,11 @@ fun ResultScreen(model: GameViewModel) {
             if (model.run.score > maxSharedScore) Label("Above the sharing limit · Saved locally", 16, lines = 2)
             if (model.improved) Label("★ New personal best! ★", 21, jewels[0], true)
             Label("Your best    ${model.best}")
+            val saved = model.personal
+            if (saved != null) {
+                Label(saved.saveMessage(), 16, lines = 3)
+                return@Panel
+            }
             val pending = model.scores.find { it.player.key == player.key && it.pending }
             if (model.sharing != Sharing.Local && pending != null) {
                 Label(pending.pendingLabel, 16)
@@ -30,7 +36,7 @@ fun ResultScreen(model: GameViewModel) {
             Label((if (model.board.joined) "Family rank" else "Device rank") + "    #${model.scores.rank(model.best)}")
         }
         Action("Play again") { model.playAgain() }
-        Action(model.board.title, Cream) { model.leaderboard() }
+        if (model.personalId == null) Action(model.board.title, Cream) { model.leaderboard() }
         Action("Back to " + player.display, Cream, onClick = model::back)
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.sharing.Lilac
 
@@ -80,7 +81,33 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
             if (boardMode && picking) Label("Pick a picture", 32, Gold, true)
             else Label("Star Sling", 45, Gold, true)
         }
+        if (!boardMode && !board.joined && !typing && page == Page.Home) {
+            model.saves?.let { saves ->
+                saves.players.forEachIndexed { index, saved ->
+                    key(saved.localId) {
+                        Panel(Modifier.fillMaxWidth()) {
+                            var editingPicture by remember { mutableStateOf(false) }
+                            val data = saved.data
+                            PlayerPictureArt(data.portrait, 56)
+                            Label("Account ${index + 1} · Level ${data.level} · Best ${data.best}", 16, lines = 2)
+                            Label(saved.saveMessage(), 15, lines = 3)
+                            Action("Play as ${data.label} · Account ${index + 1}") { model.selectPersonal(saved.localId) }
+                            if (editingPicture) {
+                                PictureGrid(data.portrait) { picture ->
+                                    saves.edit(saved.localId) { it.copy(picture = picture) }
+                                    editingPicture = false
+                                }
+                            }
+                            PhoneLink(if (editingPicture) "Cancel" else "Edit picture") {
+                                editingPicture = !editingPicture
+                            }
+                        }
+                    }
+                }
+            }
+        }
         Panel(Modifier.fillMaxWidth()) {
+            if (!boardMode && !board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
             when {
                 primary != null && page == Page.Home -> {
                     Notices(model)
@@ -125,7 +152,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
             }
         }
         if (!typing && (!boardMode || !picking)) {
-            if (!board.joined && board.configured) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
+            if (!board.joined && board.configured && (boardMode || model.saves?.players.isNullOrEmpty())) Label(if (boardMode) "Play on this board" else "Play offline. Scores stay here.", 16, Cream, lines = 2)
             Action(model.board.title, Cream) { model.leaderboard() }
             if (board.configured) Action(when {
                 !board.state.enabled -> "Board sharing is off"
