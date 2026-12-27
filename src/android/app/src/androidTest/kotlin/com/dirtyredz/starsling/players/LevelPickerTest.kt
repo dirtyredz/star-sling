@@ -93,7 +93,7 @@ class LevelPickerTest {
             ui.onNodeWithText("Open Store").assertHasClickAction()
             tap("Main Menu")
             tap("Device scores")
-            tap("Main Menu")
+            systemBack()
             ui.onNodeWithText("Play as Robin").assertHasClickAction()
         }
         driver.launch {
