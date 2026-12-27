@@ -14,6 +14,17 @@ Release 1 is accounts and recovery with public scores off. This comes from the V
 | Pre-change app SHA, candidate app SHA and service version recorded | Skippy |
 | Test phones or Google APIs emulators: two or more, plus a test Google account. A staging install signed with the old debug key must be uninstalled first | Owner, validator |
 
+## Signing key backup
+
+A copy of `staging.p12` and `staging.properties` is in `C:/Users/dirty/.local-state/star-sling/staging-signer/`, DPAPI-encrypted for the owner's Windows user on Valhalla and readable only by that user. It is lost if that Windows profile is lost. If ANU loses the key, run from the repo root (the first is a dry run). It writes only missing files and never overwrites a different one.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\staging-signer-backup.ps1 -Restore
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\android\staging-signer-backup.ps1 -Restore -Apply
+```
+
+Run it with `-Verify` to compare the backup with ANU, open it with its password and check the SHA-1.
+
 ## Checks
 
 The independent `validator` runs these with real play and synthetic players. No inserted scores, fabricated responses or producer screenshots.
