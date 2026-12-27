@@ -42,12 +42,9 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         footer = {
             if (board && current != null) MenuAction("Play as ${current.display}") { model.selectPlayer(current) }
             if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
-            val destination = when {
-                !board -> "Main Menu"
-                session.joined -> "Choose a player"
-                else -> "Switch player"
-            }
-            MenuAction(destination, if (current == null && board) Gold else Cream, click = model::switchPlayer)
+            // Phones leave with Back.
+            if (board) MenuAction(if (session.joined) "Choose a player" else "Switch player",
+                if (current == null) Gold else Cream, click = model::switchPlayer)
         }
     ) {
         if (session.configured) {
