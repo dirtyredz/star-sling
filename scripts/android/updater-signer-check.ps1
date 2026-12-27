@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-Runs the old and fixed in-app updater on disposable ANU emulators (dk-90a633b9).
+Runs the old and fixed in-app updater on disposable Folkvangr emulators (dk-90a633b9).
 .DESCRIPTION
 See docs/plans/star-sling-updater-signer-check.md. -DryRun only reports the plan and the system images.
 #>
 param([string]$Apis = '28,29', [string]$Source = '3f0bb53', [switch]$DryRun)
 
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
-if ($env:COMPUTERNAME -ne 'ANU' -or $repo -notlike 'G:\star-sling-ci\*') {
-    throw 'Use a dedicated ANU checkout under G:\star-sling-ci'
+if ($env:COMPUTERNAME -ne 'DESKTOP-SD91L5K' -or $repo -notlike 'C:\ci\validator\star-sling\*') {
+    throw 'Use a dedicated Folkvangr checkout under C:\ci\validator\star-sling'
 }
 Set-Location $repo
 if ($DryRun) {
@@ -23,7 +23,7 @@ if ($DryRun) {
 $ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = 'Stop'
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
-$root = 'G:\star-sling-ci'
+$root = 'C:\ci\validator\star-sling'
 $tools = 'C:\Tools\family-hq-ci'
 $env:JAVA_HOME = "$tools\java"
 $env:ANDROID_HOME = "$tools\android-sdk"
@@ -32,19 +32,19 @@ $job = 'updater-' + [guid]::NewGuid().ToString('N')
 $work = "$repo\.tmp\uk"
 $out = "$repo\.tmp\updater-check\$job"
 if (Test-Path $work) { Remove-Item -LiteralPath $work -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $work, $out, "$work\home", "$work\temp", "$work\android" | Out-Null
+New-Item -ItemType Directory -Force -Path $work, $out, "$work\home", 'C:\ci\validator\adb-user' | Out-Null
 $env:HOME = $env:USERPROFILE = "$work\home"
-$env:TEMP = $env:TMP = "$work\temp"
-$env:ANDROID_USER_HOME = "$work\android"
+# Shared by every run on the host: one adb server and key. TEMP stays the account's.
+$env:ANDROID_USER_HOME = 'C:\ci\validator\adb-user'
 $env:APPDATA = "$env:HOME\AppData\Roaming"
 $env:LOCALAPPDATA = "$env:HOME\AppData\Local"
 New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
 $env:JAVA_TOOL_OPTIONS = "-Duser.home=$env:HOME"
-$env:Path = "$env:JAVA_HOME\bin;$tools\node;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
+$env:Path = "$env:JAVA_HOME\bin;$tools\node;$tools\git\cmd;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
 $buildTools = "$env:ANDROID_HOME\build-tools\35.0.0"
 $package = 'com.dirtyredz.starsling'
-$serial = 'emulator-5554'
-$env:ANDROID_AVD_HOME = "$root\tmp\$job"
+$env:ANDROID_AVD_HOME = "$root\$job"
+. "$tools\emulator-port.ps1"
 
 function Log([string]$text) {
     $line = "$(Get-Date -Format HH:mm:ss) $text"
@@ -55,19 +55,17 @@ function Log([string]$text) {
 function Assert-FreeHost([int]$graceSeconds = 0) {
     $until = (Get-Date).AddSeconds($graceSeconds)
     do {
-        if ((Get-PSDrive G).Free -lt 40GB) { throw 'Less than 40 GB free on G:' }
-        $busy = Get-CimInstance Win32_Process | Where-Object {
-            $_.CommandLine -match 'GradleDaemon|GradleWrapperMain' -or
-                ($_.Name -match '^(qemu-system|emulator\.exe)' -and $_.CommandLine -notlike "*$job*")
-        }
-        if (!$busy) { return }
-        if ((Get-Date) -ge $until) { throw "Android job already running, PID $($busy.ProcessId)" }
-        Start-Sleep -Seconds 1
+        if ((Get-PSDrive C).Free -lt 40GB) { throw 'Less than 40 GB free on C:' }
+        $ram = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB
+        $cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
+        if ($ram -ge 8GB -and $cpu -lt 50) { return }
+        if ((Get-Date) -ge $until) { throw "Host busy: $([int]($ram / 1GB)) GB RAM free, CPU $cpu%" }
+        Start-Sleep -Seconds 5
     } while ($true)
 }
 
 function Build-Apk([string]$build, [string]$name) {
-    Assert-FreeHost -graceSeconds 30
+    Assert-FreeHost -graceSeconds 120
     Log "Building $name"
     $project = "$work\$build\src\android"
     $process = Start-Process cmd.exe -WorkingDirectory $project -WindowStyle Hidden -PassThru -ArgumentList @(
@@ -165,10 +163,7 @@ function Stop-Emulator {
 }
 
 function Start-Emulator {
-    Assert-FreeHost -graceSeconds 30
-    if (@(& adb.exe devices | Select-Object -Skip 1 | Where-Object { $_.Trim() }).Count) {
-        throw 'Need a dedicated emulator with no other targets'
-    }
+    Assert-FreeHost -graceSeconds 120
     $script:avdName = "$job-$api"
     $avd = "$env:ANDROID_AVD_HOME\$avdName.avd"
     New-Item -ItemType Directory -Force -Path $avd | Out-Null
@@ -181,7 +176,7 @@ function Start-Emulator {
     )
     Log "Booting API $api"
     $script:emulator = Start-Process emulator.exe -WindowStyle Hidden -PassThru -ArgumentList @(
-        '-avd', $avdName, '-port', '5554', '-no-window', '-no-snapshot', '-no-boot-anim', '-no-audio', '-gpu', 'swiftshader_indirect'
+        '-avd', $avdName, '-port', $claim.Port, '-no-window', '-no-snapshot', '-no-boot-anim', '-no-audio', '-gpu', 'host'
     ) -RedirectStandardOutput "$out\boot-$api.log" -RedirectStandardError "$out\boot-$api.err"
     $script:emulator.PriorityClass = 'BelowNormal'
     $boot = [Diagnostics.Stopwatch]::StartNew()
@@ -196,8 +191,7 @@ function Start-Emulator {
 }
 
 $levels = $Apis.Split(',')
-$emulator = $server = $null
-$ownAdb = !(Get-Process adb -ErrorAction SilentlyContinue)
+$emulator = $server = $claim = $null
 $status = 'FAILED'
 try {
     Log "$job started, evidence in $out"
@@ -207,6 +201,11 @@ try {
         }
     }
     Assert-FreeHost
+    # One claim for the whole run. The shared adb server outlives it, so start it without this session's output.
+    $claim = Lock-EmulatorPort
+    $serial = $claim.Serial
+    Log "Claimed $serial"
+    (Start-Process adb.exe -ArgumentList 'start-server' -WorkingDirectory 'C:\ci\validator' -WindowStyle Hidden -PassThru).WaitForExit(60000) | Out-Null
 
     & keytool.exe -genkeypair -keystore "$work\test.p12" -storetype PKCS12 -storepass throwaway -alias test -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=updater-check'
     if ($LASTEXITCODE) { throw 'keytool failed' }
@@ -246,9 +245,9 @@ try {
 } finally {
     Stop-Emulator
     if ($server -and !$server.HasExited) { Stop-Process -Id $server.Id -Force }
-    if ($ownAdb) { & adb.exe kill-server }
+    if ($claim) { $claim.Lock.Dispose() }
     if ((Test-Path -LiteralPath $env:ANDROID_AVD_HOME) -and
-        (Resolve-Path -LiteralPath $env:ANDROID_AVD_HOME).Path -eq "$root\tmp\$job") {
+        (Resolve-Path -LiteralPath $env:ANDROID_AVD_HOME).Path -eq "$root\$job") {
         Remove-Item -LiteralPath $env:ANDROID_AVD_HOME -Recurse -Force
     }
     # Sources, test key, APKs and private homes.
