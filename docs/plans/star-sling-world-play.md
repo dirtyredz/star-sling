@@ -2,7 +2,7 @@
 
 Revised 2026-12-27 following the owner's mockup review, `dk-991b0719`. This section governs implementation. **The owner answered “Change something”. No build until the revised plan and phone and portrait wall-board mockups are approved.**
 
-**Needs owner OK** on automatic name changes and which previously earned or offline scores can become public. See [Open questions / assumptions](#open-questions--assumptions).
+**Needs owner OK** on automatic name changes (public-score eligibility was answered 2026-12-27, see Owner approval). See [Open questions / assumptions](#open-questions--assumptions).
 
 | Item                                                                                                                                       | Decision                                  | Why                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -20,6 +20,14 @@ Revised 2026-12-27 following the owner's mockup review, `dk-991b0719`. This sect
 | Browser mockups and expanded documentation                                                                                                 | cut                                       | Review screenshots of the actual support pages. Keep the living-doc updates below.     |
 | Instrumented tests                                                                                                                         | keep two new                              | Recovery and ordinary play with public scores. Retain the existing five.               |
 | Real population exceeding 100 entries and three deletion timings                                                                           | cut                                       | Cover the rank boundary in server tests. Validate one reviewed deletion.               |
+
+## Owner approval (2026-12-27, Mailbox `star-sling-world-play-v3-1227`)
+
+- Mockups and plan: **Approve**. Skippy and the lead may dispatch build slices, Release 1 first.
+- Existing best scores: "Only new, server-checked games go public (harder to fake)".
+- Start a public game at any saved level: **Yes**.
+- Note (Owner ask 17): the server check must stay invisible. No screen, message or control differs between a shared and an unshared player beyond the sharing switch and the public listing. Before building S7/S8, review every Results and offline sharing message against this.
+- Not answered: the "Give me another random name" control and the Scores footer label.
 
 ## Owner asks (verbatim)
 
