@@ -24,31 +24,38 @@ internal fun PlayerHubScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     val zoom = LocalZoom.current
     val enabled = model.board.canPlay(player)
-    Menu(wide = boardMode) {
-        MenuTitle("Star Sling", (43 * zoom).sp, Gold)
-        Panel(Modifier.fillMaxWidth(), gap = (9 * zoom).dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PlayerPictureArt(model.picture(player), 56)
-                Label(player.display, 30, title = true, lines = 3)
-            }
-            for (item in model.inventory.selected) {
-                val shape = RoundedCornerShape(17.dp)
-                Row(Modifier.fillMaxWidth().background(Color(0xffffebbb), shape)
-                    .border(2.dp, Plum, shape).padding((9 * zoom).dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    ItemPreview(item, Modifier.fillMaxWidth(.34f).aspectRatio(112f / 76f))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Label("✓  " + item.category.label, 14, lines = 2)
-                        Label(item.title, 20, title = true, lines = 2)
+    BoxWithConstraints {
+        // Short phones shrink the gear cards so every button shows without scrolling.
+        val compact = !boardMode && maxHeight < (750 * zoom).dp
+        val spacing = ((if (compact) 6 else 9) * zoom).dp
+        Menu(wide = boardMode) {
+            MenuTitle("Star Sling", (43 * zoom).sp, Gold)
+            Panel(Modifier.fillMaxWidth(), gap = spacing) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PlayerPictureArt(model.picture(player), 56)
+                    Label(player.display, 30, title = true, lines = 3)
+                }
+                for (item in model.inventory.selected) {
+                    val shape = RoundedCornerShape(17.dp)
+                    Row(Modifier.fillMaxWidth().background(Color(0xffffebbb), shape)
+                        .border(2.dp, Plum, shape).padding(spacing),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        ItemPreview(item,
+                            Modifier.fillMaxWidth(if (compact) .26f else .34f).aspectRatio(112f / 76f))
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Label("✓  " + item.category.label, 14, lines = 2)
+                            Label(item.title, 20, title = true, lines = 2)
+                        }
                     }
                 }
+                HubButton(play = false, enabled = enabled, click = model::openStore)
             }
-            HubButton(play = false, enabled = enabled, click = model::openStore)
+            HubButton(play = true, enabled = enabled, click = model::begin)
+            if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
+            MenuAction("Switch player", Cream, click = model::switchPlayer)
         }
-        HubButton(play = true, enabled = enabled, click = model::begin)
-        if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
-        MenuAction("Switch player", Cream, click = model::switchPlayer)
     }
 }
 
