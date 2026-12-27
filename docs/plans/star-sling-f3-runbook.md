@@ -92,19 +92,11 @@ A fault in the Worker only, with good data, needs no restore: fix it on `main` (
 
 ### Check after any fallback Worker
 
-Needed once the APK is published; `deploy` only checks that a request without a token gets 401.
+Needed once the APK is published; `deploy` only checks that a request without a token gets 401. Run it from an already approved family device with the installed app. Do not register or admit any device for it.
 
-1. **[mutates: one device row]** In PowerShell, register a check device (the token stays in the variable):
-
-    ```powershell
-    $h = 'https://starsling.dirtyredz.com'
-    $t = (Invoke-RestMethod -Method Post "$h/v1/devices").token
-    ```
-
-2. **[mutates]** `moderate devices --live` (the newest ID is the check device), then `moderate admit <id> --live`.
-3. **[read]** In the same PowerShell: `(Invoke-RestMethod "$h/v2/scores?totals=1&roster=1" -Headers @{Authorization="Bearer $t"}).PSObject.Properties.Name` must list both `scores` and `roster`.
-4. **[mutates]** `moderate unadmit <id> --live`.
-5. On an installed family device, play a turn that beats that player's best (queued if it was played while sync was down), open family standings and see them refresh; **[read]** `moderate names 0 --live` shows that score. Never post a made-up score to live.
+1. **[read]** `moderate members 0 --live` and save it.
+2. **[mutates]** On that device, play a turn that beats that player's best (one queued while sync was down also counts), then open family standings and see them show and refresh. The app cannot do that unless the Worker returns `roster`.
+3. **[read]** `moderate names 0 --live` shows that score, and `moderate members 0 --live` is identical to step 1. Never post a made-up score to live.
 
 ### D1. Restore (both cases)
 
