@@ -11,6 +11,8 @@ See the [chosen scope](docs/plans/star-sling-v014.md#chosen-scope), [screen refe
 
 ## Worker deployment
 
+**Writes are disabled since the game-services takeover (dk-43ef71a7). Game-services alone deploys and writes.** The script command lines refuse writes before using a token or the network: `run.mjs` with `--live` for anything except the reads (`inventory`, `bookmark`, `versions`, `export`, `staging create` and `moderate names|members|reports|devices`), `login.mjs --live`, and `measurement.mjs seed|phone|wall`. There is no override. The write instructions below are history.
+
 `npm run deploy` only bundles and checks the Worker. `wrangler.toml` holds the live D1 ID. Local migration tests use Wrangler's local SQLite state.
 
 Live changes are held for the [family boards cutover](docs/plans/star-sling-family-boards.md#chosen-scope). Keep the private bookmark and export, compare every score and picture, and review seeded installations. Never roll back to unrestricted access over the migrated database.

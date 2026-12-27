@@ -9,6 +9,7 @@ import {
 import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { refuseWrite } from "../cloudflare/freeze.mjs";
 
 const origin = "https://star-sling-staging.dirtyredz60.workers.dev";
 const namespace = "com.dirtyredz.starsling";
@@ -158,6 +159,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
+  // A seeded or launched client uploads scores to the staging Worker.
+  refuseWrite(["seed", "phone", "wall"].includes(process.argv[2]));
   if (
     hostname().toLowerCase() !== "anu" ||
     !process.cwd().toLowerCase().startsWith("g:\\star-sling-ci\\")

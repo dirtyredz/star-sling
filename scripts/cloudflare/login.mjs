@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { requireSafe, Refusal } from "./targets.mjs";
 import { probe, templateUrl } from "./token.mjs";
 import { ensureDependencies } from "./dependencies.mjs";
+import { refuseWrite } from "./freeze.mjs";
 
 const title = "Star Sling Cloudflare";
 const dependencies = join(import.meta.dirname, "enrollment");
@@ -159,4 +160,14 @@ export async function login(
     return 1;
   }
 }
-if (import.meta.main) process.exitCode = await login(process.argv.slice(2));
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  try {
+    refuseWrite(args.includes("--live"));
+    process.exitCode = await login(args);
+  } catch (e) {
+    console.log(e.message);
+    console.log("FAILED");
+    process.exitCode = 1;
+  }
+}

@@ -19,6 +19,7 @@ import {
 } from "./data.mjs";
 import { deploy, maintain, rollback, versions, wrangler } from "./deploy.mjs";
 import { recover } from "./recover.mjs";
+import { refuseWrite, writes } from "./freeze.mjs";
 
 export function parse(argv) {
   const args = [...argv];
@@ -199,8 +200,10 @@ export async function run(
 }
 if (import.meta.main) {
   try {
+    const argv = process.argv.slice(2);
+    refuseWrite(writes(parse(argv)));
     console.log(
-      await run(process.argv.slice(2), {
+      await run(argv, {
         token: process.env.STAR_SLING_CF_TOKEN,
       }),
     );
