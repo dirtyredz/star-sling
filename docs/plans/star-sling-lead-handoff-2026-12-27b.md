@@ -5,13 +5,15 @@ You are the Star Sling project lead. Report to Skippy, not the owner.
 ## Shipped
 
 - **v0.1.19** (tag on `7ce0a79`, run `52130063093`): the player hub's bottom button reads "Main Menu" (`dk-f95dcb5f`). Validator PASS, sign-off PASS. Check the run result and that Skippy signed it. `dk-f95dcb5f` stays `verify` until the owner's phone check.
+- **v0.1.20** (tag on `28f0475`, run `52143654880`): compact phone Scores screen (`dk-df8e5657`), validator PASS (1 to 5 full rows), sign-off PASS. Stays `verify` until the owner's phone check; the owner is waiting on it to give feedback.
 - `dk-90a633b9` (Android 9/10 signer read) closed on a validator PASS. The fix had shipped since v0.1.13. The check now runs on Folkvangr.
 - `dk-b0c0a289` and `dk-30571a84` closed on the owner's phone check.
 
 ## Next, in order
 
-1. **Scores declutter** (`dk-df8e5657`), its own light slice, ship early (Skippy, 2026-12-27). Mockup: `docs/mockups/world-play/scores.png`, frames 3 to 5: one-line rows, Hide and Report behind the row menu, tap a row to play as that player, bottom button **"Main Menu"**. The World tab is part of the World build, not this slice. Screen: `src/android/app/src/main/kotlin/com/dirtyredz/starsling/scores/LeaderboardScreen.kt`.
+1. **Owner feedback on v0.1.20**, if any.
 2. **World play build** (`dk-991b0719`), approved by the owner: [star-sling-world-play.md](star-sling-world-play.md), "Owner approval". Release 1 first. Take the independent pre-change baseline before any developer dispatch.
+   - Game-services Release 1 is pushed (Skippy, 2026-12-27): **build against `db1ae6a`**. Wire fields are in game-services `docs/API.md`. Accounts are off.
 
 ## World play notes
 
@@ -23,15 +25,15 @@ You are the Star Sling project lead. Report to Skippy, not the owner.
 ## Still waiting on the owner
 
 - Wall board hub and Store check: `dk-867f4728`. No input while the board is in use.
-- Phone check of v0.1.19.
+- Phone check of v0.1.19 and v0.1.20.
 
 ## Branches and worktrees
 
-Only `main`, in `C:\Users\dirty\projects\star-sling`. No other local or remote branches, worktrees or stashes. This handoff is a local commit on `main`, not pushed.
+Only `main`, in `C:\Users\dirty\projects\star-sling`. No other local or remote branches, worktrees or stashes. This handoff is the last commit on `main`.
 
 ## Running
 
-Only the watch on release run `52130063093`, if it has not finished.
+Only the watch on release run `52143654880`, if it has not finished.
 
 ## Notes
 
