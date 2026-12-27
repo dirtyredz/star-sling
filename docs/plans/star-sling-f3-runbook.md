@@ -36,7 +36,7 @@ Save every output under `C:\private\star-sling\f3\` (outside Git). Names, IDs an
 Migrations are 0001 to 0006. **There is no 0007**: the Chosen scope cut it. Staging already has 0006, so the 0005 to 0006 step cannot be repeated there (A8 and `npm test` cover it).
 
 1. **[read]** `staging inventory --live`, `staging moderate names 0 --live`, `staging versions --live` (record the newest ID as `STAGING_VERSION`).
-2. **[mutates]** `staging deploy --sharing family --live`. Do not run `staging migrate`: staging applied its two 0005 files in another order, so the runner refuses it (`Unexpected migration history`) with nothing pending. Production order is correct.
+2. **[mutates]** `staging deploy --sharing family --live`. No `staging migrate` is needed for this step. Staging recorded `0005_widen_player_pictures` after `0006_private_boards`, which the runner accepts on staging only. Production order is correct.
 3. **[read]** `staging bookmark --live` (record `STAGING_MARK`).
 4. **[mutates]** Writes after the snapshot. Save this as `C:\private\star-sling\f3\synthetic.json`, using an existing synthetic name for `ava` with a score above its best, then run `staging recover --reapply C:\private\star-sling\f3\synthetic.json --live`:
 
