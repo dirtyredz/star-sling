@@ -74,6 +74,14 @@ Through `anu_sync` / `anu_run` only, run `fastCheck`, `androidDebug` and `androi
 - Target: Both names selectable before play, exactly one earned entry afterward, zero fabricated scores, sentinel transmissions or unintended data changes.
 - Baseline: pending
 
+### Recovery
+
+- Claim: A family name added after the bookmark survives `recover --bookmark` and runbook D3, and family service resumes.
+- Metric: Names, bests and pictures lost or lowered; service status.
+- Method: Staging. Take a bookmark; add names with `POST /v2/board/name` and a member token; snapshot authenticated standings; `staging recover --bookmark`; runbook D3, ending in `staging deploy --sharing family --ref`; then authenticated standings and a score `POST`.
+- Target: Zero lost or lowered, and 200 responses.
+- Baseline: main `26a816b` recovery does not capture `family_names` (names lost).
+
 ## Docs
 
 - `docs/FEATURES.md` — Explain adult setup and picking an existing family player.

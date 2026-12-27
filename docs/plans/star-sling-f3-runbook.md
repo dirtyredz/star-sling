@@ -86,7 +86,25 @@ There is no maintenance or closed state (cut from scope). The old Worker keeps s
 
 Restore D1 first, then put a Worker back that matches the restored schema. The bookmark decides which case applies. The runner refuses a live `rollback` while the membership tables exist.
 
-A fault in the Worker only, with good data, needs no restore: fix or revert it on `main`, then **[mutates]** `deploy --sharing family --live`.
+**Once the family names APK is published, never deploy a Worker without the roster response** (the pre-0006 Worker, release 1 `cde1be8d` or `46d68c9`, or a revert to either). That APK requires `roster` in `/v2/scores?totals=1&roster=1`; without it family sync stops and queued scores stay on the devices, although `deploy`'s own checks still pass. The fallback is a roster-capable Worker: roll forward, or revert in a way that keeps the roster response.
+
+A fault in the Worker only, with good data, needs no restore: fix it on `main` (or revert, within the rule above), then **[mutates]** `deploy --sharing family --live`.
+
+### Check after any fallback Worker
+
+Needed once the APK is published; `deploy` only checks that a request without a token gets 401.
+
+1. **[mutates: one device row]** In PowerShell, register a check device (the token stays in the variable):
+
+    ```powershell
+    $h = 'https://starsling.dirtyredz.com'
+    $t = (Invoke-RestMethod -Method Post "$h/v1/devices").token
+    ```
+
+2. **[mutates]** `moderate devices --live` (the newest ID is the check device), then `moderate admit <id> --live`.
+3. **[read]** In the same PowerShell: `(Invoke-RestMethod "$h/v2/scores?totals=1&roster=1" -Headers @{Authorization="Bearer $t"}).PSObject.Properties.Name` must list both `scores` and `roster`.
+4. **[mutates]** `moderate unadmit <id> --live`.
+5. On an installed family device, play a turn that beats that player's best (queued if it was played while sync was down), open family standings and see them refresh; **[read]** `moderate names 0 --live` shows that score. Never post a made-up score to live.
 
 ### D1. Restore (both cases)
 
@@ -101,7 +119,9 @@ Keep the capture file in all cases.
 
 ### D2. The restore ends before 0006 (`MARK` from C1)
 
-The old Worker comes back. It cannot show family names; the capture file keeps them for a later replay.
+**Only before the family names APK is published.** After that, do not put the old Worker back: installed new APKs could not sync with it. Leave the maintenance Worker up (scores stay queued) and go straight to the four "return to family boards" steps below, then run the [check](#check-after-any-fallback-worker).
+
+Before publication the old Worker comes back. It cannot show family names; the capture file keeps them for a later replay.
 
 1. **[mutates]** After either D1 result: `rollback OLD_VERSION --live`, where `OLD_VERSION` is the pre-0006 Worker from A4 (never `cde1be8d`, which needs the 0006 tables). Needed even if C6 never ran.
 2. **[read]** `versions --live`, `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
@@ -120,7 +140,7 @@ The membership tables are there, so `rollback` is refused. Deploy a Worker inste
 1. **[mutates]** `migrate --live`. It applies 0007 if the database is at 0006 and does nothing at 0007. No `--release-0006`.
 2. **[mutates]** `recover --reapply C:\private\star-sling\f3\capture.json --live`. Required after a `NOT <n> family names` result, harmless after `OK`. Expect `Reapplied ... family names` when the capture had any.
 3. **[mutates]** `deploy --sharing family --live`. This replaces the maintenance Worker and reopens uploads.
-4. **[read]** `versions --live`, `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added.
+4. **[read]** `versions --live`, `inventory --live` and `moderate names 0 --live`: the baseline plus what the capture added. Once the APK is published, also run the [check](#check-after-any-fallback-worker).
 
 Residual risk:
 
@@ -141,7 +161,7 @@ Lead runs it with Skippy's "go", in a quiet window.
 3. **[mutates]** `migrate --live`. No `--release-0006`: live history already holds 0006, so only 0007 is pending. The runner checks it is additive and applies it from `HEAD`. The release 1 Worker keeps serving and ignores the table.
 4. **[read]** `inventory --live`: equal to step 2 except `family_names: 0 rows`. Any other difference: D1 with `MARK7`, then D3.
 5. **[mutates]** `deploy --sharing family --live`, then **[read]** `versions --live`. A data problem: D1 with `MARK7`, then D3.
-6. Release the APK last.
+6. Release the APK last. From then on the [roster rule in D](#d-rollback) applies to every deploy.
 
 ## Family devices after publish
 
