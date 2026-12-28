@@ -12,6 +12,9 @@ scripts/release/      credential provisioning
 src/android/          Gradle build and app
   releases/           release provenance and publisher
   vendor/game-services/  imported account library, never edited here
+  app/src/main/kotlin/com/dirtyredz/starsling/gameplay/ one turn: game/ rules, play/ drawing and sound, results/
+  app/src/main/kotlin/com/dirtyredz/starsling/players/pictures/ picture picker and saved pictures
+  app/src/main/kotlin/com/dirtyredz/starsling/settings/update/  phone-only updater
   app/src/main/kotlin/com/dirtyredz/starsling/sharing/  membership and family setup
   app/src/main/kotlin/com/dirtyredz/starsling/accounts/ phone consent, credentials, recovery and save previews
   app/src/google/       Google sign-in prompt for builds with an audience
