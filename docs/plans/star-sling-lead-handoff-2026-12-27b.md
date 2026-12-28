@@ -18,7 +18,7 @@ You are the Star Sling project lead. Report to Skippy, not the owner.
 ## World play notes
 
 - Owner ask 17: the server score check must be invisible. Review every Results and offline sharing message against it before building S7/S8; the approved sheets `ranked.png` and `turns.png` still show sharing messages.
-- Owner answered 2026-12-27: no "another random name" button; parents change names (Mailbox `starsling-another-name-control-1227`). Build no such button.
+- Owner answered 2026-12-27: no "another random name" button (Mailbox `starsling-another-name-control-1227`). There is no parent rename, automatic or typed. A family-board name changes only by removing and re-adding, which loses history. Under-13 devices share only picked names on family boards, never typed ones (owner, 2026-12-28). Build no such button.
 - Skippy briefs the game-services lead from the plan section "Release 1 service slices and API contract". Game-services defines the wire field names in its `docs/API.md`.
 - The mockup page is static because the review host blocks scripts. `index.html` is hand-kept; `pack.js` and `sheets.*` only regenerate the PNGs. Published: https://dirtyredz.com/review/star-sling/20261227T151910639Z-world-play/
 

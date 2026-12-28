@@ -2,7 +2,7 @@
 
 Revised 2026-12-27 following the owner's mockup review, `dk-991b0719`. This section governs implementation. **The owner answered “Change something”. No build until the revised plan and phone and portrait wall-board mockups are approved.**
 
-Owner answered 2026-12-27: no "another random name" button; parents change names (Mailbox `starsling-another-name-control-1227`). Public-score eligibility was answered the same day, see Owner approval.
+Owner answered 2026-12-27: no "another random name" button (Mailbox `starsling-another-name-control-1227`). There is no parent rename, automatic or typed. A family-board name changes only by removing and re-adding, which loses history. Under-13 devices share only picked names on family boards, never typed ones (owner, 2026-12-28). Public-score eligibility was answered the same day, see Owner approval.
 
 | Item                                                                                                                                       | Decision                              | Why                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Owner answered 2026-12-27: no "another random name" button; parents change names
 | Second release — optional public scores, standings, safety and withdrawal                                                                  | revise                                | One ordinary game, one Play button, one set of levels.                                 |
 | Public identity                                                                                                                            | revise                                | Automatically generated name and the player's existing picture.                        |
 | Star Sling account wording                                                                                                                 | revise                                | Every screen and support page speaks only about Star Sling and the player's account.   |
-| Blocking and self-service name change                                                                                                      | keep blocking, no self-service rename | Parents change names.                                                                  |
+| Blocking and self-service name change                                                                                                      | keep blocking, no self-service rename | No parent rename.                                                       |
 | New sync classes, module splits, equipment validation and conflict screen                                                                  | cut                                   | Use the library's existing queues. Union owned items and keep the last equipment save. |
 | Separate reached-level sync                                                                                                                | cut as separate machinery             | Include the level in the Store save extension.                                         |
 | Browser mockups and expanded documentation                                                                                                 | cut                                   | Review screenshots of the actual support pages. Keep the living-doc updates below.     |
@@ -27,7 +27,7 @@ Owner answered 2026-12-27: no "another random name" button; parents change names
 - Existing best scores: "Only new, server-checked games go public (harder to fake)".
 - Start a public game at any saved level: **Yes**.
 - Note (Owner ask 17): the server check must stay invisible. No screen, message or control differs between a shared and an unshared player beyond the sharing switch and the public listing. Before building S7/S8, review every Results and offline sharing message against this.
-- Owner answered 2026-12-27: no "another random name" button; parents change names (Mailbox `starsling-another-name-control-1227`).
+- Owner answered 2026-12-27: no "another random name" button (Mailbox `starsling-another-name-control-1227`). There is no parent rename, automatic or typed. A family-board name changes only by removing and re-adding, which loses history. Under-13 devices share only picked names on family boards, never typed ones (owner, 2026-12-28).
 - Not answered: the Scores footer label.
 
 ## Owner asks (verbatim)
@@ -257,7 +257,7 @@ This intentionally trusts acknowledged personal progression for carried points. 
 
 Retain report-name, report-score, private block and unblock. Apply blocks after global rank calculation. Keep the guarded operator review, name reset and suspension procedures.
 
-Owner answered 2026-12-27: no "another random name" button; parents change names (Mailbox `starsling-another-name-control-1227`). Add no self-service replacement. Remove word selection and manual editing.
+Owner answered 2026-12-27: no "another random name" button (Mailbox `starsling-another-name-control-1227`). There is no parent rename, automatic or typed. A family-board name changes only by removing and re-adding, which loses history. Under-13 devices share only picked names on family boards, never typed ones (owner, 2026-12-28). Add no self-service replacement. Remove word selection and manual editing.
 
 Turning off **Make my scores public** withdraws that profile, removes its public entry and outstanding attempts, and preserves personal saves. Re-enabling starts a fresh public entry under the approved score rule.
 
