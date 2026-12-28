@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.scores
 
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.*
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test

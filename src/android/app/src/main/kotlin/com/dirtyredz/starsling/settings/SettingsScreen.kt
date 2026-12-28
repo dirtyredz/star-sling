@@ -10,6 +10,7 @@ import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
+import com.dirtyredz.starsling.settings.update.rememberUpdateFlow
 
 @Composable
 fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {

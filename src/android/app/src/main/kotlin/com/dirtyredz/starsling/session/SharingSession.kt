@@ -5,6 +5,7 @@ import androidx.compose.runtime.*
 import com.dirtyredz.starsling.BuildConfig
 import com.dirtyredz.starsling.accounts.ConsentSettings
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.*
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.sharing.*
 import kotlinx.coroutines.*

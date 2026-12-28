@@ -9,9 +9,11 @@ const feed = "127.0.0.1:8765";
 const tag = "v0.1.99";
 const app = "src/android/app/src/main/";
 const settings = app + "kotlin/com/dirtyredz/starsling/settings/";
-const inspector = settings + "PackageInspector.kt";
-// The commit that added the Android 9/10 signer fallback.
+const update = settings + "update/";
+const inspector = update + "PackageInspector.kt";
+// The commit that added the Android 9/10 signer fallback, before the move to settings/update/.
 const fix = "96cabd0";
+const inspectorBeforeMove = settings + "PackageInspector.kt";
 
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 });
@@ -28,8 +30,8 @@ function patch(file, from, to) {
 
 // Every patch here applies to the old and the fixed build alike.
 function testOnly(dir, pin) {
-  const release = join(dir, settings, "GitHubRelease.kt");
-  const updater = join(dir, settings, "ReleaseUpdater.kt");
+  const release = join(dir, update, "GitHubRelease.kt");
+  const updater = join(dir, update, "ReleaseUpdater.kt");
   patch(
     release,
     '"https://api.github.com/repos/$repo/releases/latest"',
@@ -87,8 +89,15 @@ function prepare(ref, destination, pin) {
       "src/android",
     );
     execFileSync("tar", ["-xf", archive, "-C", destination]);
-    if (build === "old")
-      writeFileSync(join(dir, inspector), git("show", fix + "~1:" + inspector));
+    if (build === "old") {
+      const file = join(dir, inspector);
+      writeFileSync(file, git("show", fix + "~1:" + inspectorBeforeMove));
+      patch(
+        file,
+        "package com.dirtyredz.starsling.settings\n",
+        "package com.dirtyredz.starsling.settings.update\n",
+      );
+    }
     testOnly(dir, pin);
   }
   console.log(

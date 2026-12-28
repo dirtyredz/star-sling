@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.rememberAccountEntry
-import com.dirtyredz.starsling.play.PlayerPictureArt
-import com.dirtyredz.starsling.play.star
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.star
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
 import com.dirtyredz.starsling.settings.MenuControl

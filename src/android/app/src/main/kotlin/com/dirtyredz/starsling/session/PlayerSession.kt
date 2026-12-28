@@ -1,8 +1,9 @@
 package com.dirtyredz.starsling.session
 
 import androidx.compose.runtime.*
-import com.dirtyredz.starsling.game.RunEngine
+import com.dirtyredz.starsling.gameplay.game.RunEngine
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.store.*
 
 /** Selection is per window. Personal progress is shared by local ID across phone windows. */

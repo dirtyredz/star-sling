@@ -4,8 +4,9 @@ import android.app.Application
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.dirtyredz.starsling.game.*
+import com.dirtyredz.starsling.gameplay.game.*
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.store.*
 import com.dirtyredz.starsling.settings.SettingsRoute

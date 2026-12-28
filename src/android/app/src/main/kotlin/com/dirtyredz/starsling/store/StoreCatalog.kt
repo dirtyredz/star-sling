@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.store
 
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.play.*
 
 internal enum class Category(val tab: String, val label: String) {
     Background("Backgrounds", "Background"),

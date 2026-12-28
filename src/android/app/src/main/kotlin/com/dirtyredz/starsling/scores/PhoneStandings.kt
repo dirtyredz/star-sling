@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.game.Difficulty
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.game.Difficulty
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.session.GameViewModel
 

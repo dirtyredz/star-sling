@@ -2,7 +2,7 @@ package com.dirtyredz.starsling.scores
 
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
-import com.dirtyredz.starsling.game.Difficulty
+import com.dirtyredz.starsling.gameplay.game.Difficulty
 import com.dirtyredz.starsling.players.PlayerName
 
 // Saved as soon as a level opens, so quitting mid-run keeps it. Bests are stored separately and stay untouched.

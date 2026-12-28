@@ -1,8 +1,8 @@
 package com.dirtyredz.starsling.scores
 
-import com.dirtyredz.starsling.players.PictureChoice
-import com.dirtyredz.starsling.players.PictureRepository
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.pictures.PictureChoice
+import com.dirtyredz.starsling.players.pictures.PictureRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

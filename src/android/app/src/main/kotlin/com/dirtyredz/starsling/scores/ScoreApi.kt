@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.scores
 import android.util.Log
 import com.dirtyredz.starsling.BuildConfig
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.*
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection

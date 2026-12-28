@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.sharing.Lilac
 

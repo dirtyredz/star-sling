@@ -1,7 +1,7 @@
 package com.dirtyredz.starsling.settings
 
-import com.dirtyredz.starsling.game.RunEngine
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.game.RunEngine
+import com.dirtyredz.starsling.gameplay.play.*
 import com.dirtyredz.starsling.session.Screen
 import org.junit.Assert.*
 import org.junit.Test

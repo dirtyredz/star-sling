@@ -1,7 +1,7 @@
 package com.dirtyredz.starsling.session
 
 import android.content.Context
-import com.dirtyredz.starsling.players.PictureStore
+import com.dirtyredz.starsling.players.pictures.PictureStore
 import com.dirtyredz.starsling.scores.BoardNames
 import com.dirtyredz.starsling.scores.ReachedLevels
 import com.dirtyredz.starsling.scores.ScoreStore

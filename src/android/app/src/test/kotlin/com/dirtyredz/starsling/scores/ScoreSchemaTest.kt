@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.scores
 
-import com.dirtyredz.starsling.players.createPictures
+import com.dirtyredz.starsling.players.pictures.createPictures
 import org.junit.Assert.*
 import org.junit.Test
 

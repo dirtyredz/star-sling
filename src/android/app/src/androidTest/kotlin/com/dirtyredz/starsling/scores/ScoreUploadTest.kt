@@ -3,11 +3,11 @@ package com.dirtyredz.starsling.scores
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
-import com.dirtyredz.starsling.players.PictureChoice
+import com.dirtyredz.starsling.players.pictures.PictureChoice
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dirtyredz.starsling.play.ShotDriver
+import com.dirtyredz.starsling.gameplay.play.ShotDriver
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

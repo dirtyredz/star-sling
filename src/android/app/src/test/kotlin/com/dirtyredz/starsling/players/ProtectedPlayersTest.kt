@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.players
 
 import com.dirtyredz.gameservices.accounts.AccountRejected
 import com.dirtyredz.gameservices.accounts.Receipt
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.store.StoreCatalog
 import java.io.IOException
 import kotlinx.coroutines.runBlocking

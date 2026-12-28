@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.GameViewModel
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
+import com.dirtyredz.starsling.players.pictures.*
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.settings.MenuTitle
 import com.dirtyredz.starsling.sharing.Lilac

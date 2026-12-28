@@ -1,8 +1,8 @@
 package com.dirtyredz.starsling.sharing
 
 import com.dirtyredz.starsling.players.PlayerName
-import com.dirtyredz.starsling.players.PlayerPicture
 import com.dirtyredz.starsling.players.allowedOn
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import org.junit.Assert.*
 import org.junit.Test
 

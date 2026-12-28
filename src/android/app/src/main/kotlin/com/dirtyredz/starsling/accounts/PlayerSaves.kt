@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.*
 import com.dirtyredz.gameservices.accounts.*
 import com.dirtyredz.starsling.players.*
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import kotlinx.coroutines.*
 
 private fun Profile.savedPlayer(): SavedPlayer {

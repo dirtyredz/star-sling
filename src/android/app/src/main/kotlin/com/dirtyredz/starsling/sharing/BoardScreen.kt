@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.play.*
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.session.*
 import com.dirtyredz.starsling.R

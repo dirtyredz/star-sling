@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.players
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import org.json.JSONArray
 import org.json.JSONObject
 

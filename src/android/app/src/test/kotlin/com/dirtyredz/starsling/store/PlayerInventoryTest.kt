@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.store
 
-import com.dirtyredz.starsling.play.Scene
+import com.dirtyredz.starsling.gameplay.play.Scene
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.sharing.DeviceAge
 import com.dirtyredz.starsling.sharing.Installation

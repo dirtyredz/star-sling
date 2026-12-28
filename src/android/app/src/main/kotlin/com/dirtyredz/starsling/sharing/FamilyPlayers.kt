@@ -10,7 +10,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.players.allowedOn
 import com.dirtyredz.starsling.session.GameViewModel

@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.play.*
 
 internal val Mint = Color(0xff78f0cd)
 

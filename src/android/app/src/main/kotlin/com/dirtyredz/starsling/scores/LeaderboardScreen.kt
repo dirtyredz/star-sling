@@ -16,11 +16,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.play.*
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.*
 import com.dirtyredz.starsling.sharing.*
-import com.dirtyredz.starsling.game.Difficulty
+import com.dirtyredz.starsling.gameplay.game.Difficulty
 
 @Composable
 fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {

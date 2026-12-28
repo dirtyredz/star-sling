@@ -1,7 +1,7 @@
 package com.dirtyredz.starsling.scores
 
 import android.content.SharedPreferences
-import com.dirtyredz.starsling.game.RunEngine
+import com.dirtyredz.starsling.gameplay.game.RunEngine
 import com.dirtyredz.starsling.players.PlayerName
 import org.junit.Assert.*
 import org.junit.Test

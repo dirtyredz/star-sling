@@ -5,7 +5,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dirtyredz.starsling.play.ShotDriver
+import com.dirtyredz.starsling.gameplay.play.ShotDriver
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

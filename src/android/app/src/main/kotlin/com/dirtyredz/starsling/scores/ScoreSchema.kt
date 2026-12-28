@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.scores
 
-import com.dirtyredz.starsling.players.createPictures
+import com.dirtyredz.starsling.players.pictures.createPictures
 
 private const val createBests = """CREATE TABLE shot_bests (
             canonical TEXT UNIQUE NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK(score >= 0),

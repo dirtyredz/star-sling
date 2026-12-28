@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction

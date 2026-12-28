@@ -2,7 +2,7 @@ package com.dirtyredz.starsling.accounts
 
 import androidx.compose.runtime.*
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.play.PlayerPictureArt
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.sharing.Lilac

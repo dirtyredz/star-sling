@@ -4,7 +4,8 @@ import androidx.compose.runtime.*
 import com.dirtyredz.gameservices.accounts.AccountRejected
 import com.dirtyredz.gameservices.accounts.PlayerSave
 import com.dirtyredz.gameservices.accounts.Receipt
-import com.dirtyredz.starsling.game.Difficulty
+import com.dirtyredz.starsling.gameplay.game.Difficulty
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.store.*
 import java.util.UUID
 import kotlinx.coroutines.CancellationException

@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.players
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.players.pictures.*
 import com.dirtyredz.starsling.session.GameViewModel
 
 /** Name entry for an under-13 device on a family board: the picture's name is the player's name. */

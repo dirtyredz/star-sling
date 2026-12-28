@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.players
 
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import java.text.Normalizer
 
 private val latinName = Regex("""\p{IsLatin}{2,12}""")

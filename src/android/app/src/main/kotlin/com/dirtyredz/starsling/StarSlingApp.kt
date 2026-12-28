@@ -13,12 +13,12 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dirtyredz.starsling.play.*
+import com.dirtyredz.starsling.gameplay.play.*
+import com.dirtyredz.starsling.gameplay.results.ResultScreen
 import com.dirtyredz.starsling.store.StoreScreen
 import com.dirtyredz.starsling.players.PlayerHubScreen
 import com.dirtyredz.starsling.players.LevelScreen
 import com.dirtyredz.starsling.players.NameScreen
-import com.dirtyredz.starsling.results.ResultScreen
 import com.dirtyredz.starsling.scores.LeaderboardScreen
 import com.dirtyredz.starsling.session.*
 import com.dirtyredz.starsling.settings.*
