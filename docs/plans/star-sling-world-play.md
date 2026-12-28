@@ -496,3 +496,7 @@ Keep the three 1080×1920 portrait frames.
 - Preserve restricted Settings, sound, music and Family sharing controls.
 - Remove **Check for updates** from wall Settings to match the shipped phone-only updater.
 - Keep invitation, hide, report, removal and leave controls. No account, recovery or public-score entry points.
+
+## Compatibility note from game-services (2026-12-27)
+
+G5 (kids' names) is pushed in game-services at `24b460e` and not deployed. Published 0.1.22 keeps working: it calls none of the changed World preview or enrollment routes, sends `world=false`, and account routes stay 404 while accounts are off. **Any Star Sling release that turns World on must vendor the game-services library at `24b460e` or later.**
