@@ -2,7 +2,7 @@
 id: dk-f95dcb5f
 type: task
 created: 2026-12-27
-status: verify
+status: dropped
 since: 2026-12-27
 area:
 priority: P1
@@ -29,3 +29,7 @@ The player hub bottom button reads "Switch player" today. It reads "Main Menu" a
 - Baseline: validator, 2026-12-27, v0.1.18 (24bfe5c): "Switch player", tap opens the first screen.
 - Result: PASS at 1d32036: "Main Menu", four buttons fully on screen at 720x1600, tap opens the first screen (debug build, Folkvangr API 36). Release builds and board mode not measured.
 - Post-install check: the owner sees "Main Menu" on the player hub on their phone and it opens the main menu.
+
+## Age check 2026-12-27
+
+Superseded by dk-e8490113 (v0.1.22), which replaced the bottom Main Menu button with a top-left Back.

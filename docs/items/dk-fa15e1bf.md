@@ -2,8 +2,8 @@
 id: dk-fa15e1bf
 type: task
 created: 2026-12-24
-status: todo
-since: 2026-12-24
+status: dropped
+since: 2026-12-27
 area:
 priority: P2
 rank: z
@@ -22,3 +22,7 @@ Created with it: Worker and custom domain starsling.dirtyredz.com (version 01d7b
 The allow-list lives in the family-command-center repo: scripts/secrets/agent-credentials/cloudflare-run.mjs (not the harness).
 
 Acceptance: Star Sling deploys through an approved credential path, either an allow-list entry owned by FCC or its own scoped token. Until then, any deploy needs Skippy's OK first.
+
+## Age check 2026-12-27
+
+Superseded: dk-da56e5fe gave the project its own credential, then deploys moved to game-services.

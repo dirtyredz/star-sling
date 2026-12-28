@@ -18,6 +18,10 @@ Owner, 2026-12-25 (Mailbox answer on the v0.1.7 check): "new issue, on the game 
 
 Next: proposal (docs/plans/star-sling-settings-howto.md) goes to the owner before any build.
 
+## Age check 2026-12-27
+
+Settings and How to play shipped in v0.1.10. Remaining: the Store header has no Settings (store/StoreScreen.kt), and the wall-board check.
+
 ## Notes
 
 ### 2026-12-25T17:27:24.870Z · open · agent
