@@ -2,7 +2,7 @@
 id: dk-9c56eea0
 type: bug
 created: 2026-12-27
-status: todo
+status: verify
 since: 2026-12-27
 area:
 priority: P3

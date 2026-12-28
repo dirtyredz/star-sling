@@ -2,8 +2,8 @@
 id: dk-e0deeb76
 type: feature
 created: 2026-12-25
-status: todo
-since: 2026-12-25
+status: verify
+since: 2026-12-27
 area:
 priority: P1
 rank: zzz
