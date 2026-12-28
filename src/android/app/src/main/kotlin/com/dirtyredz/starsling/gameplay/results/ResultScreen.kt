@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.gameplay.play.*
-import com.dirtyredz.starsling.players.saveMessage
+import com.dirtyredz.starsling.players.profiles.saveMessage
 import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.scores.maxSharedScore
 import com.dirtyredz.starsling.scores.rank

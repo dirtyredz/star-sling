@@ -1,5 +1,6 @@
-package com.dirtyredz.starsling.players
+package com.dirtyredz.starsling.players.profiles
 
+import com.dirtyredz.starsling.players.PlayerName
 import org.junit.Assert.*
 import org.junit.Test
 

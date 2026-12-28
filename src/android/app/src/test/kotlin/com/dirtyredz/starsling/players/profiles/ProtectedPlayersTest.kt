@@ -1,5 +1,6 @@
-package com.dirtyredz.starsling.players
+package com.dirtyredz.starsling.players.profiles
 
+import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.gameservices.accounts.AccountRejected
 import com.dirtyredz.gameservices.accounts.Receipt
 import com.dirtyredz.starsling.players.pictures.PlayerPicture

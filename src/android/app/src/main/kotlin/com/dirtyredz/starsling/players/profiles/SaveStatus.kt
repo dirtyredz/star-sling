@@ -1,4 +1,4 @@
-package com.dirtyredz.starsling.players
+package com.dirtyredz.starsling.players.profiles
 
 import java.text.DateFormat
 import java.util.Date

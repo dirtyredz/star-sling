@@ -1,4 +1,4 @@
-package com.dirtyredz.starsling.gameplay.play
+package com.dirtyredz.starsling.gameplay.play.audio
 
 import android.content.Context
 import android.media.AudioAttributes

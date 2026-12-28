@@ -1,5 +1,6 @@
-package com.dirtyredz.starsling.players
+package com.dirtyredz.starsling.players.profiles
 
+import com.dirtyredz.starsling.players.PlayerName
 import androidx.compose.runtime.*
 import com.dirtyredz.gameservices.accounts.AccountRejected
 import com.dirtyredz.gameservices.accounts.PlayerSave

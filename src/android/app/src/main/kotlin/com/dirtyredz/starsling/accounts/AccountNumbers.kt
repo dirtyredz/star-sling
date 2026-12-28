@@ -1,7 +1,7 @@
 package com.dirtyredz.starsling.accounts
 
-import com.dirtyredz.starsling.players.PersonalPlayer
-import com.dirtyredz.starsling.players.SavedPlayer
+import com.dirtyredz.starsling.players.profiles.PersonalPlayer
+import com.dirtyredz.starsling.players.profiles.SavedPlayer
 
 /** One numbering for Home, recovery and deletion: profiles by ID, then players not yet attached. */
 internal class AccountNumbers(remote: List<SavedPlayer>, local: List<PersonalPlayer>) {

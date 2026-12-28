@@ -1,4 +1,4 @@
-package com.dirtyredz.starsling.gameplay.play
+package com.dirtyredz.starsling.gameplay.play.audio
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

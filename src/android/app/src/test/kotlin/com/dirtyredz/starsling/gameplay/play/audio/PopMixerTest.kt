@@ -1,4 +1,4 @@
-package com.dirtyredz.starsling.gameplay.play
+package com.dirtyredz.starsling.gameplay.play.audio
 
 import com.dirtyredz.starsling.gameplay.game.Difficulty
 import org.junit.Assert.*

@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.accounts
 
+import com.dirtyredz.starsling.players.profiles.*
 import com.dirtyredz.starsling.players.*
 import org.junit.Assert.*
 import org.junit.Test

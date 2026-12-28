@@ -1,4 +1,4 @@
-package com.dirtyredz.starsling.players
+package com.dirtyredz.starsling.players.profiles
 
 import android.annotation.SuppressLint
 import android.content.Context
