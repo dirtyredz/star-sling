@@ -30,7 +30,7 @@ Validator PASS: `.tmp/val-0127/report.md` (12fe60d) and `.tmp/val-0127b/report.m
 
 Unmeasured before release:
 
-- Joined-board multiplayer through the normal join flow: needs the score service, which fixture builds lack; join and pick code is unchanged in this batch (Skippy ruling 2026-12-28). Checked on the real wall board, dk-feef2d58.
+- Joined-board multiplayer through the normal join flow: needs the score service, which fixture builds lack; join and pick code is unchanged in this batch (Skippy ruling 2026-12-28). Pending post-install check on the real wall board, dk-feef2d58.
 - Settings > Back to Family HQ with the real Family HQ app: dk-feef2d58.
 - An update from a real published release (needs the fix installed first).
 - The live leaderboard.
