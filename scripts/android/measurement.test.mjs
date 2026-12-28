@@ -6,10 +6,19 @@ import {
   unlinkSync,
   rmdirSync,
   mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { clientRevision, device, verify, prepare } from "./measurement.mjs";
+import {
+  clientRevision,
+  device,
+  verify,
+  prepare,
+  retain,
+} from "./measurement.mjs";
 
 const id = "com.dirtyredz.starsling.staging";
 const origin = "https://game-services-staging.dirtyredz60.workers.dev";
@@ -93,6 +102,26 @@ test("provision synthetic legacy preferences via stdin only", (t) => {
   for (const [args] of calls) assert.ok(!args.join(" ").includes(token));
   assert.match(calls[2][0].at(-1), /shared_prefs\/device.xml/);
   assert.ok(calls[2][1].includes(token));
+});
+
+test("keep only the built APK and remove the build tree on failure", (t) => {
+  mkdirSync(".tmp", { recursive: true });
+  const dir = mkdtempSync(".tmp/build-");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const kept = retain("HEAD", dir, ({ cwd }) => {
+    const apk = join(cwd, "app.apk");
+    writeFileSync(apk, "apk");
+    return apk;
+  });
+  assert.equal(readFileSync(kept, "utf8"), "apk");
+  assert.throws(
+    () =>
+      retain("HEAD", dir, () => {
+        throw Error("build failed");
+      }),
+    /build failed/,
+  );
+  assert.deepEqual(readdirSync(dir), [basename(kept)]);
 });
 
 test("same-package upgrade candidates use only local approved refs", () => {
