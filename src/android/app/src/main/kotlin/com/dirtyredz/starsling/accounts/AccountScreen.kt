@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 internal fun AccountScreen(model: GameViewModel, back: () -> Unit) {
     val board = model.board
     val age = board.consent.age
-    TitledMenu("Account & recovery", back, null) {
+    TitledMenu("Account & recovery", back, board = false) {
         if (age == null) {
             Panel(Modifier.fillMaxWidth()) {
                 Label(when {

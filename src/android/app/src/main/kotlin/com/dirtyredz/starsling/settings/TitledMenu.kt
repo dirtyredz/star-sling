@@ -22,7 +22,7 @@ import com.dirtyredz.starsling.R
 
 @Composable
 fun TitledMenu(
-    title: String?, back: () -> Unit, exitToBoard: (() -> Unit)?,
+    title: String?, back: () -> Unit, board: Boolean,
     status: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -30,7 +30,6 @@ fun TitledMenu(
     page: Any? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val board = exitToBoard != null
     val zoom = LocalZoom.current
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         val short = maxHeight < (420 * zoom).dp
@@ -61,10 +60,7 @@ fun TitledMenu(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (board) 20.dp else 16.dp),
                 content = content)
-            Column(verticalArrangement = Arrangement.spacedBy(if (board) 16.dp else 14.dp)) {
-                footer()
-                if (exitToBoard != null) MenuAction("Back to Family HQ", Cream, click = exitToBoard)
-            }
+            Column(verticalArrangement = Arrangement.spacedBy(if (board) 16.dp else 14.dp), content = footer)
         }
     }
 }

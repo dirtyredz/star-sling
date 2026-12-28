@@ -4,8 +4,6 @@ import com.dirtyredz.starsling.gameplay.play.audio.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -72,7 +70,6 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
             run.fire(display.angle, display.level)
         }
     }.safeDrawingPadding()) {
-        if (exitToBoard != null) ReturnButton(exitToBoard)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(8.dp)) {
             val wide = maxWidth > maxHeight
             val side = if (wide) maxWidth * .23f else minOf(maxWidth * .30f, (130 * unit).dp)
@@ -121,19 +118,9 @@ fun PlayScreen(model: GameViewModel, audio: GameAudio, exitToBoard: (() -> Unit)
                     Action("Resume") { model.paused = false }
                     Action("⚙  Settings", Cream, onClick = openSettings)
                     if (exitToBoard == null) Action("Return to player", Cream) { model.returnToPlayer() }
-                    else Action("Switch player", Cream) { model.switchPlayer() }
+                    else Action("Main menu", Cream) { model.switchPlayer() }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ReturnButton(onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth(.30f).padding(start = 8.dp)
-        .heightIn(min = (56 * LocalZoom.current).dp),
-        contentPadding = PaddingValues(4.dp), border = BorderStroke(3.dp, Plum),
-        colors = ButtonDefaults.buttonColors(containerColor = Cream)) {
-        Label("Back to\nFamily HQ", 14, lines = 2)
     }
 }

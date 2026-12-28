@@ -8,6 +8,6 @@ class PauseMenuTest {
     @Test fun aPausedPhoneRunReturnsToThePlayerScreen() {
         val screen = File("src/main/kotlin/com/dirtyredz/starsling/gameplay/play/PlayScreen.kt").readText()
         assertTrue(screen.contains("if (exitToBoard == null) Action(\"Return to player\", Cream) { model.returnToPlayer() }"))
-        assertTrue(screen.contains("else Action(\"Switch player\", Cream) { model.switchPlayer() }"))
+        assertTrue(screen.contains("else Action(\"Main menu\", Cream) { model.switchPlayer() }"))
     }
 }

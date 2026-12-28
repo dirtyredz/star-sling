@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.AccountScreen
 import com.dirtyredz.starsling.session.*
 
@@ -29,8 +30,8 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
     }
     if (route.covered) {
         Layer(route == SettingsRoute.Settings) {
-            TitledMenu("Settings", back, exitToBoard) {
-                SettingsScreen(model, board, route.canInstall(model.screen)) {
+            TitledMenu("Settings", back, board) {
+                SettingsScreen(model, exitToBoard, route.canInstall(model.screen)) {
                     model.settings = SettingsRoute.HowToPlay
                 }
             }
@@ -65,7 +66,7 @@ private fun Layer(visible: Boolean, content: @Composable () -> Unit) {
 
 @Composable
 fun MenuPage(exitToBoard: (() -> Unit)?, navigate: () -> Unit, guide: Boolean = false,
-             content: @Composable () -> Unit) {
+             back: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val target = if (exitToBoard == null) 48.dp else 64.dp
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -77,7 +78,8 @@ fun MenuPage(exitToBoard: (() -> Unit)?, navigate: () -> Unit, guide: Boolean = 
             verticalAlignment = Alignment.CenterVertically) {
             if (exitToBoard != null) {
                 Box(Modifier.weight(1f, fill = false)) {
-                    HeaderButton("Back to Family HQ", target, exitToBoard)
+                    if (back != null) MenuControl("Back", R.drawable.menu_back, true, Gold, click = back)
+                    else HeaderButton("Back to Family HQ", target, exitToBoard)
                 }
             }
             if (exitToBoard != null) Spacer(Modifier.width(6.dp))

@@ -12,7 +12,7 @@ import com.dirtyredz.starsling.scores.rank
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
-fun ResultScreen(model: GameViewModel) {
+fun ResultScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
         PlayerPictureArt(model.picture(player), 88)
@@ -37,6 +37,6 @@ fun ResultScreen(model: GameViewModel) {
         }
         Action("Play again") { model.playAgain() }
         if (model.personalId == null) Action(model.board.title, Cream) { model.leaderboard() }
-        Action("Back to " + player.display, Cream, onClick = model::back)
+        if (!boardMode) Action("Back to " + player.display, Cream, onClick = model::back)
     }
 }

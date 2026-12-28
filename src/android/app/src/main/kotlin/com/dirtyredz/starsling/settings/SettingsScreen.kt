@@ -13,7 +13,8 @@ import com.dirtyredz.starsling.session.Screen
 import com.dirtyredz.starsling.settings.update.rememberUpdateFlow
 
 @Composable
-fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
+fun SettingsScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, canInstall: Boolean, guide: () -> Unit) {
+    val boardMode = exitToBoard != null
     val context = LocalContext.current
     val updates = rememberUpdateFlow()
     val accountsOffered = rememberAccountEntry(model.board.state.online, boardMode)
@@ -46,6 +47,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
                 setting.enabled = enabled
             }
         }
+        if (exitToBoard != null) MenuAction("Back to Family HQ", Cream, click = exitToBoard)
     }
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         Label("Star Sling", 24, title = true)

@@ -145,7 +145,7 @@ fun BoardScreen(
         boardMode -> "Family sharing"
         else -> "Online options"
     }
-    TitledMenu(title, { if (!board.busy) back() }, exitToBoard,
+    TitledMenu(title, { if (!board.busy) back() }, boardMode,
         actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) },
         page = Triple(leaving, target?.key, board.checkedCode != null)
     ) {

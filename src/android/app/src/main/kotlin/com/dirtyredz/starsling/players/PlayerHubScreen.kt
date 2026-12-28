@@ -27,7 +27,7 @@ internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, o
     val player = requireNotNull(model.player)
     val enabled = model.canPlay(player)
     Box(Modifier.safeDrawingPadding()) {
-        TitledMenu(null, model::back, exitToBoard, wide = boardMode,
+        TitledMenu(null, model::back, boardMode, wide = boardMode,
             actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) }) {
             Panel(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically,

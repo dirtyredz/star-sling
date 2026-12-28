@@ -61,11 +61,12 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
                     else if (model.screen == Screen.Store) StoreScreen(model, exitToBoard, openSettings)
                     else if (model.screen == Screen.Hub) PlayerHubScreen(model, exitToBoard, openSettings)
                     else if (model.screen == Screen.Boards) BoardScreen(model, onTextInput, exitToBoard, openSettings)
-                    else MenuPage(exitToBoard, openSettings) {
+                    else MenuPage(exitToBoard, openSettings,
+                        back = model::back.takeIf { model.screen in listOf(Screen.Levels, Screen.Results) }) {
                         when (model.screen) {
                             Screen.Names -> NameScreen(model, onTextInput, boardMode = exitToBoard != null)
-                            Screen.Levels -> LevelScreen(model)
-                            Screen.Results -> ResultScreen(model)
+                            Screen.Levels -> LevelScreen(model, boardMode = exitToBoard != null)
+                            Screen.Results -> ResultScreen(model, boardMode = exitToBoard != null)
                             Screen.Error -> Action("Scores unavailable · Try again") { model.retryStorage(boardMode = exitToBoard != null) }
                             else -> CircularProgressIndicator(color = Cream)
                         }
