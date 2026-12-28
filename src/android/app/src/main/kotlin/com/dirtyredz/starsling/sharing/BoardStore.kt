@@ -14,6 +14,14 @@ enum class DeviceAge(val label: String) {
     Under13("Under 13"), Teen("13 to 17"), Adult("18 or older")
 }
 
+/** Which scores a device is showing. Each history is stored apart. */
+sealed interface ScoreHistory {
+    val database: String
+    data object Original : ScoreHistory { override val database = "scores.db" }
+    data object Local : ScoreHistory { override val database = "local.db" }
+    data class Board(val number: Long) : ScoreHistory { override val database get() = "board-$number.db" }
+}
+
 data class Installation(
     val legacy: Boolean, val membership: Membership, val enabled: Boolean,
     val provisional: Boolean = false, val age: DeviceAge? = null,
@@ -29,11 +37,12 @@ data class Installation(
     /** An under-13 device shares only picked names, never a typed one. */
     val pickedNamesOnly get() = active != null && age == DeviceAge.Under13
     val canAddPlayer get() = active != null && age == DeviceAge.Adult && membership.accepted
-    val database get() = when (val board = active) {
-        null -> if (legacy && !holdsHistory) "local.db" else "scores.db"
-        0L -> if (originalFamily && age != DeviceAge.Under13) "scores.db" else "board-0.db"
-        else -> "board-$board.db"
+    val scoreHistory get() = when (val board = active) {
+        null -> if (legacy && !holdsHistory) ScoreHistory.Local else ScoreHistory.Original
+        0L -> if (originalFamily && age != DeviceAge.Under13) ScoreHistory.Original else ScoreHistory.Board(0)
+        else -> ScoreHistory.Board(board)
     }
+    val database get() = scoreHistory.database
     val preferenceSuffix get() = if (database == "scores.db") "" else "-$database"
 }
 

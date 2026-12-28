@@ -35,7 +35,7 @@ internal fun mainMenuBoardAction(enabled: Boolean, joined: Boolean, boardMode: B
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     val state = model.board.state
-    key(boardMode, state.database, state.active, state.pickedNamesOnly) {
+    key(boardMode, model.board.scoreHistory, state.active, state.pickedNamesOnly) {
         PlayerMenu(model, onTextInput, boardMode)
     }
 }

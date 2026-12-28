@@ -44,6 +44,7 @@ class SharingSession(
     private fun transport(database: BoardScope) = WorkerTransport(BuildConfig.SCORE_BASE) { database.canRequest }
     private var http = transport(databaseScope)
     val joined get() = state.active != null
+    val scoreHistory get() = state.scoreHistory
     fun canPlay(name: PlayerName) = !busy && loaded && eligible(name)
     internal fun eligible(name: PlayerName) = names.visible(name.key) &&
         name.allowedOn(state.active, name.key in names.confirmed, state.pickedNamesOnly)
