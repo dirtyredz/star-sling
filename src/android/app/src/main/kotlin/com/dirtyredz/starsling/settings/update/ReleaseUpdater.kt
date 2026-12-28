@@ -5,6 +5,7 @@ import com.dirtyredz.starsling.BuildConfig
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
@@ -42,6 +43,7 @@ class ReleaseUpdater(private val context: Context) {
             require(sums == "$digest  $apk")
             val inspector = PackageInspector(context.packageManager, context.packageName)
             verifyPackage(inspector.installed(), inspector.archive(file), BuildConfig.SIGNER_SHA256)
+            ensureActive()
             file
         } catch (error: Exception) {
             file.delete()

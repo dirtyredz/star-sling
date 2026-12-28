@@ -47,7 +47,7 @@ class GitHubReleaseTest {
         }
         seen.clear()
         runBlocking { copyRelease(data.inputStream(), output, 70000) { seen.add(it) } }
-        assertEquals(32768L, seen.first())
+        assertEquals(listOf(32768L, 70000L), seen)
     }
 
     @Test fun failedWriteDoesNotAdvanceProgress() {

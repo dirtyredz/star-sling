@@ -25,9 +25,6 @@ internal fun UpdatePanel(flow: UpdateFlow, canInstall: Boolean, install: () -> U
         is Installing -> "Follow Android's instructions to finish."
     }
     if (message.isNotEmpty()) Label(message, 16, lines = Int.MAX_VALUE)
-    if (state is Idle || state is Offered || state is Ready) {
-        MenuAction("Check for updates", click = flow::check)
-    }
     when (state) {
         is Offered -> MenuAction(if (state.retry) "Retry download" else "Download",
             enabled = canInstall, click = flow::download)
@@ -41,5 +38,8 @@ internal fun UpdatePanel(flow: UpdateFlow, canInstall: Boolean, install: () -> U
         }
         is Ready -> MenuAction("Install", enabled = canInstall, click = install)
         else -> Unit
+    }
+    if (state is Idle || state is Offered || state is Ready) {
+        MenuAction("Check for updates", click = flow::check)
     }
 }

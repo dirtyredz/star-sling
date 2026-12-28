@@ -68,7 +68,8 @@ suspend fun copyRelease(
     written: suspend (Long) -> Unit = {}
 ): String {
     require(total == null || total in 1..limit)
-    var last = -1L
+    var lastStep = -1L
+    var reported = 0L
     val digest = MessageDigest.getInstance("SHA-256")
     val buffer = ByteArray(32768)
     var size = 0L
@@ -82,12 +83,14 @@ suspend fun copyRelease(
         digest.update(buffer, 0, count)
         output.write(buffer, 0, count)
         val step = if (total == null) size / 262144 else size * 100 / total
-        if (step != last) {
+        if (step != lastStep) {
             written(size)
-            last = step
+            lastStep = step
+            reported = size
         }
     }
     require(size > 0 && (total == null || size == total))
+    if (reported != size) written(size)
     return digest.digest().hex()
 }
 
