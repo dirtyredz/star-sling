@@ -5,6 +5,8 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
+  rmSync,
 } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve } from "node:path";
@@ -21,14 +23,13 @@ export function clientRevision(ref) {
   return ref.startsWith("v") ? "refs/tags/" + ref : ref;
 }
 
-export function prepare(ref, destination) {
+export function prepare(ref, dir) {
   const revision = clientRevision(ref);
   const sha = execFileSync(
     "git",
     ["rev-parse", "--verify", revision + "^{commit}"],
     options,
   ).trim();
-  const dir = mkdtempSync(join(destination, ref + "-"));
   const archive = join(dir, "client.tar");
   execFileSync("git", ["archive", "-o", archive, sha, "src/android"]);
   execFileSync("tar", ["-xf", archive, "-C", dir]);
@@ -40,6 +41,19 @@ export function prepare(ref, destination) {
   )
     throw Error("Unknown build contract");
   return { cwd, sha, env: { ...process.env, STAR_SLING_API_BASE: origin } };
+}
+
+// compile returns the verified APK; only that file outlives the build tree.
+export function retain(ref, destination, compile) {
+  clientRevision(ref);
+  const dir = mkdtempSync(join(destination, ref + "-"));
+  try {
+    const kept = dir + ".apk";
+    renameSync(compile(prepare(ref, dir)), kept);
+    return kept;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 export function verify(dex, id) {
@@ -75,21 +89,23 @@ function build(ref) {
     .map((name) => join(cache, name, "gradle-8.13/bin/gradle.bat"))
     .find((path) => existsSync(path));
   if (!cached) throw Error("Missing offline Gradle 8.13");
-  const { cwd, sha, env } = prepare(ref, resolve(".tmp"));
-  console.log(ref, sha);
-  execFileSync(
-    "cmd.exe",
-    [
-      "/d",
-      "/c",
-      cached +
-        " :app:assembleDebug -PfixtureMode=false --offline --no-daemon --no-configuration-cache",
-    ],
-    { cwd, env, stdio: "inherit" },
-  );
-  const apk = join(cwd, "app/build/outputs/apk/debug/app-debug.apk");
-  checkApk(apk, namespace + ".debug");
-  console.log(apk);
+  const kept = retain(ref, resolve(".tmp"), ({ cwd, sha, env }) => {
+    console.log(ref, sha);
+    execFileSync(
+      "cmd.exe",
+      [
+        "/d",
+        "/c",
+        cached +
+          " :app:assembleDebug -PfixtureMode=false --offline --no-daemon --no-configuration-cache",
+      ],
+      { cwd, env, stdio: "inherit" },
+    );
+    const apk = join(cwd, "app/build/outputs/apk/debug/app-debug.apk");
+    checkApk(apk, namespace + ".debug");
+    return apk;
+  });
+  console.log(kept);
 }
 
 export function device(run, inspect, serial, variant, action, ...args) {
