@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.dirtyredz.starsling.BuildConfig
 import com.dirtyredz.starsling.MainActivity
 import com.dirtyredz.starsling.gameplay.game.Stage
+import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
 
@@ -44,12 +45,22 @@ class ShotDriver(private val ui: ComposeTestRule) {
 
     fun selectNewPlayer(name: String) {
         if (ui.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
-            ui.onNodeWithText("Add a player").performScrollTo().performClick()
+            // A phone with a player offers no name entry, so another one is written straight to storage.
+            ui.runOnUiThread {
+                val player = requireNotNull(PlayerName.parse(name))
+                model.choosePicture(player, model.picture(player), playNow = true)
+            }
+        } else {
+            ui.onNode(hasSetTextAction()).performTextInput(name)
+            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
+            ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled().performClick()
         }
-        ui.onNode(hasSetTextAction()).performTextInput(name)
-        ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
-        ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled().performClick()
         ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Hub } }
+    }
+
+    /** The phone home offers only its primary player, and it has no control to change who that is. */
+    fun makePrimary(name: String) = ui.runOnUiThread {
+        model.board.phoneSettings.select(model.board.state.preferenceSuffix, requireNotNull(PlayerName.parse(name)))
     }
 
     private fun startTurn() {

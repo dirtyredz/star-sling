@@ -45,7 +45,8 @@ function Get-SeedPrefs {
         'device' = Get-DevicePrefs $true
         'settings' = @{ sound = $false; music = $false }
         'account-consent' = @{ saving = 'On' }
-        'phonePlayers' = @{ showMore = 'true' }
+        # Off, so a build that still has the switch shows the primary player's home.
+        'phonePlayers' = @{ showMore = 'false' }
         'personal-players' = @{}
     }
     # One saved player per account and save-status state: saved, waiting to save, needs review.

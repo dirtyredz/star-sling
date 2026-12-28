@@ -197,21 +197,26 @@ function Get-Words($xml) {
 }
 
 # Opens home and Device scores for scores.db and then local.db, and returns the words shown.
+# The phone home offers only the primary player; the controls 0.1.26 also had are left out of the comparison.
 function Read-Screens([string]$stage) {
     foreach ($history in $histories[0..1]) {
         Adb shell am force-stop $package
         Set-Prefs 'device' (Get-DevicePrefs ($history.Database -eq 'local.db'))
         Adb shell am start -W -n "$package/com.dirtyredz.starsling.MainActivity" | Out-Null
         $screen = Wait-Screen 'Device scores'
-        $home_ = @(Get-Words $screen)
+        $home_ = @(Get-Words $screen | Where-Object {
+            $_ -notin 'Show more players', 'Change primary player', 'Add a player'
+        })
         Save-Screen "$stage-$($history.Database)-home"
         $node = $screen.SelectSingleNode("//node[@text='Device scores']")
         if ($node.bounds -notmatch '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') { throw 'No bounds for Device scores' }
         Adb shell input tap (([int]$Matches[1] + [int]$Matches[3]) / 2) (([int]$Matches[2] + [int]$Matches[4]) / 2)
         $scores = @(Get-Words (Wait-Screen 'Best runs on this device'))
         Save-Screen "$stage-$($history.Database)-scores"
+        $primary = $history.Players[0][0]
+        if ($home_ -notcontains "Play as $primary") { throw "$stage app does not offer $primary from $($history.Database)" }
         foreach ($player in $history.Players) {
-            if ($home_ -notcontains $player[0] -or $scores -notcontains $player[0] -or $scores -notcontains "$($player[1])") {
+            if ($scores -notcontains $player[0] -or $scores -notcontains "$($player[1])") {
                 throw "$stage app does not show $($player[0]) $($player[1]) from $($history.Database)"
             }
         }

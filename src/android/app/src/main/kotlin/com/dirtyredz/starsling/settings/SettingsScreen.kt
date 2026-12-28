@@ -49,7 +49,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
     }
     Panel(Modifier.fillMaxWidth(), padding = PaddingValues(inset), gap = gap) {
         Label("Star Sling", 24, title = true)
-        Label("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", lines = Int.MAX_VALUE)
+        Label("Version ${BuildConfig.VERSION_NAME}", lines = Int.MAX_VALUE)
         // The board is updated by hand.
         if (!boardMode) {
             if (!canInstall) Label("Finish your turn before installing an update.", 16, lines = Int.MAX_VALUE)

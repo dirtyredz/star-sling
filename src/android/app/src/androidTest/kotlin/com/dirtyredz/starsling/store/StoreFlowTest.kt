@@ -18,10 +18,14 @@ class StoreFlowTest {
         ui.onNodeWithText(text).performScrollTo().performClick()
     }
 
-    private fun checkHub() {
-        for (title in listOf("Beacon Bay", "Sunstrike", "Starburst")) {
-            ui.onNodeWithText(title).performScrollTo().assertIsDisplayed()
-        }
+    private fun checkStoreSelections() {
+        tap("Open Store")
+        ui.onNodeWithText("Beacon Bay").assertIsSelected()
+        tap("Launchers")
+        ui.onNodeWithText("Sunstrike").assertIsSelected()
+        tap("Balloons")
+        ui.onNodeWithText("Starburst").assertIsSelected()
+        ui.onNodeWithContentDescription("Back").performClick()
     }
 
     @Test
@@ -49,29 +53,29 @@ class StoreFlowTest {
             tap("Balloons")
             tap("Starburst")
             ui.onNodeWithText("Back to Nico").performClick()
-            checkHub()
+            checkStoreSelections()
             playMiss()
+            makePrimary("Nico")
         }
         driver.launch {
-            val more = ui.onNodeWithText("Show more players")
-            val expand = isOff().matches(more.fetchSemanticsNode())
-            if (expand) more.performClick()
-            tap("Nico")
-            checkHub()
+            tap("Play as Nico")
+            checkStoreSelections()
             tap("Open Store")
             ui.onNodeWithText("Backgrounds").assertIsSelected()
             tap("Tide Gates")
             ui.onNodeWithText("Tide Gates").assertIsSelected().assert(hasText("Unlocked"))
             ui.onNodeWithContentDescription("Back").performClick()
-            ui.onNodeWithText("Tide Gates").assertExists()
-            ui.onNodeWithContentDescription("Back").performClick()
-            more.assertIsOn()
-            if (expand) more.performClick()
-            selectNewPlayer("Sage")
-            ui.onNodeWithText("Sunset Clouds").assertExists()
-            ui.onNodeWithText("Smiles").assertExists()
             tap("Open Store")
+            ui.onNodeWithText("Tide Gates").assertIsSelected()
+            ui.onNodeWithContentDescription("Back").performClick()
+            ui.onNodeWithContentDescription("Back").performClick()
+            ui.onNodeWithText("Play as Nico").assertExists()
+            selectNewPlayer("Sage")
+            tap("Open Store")
+            ui.onNodeWithText("Sunset Clouds").assertIsSelected()
             ui.onNodeWithText("Beacon Bay").assert(hasText("Unlock & use"))
+            tap("Balloons")
+            ui.onNodeWithText("Smiles").assertIsSelected()
         }
     }
 }

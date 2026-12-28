@@ -62,13 +62,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    internal fun selectPrimary(origin: BoardScope, name: PlayerName): Boolean {
-        if (!origin.canSaveTo(board.databaseScope) || !board.canPlay(name) ||
-            phonePlayers.none { it.key == name.key }) return false
-        board.phoneSettings.select(board.state.preferenceSuffix, name)
-        return true
-    }
-
     val best get() = selection.best
     val highestStart get() = selection.highestStart
 

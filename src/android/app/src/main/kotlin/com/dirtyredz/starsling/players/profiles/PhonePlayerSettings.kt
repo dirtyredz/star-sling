@@ -7,10 +7,6 @@ internal class PhonePlayerSettings(
     private val read: (String) -> String?,
     private val write: (String, String?) -> Unit
 ) {
-    var showMore: Boolean
-        get() = read("showMore") == "true"
-        set(value) = write("showMore", value.toString())
-
     fun primary(suffix: String, players: List<PlayerName>): PlayerName? {
         val key = read("primary$suffix")
         return players.firstOrNull { it.key == key } ?: players.firstOrNull()

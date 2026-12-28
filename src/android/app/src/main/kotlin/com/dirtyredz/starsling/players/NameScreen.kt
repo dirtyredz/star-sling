@@ -22,7 +22,7 @@ import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.settings.MenuTitle
 import com.dirtyredz.starsling.sharing.Lilac
 
-private enum class Page { Home, Add, Picture, Primary }
+private enum class Page { Home, Add, Picture }
 
 /** A joined board is managed from Family scores, so the main menu offers nothing for it. */
 internal fun mainMenuBoardAction(enabled: Boolean, joined: Boolean, boardMode: Boolean) = when {
@@ -46,9 +46,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     val origin = board.databaseScope
     val picked = board.state.pickedNamesOnly
     val recent = if (boardMode) model.recentPlayers.take(3) else emptyList()
-    val local = if (boardMode) emptyList() else model.phonePlayers
     val primary = if (boardMode) null else model.primaryPlayer
-    val players = if (primary == null) emptyList() else listOf(primary) + local.filterNot { it.key == primary.key }
 
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var input by rememberSaveable { mutableStateOf("") }
@@ -74,8 +72,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     }
     val picking = page == Page.Picture
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    BackHandler(!boardMode && !model.settings.covered &&
-        (editing != null || picking || page != Page.Home && primary != null)) {
+    BackHandler(!boardMode && !model.settings.covered && (editing != null || picking)) {
         if (picking) page = Page.Add else cancel()
     }
     if (boardMode && board.joined && page == Page.Home && editing == null) {
@@ -120,26 +117,19 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         Panel(Modifier.fillMaxWidth()) {
             if (!boardMode && !board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
             when {
-                primary != null && page == Page.Home -> {
+                primary != null -> {
                     Notices(model)
-                    PhonePlayerHome(model, players, primary, edit,
-                        change = { page = Page.Primary }, add = { page = Page.Add })
-                }
-                primary != null && page == Page.Primary -> {
-                    PrimaryChooser(model, players, primary, select = { name ->
-                        if (model.selectPrimary(origin, name)) page = Page.Home
-                    }, cancel = cancel)
+                    PhonePlayerHome(model, primary, edit)
                 }
                 picking && player != null -> PicturePicker(model, player, boardMode,
                     edit = { page = Page.Add }, cancel = cancel)
                 else -> {
-                    if (!boardMode && !typing) Label("Add a player", 25, title = true)
                     if (!boardMode) Notices(model)
                     if (!boardMode && board.joined && !typing) {
                         Action("Pick a family player", Lilac) { model.leaderboard() }
                         Label("or", 16)
                     }
-                    if (boardMode || board.joined) Label(when {
+                    Label(when {
                         picked -> "Pick a picture name"
                         board.joined -> "Pick a nickname"
                         else -> "Who’s playing?"
@@ -158,7 +148,6 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
                     }) {
                         if (player != null && board.canPlay(player)) page = Page.Picture
                     }
-                    if (primary != null) PhoneLink("Cancel", cancel)
                 }
             }
         }
