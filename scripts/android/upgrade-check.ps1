@@ -196,31 +196,54 @@ function Get-Words($xml) {
     $xml.SelectNodes("//node[@package='$package']") | ForEach-Object { $_.text; $_.'content-desc' } | Where-Object { $_ }
 }
 
-# Opens home and Device scores for scores.db and then local.db, and returns the words shown.
-# The phone home offers only the primary player; the controls 0.1.26 also had are left out of the comparison.
+function Tap-Word($screen, [string]$word) {
+    $node = $screen.SelectSingleNode("//node[@text='$word']")
+    if ($node.bounds -notmatch '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') { throw "No bounds for $word" }
+    Adb shell input tap (([int]$Matches[1] + [int]$Matches[3]) / 2) (([int]$Matches[2] + [int]$Matches[4]) / 2)
+}
+
+# Check each home independently. Only the unchanged scores screen is compared word for word.
 function Read-Screens([string]$stage) {
     foreach ($history in $histories[0..1]) {
         Adb shell am force-stop $package
         Set-Prefs 'device' (Get-DevicePrefs ($history.Database -eq 'local.db'))
         Adb shell am start -W -n "$package/com.dirtyredz.starsling.MainActivity" | Out-Null
         $screen = Wait-Screen 'Device scores'
-        $home_ = @(Get-Words $screen | Where-Object {
-            $_ -notin 'Show more players', 'Change primary player', 'Add a player'
-        })
+        $home_ = @(Get-Words $screen)
         Save-Screen "$stage-$($history.Database)-home"
-        $node = $screen.SelectSingleNode("//node[@text='Device scores']")
-        if ($node.bounds -notmatch '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') { throw 'No bounds for Device scores' }
-        Adb shell input tap (([int]$Matches[1] + [int]$Matches[3]) / 2) (([int]$Matches[2] + [int]$Matches[4]) / 2)
+        $primary = $history.Players[0][0]
+        foreach ($word in 'Star Sling', 'Settings', 'Device scores') {
+            if ($home_ -notcontains $word) { throw "$stage home missing $word" }
+        }
+        if ($stage -eq 'old' -and $home_ -contains "Play as $primary") {
+            Tap-Word $screen "Play as $primary"
+            $screen = Wait-Screen 'Change level'
+        } elseif ($home_ -match '^Play as ' -or $home_ -contains 'Back') {
+            throw "$stage home still has a named launch or Back step"
+        }
+        $actions = @(Get-Words $screen)
+        foreach ($word in 'Play', 'Change level', 'Open Store') {
+            if ($actions -notcontains $word) { throw "$stage missing $word for $primary" }
+        }
+        Tap-Word $screen 'Change level'
+        $levels = @(Get-Words (Wait-Screen 'Choose a level'))
+        if ($levels -notcontains "Back to $primary" -or $levels -notcontains "$($history.Players[0][4])") {
+            throw "$stage wrong primary or reached level for $($history.Database)"
+        }
+        Adb shell input keyevent 4
+        $screen = Wait-Screen 'Open Store'
+        if ($stage -eq 'old' -and $home_ -contains "Play as $primary") {
+            Adb shell input keyevent 4
+            $screen = Wait-Screen 'Device scores'
+        }
+        Tap-Word $screen 'Device scores'
         $scores = @(Get-Words (Wait-Screen 'Best runs on this device'))
         Save-Screen "$stage-$($history.Database)-scores"
-        $primary = $history.Players[0][0]
-        if ($home_ -notcontains "Play as $primary") { throw "$stage app does not offer $primary from $($history.Database)" }
         foreach ($player in $history.Players) {
             if ($scores -notcontains $player[0] -or $scores -notcontains "$($player[1])") {
                 throw "$stage app does not show $($player[0]) $($player[1]) from $($history.Database)"
             }
         }
-        "$($history.Database) home: $($home_ -join ' | ')"
         "$($history.Database) scores: $($scores -join ' | ')"
     }
     Adb shell am force-stop $package
