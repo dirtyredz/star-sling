@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Let players choose their picture
 
 Slice S1 of docs/plans/star-sling-public-release.md (Chosen scope). Twelve all-ages flat 2D pictures, synced to the leaderboard. The owner approved the redrawn mockups in docs/mockups/avatar-*.html.

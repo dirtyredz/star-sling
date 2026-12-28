@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Cap shared roster at 100 names if growth appears
 
 Each new canonical name adds a permanent D1 row (src/worker/scores.ts) that Android caches. Only if family play shows sustained growth: cap at 100 names, still updating existing bests.

@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Shared leaderboard Worker+D1 and app sync (S3, S4)
 
 Plan Chosen scope.

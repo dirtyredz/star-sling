@@ -12,8 +12,8 @@ fixes: []
 blocked_by: []
 relates: []
 ---
-# Star Sling Cloudflare credential: proper path (allow-list entry or own scoped token)
 
+# Star Sling Cloudflare credential: proper path (allow-list entry or own scoped token)
 
 On 2026-12-24 (about 5:35 PM CT) the first Star Sling deploy used Family HQ's scoped Cloudflare deploy token, op://FamilyHQ/fhq-cloudflare-api-token/credential (with FCC's account ID), outside FCC's cloudflare-run allow-list. This was a route-around and must not be repeated.
 

@@ -12,13 +12,14 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Setting to choose the background; sunset default; others reserved for purchase later
 
 ## Owner asks (verbatim)
 
-| # | Owner's words (verbatim, with source) | Acceptance check | Status |
-|---|---|---|---|
-| 1 | "there appears to only be 6 backgrounds, instead of repeating reserve these other backgrounds and purchasable background you can change, for now make a setting that allows a player to choose the background keep the first background default" (Owner, 2026-12-25, Mailbox answer on the v0.1.11 phone install) | Backgrounds no longer repeat by level; a player setting chooses one; the first (sunset) is the default; the others are reserved as future purchasables. | delivered in v0.1.16 through the store and player hub (dk-66784681) |
+| #   | Owner's words (verbatim, with source)                                                                                                                                                                                                                                                                             | Acceptance check                                                                                                                                        | Status                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | "there appears to only be 6 backgrounds, instead of repeating reserve these other backgrounds and purchasable background you can change, for now make a setting that allows a player to choose the background keep the first background default" (Owner, 2026-12-25, Mailbox answer on the v0.1.11 phone install) | Backgrounds no longer repeat by level; a player setting chooses one; the first (sunset) is the default; the others are reserved as future purchasables. | delivered in v0.1.16 through the store and player hub (dk-66784681) |
 
 Confirm with the owner before building whether the per-level change (dk-b1803cba) stops entirely. Purchases are later work.
 

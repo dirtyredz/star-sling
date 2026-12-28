@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Sounds with mute after first family play
 
 Owner ask: "We also have no sound in the game".

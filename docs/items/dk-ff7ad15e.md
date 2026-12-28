@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Drop saved gear for players permanently removed from a Family board
 
 Size: medium. Only if real usage shows accumulation: up to four preference keys stay per removed name. Use the existing permanent-discard path (store/PlayerInventory.kt:45).

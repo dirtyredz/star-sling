@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Give the recent-player tiles their own file instead of phone home owning them for wall entry
 
 RecentPlayers lives in players/PhonePlayerHome.kt but NameScreen also uses it for wall entry. Move the shared tiles out of the phone-only file. Follow-up to dk-3a609342.

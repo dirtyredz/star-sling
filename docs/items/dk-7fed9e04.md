@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Plan accounts for a worldwide audience: Google Play sign-in, worldwide board, recovery
 
 Owner, 2026-12-25 12:15 (relayed verbatim by Skippy): "This acct thing needs to be planned properly assuming a work wide audience. A person can play locally but needs an acct Google play to join the world eye and preserve their scores, an acct recovery section is needed."

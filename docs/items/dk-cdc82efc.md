@@ -12,6 +12,7 @@ fixes: []
 blocked_by: []
 relates: []
 ---
+
 # Make Star Sling safe to publish: no shared secret, per-device tokens, server defenses (v0.1.1)
 
 Plan: docs/plans/star-sling-public-safe.md
