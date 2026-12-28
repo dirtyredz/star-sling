@@ -64,7 +64,7 @@ FCC owns launcher and kiosk policy.
 
 ## Board launch contract
 
-FCC starts `com.dirtyredz.starsling/.MainActivity` explicitly (debug builds use the application ID `com.dirtyredz.starsling.debug`) from its own activity, without `FLAG_ACTIVITY_NEW_TASK`, with the boolean extra `com.dirtyredz.starsling.extra.BOARD_MODE` set to true. Board mode shows "Back to Family HQ" on every screen, keeps the screen on while visible, and finishes the activity on that button, Android Back, or three minutes without touch, key or text input. An unfinished run is discarded and saved scores stay. Without the extra, the app behaves as a normal phone launch. Star Sling never starts or stops lock task.
+FCC starts `com.dirtyredz.starsling/.MainActivity` explicitly (debug builds use the application ID `com.dirtyredz.starsling.debug`) from its own activity, without `FLAG_ACTIVITY_NEW_TASK`, with the boolean extra `com.dirtyredz.starsling.extra.BOARD_MODE` set to true. Board mode shows "Back to Family HQ" in Settings and at the top of the player list, How to play, loading and storage error screens, keeps the screen on while visible, and finishes the activity on that button, Android Back, or three minutes without touch, key or text input. An unfinished run is discarded and saved scores stay. Without the extra, the app behaves as a normal phone launch. Star Sling never starts or stops lock task.
 
 ## Android releases
 

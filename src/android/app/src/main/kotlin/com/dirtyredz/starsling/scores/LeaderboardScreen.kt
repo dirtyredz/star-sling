@@ -29,7 +29,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
     val board = exitToBoard != null
     val sharing = model.sharing
     val session = model.board
-    TitledMenu("Scores", model::back, exitToBoard,
+    TitledMenu("Scores", model::back, board,
         status = { SharingStatus(sharing, board) },
         actions = {
             if (sharing != Sharing.Local) {

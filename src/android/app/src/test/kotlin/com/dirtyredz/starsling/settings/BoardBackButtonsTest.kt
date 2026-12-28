@@ -1,0 +1,35 @@
+package com.dirtyredz.starsling.settings
+
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Test
+
+class BoardBackButtonsTest {
+    private fun source(path: String) = File("src/main/kotlin/com/dirtyredz/starsling/$path").readText()
+
+    @Test fun playerBackButtonsArePhoneOnly() {
+        for (path in listOf("players/LevelScreen.kt", "gameplay/results/ResultScreen.kt")) {
+            assertTrue(path, source(path).contains("if (!boardMode) Action(\"Back to \""))
+        }
+        assertTrue(source("store/StoreScreen.kt")
+            .contains(Regex("if \\(!board\\) \\{\\s+MenuAction\\(\"Back to \"")))
+    }
+
+    @Test fun familyHqLivesInSettingsNotTheMenuFooter() {
+        assertFalse(source("settings/TitledMenu.kt").contains("Family HQ"))
+        assertTrue(source("settings/SettingsScreen.kt")
+            .contains("MenuAction(\"Back to Family HQ\", Cream, click = exitToBoard)"))
+    }
+
+    @Test fun gameplayHasNoFamilyHqButtonAndPauseReachesSettings() {
+        val play = source("gameplay/play/PlayScreen.kt")
+        assertFalse(play.contains("Family HQ"))
+        assertTrue(play.contains("Settings\", Cream, onClick = openSettings)"))
+    }
+
+    @Test fun levelAndResultHeadersHaveABackArrow() {
+        assertTrue(source("StarSlingApp.kt")
+            .contains("model::back.takeIf { model.screen in listOf(Screen.Levels, Screen.Results) }"))
+        assertTrue(source("settings/SettingsHost.kt").contains("MenuControl(\"Back\", R.drawable.menu_back"))
+    }
+}

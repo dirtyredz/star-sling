@@ -10,7 +10,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 private const val columns = 3
 
 @Composable
-fun LevelScreen(model: GameViewModel) {
+fun LevelScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
         Label("Choose a level", 36, Gold, true)
@@ -25,6 +25,6 @@ fun LevelScreen(model: GameViewModel) {
                 }
             }
         }
-        Action("Back to " + player.display, Cream, onClick = model::back)
+        if (!boardMode) Action("Back to " + player.display, Cream, onClick = model::back)
     }
 }
