@@ -49,3 +49,5 @@
 - 2026-12-27 (dk-b0c0a289). Owner: level selection happens "the first time you go from player screen to playing"; afterwards Play again. The picked level is remembered per player until the process ends, and Change level on the hub reopens the picker.
 
 - 2026-12-27 (dk-4718ee96). Owner: "Device tab: Remove it; Family only". Scores has no Device/Family toggle. A device on a family board always uses Family, including one that had chosen Device; a device that is not on a board keeps its own scores.
+
+- 2026-12-28 (relayed by Skippy, question `starsling-parent-rename-meaning-1228`). Owner chose option A, nothing to build: "Kids names are just random generated names for the public, their names are only visible to family boards".
