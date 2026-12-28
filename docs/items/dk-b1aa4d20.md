@@ -2,8 +2,8 @@
 id: dk-b1aa4d20
 type: task
 created: 2026-12-26
-status: todo
-since: 2026-12-26
+status: done
+since: 2026-12-28
 area:
 priority: P3
 rank: zzzz
