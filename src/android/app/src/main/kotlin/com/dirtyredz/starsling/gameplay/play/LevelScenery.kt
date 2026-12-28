@@ -13,7 +13,8 @@ private const val sceneBottom = sceneHeight * (1f + skyTravel) + 2f
 internal sealed interface SkyScene {
     val id: String
     fun gradient(): Brush
-    fun scenery(viewport: Size): DrawScope.() -> Unit
+    /** [preview] asks for the card crop, where a scene has its own. */
+    fun scenery(viewport: Size, preview: Boolean = false): DrawScope.() -> Unit
 }
 
 internal enum class Scene(
@@ -30,7 +31,7 @@ internal enum class Scene(
         0f to Color(top), .333f to Color(upper), .667f to Color(lower), 1f to Color(bottom)
     )
 
-    override fun scenery(viewport: Size): DrawScope.() -> Unit {
+    override fun scenery(viewport: Size, preview: Boolean): DrawScope.() -> Unit {
         val draw = landscape()
         return { scale(viewport.width / sceneWidth, viewport.height / sceneHeight, Offset.Zero, draw) }
     }

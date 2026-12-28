@@ -2,8 +2,8 @@
 id: dk-378bfab7
 type: task
 created: 2026-12-27
-status: todo
-since: 2026-12-27
+status: done
+since: 2026-12-28
 area:
 priority: P3
 rank: zzzzy

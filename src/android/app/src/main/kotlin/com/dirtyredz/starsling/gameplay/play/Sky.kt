@@ -38,7 +38,7 @@ internal fun Sky(scene: SkyScene, preview: Boolean = false, flightNanos: () -> L
         val cream = Color(0xfffff9ec)
         val stars = if (preview) listOf(Offset(52f, 139f), Offset(315f, 232f)) else highStars
         val gradient = scene.gradient()
-        val landscape = if (preview && scene is StoreScene) scene.preview(size) else scene.scenery(size)
+        val landscape = scene.scenery(size, preview)
         onDrawBehind {
             drawRect(gradient)
             repeat(if (preview) 37 else 84) { i ->

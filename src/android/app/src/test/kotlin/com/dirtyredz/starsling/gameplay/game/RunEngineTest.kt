@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.gameplay.game
 
+import com.dirtyredz.starsling.gameplay.play.burstOverscan
 import kotlin.math.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -192,7 +193,7 @@ class RunEngineTest {
             assertEquals(-inset, lane.stackTop, 0f)
             for (i in 0 until Difficulty.count) {
                 val bottom = lane.pivotY - (Difficulty.distance(i) - Difficulty.radius(i)) * lane.scale
-                if (bottom >= -inset) assertTrue("balloon $i on $w x $h", lane.shouldDrawBalloon(i))
+                if (bottom >= -inset) assertTrue("balloon $i on $w x $h", lane.shouldDrawBalloon(i, burstOverscan))
             }
         }
     }

@@ -13,6 +13,9 @@ import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.gameplay.game.*
 import kotlin.math.*
 
+// Include bursts whose centers have scrolled past either edge.
+internal const val burstOverscan = 110f
+
 @Composable
 internal fun PlayfieldCanvas(
     run: RunEngine,
@@ -40,7 +43,7 @@ internal fun PlayfieldCanvas(
         clipRect(top = lane.stackTop) {
             inLane {
                 for (i in 0 until Difficulty.count) {
-                    if (!lane.shouldDrawBalloon(i)) continue
+                    if (!lane.shouldDrawBalloon(i, burstOverscan)) continue
                     translate(0f, -Difficulty.distance(i)) {
                         val travel = run.travelSinceHit(i)
                         if (travel < 0f) balloonArt.draw(this, i)

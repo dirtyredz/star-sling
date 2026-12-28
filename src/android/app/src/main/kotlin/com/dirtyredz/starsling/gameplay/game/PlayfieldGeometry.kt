@@ -11,10 +11,10 @@ class PlayfieldGeometry(private val view: View, run: RunEngine) {
     val pivotY = view.height / 2 + max(310f, run.cameraTip * cos(Math.toRadians(run.angle)).toFloat()) * scale
     val stackTop = -view.marginY
 
-    fun shouldDrawBalloon(index: Int): Boolean {
+    /** [overscan] is how far the artwork reaches from a balloon's center, in lane units. */
+    fun shouldDrawBalloon(index: Int, overscan: Float): Boolean {
         val center = pivotY - Difficulty.distance(index) * scale
-        // Include bursts whose centers have scrolled past either edge.
-        val margin = 110f * scale
+        val margin = overscan * scale
         return center in (stackTop - margin)..(view.height + margin)
     }
 

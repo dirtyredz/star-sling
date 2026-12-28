@@ -50,6 +50,14 @@ $serial = 'emulator-5554'
 $ownAdb = !(Get-Process adb -ErrorAction SilentlyContinue)
 $emulator = $null
 
+$expected = @(
+    'BoardNamesPersistenceTest.aNameHiddenByAnEarlierReleaseShowsAgain'
+    'LevelPickerTest.relaunchOffersReachedLevelsAndCarriesTheTotal'
+    'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
+    'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
+    'StoreFlowTest.unlocksFollowThePlayerAcrossTurnsAndRelaunch'
+)
+
 function Get-Targets {
     $devices = adb devices
     if ($LASTEXITCODE) { throw 'adb devices failed' }
@@ -89,10 +97,11 @@ function Invoke-DeviceTests {
     $process.WaitForExit()
     $lines = Get-Content "$repo\$job.log"
     if ($process.ExitCode -or !($lines -match '^INSTRUMENTATION_CODE: -1$') -or
-        !($lines -match '^OK \(5 tests\)$')) { throw "Instrumentation failed, see $job.log" }
+        !($lines -match "^OK \($($expected.Count) tests\)$")) { throw "Instrumentation failed, see $job.log" }
 
     # AndroidJUnitRunner reports one status bundle per start and completion.
-    $report = [xml]'<testsuite name="AndroidJUnitRunner" tests="5" errors="0" failures="0" skipped="0"/>'
+    $report = [xml]'<testsuite name="AndroidJUnitRunner" errors="0" failures="0" skipped="0"/>'
+    $report.DocumentElement.SetAttribute('tests', $expected.Count)
     $class = $method = $null
     foreach ($line in $lines) {
         if ($line -match '^INSTRUMENTATION_STATUS: class=(.+)$') { $class = $Matches[1] }
@@ -107,7 +116,7 @@ function Invoke-DeviceTests {
             $class = $method = $null
         }
     }
-    if ($report.SelectNodes('//testcase').Count -ne 5) { throw "Incomplete statuses in $job.log" }
+    if ($report.SelectNodes('//testcase').Count -ne $expected.Count) { throw "Incomplete statuses in $job.log" }
     $dir = New-Item -ItemType Directory -Force -Path "app/build/outputs/androidTest-results/connected/$job"
     $report.Save("$($dir.FullName)\TEST-AndroidJUnitRunner.xml")
     Write-Output "Recorded AndroidJUnitRunner results in $dir"
@@ -156,17 +165,10 @@ try {
     }
     $cases = @(Get-ChildItem $results -Recurse -Filter 'TEST-*.xml' |
         ForEach-Object { ([xml](Get-Content $_.FullName -Raw)).SelectNodes('//testcase') })
-    $expected = @(
-        'BoardNamesPersistenceTest.aNameHiddenByAnEarlierReleaseShowsAgain'
-        'LevelPickerTest.relaunchOffersReachedLevelsAndCarriesTheTotal'
-        'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
-        'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
-        'StoreFlowTest.unlocksFollowThePlayerAcrossTurnsAndRelaunch'
-    )
     $actual = $cases | ForEach-Object { $_.classname.Split('.')[-1] + '.' + $_.name } | Sort-Object
     if (($actual -join ',') -cne ($expected -join ',') -or
         ($cases | Where-Object { $_.SelectSingleNode('failure|error|skipped') })) {
-        throw "Expected five passing connected tests, got $actual"
+        throw "Expected $($expected.Count) passing connected tests, got $actual"
     }
     Write-Output "$job passed in $($suite.Elapsed)"
 } finally {

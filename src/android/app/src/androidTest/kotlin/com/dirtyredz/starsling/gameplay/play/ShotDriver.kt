@@ -60,6 +60,11 @@ class ShotDriver(private val ui: ComposeTestRule) {
 
     fun finishMiss(name: String) = launch {
         selectNewPlayer(name)
+        playMiss()
+    }
+
+    /** From the hub, plays one scoreless turn through to results. */
+    fun playMiss() {
         startTurn()
         missTurn(1)
         check(frame().total == 0)
@@ -76,11 +81,10 @@ class ShotDriver(private val ui: ComposeTestRule) {
         ui.waitForIdle()
     }
 
-    fun earnBest(name: String, beforePlay: () -> Unit = {}): Long {
+    fun earnBest(name: String): Long {
         var duration = 0L
         launch {
             selectNewPlayer(name)
-            beforePlay()
             startTurn()
             for (level in 1..2) {
                 shoot(level, -0.5..0.5)
