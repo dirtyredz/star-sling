@@ -27,7 +27,7 @@ ANU `fastCheck` and `androidDebug`. Each fix gets a headless JVM test where the 
 
 - Claim: the four behaviours above are fixed on the built app.
 - Method: debug builds (`-PfixtureMode=true` where no server is needed; this repo's Worker under local Wrangler where a board is needed, joined through the app's normal flow, scores earned by play) of the pre-change SHA and the candidate on a headless API 36 emulator on Folkvangr, adb and uiautomator, a screenshot per check. No production services.
-  - V1: on the manage board page, open the leave (or remove) confirmation, send `input keyevent BACK`: the confirmation closes and the board page stays. A second Back leaves board management.
+  - V1: on the manage board page, with `input keyevent BACK` and each case separately: (a) with the leave confirmation open, it closes and the board page stays; (b) with the remove confirmation open (a second installation or name to remove, made through the app or the Worker's API), it closes and the board page stays; (c) in code entry, it returns to the board management page it came from. A further Back then leaves board management.
   - V2: the Store header shows Settings; it opens Settings, and Back returns to the Store.
   - V3: a board with ranked players and one unplayed name: the unplayed name is below the last ranked row.
   - V4: in wall-board mode, with no input, force an Activity recreation about 90 s in: the app exits about 180 s after the last input, not 180 s after the recreation (within 15 s).
