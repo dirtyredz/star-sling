@@ -93,6 +93,7 @@ class LevelPickerTest {
             ui.onNodeWithText("Open Store").assertHasClickAction()
             ui.onNodeWithContentDescription("Back").performClick()
             tap("Device scores")
+            ui.onNodeWithText("Scores").assertIsDisplayed()
             systemBack()
             ui.onNodeWithText("Play as Robin").assertHasClickAction()
         }
