@@ -26,8 +26,8 @@ internal fun phoneStandings(
     val ranked = rows.map { PhoneStanding(it.player, it, configured || current?.key == it.player.key) }
     val stands = podium(rows, configured, joined).size
     val list = buildList {
-        for (player in unscored) add(PhoneStanding(player, null, offersPlay = true))
         addAll(ranked.drop(stands))
+        for (player in unscored) add(PhoneStanding(player, null, offersPlay = true))
         // The former footer also offered the current player before their first recorded turn.
         if (current != null && (unscored + rows.map { it.player }).none { it.key == current.key }) {
             add(PhoneStanding(current, null, offersPlay = true))

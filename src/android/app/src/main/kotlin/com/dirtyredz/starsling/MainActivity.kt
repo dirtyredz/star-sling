@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val session = BoardSession.open(intent.getBooleanExtra(BoardSession.EXTRA_BOARD_MODE, false),
-            SystemClock::elapsedRealtime)
+            savedInstanceState?.takeIf { it.containsKey(LAST_INPUT) }?.getLong(LAST_INPUT), SystemClock::elapsedRealtime)
         board = session
         if (session != null) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -30,8 +30,17 @@ class MainActivity : ComponentActivity() {
         setContent { StarSlingApp(exitToBoard = session?.let { ::finish }, onTextInput = ::onUserInteraction) }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        board?.let { outState.putLong(LAST_INPUT, it.lastInput) }
+    }
+
     // Android calls this for touches and keys; soft-keyboard typing arrives through onTextInput.
     override fun onUserInteraction() {
         board?.input()
+    }
+
+    private companion object {
+        const val LAST_INPUT = "boardLastInput"
     }
 }

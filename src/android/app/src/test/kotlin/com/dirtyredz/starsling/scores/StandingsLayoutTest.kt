@@ -40,6 +40,15 @@ class StandingsLayoutTest {
         assertEquals(listOf(PhoneStanding(sam, null, offersPlay = true)), family.list)
     }
 
+    @Test fun namesWithoutAScoreSitBelowEveryRankedRow() {
+        val kim = names[2]
+        val family = phoneStandings(four, listOf(requireNotNull(PlayerName.parse("Max"))), null,
+            configured = true, joined = true)
+        assertEquals(listOf("Lee", "Max"), family.list.map { it.player.display })
+        val device = phoneStandings(rows, listOf(kim), null, configured = true, joined = false)
+        assertEquals(listOf(ava, sam, kim), device.list.map { it.player })
+    }
+
     @Test fun leaveRoomForNamesBetweenRankAndScore() {
         for (width in listOf(380f, 512f)) {
             val zoom = (width + 32f) / 410f
