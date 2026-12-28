@@ -1,5 +1,9 @@
-# Made-up data that upgrade-check.ps1 writes over the old app's storage. Dot-source it; it only defines data.
-# One history per ScoreHistory case, with different names so a screen shows which database it read.
+<#
+.SYNOPSIS
+Made-up data that upgrade-check.ps1 writes over the old app's storage. Dot-source it; it only defines data.
+.DESCRIPTION
+One history per ScoreHistory case, with different names so a screen shows which database it read.
+#>
 
 # Rows are name, score, pending, picture id, level reached. The first row of a history is its recent primary player.
 $histories = @(
