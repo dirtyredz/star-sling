@@ -56,6 +56,7 @@ $expected = @(
     'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
     'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
     'StoreFlowTest.unlocksFollowThePlayerAcrossTurnsAndRelaunch'
+    'UpdatePanelTest.installIsAbsentUntilTheLastByteHasBeenVerified'
 )
 
 function Get-Targets {

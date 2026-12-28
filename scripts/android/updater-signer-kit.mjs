@@ -1,7 +1,7 @@
 // Test-only sources and release feed for updater-signer-check.ps1 (dk-90a633b9).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 
@@ -29,9 +29,10 @@ function patch(file, from, to) {
 }
 
 // Every patch here applies to the old and the fixed build alike.
-function testOnly(dir, pin) {
-  const release = join(dir, update, "GitHubRelease.kt");
-  const updater = join(dir, update, "ReleaseUpdater.kt");
+function testOnly(dir, pin, location) {
+  const updater = join(dir, location, "ReleaseUpdater.kt");
+  const github = join(dir, location, "GitHubRelease.kt");
+  const release = existsSync(github) ? github : updater;
   patch(
     release,
     '"https://api.github.com/repos/$repo/releases/latest"',
@@ -89,19 +90,30 @@ function prepare(ref, destination, pin) {
       "src/android",
     );
     execFileSync("tar", ["-xf", archive, "-C", destination]);
+    const moved = existsSync(join(dir, inspector));
+    const location = moved ? update : settings;
     if (build === "old") {
-      const file = join(dir, inspector);
+      const file = join(dir, location, "PackageInspector.kt");
       writeFileSync(file, git("show", fix + "~1:" + inspectorBeforeMove));
-      patch(
-        file,
-        "package com.dirtyredz.starsling.settings\n",
-        "package com.dirtyredz.starsling.settings.update\n",
+      if (moved) {
+        patch(
+          file,
+          "package com.dirtyredz.starsling.settings\n",
+          "package com.dirtyredz.starsling.settings.update\n",
+        );
+      }
+    }
+    testOnly(dir, pin, location);
+    if (build === "fixed") {
+      const panel = join(dir, location, "UpdatePanel.kt");
+      writeFileSync(
+        join(destination, "flow.txt"),
+        existsSync(panel) ? "download" : "legacy",
       );
     }
-    testOnly(dir, pin);
   }
   console.log(
-    "source " + sha + ", old = same with " + inspector + " before " + fix,
+    "source " + sha + ", old = same with PackageInspector.kt before " + fix,
   );
 }
 
@@ -122,6 +134,21 @@ function serve(apk) {
   createServer((request, response) => {
     console.log(new Date().toISOString(), request.url);
     const body = routes[request.url];
+    if (body === bytes) {
+      response.writeHead(200, { "Content-Length": bytes.length });
+      const chunk = Math.ceil(bytes.length / 16);
+      let offset = 0;
+      const timer = setInterval(() => {
+        response.write(bytes.subarray(offset, offset + chunk));
+        offset += chunk;
+        if (offset >= bytes.length) {
+          clearInterval(timer);
+          response.end();
+        }
+      }, 400);
+      response.on("close", () => clearInterval(timer));
+      return;
+    }
     response.writeHead(body ? 200 : 404);
     response.end(body);
   }).listen(8765, "127.0.0.1", () => console.log("serving", digest));

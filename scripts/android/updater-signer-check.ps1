@@ -129,12 +129,29 @@ function Test-Updater([string]$build) {
     Adb shell am start -W -n "$package/$package.MainActivity" | Out-Null
     Tap-Node 'content-desc' 'Settings'
     Tap-Node 'text' 'Check for updates'
-    Tap-Node 'text' 'Install update'
+    if ($downloadFirst) {
+        Tap-Node 'text' 'Download'
+        Save-Screen "$build-transfer"
+    } else {
+        Tap-Node 'text' 'Install update'
+    }
     $until = (Get-Date).AddSeconds(90)
     do {
         Start-Sleep -Seconds 3
         $trace = @(Adb logcat -d -s 'UpdaterKit:I')
     } until (($trace -match 'UpdaterKit.*: (verified|rejected)') -or (Get-Date) -ge $until)
+    if ($downloadFirst) {
+        if ($trace -match 'UpdaterKit.*: rejected') {
+            Adb shell rm -f /sdcard/ui.xml
+            Adb shell uiautomator dump /sdcard/ui.xml | Out-Null
+            $screen = [xml]((Adb shell cat /sdcard/ui.xml) -join '')
+            if ($screen.SelectSingleNode("//node[@text='Install']")) { throw 'Rejected APK offered Install' }
+        } elseif ($trace -match 'UpdaterKit.*: verified') {
+            Tap-Node 'text' 'Install'
+        } else {
+            throw 'Missing verification trace'
+        }
+    }
     Start-Sleep -Seconds 8
     $resumed = (@(Adb shell dumpsys activity activities) -match 'mResumedActivity') -join ' '
     Save-Screen $build
@@ -214,6 +231,7 @@ try {
     $pin = (Get-FileHash "$work\test.cer" -Algorithm SHA256).Hash.ToLower()
     & node.exe scripts\android\updater-signer-kit.mjs prepare $Source $work $pin
     if ($LASTEXITCODE) { throw 'Source preparation failed' }
+    $downloadFirst = (Get-Content "$work\flow.txt" -Raw) -eq 'download'
 
     Build-Apk 'old' 'old'
     Build-Apk 'fixed' 'fixed'
