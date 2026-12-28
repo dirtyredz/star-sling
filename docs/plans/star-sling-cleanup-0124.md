@@ -23,8 +23,8 @@ Plan: Astra, trimmed by plan-trimmer. Base `ba4d8f0`. Build only against the Cho
 | # | Owner's words (verbatim, with source) | Slice | Real-data acceptance check | Status |
 |---|---|---|---|---|
 | 1 | “starting at 3 AM i want you to start getting more work done, we have plenty of backlog to work through” — owner, 2026-12-28 | S1–S8 | Candidate builds pass both ANU gates. Earned scores, pictures, levels and equipment survive an in-place upgrade. | kept |
-| 2 | “Fold the single-file results package into scores” — dk-d26d284a | S8 | Complete a real turn and verify results, rank and replay navigation. | kept |
-| 3 | “group game/, play/ and results/ under a gameplay parent” — dk-5e680e78 | S8 | Complete the same turn through the regrouped packages. | kept |
+
+Package placement is ticket text, not an owner ask: dk-d26d284a ("results into scores", filed by the F2 pre-push review) and dk-5e680e78 ("game/, play/ and results/ under a gameplay parent", filed by the Release 1 topology review) conflict. The lead chose `gameplay/results/`; Skippy confirmed it on 2026-12-28.
 
 ## Goal
 
@@ -88,7 +88,14 @@ Implementer must run the following checks. No builds or tests were executed duri
 
 ## Validation
 
-Validation: none (internal refactoring and tooling cleanup with no claimed user-visible improvement or proven audio fix).
+The cleanups claim no outcome. The one visible change in the batch (dk-75f8e4c7, with dk-8a70711f) is measured by the independent validator.
+
+- Claim: on a joined wall board, Family scores lists unplayed names below the ranked players, and phone Back on the sharing page still cancels a checked code before leaving.
+- Metric: rendered row order (pass/fail); Back sequence (pass/fail).
+- Method: same steps on both SHAs on a Folkvangr emulator (`-gpu host`), a joined roster with earned scores and at least one unplayed name.
+- Runs: 1 per SHA.
+- Target: before, unplayed names above ranked rows; after, below. Back behaves the same on both.
+- Baseline: pending
 
 ## Docs
 
