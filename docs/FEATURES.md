@@ -26,6 +26,8 @@ On phone Scores, Family scores stand the top three on a podium, as do device-onl
 
 On a joined wall board, **Who’s playing?** puts up to three players with scores on the podium. A finished turn counts even at zero. The fourth player and those below appear in rows with rank, Level and Best. Ties keep the same rank across the podium and rows. Unplayed names come last without a rank, just as in Family scores.
 
+On every podium, first stands tallest, followed by second and third. Tied players stand at the same height, even with a YOU badge, a pending score or a name that wraps.
+
 Tap a podium spot, a row or **Open** to open the player’s hub. Tap the pencil beside a podium rank or at the end of a scored row to change the picture. The podium and rows scroll together. The buttons to add a player and view Family scores stay at the bottom. In Family scores, **Manage board** ends the list on a phone and scrolls with it. On the wall board it stays at the bottom. The main menu has none once joined.
 
 Short sound effects play for the launch, each pop (rising slightly along a shot), a miss, a cleared level and a new best. Music continues across every screen, including pause, results, scores and settings. It goes silent when you turn Music off, leave the app or return to Family HQ. Both controls default to on, follow media volume and remember your choices on each phone or board.
