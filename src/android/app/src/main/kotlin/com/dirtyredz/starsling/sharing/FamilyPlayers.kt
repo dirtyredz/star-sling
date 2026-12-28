@@ -16,6 +16,27 @@ import com.dirtyredz.starsling.players.allowedOn
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.SharingSession
 
+enum class AddPlayerOutcome(val feedback: String) {
+    Saved("Saved. Pick this player in Family scores or add another."),
+    NameNotAllowed("Try another first name or nickname."),
+    Full("All 32 spots are taken. Play an existing name."),
+    Removed("That name was removed. Choose another."),
+    Refused("That name isn’t allowed. Try another."),
+    TooSoon("Wait a minute and try again."),
+    Failed("Couldn’t add this player. Refresh and try again."),
+    Offline("You’re offline. Connect and try again.");
+
+    companion object {
+        fun rejected(status: Int) = when (status) {
+            409 -> Full
+            410 -> Removed
+            422 -> Refused
+            429 -> TooSoon
+            else -> Failed
+        }
+    }
+}
+
 @Composable
 fun UnscoredPlayer(model: GameViewModel, player: PlayerName) {
     Panel(Modifier.fillMaxWidth()) {
@@ -36,9 +57,9 @@ fun AddFamilyPlayer(board: SharingSession, onTextInput: () -> Unit) {
         if (player != null && !board.busy) {
             focus.clearFocus()
             feedback = ""
-            board.addPlayer(origin, player) { error ->
-                if (error == null) input = ""
-                feedback = error ?: "Saved. Pick this player in Family scores or add another."
+            board.addPlayer(origin, player) { outcome ->
+                if (outcome == AddPlayerOutcome.Saved) input = ""
+                feedback = outcome.feedback
             }
         }
     }
