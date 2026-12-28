@@ -13,11 +13,8 @@ internal enum class StoreScene(override val id: String, private vararg val color
 
     override fun gradient() = Brush.verticalGradient(colors.map { Color(it) })
 
-    override fun scenery(viewport: Size) = landscape(StoreFrame(viewport), preview = false)
-
-    fun preview(viewport: Size) = landscape(StoreFrame(viewport, preview = true), preview = true)
-
-    private fun landscape(frame: StoreFrame, preview: Boolean): DrawScope.() -> Unit {
+    override fun scenery(viewport: Size, preview: Boolean): DrawScope.() -> Unit {
+        val frame = StoreFrame(viewport, preview)
         val draw = when (this) {
             BeaconBay -> beaconBay(frame, preview)
             WindroseHill -> windroseHill(frame)
