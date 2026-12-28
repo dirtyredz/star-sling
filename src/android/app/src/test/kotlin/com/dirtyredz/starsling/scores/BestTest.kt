@@ -4,7 +4,7 @@ import com.dirtyredz.starsling.players.PlayerName
 import org.junit.Assert.*
 import org.junit.Test
 
-class ScoreStoreTest {
+class BestTest {
     @Test fun recentNamesZeroMaximaAndTies() {
         fun name(s: String) = PlayerName.parse(s)!!
         val first = emptyList<Best>().record(name("Ava"), 0, 200L)

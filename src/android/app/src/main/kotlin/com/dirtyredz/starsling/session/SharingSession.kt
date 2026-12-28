@@ -36,6 +36,9 @@ class SharingSession(
     internal val consent = ConsentSettings.open(app, state)
     var databaseScope = BoardScope(state.online)
         private set
+    /** Replaced together with [databaseScope]. */
+    internal var storage by mutableStateOf(BoardStorage(app, state.files))
+        private set
     private fun transport(database: BoardScope) = WorkerTransport(BuildConfig.SCORE_BASE) { database.canRequest }
     private var http = transport(databaseScope)
     val joined get() = state.active != null
@@ -64,8 +67,6 @@ class SharingSession(
     var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
         private set
 
-    private lateinit var store: ScoreStore
-    private lateinit var flags: BoardNames
     private lateinit var scores: ScoreRepository
     private lateinit var choices: PictureRepository
 
@@ -79,15 +80,13 @@ class SharingSession(
 
     private suspend fun openDatabase() {
         loaded = false
-        store = ScoreStore(app, state.database)
-        flags = BoardNames(store)
-        choices = PictureRepository(PictureStore(store)) { pictures = it }
+        choices = PictureRepository(storage.pictures) { pictures = it }
         val server = if (joined) WorkerScores(http, requireNotNull(device.token)) else null
-        scores = ScoreRepository(store, server, choices, flags, { next ->
+        scores = ScoreRepository(storage.scores, server, storage.names, choices, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
         }, ::discarded, onRoster = { roster = it }) { rows = it }
-        remembered = withContext(Dispatchers.IO) { store.remembered() }
+        remembered = withContext(Dispatchers.IO) { storage.scores.remembered() }
         choices.load()
         scores.load()
         loaded = true
@@ -117,14 +116,10 @@ class SharingSession(
         withContext(NonCancellable) {
             withContext(Dispatchers.IO) {
                 device.save(next)
-                store.close()
-                if (previous.active != null && next.membership.board != previous.active &&
-                    previous.database != "scores.db") {
-                    check(app.deleteDatabase(previous.database) || !app.getDatabasePath(previous.database).exists())
+                storage.close()
+                previous.filesRetiredBy(next)?.let {
+                    it.delete(app)
                     phoneSettings.clear(previous.preferenceSuffix)
-                    for (key in listOf("levels", "backgrounds")) {
-                        app.getSharedPreferences(key + previous.preferenceSuffix, 0).edit().clear().apply()
-                    }
                 }
             }
             checkedCode = null
@@ -136,6 +131,7 @@ class SharingSession(
             names = NameState()
             state = next
             databaseScope = BoardScope(next.online)
+            storage = BoardStorage(app, next.files)
             http = transport(databaseScope)
             games.forEach { it.reset(if (destination == Screen.Boards) destination else Screen.Loading) }
             try {

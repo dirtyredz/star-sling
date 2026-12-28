@@ -1,7 +1,6 @@
 package com.dirtyredz.starsling.scores
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.SharedPreferences
 import com.dirtyredz.starsling.game.Difficulty
 import com.dirtyredz.starsling.players.PlayerName
@@ -14,8 +13,6 @@ class ReachedLevels(private val read: (String) -> Int, private val write: (Strin
         if (level > read(player.key)) write(player.key, level)
     }
 }
-
-fun ReachedLevels(context: Context, suffix: String = "") = ReachedLevels(context.getSharedPreferences("levels" + suffix, Context.MODE_PRIVATE))
 
 // A synchronous commit, so a newly opened level is on disk before it can be played, even if the process is killed.
 // It runs once per cleared level, between shots, on a preferences file holding only these levels.

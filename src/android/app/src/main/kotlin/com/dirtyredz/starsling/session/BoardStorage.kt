@@ -1,0 +1,37 @@
+package com.dirtyredz.starsling.session
+
+import android.content.Context
+import com.dirtyredz.starsling.players.PictureStore
+import com.dirtyredz.starsling.scores.BoardNames
+import com.dirtyredz.starsling.scores.ReachedLevels
+import com.dirtyredz.starsling.scores.ScoreStore
+import com.dirtyredz.starsling.sharing.Installation
+import com.dirtyredz.starsling.store.PlayerInventory
+
+internal data class BoardFiles(val database: String, val levels: String, val backgrounds: String) {
+    /** The database must be closed. */
+    fun delete(context: Context) {
+        check(context.deleteDatabase(database) || !context.getDatabasePath(database).exists())
+        for (name in listOf(levels, backgrounds)) {
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+    }
+}
+
+internal val Installation.files get() =
+    BoardFiles(database, "levels$preferenceSuffix", "backgrounds$preferenceSuffix")
+
+/** Leaving a board deletes its disposable cache. Device play and the original history are kept. */
+internal fun Installation.filesRetiredBy(next: Installation) =
+    files.takeIf { active != null && next.membership.board != active && database != "scores.db" }
+
+/** One BoardScope's database and preferences. */
+internal class BoardStorage(context: Context, files: BoardFiles) {
+    val scores = ScoreStore(context, files.database)
+    val names = BoardNames(scores)
+    val pictures = PictureStore(scores)
+    val levels = ReachedLevels(context.getSharedPreferences(files.levels, Context.MODE_PRIVATE))
+    val inventory = PlayerInventory(context.getSharedPreferences(files.backgrounds, Context.MODE_PRIVATE))
+
+    fun close() = scores.close()
+}

@@ -30,8 +30,7 @@ internal data class Progress(
     )
 
     fun equip(item: Item): Progress {
-        require(item.price == 0 || item.id in gear.owned)
-        val updated = copy(owned = gear.owned + item.id)
+        val updated = copy(owned = gear.equip(item).owned)
         return when (item) {
             is Item.Background -> updated.copy(background = item.id)
             is Item.Launcher -> updated.copy(launcher = item.id)

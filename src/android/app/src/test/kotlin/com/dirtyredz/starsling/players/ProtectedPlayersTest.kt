@@ -59,6 +59,15 @@ class ProtectedPlayersTest {
         assertTrue(players.players(api.account).isEmpty())
     }
 
+    @Test fun equippingWritesOnlyItsSlotAndReselectionFillsAnUnsetOne() {
+        val fresh = device.copy(owned = emptySet(), background = null, launcher = "future", balloons = null)
+        val starburst = fresh.equip(StoreCatalog.balloons[1])
+        assertEquals(fresh.copy(balloons = StoreCatalog.balloons[1].id, owned = starburst.owned), starburst)
+        assertTrue(StoreCatalog.balloons[1].id in starburst.owned)
+        assertEquals(StoreCatalog.sunset.id, fresh.equip(StoreCatalog.sunset).background)
+        assertEquals(StoreCatalog.sling.id, fresh.equip(StoreCatalog.sling).launcher)
+    }
+
     @Test fun previewDoesNotAttachAndOnlyExplicitTargetCombines() = runBlocking {
         val preview = players.preview(api, device, "a")
         assertTrue(disk.isEmpty())

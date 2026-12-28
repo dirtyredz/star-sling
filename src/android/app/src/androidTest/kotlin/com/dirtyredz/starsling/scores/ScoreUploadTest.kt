@@ -44,17 +44,17 @@ class ScoreUploadTest {
 
     private fun refresh(store: ScoreStore, api: ScoreApi) = runBlocking {
         withTimeout(10_000) {
-            check(ScoreRepository(store, api) {}.refresh() == Sharing.Shared)
+            check(ScoreRepository(store, api, BoardNames(store)) {}.refresh() == Sharing.Shared)
         }
     }
 
     private class RecordingTransport : ScoreApi {
-        val posts = mutableListOf<Best>()
-        override fun submit(row: Best): Best {
-            posts.add(row)
-            return Best(row.player, row.score)
+        val posts = mutableListOf<Submission>()
+        override fun submit(run: Submission): Acknowledgement {
+            posts.add(run)
+            return Acknowledgement(run.player, run.score)
         }
-        override fun standings() = emptyList<Standing>()
+        override fun standings() = posts.map { Standing(it.player, it.score) }
         override fun putPicture(choice: PictureChoice) = error("Unexpected picture")
     }
 }
