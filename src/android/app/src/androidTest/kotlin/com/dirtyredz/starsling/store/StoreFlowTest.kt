@@ -27,7 +27,8 @@ class StoreFlowTest {
     @Test
     fun unlocksFollowThePlayerAcrossTurnsAndRelaunch() {
         val driver = ShotDriver(ui)
-        driver.earnBest("Nico") {
+        driver.launch {
+            selectNewPlayer("Nico")
             tap("Open Store")
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
             if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {
@@ -49,6 +50,7 @@ class StoreFlowTest {
             tap("Starburst")
             ui.onNodeWithText("Back to Nico").performClick()
             checkHub()
+            playMiss()
         }
         driver.launch {
             val more = ui.onNodeWithText("Show more players")
