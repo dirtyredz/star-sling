@@ -1,10 +1,9 @@
 package com.dirtyredz.starsling.settings.update
 
-import android.app.Application
 import androidx.compose.runtime.*
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.BuildConfig
+import com.dirtyredz.starsling.session.Screen
+import com.dirtyredz.starsling.settings.SettingsRoute
 import java.io.File
 import kotlinx.coroutines.*
 
@@ -30,11 +29,6 @@ internal interface Installer {
     fun install(file: File)
 }
 
-class UpdateViewModel(application: Application) : AndroidViewModel(application) {
-    private val updater = ReleaseUpdater(application)
-    internal val flow = UpdateFlow(viewModelScope, updater::check, updater::download)
-}
-
 internal class UpdateFlow(
     private val scope: CoroutineScope,
     private val latest: suspend () -> String?,
@@ -43,6 +37,14 @@ internal class UpdateFlow(
     var state by mutableStateOf<UpdateState>(Idle())
         private set
     private var job: Job? = null
+
+    fun restoreSettings(route: SettingsRoute, screen: Screen): SettingsRoute {
+        if (route.covered || !SettingsRoute.Settings.canInstall(screen)) return route
+        return when (state) {
+            is Transfer, is Ready, is Permission, is Installing -> SettingsRoute.Settings
+            else -> route
+        }
+    }
 
     fun close() {
         job?.cancel()
