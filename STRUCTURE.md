@@ -51,5 +51,6 @@ tests/worker/         API tests
 - `tests/cloudflare/` tests enrollment and the guarded operations offline, with injected transports.
 - `tests/worker/` tests the API. Android JVM tests live in the app test source set, in packages that mirror production, even for a single test file.
 - `anu.commands.json` lists remote Android checks and artifacts.
+- `scripts/android/upgrade-check.ps1` is the in-place upgrade release check. It runs on Folkvangr, seeds the old app with `upgrade-seed.ps1`, installs the new one over it and compares app data and the screens a fixture build can show.
 - `scripts/android/perfect-tests.ps1` owns the disposable ANU emulator and connected result checks. Android instrumentation tests mirror production packages in `src/android/app/src/androidTest/kotlin/`. The shared `gameplay/play/ShotDriver.kt` controls frame time and touch input for session, player and score tests.
 - `docs/` holds living docs, plans, mockups and Docket items.
