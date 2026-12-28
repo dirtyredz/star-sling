@@ -33,29 +33,65 @@ class ReachedLevelsTest {
 
     // apply() only reaches memory before a kill, so the fake puts nothing on disk until commit().
     @Test fun aReachedLevelIsOnDiskBeforeRecordReturns() {
-        val staged = mutableMapOf<String, Int>()
+        val preferences = FakePreferences()
+        ReachedLevels(preferences.open()).record(ava, 2)
+        assertSame(Thread.currentThread(), preferences.committedOn)
+        assertEquals(1, preferences.attempts)
+        assertEquals(mapOf(ava.key to 2), preferences.disk)
+    }
+
+    @Test fun aTransientCommitFailureStillPersistsTheReachedLevel() {
+        val preferences = FakePreferences(false, true)
+        ReachedLevels(preferences.open()).record(ava, 2)
+        assertEquals(2, ReachedLevels(preferences.reopen()).highestStart(ava, 0))
+        assertEquals(2, preferences.attempts)
+    }
+
+    @Test fun aPersistentCommitFailureGivesUpAfterTwoAttemptsWithoutThrowing() {
+        val preferences = FakePreferences(false, false)
+        val levels = ReachedLevels(preferences.open())
+        levels.record(ava, 2)
+        assertEquals(2, preferences.attempts)
+        assertEquals(2, levels.highestStart(ava, 0))
+        assertTrue(preferences.disk.isEmpty())
+    }
+
+    // As on Android, commit() updates memory even when the disk write fails, and only disk survives a restart.
+    private inner class FakePreferences(vararg results: Boolean) {
+        private val results = ArrayDeque(results.toList())
+        private val memory = mutableMapOf<String, Int>()
+        val disk = mutableMapOf<String, Int>()
+        var attempts = 0
         var committedOn: Thread? = null
-        val editor = fake<SharedPreferences.Editor> { self, method, args ->
+
+        fun open(): SharedPreferences = preferences(memory)
+
+        fun reopen(): SharedPreferences = preferences(disk.toMutableMap())
+
+        private fun preferences(values: MutableMap<String, Int>) = fake<SharedPreferences> { _, method, args ->
             when (method) {
-                "putInt" -> self.also { staged[args[0] as String] = args[1] as Int }
-                "commit" -> true.also {
-                    committedOn = Thread.currentThread()
-                    saved.putAll(staged)
+                "getInt" -> values[args[0]] ?: args[1]
+                "edit" -> editor()
+                else -> error(method)
+            }
+        }
+
+        private fun editor(): SharedPreferences.Editor {
+            val staged = mutableMapOf<String, Int>()
+            return fake { self, method, args ->
+                when (method) {
+                    "putInt" -> self.also { staged[args[0] as String] = args[1] as Int }
+                    "commit" -> (results.removeFirstOrNull() ?: true).also { written ->
+                        attempts++
+                        committedOn = Thread.currentThread()
+                        memory.putAll(staged)
+                        if (written) disk.putAll(memory)
+                    }
+                    "apply" -> Unit
+                    else -> error(method)
                 }
-                "apply" -> Unit
-                else -> error(method)
             }
         }
-        val preferences = fake<SharedPreferences> { _, method, args ->
-            when (method) {
-                "getInt" -> saved[args[0]] ?: args[1]
-                "edit" -> editor
-                else -> error(method)
-            }
-        }
-        ReachedLevels(preferences).record(ava, 2)
-        assertSame(Thread.currentThread(), committedOn)
-        assertEquals(mapOf(ava.key to 2), saved)
     }
 
     private inline fun <reified T> fake(crossinline call: (Any, String, Array<out Any?>) -> Any?): T =
