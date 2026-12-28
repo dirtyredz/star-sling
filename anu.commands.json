@@ -22,6 +22,11 @@
           "tasks": [":app:assembleDebug"],
           "description": "Build the offline Star Sling debug APK",
           "timeoutSeconds": 1800
+        },
+        "androidTestApk": {
+          "tasks": [":app:assembleDebugAndroidTest"],
+          "description": "Compile and package the fixture instrumented test APK",
+          "timeoutSeconds": 1800
         }
       },
       "reportPaths": [
