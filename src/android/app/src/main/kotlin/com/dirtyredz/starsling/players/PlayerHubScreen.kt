@@ -19,6 +19,7 @@ import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
 import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.TitledMenu
+import com.dirtyredz.starsling.store.Mint
 
 @Composable
 internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
