@@ -1,70 +1,130 @@
 package com.dirtyredz.starsling.settings.update
 
-import android.content.Context
+import android.app.Application
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.dirtyredz.starsling.BuildConfig
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import java.io.File
+import kotlinx.coroutines.*
 
-/** What the Settings screen shows and does about updates. Work stops when the screen closes. */
-@Stable
-class UpdateFlow(private val context: Context, private val scope: CoroutineScope) {
-    private val updater = ReleaseUpdater(context)
-    var busy by mutableStateOf(false)
+internal sealed interface UpdateState
+internal data class Idle(val message: String = "") : UpdateState
+internal data object Checking : UpdateState
+internal data class Offered(val tag: String, val retry: Boolean = false) : UpdateState
+internal sealed interface Transfer : UpdateState
+internal data class Downloading(val bytes: Long = 0, val total: Long? = null) : Transfer
+internal data object Verifying : Transfer
+internal data class Ready(
+    val file: File,
+    val message: String = "Update verified.",
+    val size: Long = file.length(),
+    val modified: Long = file.lastModified()
+) : UpdateState
+internal data class Permission(val ready: Ready) : UpdateState
+internal data class Installing(val ready: Ready) : UpdateState
+
+internal interface Installer {
+    fun allowed(): Boolean
+    fun requestPermission()
+    fun install(file: File)
+}
+
+class UpdateViewModel(application: Application) : AndroidViewModel(application) {
+    private val updater = ReleaseUpdater(application)
+    internal val flow = UpdateFlow(viewModelScope, updater::check, updater::download)
+}
+
+internal class UpdateFlow(
+    private val scope: CoroutineScope,
+    private val latest: suspend () -> String?,
+    private val downloadApk: suspend (String, (Transfer) -> Unit) -> File
+) {
+    var state by mutableStateOf<UpdateState>(Idle())
         private set
-    var message by mutableStateOf("")
-        private set
-    var available by mutableStateOf<String?>(null)
-        private set
+    private var job: Job? = null
+
+    fun close() {
+        job?.cancel()
+        job = null
+        state = Idle()
+    }
 
     fun check() {
-        available = null
-        message = "Checking for updates..."
-        attempt("Couldn't check for updates. Try again later.") {
-            val tag = updater.check()
-            message = when {
-                tag == null -> "Updates are not available yet."
-                !newerRelease(tag, BuildConfig.VERSION_NAME) -> "You're up to date."
-                else -> {
-                    available = tag
-                    "Star Sling $tag is available."
-                }
-            }
-        }
-    }
-
-    fun install(tag: String) = attempt("Couldn't verify or install this update. Try again later.") {
-        val installer = UpdateInstaller(context)
-        if (installer.ensurePermission()) {
-            message = "Downloading and verifying..."
-            installer.install(updater.download(tag))
-            message = "Follow Android's instructions to finish."
-        } else {
-            message = "Allow installs from Star Sling, then tap Install update again."
-        }
-    }
-
-    private fun attempt(failure: String, action: suspend () -> Unit) {
-        busy = true
-        scope.launch {
+        if (state !is Idle && state !is Offered && state !is Ready) return
+        state = Checking
+        job = scope.launch {
             try {
-                action()
+                val tag = latest()
+                ensureActive()
+                state = when {
+                    tag == null -> Idle("Updates are not available yet.")
+                    !newerRelease(tag, BuildConfig.VERSION_NAME) -> Idle("You're up to date.")
+                    else -> Offered(tag)
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                message = failure
-            } finally {
-                busy = false
+                ensureActive()
+                state = Idle("Couldn't check for updates. Try again later.")
             }
         }
     }
-}
 
-@Composable
-fun rememberUpdateFlow(): UpdateFlow {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    return remember(context, scope) { UpdateFlow(context, scope) }
+    fun download() {
+        val offer = state as? Offered ?: return
+        state = Downloading()
+        job = scope.launch {
+            try {
+                val file = downloadApk(offer.tag) { if (isActive) state = it }
+                ensureActive()
+                state = Ready(file)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                ensureActive()
+                state = if (state == Verifying) Idle("Update rejected. Check for updates again.")
+                    else offer.copy(retry = true)
+            }
+        }
+    }
+
+    fun install(installer: Installer) {
+        val ready = state as? Ready ?: return
+        handOff(ready, installer, request = true)
+    }
+
+    fun permissionReturned(installer: Installer, eligible: Boolean) {
+        val pending = state as? Permission ?: return
+        if (eligible) handOff(pending.ready, installer, request = false)
+        else state = pending.ready
+    }
+
+    fun installerReturned() {
+        val pending = state as? Installing ?: return
+        state = pending.ready
+    }
+
+    private fun handOff(ready: Ready, installer: Installer, request: Boolean) {
+        val file = ready.file
+        if (!file.isFile || file.length() != ready.size || file.lastModified() != ready.modified) {
+            state = Idle("Update file changed or missing. Check for updates again.")
+            return
+        }
+        try {
+            when {
+                installer.allowed() -> {
+                    state = Installing(ready)
+                    installer.install(file)
+                }
+                request -> {
+                    state = Permission(ready)
+                    installer.requestPermission()
+                }
+                else -> state = ready.copy(message = "Allow installs from Star Sling to continue.")
+            }
+        } catch (_: Exception) {
+            state = ready.copy(message = "Couldn't open Android setup. Try again.")
+        }
+    }
 }

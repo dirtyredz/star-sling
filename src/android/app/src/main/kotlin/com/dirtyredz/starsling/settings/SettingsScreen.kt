@@ -10,12 +10,11 @@ import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
-import com.dirtyredz.starsling.settings.update.rememberUpdateFlow
+import com.dirtyredz.starsling.settings.update.PhoneUpdates
 
 @Composable
 fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
     val context = LocalContext.current
-    val updates = rememberUpdateFlow()
     val accountsOffered = rememberAccountEntry(model.board.state.online, boardMode)
 
     val inset = if (boardMode) 22.dp else 16.dp
@@ -53,11 +52,7 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
         // The board is updated by hand.
         if (!boardMode) {
             if (!canInstall) Label("Finish your turn before installing an update.", 16, lines = Int.MAX_VALUE)
-            if (updates.message.isNotEmpty()) Label(updates.message, 16, lines = Int.MAX_VALUE)
-            MenuAction("Check for updates", enabled = !updates.busy) { updates.check() }
-            updates.available?.let { tag ->
-                MenuAction("Install update", enabled = canInstall && !updates.busy) { updates.install(tag) }
-            }
+            PhoneUpdates(model, canInstall)
         }
     }
 }

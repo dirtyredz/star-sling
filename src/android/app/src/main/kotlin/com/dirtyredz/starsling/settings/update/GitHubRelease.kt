@@ -34,7 +34,7 @@ fun trusted(url: URL) = url.protocol == "https" && url.userInfo == null &&
 
 private class Unavailable : Exception()
 
-private suspend fun <T> fetch(address: String, read: suspend (InputStream) -> T): T {
+private suspend fun <T> fetch(address: String, read: suspend (InputStream, Long?) -> T): T {
     var url = URL(address)
     repeat(6) {
         currentCoroutineContext().ensureActive()
@@ -46,7 +46,12 @@ private suspend fun <T> fetch(address: String, read: suspend (InputStream) -> T)
             connection.readTimeout = 15000
             connection.setRequestProperty("User-Agent", "Star-Sling/Android")
             when (connection.responseCode) {
-                200 -> return connection.inputStream.use { read(it) }
+                200 -> return connection.inputStream.use {
+                    val length = connection.contentLengthLong.takeIf { n ->
+                        n > 0 && connection.contentEncoding == null
+                    }
+                    read(it, length)
+                }
                 301, 302, 303, 307, 308 -> url = URL(url, requireNotNull(connection.getHeaderField("Location")))
                 403, 404 -> throw Unavailable()
                 else -> error("Cannot read release")
@@ -58,7 +63,12 @@ private suspend fun <T> fetch(address: String, read: suspend (InputStream) -> T)
     error("Too many redirects")
 }
 
-suspend fun copyRelease(input: InputStream, output: OutputStream, limit: Long): String {
+suspend fun copyRelease(
+    input: InputStream, output: OutputStream, limit: Long, total: Long? = null,
+    written: suspend (Long) -> Unit = {}
+): String {
+    require(total == null || total in 1..limit)
+    var last = -1L
     val digest = MessageDigest.getInstance("SHA-256")
     val buffer = ByteArray(32768)
     var size = 0L
@@ -66,16 +76,22 @@ suspend fun copyRelease(input: InputStream, output: OutputStream, limit: Long): 
         currentCoroutineContext().ensureActive()
         val count = input.read(buffer)
         if (count < 0) break
+        currentCoroutineContext().ensureActive()
         size += count
-        require(size <= limit)
+        require(size <= (total ?: limit))
         digest.update(buffer, 0, count)
         output.write(buffer, 0, count)
+        val step = if (total == null) size / 262144 else size * 100 / total
+        if (step != last) {
+            written(size)
+            last = step
+        }
     }
-    require(size > 0)
+    require(size > 0 && (total == null || size == total))
     return digest.digest().hex()
 }
 
-private suspend fun smallText(address: String) = fetch(address) { input ->
+private suspend fun smallText(address: String) = fetch(address) { input, _ ->
     val bytes = ByteArrayOutputStream()
     copyRelease(input, bytes, 65536)
     bytes.toString("UTF-8")
@@ -99,5 +115,5 @@ internal suspend fun latestRelease(): String? {
 /** The published SHA256SUMS text of release [tag]. */
 internal suspend fun releaseChecksums(tag: String) = smallText(releaseBase(tag) + checksums)
 
-internal suspend fun <T> readReleaseApk(tag: String, read: suspend (InputStream) -> T) =
+internal suspend fun <T> readReleaseApk(tag: String, read: suspend (InputStream, Long?) -> T) =
     fetch(releaseBase(tag) + apk, read)
