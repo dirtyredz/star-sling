@@ -2,7 +2,7 @@
 id: dk-f5b06ef0
 type: bug
 created: 2026-12-28
-status: wip
+status: done
 since: 2026-12-28
 area: android
 priority: P1
