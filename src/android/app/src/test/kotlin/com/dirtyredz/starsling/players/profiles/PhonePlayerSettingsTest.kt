@@ -15,7 +15,6 @@ class PhonePlayerSettingsTest {
 
     @Test fun emptyUntilFirstCompletionAndLaterTurnsDoNotReplaceIt() {
         val settings = reopen()
-        assertFalse(settings.showMore)
         settings.initialize("", null)
         assertTrue(saved.isEmpty())
         settings.initialize("", ava)
@@ -34,21 +33,16 @@ class PhonePlayerSettingsTest {
         assertEquals(renamed, reopen().primary("", listOf(ava, renamed)))
     }
 
-    @Test fun explicitChoiceIsScopedAndOnlyTheSwitchSurvivesCacheDeletion() {
+    @Test fun explicitChoiceIsScopedAndClearedWithItsCache() {
         val settings = reopen()
         val players = listOf(ava, kim)
         settings.initialize("", kim)
         settings.initialize(family, kim)
-        settings.showMore = true
         settings.select(family, ava)
-        assertTrue(reopen().showMore)
         assertEquals(ava, reopen().primary(family, players))
         assertEquals(kim, reopen().primary("", players))
         settings.clear(family)
-        assertTrue(reopen().showMore)
         assertEquals(kim, reopen().primary(family, players.reversed()))
         assertEquals(kim, reopen().primary("", players))
-        settings.showMore = false
-        assertFalse(reopen().showMore)
     }
 }

@@ -3,7 +3,6 @@ package com.dirtyredz.starsling.players
 import com.dirtyredz.starsling.players.profiles.saveMessage
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
@@ -20,39 +19,21 @@ import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
 import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.TitledMenu
-import com.dirtyredz.starsling.store.*
+import com.dirtyredz.starsling.store.Mint
 
 @Composable
 internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
     val boardMode = exitToBoard != null
     val player = requireNotNull(model.player)
-    val zoom = LocalZoom.current
     val enabled = model.canPlay(player)
-    BoxWithConstraints(Modifier.safeDrawingPadding()) {
-        // Short phones shrink the gear cards so every button shows without scrolling.
-        val compact = !boardMode && maxHeight < (810 * zoom).dp
-        val spacing = ((if (compact) 6 else 9) * zoom).dp
+    Box(Modifier.safeDrawingPadding()) {
         TitledMenu(null, model::back, exitToBoard, wide = boardMode,
             actions = { MenuControl("Settings", R.drawable.menu_gear, boardMode, click = openSettings) }) {
-            Panel(Modifier.fillMaxWidth(), gap = spacing) {
+            Panel(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PlayerPictureArt(model.picture(player), 56)
                     Label(player.display, 30, title = true, lines = 3)
-                }
-                for (item in model.inventory.selected) {
-                    val shape = RoundedCornerShape(17.dp)
-                    Row(Modifier.fillMaxWidth().background(Color(0xffffebbb), shape)
-                        .border(2.dp, Plum, shape).padding(spacing),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        ItemPreview(item,
-                            Modifier.fillMaxWidth(if (compact) .26f else .34f).aspectRatio(112f / 76f))
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Label("✓  " + item.category.label, 14, lines = 2)
-                            Label(item.title, 20, title = true, lines = 2)
-                        }
-                    }
                 }
             }
             HubButton(play = true, enabled = enabled, click = model::begin)

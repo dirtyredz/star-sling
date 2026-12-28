@@ -19,15 +19,8 @@ class LevelPickerTest {
     @Test
     fun relaunchOffersReachedLevelsAndCarriesTheTotal() {
         val driver = ShotDriver(ui)
-        driver.finishMiss("Wren")
+        // First run, so this class has to run before any other has added a player.
         driver.launch {
-            ui.onNodeWithText("Show more players").assertIsOff()
-            ui.onNodeWithText("Change primary player").performScrollTo().performClick()
-            ui.onNodeWithText("Wren").performScrollTo().performClick()
-            ui.onNodeWithText("Play as Wren").assertHasClickAction()
-        }
-        driver.launch {
-            ui.onNodeWithText("Add a player").performScrollTo().performClick()
             ui.onNode(hasSetTextAction()).performTextInput("Sam")
             ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
             val pictures = mutableSetOf<String>()
@@ -43,23 +36,21 @@ class LevelPickerTest {
             ui.onNode(hasSetTextAction()).assertTextEquals("Sam")
             ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
             ui.onNodeWithText("Cancel").performScrollTo().performClick()
+            ui.onNode(hasSetTextAction()).assertExists()
+        }
+        driver.finishMiss("Wren")
+        driver.launch {
             ui.onNodeWithText("Play as Wren").assertHasClickAction()
+            assertOnePlayerHome()
         }
         driver.earnBest("Robin")
         driver.launch {
             ui.onNodeWithText("Play as Wren").assertHasClickAction()
-            ui.onNodeWithText("Show more players").performClick()
-            ui.onNodeWithText("Robin").assertHasClickAction()
+            ui.onNodeWithText("Robin").assertDoesNotExist()
+            driver.makePrimary("Robin")
         }
         driver.launch {
-            ui.onNodeWithText("Show more players").assertIsOn()
-            ui.onNodeWithText("Change primary player").performScrollTo().performClick()
-            ui.onNodeWithText("Wren").assertIsSelected()
-            ui.onNodeWithText("Robin").performScrollTo().performClick()
-            ui.onNodeWithText("Show more players").assertIsOn().performClick()
-        }
-        driver.launch {
-            ui.onNodeWithText("Show more players").assertIsOff()
+            assertOnePlayerHome()
             ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             ui.onNodeWithText("Play").performScrollTo().performClick()
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
@@ -101,6 +92,12 @@ class LevelPickerTest {
         driver.launch {
             ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             startWith("Play", 1, 0)
+        }
+    }
+
+    private fun assertOnePlayerHome() {
+        for (text in listOf("Show more players", "Add a player", "Change primary player")) {
+            ui.onNodeWithText(text).assertDoesNotExist()
         }
     }
 
