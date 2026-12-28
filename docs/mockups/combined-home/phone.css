@@ -1,0 +1,64 @@
+* { box-sizing:border-box }
+body { margin:0; background:#291d42; color:#321e50; font:600 18px/1.35 "Segoe UI",sans-serif }
+article {
+  position:relative; isolation:isolate; width:390px; height:845px; padding:42px 17px 40px;
+  background:linear-gradient(#4932aa,#8260e9 34%,#f497c9 67%,#ffb89e);
+  text-align:center; display:flex; flex-direction:column; gap:18px;
+}
+.sky { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+header.settings button:last-child {visibility:hidden}
+svg { width:1.3em; height:1.3em; overflow:visible; vertical-align:middle }
+header, section, .row, .pair, .status {display:flex; align-items:center; justify-content:space-between; gap:10px}
+.status {position:absolute; top:9px; left:17px; right:17px; color:white; font:600 15px "Segoe UI"}
+.status svg {width:65px}
+article:after {content:"";position:absolute;bottom:10px;width:127px;height:5px;background:#321e50;border-radius:4px;align-self:center}
+header {height:52px; flex:none}
+h1,h2,h3,button,strong {margin:0; font: bold 24px/1.16 Georgia,serif; -webkit-text-stroke:.45px}
+h1,.logo {color:#ffd04b; -webkit-text-stroke:4px #321e50; paint-order:stroke fill; text-shadow:0 3px #321e50}
+h1 {font-size:27px;letter-spacing:-.6px}
+.logo { font-size:54px; -webkit-text-stroke:6px #321e50; text-shadow:0 5px #321e50; letter-spacing:-2px; margin:0 0 14px }
+button,main,.pic,.field,.row {
+  background:#fff9ec; border:3px solid #321e50; border-radius:26px; color:inherit;
+}
+button,main {box-shadow:0 5px 6px #37154830}
+button {display:flex;align-items:center;justify-content:center; gap:10px; width:100%; min-height:57px; padding:7px 10px; font-size:21px; border-radius:60px}
+header button {width:auto; min-width:49px; min-height:49px; font-size:18px}
+header button:only-child {margin-left:auto;padding:0 14px}
+header svg {width:24px;height:24px}
+.gold,.selected {background:#ffd04b}
+.mint {background:#79edd0}
+.lilac {background:#ded0ff}
+.play {font-size:36px; min-height:75px}
+.play svg {width:24px}
+.lock {background:#ede2f5;color:#705b80;border-color:#614979}
+section, main {flex-direction:column; justify-content:center; width:100%}
+section {gap:14px; margin:auto 0}
+main {display:flex; align-items:center; padding:22px 16px; gap:15px}
+main button {box-shadow:none; font-size:19px; min-height:53px}
+h2 {font-size:26px}
+h3 {font-size:21px}
+p {margin:0}
+small,.hint {font-size:16px}
+.hint {background:#ffebbb; padding:11px; border-radius:16px;width:100%}
+.field {background:white; width:100%; padding:13px; border-radius:15px; text-align:left; font-weight:700; font-size:21px}
+.code {text-align:center; font: bold 26px Consolas,monospace; letter-spacing:2px}
+.pair {width:100%}
+.pair button {flex:1; font-size:18px; min-height:56px}
+.row {width:100%;padding:9px 12px; border-radius:19px; border-width:2px; background:#ffebbb; text-align:left; line-height:1.2}
+.row span {flex:1}
+.row svg {width:50px;height:50px}
+.row strong {font-size:20px}
+.row small {display:block; margin-top:4px;font-size:14px}
+.row:nth-of-type(even) {background:#e8ddff}
+.row.you {background:#9ef4db}
+.pics {display:grid; grid-template-columns:repeat(3,1fr); gap:9px 17px}
+.pic {width:78px;height:78px;background:#ffebbb;border-width:2px;border-radius:50%;display:grid; place-items:center}
+.pic svg {width:62px;height:62px}
+.pic.on {background:#82f0d1;box-shadow:0 0 0 3px #321e50}
+.hero {width:100px;height:100px}
+.home {gap:16px; margin-top:80px}
+.home .pair button {font-size:18px;padding:5px}
+.summary {padding:15px 10px; gap:6px}
+.summary strong {font-size:23px}
+.badge {font:bold 15px "Segoe UI";letter-spacing:1.2px;color:#684494;text-transform:uppercase}
+a {color:inherit}
