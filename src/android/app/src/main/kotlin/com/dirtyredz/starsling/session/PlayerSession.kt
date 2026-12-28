@@ -3,15 +3,14 @@ package com.dirtyredz.starsling.session
 import androidx.compose.runtime.*
 import com.dirtyredz.starsling.game.RunEngine
 import com.dirtyredz.starsling.players.*
-import com.dirtyredz.starsling.scores.ReachedLevels
 import com.dirtyredz.starsling.store.*
 
 /** Selection is per window. Personal progress is shared by local ID across phone windows. */
 internal class PlayerSession(private val app: StarSlingApplication) {
     private val board get() = app.board
     val saves get() = app.accounts.saves
-    private val collection get() = PlayerInventory(app, board.state.preferenceSuffix)
-    private val levels get() = ReachedLevels(app, board.state.preferenceSuffix)
+    private val collection get() = board.storage.inventory
+    private val levels get() = board.storage.levels
     private var localInventory by mutableStateOf(Inventory())
 
     var player by mutableStateOf<PlayerName?>(null)

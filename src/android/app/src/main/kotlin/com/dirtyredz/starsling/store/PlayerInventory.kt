@@ -1,6 +1,6 @@
 package com.dirtyredz.starsling.store
 
-import android.content.Context
+import android.content.SharedPreferences
 import com.dirtyredz.starsling.players.PlayerName
 
 internal class PlayerInventory(
@@ -35,11 +35,9 @@ internal class PlayerInventory(
     }
 }
 
-internal fun PlayerInventory(context: Context, suffix: String): PlayerInventory {
-    val prefs = context.getSharedPreferences("backgrounds" + suffix, Context.MODE_PRIVATE)
-    return PlayerInventory({ prefs.getString(it, null) }) { changes ->
-        val editor = prefs.edit()
+internal fun PlayerInventory(preferences: SharedPreferences) =
+    PlayerInventory({ preferences.getString(it, null) }) { changes ->
+        val editor = preferences.edit()
         changes.forEach { (key, value) -> editor.putString(key, value) }
         editor.apply()
     }
-}
