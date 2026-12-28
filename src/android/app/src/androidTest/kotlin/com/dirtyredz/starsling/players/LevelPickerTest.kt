@@ -49,6 +49,7 @@ class LevelPickerTest {
             // Backing out without picking leaves the picker to be offered again.
             tap("Back to Robin")
             tap("Play")
+            ui.onNodeWithText("Choose a level").assertIsDisplayed()
             systemBack()
             tap("Play")
             startWith("2", 2, 30)
