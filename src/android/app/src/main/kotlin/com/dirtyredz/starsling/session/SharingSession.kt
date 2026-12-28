@@ -119,10 +119,7 @@ class SharingSession(
             withContext(Dispatchers.IO) {
                 device.save(next)
                 storage.close()
-                previous.filesRetiredBy(next)?.let {
-                    it.delete(app)
-                    phoneSettings.clear(previous.preferenceSuffix)
-                }
+                previous.retireFor(next, phoneSettings) { it.delete(app) }
             }
             checkedCode = null
             invitation = null

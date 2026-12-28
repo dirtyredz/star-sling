@@ -24,15 +24,14 @@ class ReleaseUpdater(private val context: Context) {
 
     suspend fun download(tag: String): File = withContext(Dispatchers.IO) {
         check(!BuildConfig.DEBUG)
-        val base = releaseBase(tag)
-        val sums = smallText(base + "SHA256SUMS").trimEnd()
+        val sums = releaseChecksums(tag).trimEnd()
         val directory = File(context.cacheDir, "updates")
         directory.mkdirs()
         directory.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86_400_000L }
             ?.forEach { it.delete() }
         val file = File.createTempFile("release-", ".apk", directory)
         try {
-            val digest = fetch(base + apk) { input ->
+            val digest = readReleaseApk(tag) { input ->
                 file.outputStream().use { copyRelease(input, it, 150_000_000) }
             }
             require(sums == "$digest  $apk")

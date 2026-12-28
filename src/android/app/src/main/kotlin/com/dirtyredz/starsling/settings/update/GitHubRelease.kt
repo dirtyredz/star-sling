@@ -12,6 +12,7 @@ import org.json.JSONObject
 
 private const val repo = "dirtyredz/star-sling"
 internal const val apk = "star-sling.apk"
+private const val checksums = "SHA256SUMS"
 private const val latest = "https://api.github.com/repos/$repo/releases/latest"
 
 fun releaseBase(tag: String): String {
@@ -33,7 +34,7 @@ fun trusted(url: URL) = url.protocol == "https" && url.userInfo == null &&
 
 private class Unavailable : Exception()
 
-internal suspend fun <T> fetch(address: String, read: suspend (InputStream) -> T): T {
+private suspend fun <T> fetch(address: String, read: suspend (InputStream) -> T): T {
     var url = URL(address)
     repeat(6) {
         currentCoroutineContext().ensureActive()
@@ -74,7 +75,7 @@ suspend fun copyRelease(input: InputStream, output: OutputStream, limit: Long): 
     return digest.digest().hex()
 }
 
-internal suspend fun smallText(address: String) = fetch(address) { input ->
+private suspend fun smallText(address: String) = fetch(address) { input ->
     val bytes = ByteArrayOutputStream()
     copyRelease(input, bytes, 65536)
     bytes.toString("UTF-8")
@@ -88,9 +89,15 @@ internal suspend fun latestRelease(): String? {
         val base = releaseBase(tag)
         val assets = release.getJSONArray("assets")
         val urls = List(assets.length()) { assets.getJSONObject(it).getString("browser_download_url") }
-        require(base + apk in urls && base + "SHA256SUMS" in urls)
+        require(base + apk in urls && base + checksums in urls)
         tag
     } catch (_: Unavailable) {
         null
     }
 }
+
+/** The published SHA256SUMS text of release [tag]. */
+internal suspend fun releaseChecksums(tag: String) = smallText(releaseBase(tag) + checksums)
+
+internal suspend fun <T> readReleaseApk(tag: String, read: suspend (InputStream) -> T) =
+    fetch(releaseBase(tag) + apk, read)

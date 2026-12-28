@@ -1,5 +1,7 @@
 package com.dirtyredz.starsling.session
 
+import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.profiles.PhonePlayerSettings
 import com.dirtyredz.starsling.sharing.DeviceAge
 import com.dirtyredz.starsling.sharing.Installation
 import com.dirtyredz.starsling.sharing.Membership
@@ -14,6 +16,21 @@ class BoardStorageTest {
         val cache = BoardFiles("board-7.db", "levels-board-7.db", "backgrounds-board-7.db")
         assertEquals(cache, member.filesRetiredBy(member.withoutAccess()))
         assertEquals(cache, member.filesRetiredBy(member.verified(Membership(8))))
+    }
+
+    @Test fun retiringABoardsFilesAlsoForgetsItsPrimaryPlayer() {
+        val saved = mutableMapOf<String, String>()
+        val settings = PhonePlayerSettings(saved::get) { key, value ->
+            if (value == null) saved.remove(key) else saved[key] = value
+        }
+        settings.select(member.preferenceSuffix, requireNotNull(PlayerName.parse("Ava")))
+        val deleted = mutableListOf<BoardFiles>()
+        member.retireFor(member.copy(enabled = false), settings) { deleted += it }
+        assertTrue(deleted.isEmpty())
+        assertEquals(1, saved.size)
+        member.retireFor(member.withoutAccess(), settings) { deleted += it }
+        assertEquals(listOf(member.files), deleted)
+        assertTrue(saved.isEmpty())
     }
 
     @Test fun boardZeroRetiresOnlyItsSeparateCache() {

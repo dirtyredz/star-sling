@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.session
 
 import android.content.Context
 import com.dirtyredz.starsling.players.pictures.PictureStore
+import com.dirtyredz.starsling.players.profiles.PhonePlayerSettings
 import com.dirtyredz.starsling.scores.BoardNames
 import com.dirtyredz.starsling.scores.ReachedLevels
 import com.dirtyredz.starsling.scores.ScoreStore
@@ -24,6 +25,16 @@ internal val Installation.files get() =
 /** Leaving a board deletes its disposable cache. Device play and the original history are kept. */
 internal fun Installation.filesRetiredBy(next: Installation) =
     files.takeIf { active != null && next.membership.board != active && database != "scores.db" }
+
+/** Deletes the files a move to [next] retires and forgets their primary player. Their database must be closed. */
+internal fun Installation.retireFor(
+    next: Installation, phoneSettings: PhonePlayerSettings, delete: (BoardFiles) -> Unit
+) {
+    filesRetiredBy(next)?.let {
+        delete(it)
+        phoneSettings.clear(preferenceSuffix)
+    }
+}
 
 /** One BoardScope's database and preferences. */
 internal class BoardStorage(context: Context, files: BoardFiles) {
