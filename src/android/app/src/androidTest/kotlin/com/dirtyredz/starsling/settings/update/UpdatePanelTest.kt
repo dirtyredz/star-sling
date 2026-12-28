@@ -37,7 +37,7 @@ class UpdatePanelTest {
                     file
                 }
                 activity.setContent {
-                    Column { UpdatePanel(flow, true) { launches++ } }
+                    Column { UpdatePanel(flow, activity, true) { launches++ } }
                 }
             }
             try {

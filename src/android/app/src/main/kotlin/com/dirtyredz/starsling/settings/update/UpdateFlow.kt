@@ -46,13 +46,16 @@ internal class UpdateFlow(
         }
     }
 
-    fun close() {
+    fun close(window: Any) {
         job?.cancel()
         job = null
         state = Idle()
     }
 
-    fun check() {
+    fun release(window: Any) {
+    }
+
+    fun check(window: Any) {
         if (state !is Idle && state !is Offered && state !is Ready) return
         state = Checking
         job = scope.launch {
@@ -73,7 +76,7 @@ internal class UpdateFlow(
         }
     }
 
-    fun download() {
+    fun download(window: Any) {
         val offer = state as? Offered ?: return
         state = Downloading()
         job = scope.launch {

@@ -72,6 +72,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         board.detach(this)
+        getApplication<StarSlingApplication>().updates.release(this)
         super.onCleared()
     }
 

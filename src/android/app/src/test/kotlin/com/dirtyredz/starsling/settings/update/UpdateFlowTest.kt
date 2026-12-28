@@ -13,11 +13,12 @@ import org.junit.rules.TemporaryFolder
 class UpdateFlowTest {
     @get:Rule val cache = TemporaryFolder()
     private val scope = CoroutineScope(Dispatchers.Unconfined)
+    private val window = Any()
     private val tag = "v99.0.0"
     private val file by lazy { cache.newFile() }
     private fun offered(download: suspend (String, (Transfer) -> Unit) -> File = { _, _ -> file }) =
         UpdateFlow(scope, { tag }, download).apply {
-            check()
+            check(window)
             assertEquals(Offered(tag), state)
         }
 
@@ -46,7 +47,7 @@ class UpdateFlowTest {
             file
         }
         fun recreated() = flow.restoreSettings(SettingsRoute.Closed, Screen.Names)
-        flow.download()
+        flow.download(window)
         assertEquals(SettingsRoute.Settings, recreated())
         assertEquals(Downloading(1, 3), flow.state)
         stream.complete(Unit)
@@ -66,13 +67,13 @@ class UpdateFlowTest {
         assertEquals(1, verifications)
         assertEquals(1, next.launches)
         flow.installerReturned()
-        flow.close()
+        flow.close(window)
         assertEquals(SettingsRoute.Closed, recreated())
     }
 
     @Test fun recreationPreservesHiddenRoutesAndDoesNotInterruptPlayOrSaving() {
         val flow = offered()
-        flow.download()
+        flow.download(window)
         for (screen in listOf(Screen.Playing, Screen.Saving)) {
             assertEquals(SettingsRoute.Closed, flow.restoreSettings(SettingsRoute.Closed, screen))
         }
@@ -93,9 +94,9 @@ class UpdateFlowTest {
             file
         }
         flow.install(host)
-        flow.download()
-        flow.download()
-        flow.check()
+        flow.download(window)
+        flow.download(window)
+        flow.check(window)
         assertEquals(Downloading(1, 3), flow.state)
         flow.install(host)
         stream.complete(Unit)
@@ -117,7 +118,7 @@ class UpdateFlowTest {
     @Test fun permissionReturnUsesNewHostOnlyOnceAndRequiresVisibleSettings() {
         val flow = offered()
         val host = Host(false)
-        flow.download()
+        flow.download(window)
         repeat(2) { flow.install(host) }
         assertEquals(1, host.requests)
         flow.permissionReturned(host, true)
@@ -133,8 +134,8 @@ class UpdateFlowTest {
         assertEquals(1, recreated.launches)
         flow.installerReturned()
         flow.install(host)
-        flow.close()
-        flow.check()
+        flow.close(window)
+        flow.check(window)
         flow.permissionReturned(recreated, true)
         assertEquals(1, recreated.launches)
         assertEquals(Offered(tag), flow.state)
@@ -143,7 +144,7 @@ class UpdateFlowTest {
     @Test fun launchFailureRetainsFileButEvictionRequiresCheck() {
         val host = Host(true).apply { fail = true }
         val flow = offered()
-        flow.download()
+        flow.download(window)
         flow.install(host)
         assertTrue(flow.state is Ready)
         assertTrue(file.delete())
@@ -160,12 +161,32 @@ class UpdateFlowTest {
             report(Verifying)
             throw IllegalArgumentException()
         }
-        flow.download()
+        flow.download(window)
         assertEquals(Offered(tag, retry = true), flow.state)
-        flow.download()
+        flow.download(window)
         assertTrue(flow.state is Idle)
-        flow.download()
+        flow.download(window)
         assertEquals(2, attempts)
+    }
+
+    @Test fun onlyTheWindowThatStartedTheUpdateCancelsItWhileThatWindowLives() {
+        val second = Any()
+        val flow = offered { _, report ->
+            report(Downloading(1, 3))
+            awaitCancellation()
+        }
+        flow.download(window)
+        flow.close(second)
+        assertEquals(Downloading(1, 3), flow.state)
+        flow.close(window)
+        assertEquals(Idle(), flow.state)
+
+        flow.check(window)
+        flow.download(window)
+        flow.release(window)
+        assertEquals(Downloading(1, 3), flow.state)
+        flow.close(second)
+        assertEquals(Idle(), flow.state)
     }
 
     @Test fun closingCancelsPendingDownloadAndDiscardsLateProgress() {
@@ -178,8 +199,8 @@ class UpdateFlowTest {
                 report(Verifying)
             }
         }
-        flow.download()
-        flow.close()
+        flow.download(window)
+        flow.close(window)
         assertTrue(cancelled)
         assertEquals(Idle(), flow.state)
     }
