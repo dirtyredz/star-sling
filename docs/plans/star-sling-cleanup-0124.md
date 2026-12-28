@@ -92,7 +92,8 @@ The cleanups claim no outcome. The one visible change in the batch (dk-75f8e4c7,
 
 - Claim: on a joined wall board, Family scores lists unplayed names below the ranked players, and phone Back on the sharing page still cancels a checked code before leaving.
 - Metric: rendered row order (pass/fail); Back sequence (pass/fail).
-- Method: same steps on both SHAs on a Folkvangr emulator (`-gpu host`), a joined roster with earned scores and at least one unplayed name.
+- Method: same steps on both SHAs on a Folkvangr emulator (API 29, `-gpu host`, networking off), a fixed joined roster from a staging-only offline fake containing both scored and unscored rows.
+- Why this covers the change: dk-75f8e4c7 only reorders rows by whether they have a score, so where the scores came from does not affect the ordering (Skippy ruling, 2026-12-28).
 - Runs: 1 per SHA.
 - Target: before, unplayed names above ranked rows; after, below. Back behaves the same on both.
 - Baseline: ba4d8f0 shows Yui, Zed (unplayed) above Ann to Eve (validator, 2026-12-28).
