@@ -10,8 +10,11 @@ import java.util.logging.Logger
 class ReachedLevels(private val read: (String) -> Int, private val write: (String, Int) -> Unit) {
     fun highestStart(player: PlayerName, best: Int) = maxOf(Difficulty.highestStart(best), read(player.key))
 
-    fun record(player: PlayerName, level: Int) {
-        if (level > read(player.key)) write(player.key, level)
+    @Synchronized
+    fun record(player: PlayerName, level: Int): Boolean {
+        if (level <= read(player.key)) return false
+        write(player.key, level)
+        return true
     }
 }
 

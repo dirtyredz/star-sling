@@ -15,6 +15,18 @@ class PlayerInventoryTest {
     private val saved = mutableMapOf("ava" to "GlacierLake")
     private fun reopen() = PlayerInventory(saved::get, saved::putAll)
 
+    @Test fun initialSeedOnlyFillsEmptySlotsAndKeepsLegacyOwnership() {
+        val seed = Inventory(StoreCatalog.backgrounds.first(), StoreCatalog.launchers.last())
+        reopen().merge(ava, seed.owned, seed)
+        val first = reopen()[ava]
+        assertEquals(Scene.GlacierLake, first.background.scene)
+        assertSame(seed.launcher, first.launcher)
+        assertTrue(first.owned.containsAll(seed.owned))
+        reopen().merge(ava, setOf(StoreCatalog.balloons.last().id))
+        assertEquals(first.selected, reopen()[ava].selected)
+        assertTrue(reopen()[ava].owned.containsAll(first.owned))
+    }
+
     @Test
     fun previousChoiceStaysOwnedAfterSwitchAndReopenForOnlyThatPlayer() {
         val lake = reopen()[ava].background

@@ -27,6 +27,11 @@ class SharingSession(
         }
     }
 
+    internal fun progressChanged(upload: Boolean = false) {
+        games.forEach { it.reloadProgress() }
+        if (upload && games.any { it.phone }) refresh()
+    }
+
     private fun discarded(key: String) = games.forEach { it.discarded(key) }
 
     internal val phoneSettings = PhonePlayerSettings(app)
@@ -87,10 +92,17 @@ class SharingSession(
         loaded = false
         choices = PictureRepository(storage.pictures) { pictures = it }
         val server = if (joined) WorkerScores(http, requireNotNull(device.token)) else null
+        val origin = databaseScope
+        val progress = if (joined) FamilyProgress(storage.levels, storage.inventory,
+            { origin.canSaveTo(databaseScope) && games.any { it.phone } },
+            { progressChanged() }, ProgressApi(http, requireNotNull(device.token))::put) else null
         scores = ScoreRepository(storage.scores, server, storage.names, choices, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
-        }, ::discarded, onRoster = { roster = it }) { rows = it }
+        }, onDiscard = {
+            storage.discardProgress(it)
+            discarded(it)
+        }, onRoster = { roster = it }, progress = progress) { rows = it }
         remembered = withContext(Dispatchers.IO) { storage.scores.remembered() }
         choices.load()
         scores.load()

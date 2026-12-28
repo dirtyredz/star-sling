@@ -56,6 +56,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         private set
     val recentPlayers get() = board.names.recents(board.rows, board.remembered)
     private val phonePlayers get() = recentPlayers.filter(board::eligible)
+    internal val phone get() = playerMenu == Screen.Names
+    internal fun reloadProgress() = selection.reload()
     internal fun phoneLaunch() { playerMenu = Screen.Names }
     private var playerMenu = Screen.Hub
     private var scoresFrom = Screen.Names
