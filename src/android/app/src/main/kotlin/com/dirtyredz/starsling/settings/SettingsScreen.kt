@@ -10,16 +10,11 @@ import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.session.Screen
-import kotlinx.coroutines.*
 
 @Composable
 fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean, guide: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val updater = remember(context) { ReleaseUpdater(context) }
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("") }
-    var available by remember { mutableStateOf<String?>(null) }
+    val updates = rememberUpdateFlow()
     val accountsOffered = rememberAccountEntry(model.board.state.online, boardMode)
 
     val inset = if (boardMode) 22.dp else 16.dp
@@ -57,53 +52,10 @@ fun SettingsScreen(model: GameViewModel, boardMode: Boolean, canInstall: Boolean
         // The board is updated by hand.
         if (!boardMode) {
             if (!canInstall) Label("Finish your turn before installing an update.", 16, lines = Int.MAX_VALUE)
-            if (message.isNotEmpty()) Label(message, 16, lines = Int.MAX_VALUE)
-            MenuAction("Check for updates", enabled = !busy) {
-                busy = true
-                available = null
-                message = "Checking for updates..."
-                scope.launch {
-                    try {
-                        val tag = updater.check()
-                        message = when {
-                            tag == null -> "Updates are not available yet."
-                            !newerRelease(tag, BuildConfig.VERSION_NAME) -> "You're up to date."
-                            else -> {
-                                available = tag
-                                "Star Sling $tag is available."
-                            }
-                        }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        message = "Couldn't check for updates. Try again later."
-                    } finally {
-                        busy = false
-                    }
-                }
-            }
-            available?.let { tag ->
-                MenuAction("Install update", enabled = canInstall && !busy) {
-                    busy = true
-                    scope.launch {
-                        try {
-                            val installer = UpdateInstaller(context)
-                            if (installer.ensurePermission()) {
-                                message = "Downloading and verifying..."
-                                installer.install(updater.download(tag))
-                                message = "Follow Android's instructions to finish."
-                            } else {
-                                message = "Allow installs from Star Sling, then tap Install update again."
-                            }
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            message = "Couldn't verify or install this update. Try again later."
-                        } finally {
-                            busy = false
-                        }
-                    }
-                }
+            if (updates.message.isNotEmpty()) Label(updates.message, 16, lines = Int.MAX_VALUE)
+            MenuAction("Check for updates", enabled = !updates.busy) { updates.check() }
+            updates.available?.let { tag ->
+                MenuAction("Install update", enabled = canInstall && !updates.busy) { updates.install(tag) }
             }
         }
     }
