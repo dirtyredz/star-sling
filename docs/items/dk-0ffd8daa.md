@@ -2,8 +2,8 @@
 id: dk-0ffd8daa
 type: bug
 created: 2026-12-25
-status: todo
-since: 2026-12-25
+status: done
+since: 2026-12-27
 area:
 priority: P1
 rank: zzzn
@@ -15,6 +15,10 @@ relates: [dk-3afeab5c]
 # Balloon pop sound lags behind the picture
 
 Owner, 2026-12-25, after listening to signed v0.1.8 (Mailbox): "the sound of popping is delayed from what i see visually."
+
+## Closed 2026-12-27 (age check)
+
+Fixed in v0.1.10 by the low-latency pop track (play/PopTrack.kt, still in place). Owner on the v0.1.10 phone, 2026-12-25: "Feels instant". Wall board v0.1.10: median 75 ms tap-to-audio-output estimate. Reopen if a lag is reported again.
 
 ## Notes
 
