@@ -57,12 +57,10 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
             return@TitledMenu
         }
-        // The footer already offers the current player, so none is added to the list.
-        val standings = phoneStandings(rows, session.unscored, current = null, session.configured, joined = false)
-        val listed = standings.list.mapNotNull { it.best }
-        val unscored = standings.list.filter { it.best == null }
+        val (top, listed) = wallStandings(rows, session.configured)
+        val unscored = session.unscored
         if (rows.isEmpty() && unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        Podium(model, rows, standings.podium.mapNotNull { it.best }, phone = false)
+        Podium(model, rows, top, phone = false)
         if (listed.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
             Panel(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp,
@@ -89,8 +87,14 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                 }
             }
         }
-        for (entry in unscored) UnscoredPlayer(model, entry.player)
+        for (player in unscored) UnscoredPlayer(model, player)
     }
+}
+
+/** The wall board's podium and ranked list. Its footer offers the current player, so the list never adds one. */
+internal fun wallStandings(rows: List<Best>, configured: Boolean): Pair<List<Best>, List<Best>> {
+    val top = podium(rows, configured, joinedPhone = false)
+    return top to rows.drop(top.size)
 }
 
 internal fun stackScore(width: Float, zoom: Float, fontScale: Float): Boolean {

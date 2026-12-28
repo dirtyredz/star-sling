@@ -20,7 +20,7 @@ internal data class PhoneStanding(val player: PlayerName, val best: Best?, val o
 
 internal data class PhoneScores(val podium: List<PhoneStanding>, val list: List<PhoneStanding>)
 
-/** Also orders the wall board's Scores, which passes no current player: unscored names follow every ranked row. */
+/** The phone's list policy: unscored names, then an unrecorded current player, follow every ranked row. */
 internal fun phoneStandings(
     rows: List<Best>, unscored: List<PlayerName>, current: PlayerName?, configured: Boolean, joined: Boolean
 ): PhoneScores {
