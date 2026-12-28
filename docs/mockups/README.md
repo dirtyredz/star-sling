@@ -4,7 +4,7 @@ A violet sunset, plum outlines and glossy balloons carry through the screens. Pl
 
 ## Combined phone home
 
-[Review the 28 phone screens](combined-home/index.html) or read the [proposal and open decisions](../plans/star-sling-combined-home.md). The static gallery uses relative PNG links. Each article in [the source](combined-home/phones.html) is a 390 × 845 phone. Capture at 2× using the article ID as the PNG filename.
+[Compare the current screens with the proposed home](combined-home/index.html) or read the [short plan](../plans/star-sling-combined-home.md). Keep the HTML, CSS and original phone screenshots together.
 
 ## Accounts & public scores
 
