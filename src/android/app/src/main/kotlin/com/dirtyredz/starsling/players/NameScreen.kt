@@ -35,7 +35,7 @@ internal fun mainMenuBoardAction(enabled: Boolean, joined: Boolean, boardMode: B
 @Composable
 fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     val state = model.board.state
-    key(boardMode, state.preferenceSuffix, state.active, state.pickedNamesOnly) {
+    key(boardMode, state.database, state.active, state.pickedNamesOnly) {
         PlayerMenu(model, onTextInput, boardMode)
     }
 }
@@ -44,11 +44,10 @@ fun NameScreen(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean
 private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode: Boolean) {
     val board = model.board
     val origin = board.databaseScope
-    val suffix = board.state.preferenceSuffix
     val picked = board.state.pickedNamesOnly
     val recent = if (boardMode) model.recentPlayers.take(3) else emptyList()
     val local = if (boardMode) emptyList() else model.phonePlayers
-    val primary = if (boardMode) null else board.phoneSettings.primary(suffix, local)
+    val primary = if (boardMode) null else model.primaryPlayer
     val players = if (primary == null) emptyList() else listOf(primary) + local.filterNot { it.key == primary.key }
 
     var page by rememberSaveable { mutableStateOf(Page.Home) }

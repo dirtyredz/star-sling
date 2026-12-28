@@ -54,6 +54,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         private set
     val recentPlayers get() = board.names.recents(board.rows, board.remembered)
     internal val phonePlayers get() = recentPlayers.filter(board::eligible)
+    internal val primaryPlayer get() = board.phoneSettings.primary(board.state.preferenceSuffix, phonePlayers)
 
     internal fun seedPrimary(origin: BoardScope) {
         if (origin.canSaveTo(board.databaseScope) && board.loaded) {
