@@ -28,19 +28,20 @@ function patch(file, from, to) {
 
 // Every patch here applies to the old and the fixed build alike.
 function testOnly(dir, pin) {
+  const release = join(dir, settings, "GitHubRelease.kt");
   const updater = join(dir, settings, "ReleaseUpdater.kt");
   patch(
-    updater,
+    release,
     '"https://api.github.com/repos/$repo/releases/latest"',
     '"http://' + feed + '/latest"',
   );
   patch(
-    updater,
+    release,
     '"https://github.com/$repo/releases/download/$tag/"',
     '"http://' + feed + '/download/$tag/"',
   );
   patch(
-    updater,
+    release,
     "fun trusted(url: URL) = ",
     'fun trusted(url: URL) = url.authority == "' + feed + '" || ',
   );
