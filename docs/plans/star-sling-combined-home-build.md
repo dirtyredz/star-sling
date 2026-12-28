@@ -1,5 +1,25 @@
 # Combined home: build plan (dk-a91298e8)
 
+## Chosen scope
+
+This section overrides anything below it. Base: `0676597` (0.1.28).
+
+| Item                                                                                                                                                                             | Decision | Why                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------- |
+| Combined phone home, no name or picture for solo, Family entry picks them, "Main menu" on solo Game complete                                                                     | keep     | The owner's approved flow                                       |
+| Solo player is an ordinary `Player` record (existing primary, recent or picture-only player first); apply wherever a phone returns home; a joined phone never defaults to it     | keep     | Replaces a second store; scores, levels and gear work unchanged |
+| Never let the defaulted `Player` record be uploaded or shown on a Family board (legacy `scores.db` as board 0): default only where that cannot happen, or exclude it from upload | keep     | Closes the one leak with a small condition                      |
+| Separate `SoloProgress` store, reserved key, its tests, scoped-progress changes                                                                                                  | cut      | Solves only that legacy case                                    |
+| `PlayerActions.kt` extraction                                                                                                                                                    | cut      | Make `HubButton` internal                                       |
+| New Family first-entry wiring and name-surface rework                                                                                                                            | cut      | The existing branch already does it                             |
+| Fast gate, six instrumented cases via `perfect-tests.ps1`, `upgrade-check.ps1` home assertions with `-Break`, clean-phone tap-to-Play case                                       | keep     | Data safety and the first owner ask                             |
+| Extra instrumented cases and drivers, `STRUCTURE.md`/`GOTCHAS.md` notes                                                                                                          | cut      | Nothing new to record or cover                                  |
+| Validator: clean launch to Play, install over earned progress (including before a finished turn), results and one wall screenshot, staging Family join if available              | keep     | Narrowed from every surface; wall code is untouched             |
+
+Note for the owner: removing the portrait also removes the only picture-edit control for a solo phone player, as the approved mockup shows.
+
+---
+
 ## Owner asks (verbatim)
 
 | #   | Owner's words (verbatim, with source)                                                                                                                                                                                                                          | Slice | Real-data acceptance check                                                                                                                                 | Status |
