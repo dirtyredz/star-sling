@@ -9,6 +9,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
 } from "node:fs";
 import { basename, join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -122,6 +123,37 @@ test("keep only the built APK and remove the build tree on failure", (t) => {
     /build failed/,
   );
   assert.deepEqual(readdirSync(dir), [basename(kept)]);
+});
+
+test("a successful build prunes only its own APKs older than seven days", (t) => {
+  mkdirSync(".tmp", { recursive: true });
+  const dir = mkdtempSync(".tmp/prune-");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000);
+  const file = (name, age) => {
+    writeFileSync(join(dir, name), name);
+    if (age) utimesSync(join(dir, name), age, age);
+  };
+  file("HEAD-old123.apk", eightDaysAgo);
+  file("v0.1.12-old123.apk", eightDaysAgo);
+  file("HEAD-new123.apk");
+  file("emulator-5554.apk", eightDaysAgo);
+  const others = ["HEAD-new123.apk", "emulator-5554.apk"];
+  assert.throws(
+    () =>
+      retain("HEAD", dir, () => {
+        throw Error("build failed");
+      }),
+    /build failed/,
+  );
+  assert.equal(readdirSync(dir).length, 4);
+  const kept = retain("HEAD", dir, ({ cwd }) => {
+    const apk = join(cwd, "app.apk");
+    writeFileSync(apk, "apk");
+    utimesSync(apk, eightDaysAgo, eightDaysAgo);
+    return apk;
+  });
+  assert.deepEqual(readdirSync(dir).sort(), [...others, basename(kept)].sort());
 });
 
 test("same-package upgrade candidates use only local approved refs", () => {

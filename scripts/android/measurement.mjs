@@ -7,9 +7,10 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
 } from "node:fs";
 import { hostname } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { refuseWrite } from "../cloudflare/freeze.mjs";
 
@@ -43,6 +44,23 @@ export function prepare(ref, dir) {
   return { cwd, sha, env: { ...process.env, STAR_SLING_API_BASE: origin } };
 }
 
+// Only names retain() writes: the ref, then mkdtemp's six characters.
+const keptApk =
+  /^(v0\.1\.(?:[1-9]|1[0-2])|a4c7ba1|cb821ba|HEAD)-[A-Za-z0-9]{6}\.apk$/;
+const keptFor = 7 * 24 * 60 * 60 * 1000;
+
+function prune(destination, latest) {
+  for (const name of readdirSync(destination)) {
+    const apk = join(destination, name);
+    if (
+      name !== basename(latest) &&
+      keptApk.test(name) &&
+      Date.now() - statSync(apk).mtimeMs > keptFor
+    )
+      rmSync(apk);
+  }
+}
+
 // compile returns the verified APK; only that file outlives the build tree.
 export function retain(ref, destination, compile) {
   clientRevision(ref);
@@ -50,6 +68,7 @@ export function retain(ref, destination, compile) {
   try {
     const kept = dir + ".apk";
     renameSync(compile(prepare(ref, dir)), kept);
+    prune(destination, kept);
     return kept;
   } finally {
     rmSync(dir, { recursive: true, force: true });
