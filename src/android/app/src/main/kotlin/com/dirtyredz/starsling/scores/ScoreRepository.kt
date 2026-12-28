@@ -106,10 +106,10 @@ class ScoreRepository(
             val queuedPictures = pictures?.pending().orEmpty().associateBy { it.player.key }
             for (row in pending) {
                 try {
-                    val ack = withContext(Dispatchers.IO) { server.submit(row) }
+                    val ack = withContext(Dispatchers.IO) { server.submit(row.submission()) }
                     check(ack.player.key == row.player.key && ack.score >= row.score)
                     withContext(Dispatchers.IO) { names?.confirm(listOf(ack.player.key)) }
-                    merge(listOf(ack))
+                    merge(listOf(Best(ack.player, ack.score)))
                 } catch (error: ScoreRejected) {
                     status = reject(row.player.key, error, row, queuedPictures[row.player.key])
                 }
@@ -153,3 +153,5 @@ class ScoreRepository(
         }
     }
 }
+
+private fun Best.submission() = Submission(player, score, requireNotNull(durationMs), startLevel)

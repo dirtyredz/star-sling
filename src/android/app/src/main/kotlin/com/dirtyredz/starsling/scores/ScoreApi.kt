@@ -10,9 +10,15 @@ import java.net.URL
 
 data class Standing(val player: PlayerName, val score: Int?, val picture: PlayerPicture? = null)
 
+/** A finished run sent to the board. A best saved without a duration has nothing to submit. */
+data class Submission(val player: PlayerName, val score: Int, val durationMs: Long, val startLevel: Int)
+
+/** The board's maximum for the submitted player. */
+data class Acknowledgement(val player: PlayerName, val score: Int)
+
 interface ScoreApi {
     fun putPicture(choice: PictureChoice)
-    fun submit(row: Best): Best
+    fun submit(run: Submission): Acknowledgement
     fun standings(): List<Standing>
 }
 
@@ -31,10 +37,10 @@ class WorkerScores(private val http: WorkerTransport, private val token: String)
         check(ack.get("name") == choice.player.display && ack.get("pictureId") == choice.picture.id)
     }
 
-    override fun submit(row: Best) = parse(http.request(scores, token, "POST", JSONObject()
-        .put("name", row.player.display).put("score", row.score)
-        .put("timingVersion", 6).put("durationMs", requireNotNull(row.durationMs))
-        .put("startLevel", row.startLevel)))
+    override fun submit(run: Submission) = acknowledgement(http.request(scores, token, "POST", JSONObject()
+        .put("name", run.player.display).put("score", run.score)
+        .put("timingVersion", 6).put("durationMs", run.durationMs)
+        .put("startLevel", run.startLevel)))
 
     override fun standings(): List<Standing> {
         val response = http.request("$scores&roster=1", token)
@@ -51,7 +57,7 @@ class WorkerScores(private val http: WorkerTransport, private val token: String)
 
     private fun player(row: JSONObject) = requireNotNull(PlayerName.parse(row.get("name") as String))
     private fun score(row: JSONObject) = (row.get("score") as Int).also { require(it in 0..maxSharedScore) }
-    private fun parse(row: JSONObject) = Best(player(row), score(row))
+    private fun acknowledgement(row: JSONObject) = Acknowledgement(player(row), score(row))
 
 }
 
