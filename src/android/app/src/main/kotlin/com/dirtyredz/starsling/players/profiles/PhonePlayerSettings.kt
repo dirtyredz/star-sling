@@ -19,7 +19,11 @@ internal class PhonePlayerSettings(
         scored: List<PlayerName>, progressKeys: Set<String>, eligible: (PlayerName) -> Boolean
     ): PlayerName? {
         if (state.active != null) return primary(state.preferenceSuffix, recent)
-        val progress = progressKeys.mapNotNull { PlayerName.parse(if (it == "player") "Player" else it) }
+        val progress = progressKeys.mapNotNull { key ->
+            // Some initials change identity when titlecased and lowercased again.
+            PlayerName.parse(key.replaceFirstChar { it.titlecase() })?.takeIf { it.key == key }
+                ?: PlayerName.parse(key)
+        }
         val saved = (scored + pictures + progress).filter(eligible).distinctBy { it.key }
         val preferred = read("primary" + state.preferenceSuffix)
         (recent + saved).firstOrNull { it.key == preferred }?.let { return it }
