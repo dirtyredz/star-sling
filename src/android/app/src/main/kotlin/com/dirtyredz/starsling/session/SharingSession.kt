@@ -83,7 +83,7 @@ class SharingSession(
         flags = BoardNames(store)
         choices = PictureRepository(PictureStore(store)) { pictures = it }
         val server = if (joined) WorkerScores(http, requireNotNull(device.token)) else null
-        scores = ScoreRepository(store, server, choices, flags, { next ->
+        scores = ScoreRepository(store, server, flags, choices, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
         }, ::discarded, onRoster = { roster = it }) { rows = it }

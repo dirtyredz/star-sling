@@ -12,8 +12,8 @@ enum class Sharing { Local, Refreshing, Cached, Shared, Rejected, Full, Invalid,
 class ScoreRepository(
     private val cache: ScoreCache,
     private val api: ScoreApi?,
+    private val names: NameCache,
     private val pictures: PictureRepository? = null,
-    private val names: NameCache? = null,
     private val onNames: (NameState) -> Unit = {},
     private val onDiscard: (String) -> Unit = {},
     private val onRoster: (List<PlayerName>) -> Unit = {},
@@ -37,8 +37,8 @@ class ScoreRepository(
         update { if (player.key in discarded) it else it.record(player, score, durationMs, startLevel) }
     }
 
-    private suspend fun merge(remote: List<Best>, snapshot: Boolean = false) = update { current ->
-        val rows = current.filter { names != null || !snapshot || it.recent || it.pending }.associateByTo(linkedMapOf()) { it.player.key }
+    private suspend fun merge(remote: List<Best>) = update { current ->
+        val rows = current.associateByTo(linkedMapOf()) { it.player.key }
         for (row in remote) {
             val old = rows[row.player.key]
             if (old == null || row.score >= old.score) {
@@ -49,7 +49,7 @@ class ScoreRepository(
     }
 
     private suspend fun reloadNames(): NameState {
-        val state = withContext(Dispatchers.IO) { names?.read() } ?: NameState()
+        val state = withContext(Dispatchers.IO) { names.read() }
         discarded.addAll(state.removed)
         onNames(state)
         return state
@@ -59,10 +59,7 @@ class ScoreRepository(
         discarded.add(key)
         onDiscard(key)
         pictures?.discard(key)
-        withContext(Dispatchers.IO) {
-            if (names == null) cache.update { rows -> rows.filterNot { it.player.key == key } }
-            else names.discard(key)
-        }
+        withContext(Dispatchers.IO) { names.discard(key) }
         reloadNames()
         display(withContext(Dispatchers.IO) { cache.read() })
     }
@@ -84,7 +81,7 @@ class ScoreRepository(
         }
     }
 
-    suspend fun refresh(allowUpload: Boolean = true, verifyEmpty: () -> Unit = { check(names == null) }): Sharing = sync.withLock {
+    suspend fun refresh(allowUpload: Boolean = true, verifyEmpty: () -> Unit = { error("Unverified empty standings") }): Sharing = sync.withLock {
         val server = api ?: return@withLock Sharing.Local
         try {
             suspend fun standings() = withContext(Dispatchers.IO) {
@@ -96,7 +93,7 @@ class ScoreRepository(
             // Absence suspends uploads. Only removal or 410 deletes saved work.
             val missing = before?.let { state.missing(it) }.orEmpty()
             if (missing.isNotEmpty()) {
-                withContext(Dispatchers.IO) { names?.markMissing(missing) }
+                withContext(Dispatchers.IO) { names.markMissing(missing) }
                 reloadNames()
                 status = Sharing.Removed
             }
@@ -108,7 +105,7 @@ class ScoreRepository(
                 try {
                     val ack = withContext(Dispatchers.IO) { server.submit(row.submission()) }
                     check(ack.player.key == row.player.key && ack.score >= row.score)
-                    withContext(Dispatchers.IO) { names?.confirm(listOf(ack.player.key)) }
+                    withContext(Dispatchers.IO) { names.confirm(listOf(ack.player.key)) }
                     merge(listOf(Best(ack.player, ack.score)))
                 } catch (error: ScoreRejected) {
                     status = reject(row.player.key, error, row, queuedPictures[row.player.key])
@@ -129,15 +126,15 @@ class ScoreRepository(
                 else standings()
             val absent = reloadNames().missing(standings)
             if (absent.isNotEmpty()) {
-                withContext(Dispatchers.IO) { names?.markMissing(absent) }
+                withContext(Dispatchers.IO) { names.markMissing(absent) }
                 status = Sharing.Removed
             }
-            withContext(Dispatchers.IO) { names?.confirm(standings.map { it.player.key }) }
+            withContext(Dispatchers.IO) { names.confirm(standings.map { it.player.key }) }
             reloadNames()
             pictures?.merge(standings.mapNotNull { row ->
                 row.picture?.let { PictureChoice(row.player, it, pending = false) }
             })
-            merge(standings.mapNotNull { row -> row.score?.let { Best(row.player, it) } }, snapshot = true)
+            merge(standings.mapNotNull { row -> row.score?.let { Best(row.player, it) } })
             onRoster(standings.filter { it.score == null }.map { it.player })
             status
         } catch (failure: DeviceRevoked) {

@@ -44,7 +44,7 @@ class ScoreUploadTest {
 
     private fun refresh(store: ScoreStore, api: ScoreApi) = runBlocking {
         withTimeout(10_000) {
-            check(ScoreRepository(store, api) {}.refresh() == Sharing.Shared)
+            check(ScoreRepository(store, api, BoardNames(store)) {}.refresh() == Sharing.Shared)
         }
     }
 
@@ -54,7 +54,7 @@ class ScoreUploadTest {
             posts.add(run)
             return Acknowledgement(run.player, run.score)
         }
-        override fun standings() = emptyList<Standing>()
+        override fun standings() = posts.map { Standing(it.player, it.score) }
         override fun putPicture(choice: PictureChoice) = error("Unexpected picture")
     }
 }
