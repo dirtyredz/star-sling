@@ -29,7 +29,7 @@ class AccountProbeTest {
         val opens = Regex("""settings = [\w.]*SettingsRoute\.Account""")
         val screens = File("src/main/kotlin").walk().filter { it.isFile }
             .map { it.name to it.readText() }.filter { opens.containsMatchIn(it.second) }.toList()
-        assertEquals(listOf("PlayerHubScreen.kt", "SettingsScreen.kt"), screens.map { it.first }.sorted())
+        assertEquals(listOf("PhonePlayerHome.kt", "SettingsScreen.kt"), screens.map { it.first }.sorted())
         screens.forEach { (name, source) -> assertTrue(name, "rememberAccountEntry(" in source) }
     }
 

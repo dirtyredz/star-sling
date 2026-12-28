@@ -5,6 +5,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlayerHubLayoutTest {
+    @Test fun phoneUsesHubButtonsWithoutThePortraitOrBackStep() {
+        val home = File("src/main/kotlin/com/dirtyredz/starsling/players/PhonePlayerHome.kt").readText()
+        val play = home.indexOf("HubButton(play = true")
+        val level = home.indexOf("\"Change level\"")
+        assertTrue(play >= 0 && play < level && level < home.indexOf("HubButton(play = false"))
+        assertFalse("PlayerPictureArt" in home || "Play as " in home || "model::back" in home)
+    }
+
     @Test fun storeFollowsChangeLevelAndBackReplacesMainMenu() {
         val screen = File("src/main/kotlin/com/dirtyredz/starsling/players/PlayerHubScreen.kt").readText()
         assertTrue(screen.contains("TitledMenu(null,"))

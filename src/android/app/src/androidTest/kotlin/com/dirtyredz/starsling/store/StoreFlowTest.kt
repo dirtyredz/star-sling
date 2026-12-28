@@ -54,11 +54,14 @@ class StoreFlowTest {
             tap("Starburst")
             ui.onNodeWithText("Back to Nico").performClick()
             checkStoreSelections()
-            playMiss()
             makePrimary("Nico")
         }
         driver.launch {
-            tap("Play as Nico")
+            checkStoreSelections()
+            playMiss()
+            tap("Main menu")
+        }
+        driver.launch {
             checkStoreSelections()
             tap("Open Store")
             ui.onNodeWithText("Backgrounds").assertIsSelected()
@@ -68,8 +71,8 @@ class StoreFlowTest {
             tap("Open Store")
             ui.onNodeWithText("Tide Gates").assertIsSelected()
             ui.onNodeWithContentDescription("Back").performClick()
-            ui.onNodeWithContentDescription("Back").performClick()
-            ui.onNodeWithText("Play as Nico").assertExists()
+            ui.onNodeWithContentDescription("Back").assertDoesNotExist()
+            ui.onNodeWithText("Play").assertHasClickAction()
             selectNewPlayer("Sage")
             tap("Open Store")
             ui.onNodeWithText("Sunset Clouds").assertIsSelected()

@@ -1,6 +1,5 @@
 package com.dirtyredz.starsling.players
 
-import com.dirtyredz.starsling.players.profiles.saveMessage
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,7 +11,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
-import com.dirtyredz.starsling.accounts.rememberAccountEntry
 import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.gameplay.play.star
 import com.dirtyredz.starsling.session.GameViewModel
@@ -39,19 +37,12 @@ internal fun PlayerHubScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, o
             HubButton(play = true, enabled = enabled, click = model::begin)
             if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
             HubButton(play = false, enabled = enabled, click = model::openStore)
-            if (!model.board.joined && model.saves?.active != null &&
-                rememberAccountEntry(model.board.state.online, boardMode)) {
-                model.personal?.let { Panel { Label(it.saveMessage(), 16, lines = 3) } }
-                MenuAction(if (model.personal == null) "Save this player" else "Account saves", Cream) {
-                    model.settings = com.dirtyredz.starsling.settings.SettingsRoute.Account
-                }
-            }
         }
     }
 }
 
 @Composable
-private fun HubButton(play: Boolean, enabled: Boolean, click: () -> Unit) {
+internal fun HubButton(play: Boolean, enabled: Boolean, click: () -> Unit) {
     val zoom = LocalZoom.current
     Button(click, Modifier.fillMaxWidth().heightIn(min = ((if (play) 72 else 54) * zoom).dp),
         enabled = enabled, border = BorderStroke(3.dp, Plum), elevation = ButtonDefaults.buttonElevation(4.dp),

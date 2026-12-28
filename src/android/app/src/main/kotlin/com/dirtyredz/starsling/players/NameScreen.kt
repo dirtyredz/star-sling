@@ -46,7 +46,16 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     val origin = board.databaseScope
     val picked = board.state.pickedNamesOnly
     val recent = if (boardMode) model.recentPlayers.take(3) else emptyList()
-    val primary = if (boardMode) null else model.primaryPlayer
+    val selected = if (boardMode) null else model.player
+    if (!boardMode && selected == null) {
+        val initial = model.phoneDefault()
+        if (initial != null) {
+            LaunchedEffect(origin, board.busy) {
+                if (origin.canSaveTo(board.databaseScope) && model.player == null) model.selectPlayer(initial)
+            }
+            return
+        }
+    }
 
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var input by rememberSaveable { mutableStateOf("") }
@@ -70,7 +79,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         input = ""
         page = Page.Home
     }
-    val picking = page == Page.Picture
+    val picking = selected == null && page == Page.Picture
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     BackHandler(!boardMode && !model.settings.covered && (editing != null || picking)) {
         if (picking) page = Page.Add else cancel()
@@ -114,13 +123,13 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
                 }
             }
         }
-        Panel(Modifier.fillMaxWidth()) {
-            if (!boardMode && !board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
+        if (selected != null) {
+            if (model.personalId != null) PhoneLink("This phone only", model::switchPlayer)
+            else if (!board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
+            Notices(model)
+            PhonePlayerHome(model, selected)
+        } else Panel(Modifier.fillMaxWidth()) {
             when {
-                primary != null -> {
-                    Notices(model)
-                    PhonePlayerHome(model, primary, edit)
-                }
                 picking && player != null -> PicturePicker(model, player, boardMode,
                     edit = { page = Page.Add }, cancel = cancel)
                 else -> {

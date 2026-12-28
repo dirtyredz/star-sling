@@ -27,7 +27,7 @@ internal fun Podium(
     pictureAction: (@Composable (PlayerName) -> Unit)? = null
 ) {
     if (top.isEmpty()) return
-    val current = model.player
+    val current = if (phone) model.scoresPlayer else model.player
     val roster = pictureAction != null
     val zoom = LocalZoom.current
     val gap = if (roster) (10 * zoom).dp else if (phone) 5.dp else 6.dp

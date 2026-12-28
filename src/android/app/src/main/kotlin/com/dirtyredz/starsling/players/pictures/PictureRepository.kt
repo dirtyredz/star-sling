@@ -12,6 +12,8 @@ class PictureRepository(
     private val storage = Mutex()
     private var choices = emptyMap<String, PictureChoice>()
 
+    internal val players get() = choices.values.map { it.player }
+
     suspend fun load() = storage.withLock {
         choices = withContext(Dispatchers.IO) { cache.read().associateBy { it.player.key } }
         display(choices.mapValues { it.value.picture })

@@ -44,18 +44,11 @@ class ShotDriver(private val ui: ComposeTestRule) {
     }
 
     fun selectNewPlayer(name: String) {
-        if (ui.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
-            // A phone with a player offers no name entry, so another one is written straight to storage.
-            ui.runOnUiThread {
-                val player = requireNotNull(PlayerName.parse(name))
-                model.choosePicture(player, model.picture(player), playNow = true)
-            }
-        } else {
-            ui.onNode(hasSetTextAction()).performTextInput(name)
-            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
-            ui.onNodeWithText("Let\u2019s play").performScrollTo().assertIsEnabled().performClick()
+        val player = requireNotNull(PlayerName.parse(name))
+        ui.runOnUiThread { model.choosePicture(player, model.picture(player), playNow = true) }
+        ui.waitUntil(10_000) {
+            ui.runOnUiThread { model.screen == Screen.Names && model.player?.key == player.key }
         }
-        ui.waitUntil(10_000) { ui.runOnUiThread { model.screen == Screen.Hub } }
     }
 
     /** The phone home offers only its primary player, and it has no control to change who that is. */
@@ -69,12 +62,6 @@ class ShotDriver(private val ui: ComposeTestRule) {
         play.performClick()
     }
 
-    fun finishMiss(name: String) = launch {
-        selectNewPlayer(name)
-        playMiss()
-    }
-
-    /** From the hub, plays one scoreless turn through to results. */
     fun playMiss() {
         startTurn()
         missTurn(1)
@@ -121,7 +108,12 @@ class ShotDriver(private val ui: ComposeTestRule) {
         check(start.stage == Stage.Aim && start.level == level && start.pops == 0 && start.total == total)
         ui.onNodeWithText("Level $level").assertIsDisplayed()
         ui.onNodeWithText("0/30").assertIsDisplayed()
-        ui.onNodeWithText(total.toString()).assertIsDisplayed()
+        val label = ui.onNodeWithText("TOTAL").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val belowTotal = SemanticsMatcher("below TOTAL in the same column") { node ->
+            val value = node.boundsInRoot
+            value.top >= label.bottom && value.center.x in label.left..label.right
+        }
+        ui.onNode(hasText(total.toString()) and belowTotal).assertIsDisplayed()
     }
 
     private fun shoot(level: Int, target: ClosedFloatingPointRange<Double>) {

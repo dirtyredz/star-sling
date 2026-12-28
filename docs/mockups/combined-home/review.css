@@ -1,0 +1,35 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #282438; background: #faf9f7; font: 17px/1.5 system-ui, sans-serif }
+main { max-width: 920px; margin: auto; padding: 32px 24px }
+h1, h2, h3, h4, p, ol, ul { margin: 0 0 12px }
+h1, h2 { line-height: 1.2; letter-spacing: -.03em }
+h1 { font-size: clamp(26px, 4vw, 36px) }
+h2 { font-size: 24px; margin-bottom: 20px }
+h3, span { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: #514670 }
+h3 { border-bottom: 2px solid #cfc9dc; padding-bottom: 6px }
+span { display: inline-block; background: #e8e2fd; padding: 6px 10px; border-radius: 6px; vertical-align: middle; margin-right: 6px }
+h4 { margin-top: 20px; font-size: 20px }
+a { color: #5137a0; text-underline-offset: 3px }
+ol, ul { padding-left: 1.4em }
+section { border-top: 1px solid #d5d1de; margin-top: 26px; padding-top: 24px }
+.comparison, .pair, .strip, .timing { display: grid; gap: 20px }
+.comparison { grid-template-columns: calc((200% - 52px) / 3) minmax(0, 1fr); gap: 36px }
+.comparison > :last-child h3, .timing > :last-child h3 { color: #4d30ac; border-color: #7552df }
+.pair, .timing { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.strip { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 650px }
+.comparison, .strip { margin-bottom: 20px }
+figure { margin: 0 }
+figcaption { font-size: 15px; font-weight: 600; margin-bottom: 8px }
+img, svg { width: 100%; display: block; border-radius: 8px }
+aside { padding: 16px; background: #efeafb; border-left: 4px solid #7552df }
+aside strong { display: block }
+@media (max-width: 650px) {
+  main { padding: 20px 14px }
+  body { font-size: 16px }
+  .pair, .comparison, .strip, .timing { gap: 8px }
+  .comparison { grid-template-columns: calc((200% - 8px) / 3) minmax(0, 1fr) }
+  figcaption { font-size: 12px; line-height: 1.2; min-height: 2.4em }
+  h3, span { font-size: 12px }
+  h2 { font-size: 20px }
+  .timing { gap: 16px }
+}

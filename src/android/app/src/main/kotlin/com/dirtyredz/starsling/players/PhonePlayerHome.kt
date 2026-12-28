@@ -2,48 +2,30 @@ package com.dirtyredz.starsling.players
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
-import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
+import com.dirtyredz.starsling.accounts.rememberAccountEntry
+import com.dirtyredz.starsling.players.profiles.saveMessage
+import com.dirtyredz.starsling.settings.MenuAction
+import com.dirtyredz.starsling.settings.SettingsRoute
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
-internal fun PhonePlayerHome(model: GameViewModel, primary: PlayerName, edit: (PlayerName) -> Unit) {
-    Portrait(model, primary) { edit(primary) }
-    PlayButton("Play as ${primary.display}") { model.selectPlayer(primary) }
-}
-
-@Composable
-private fun Portrait(model: GameViewModel, player: PlayerName, edit: () -> Unit) {
-    val zoom = LocalZoom.current
-    Row(Modifier.fillMaxWidth().padding(vertical = (6 * zoom).dp),
-        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-        Label("✧", 32)
-        Box(Modifier.size((140 * zoom).dp).clip(CircleShape).background(tileColors.first())
-            .border(3.dp, Plum, CircleShape)
-            .semantics { contentDescription = "Edit ${player.display}’s picture" }
-            .clickable(role = Role.Button, onClick = edit), contentAlignment = Alignment.Center) {
-            PlayerPictureArt(model.picture(player), 112, describe = false)
+internal fun PhonePlayerHome(model: GameViewModel, player: PlayerName) {
+    val enabled = model.canPlay(player)
+    HubButton(play = true, enabled = enabled, click = model::begin)
+    if (model.highestStart > 1) MenuAction("Change level", Cream, enabled = enabled, click = model::changeLevel)
+    HubButton(play = false, enabled = enabled, click = model::openStore)
+    if (!model.board.joined && model.saves?.active != null &&
+        rememberAccountEntry(model.board.state.online, boardMode = false)) {
+        model.personal?.let { Panel { Label(it.saveMessage(), 16, lines = 3) } }
+        MenuAction(if (model.personal == null) "Save this player" else "Account saves", Cream) {
+            model.settings = SettingsRoute.Account
         }
-        Label("✧", 32)
-    }
-}
-
-@Composable
-private fun PlayButton(text: String, click: () -> Unit) {
-    Button(click, Modifier.fillMaxWidth().heightIn(min = (56 * LocalZoom.current).dp),
-        border = BorderStroke(3.dp, Plum), colors = ButtonDefaults.buttonColors(containerColor = Gold)) {
-        Box(Modifier.clearAndSetSemantics { }) { Label("▶", 22) }
-        Spacer(Modifier.width(8.dp))
-        Label(text, 23, title = true, lines = 3)
     }
 }
 

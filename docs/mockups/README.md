@@ -2,6 +2,10 @@
 
 A violet sunset, plum outlines and glossy balloons carry through the screens. Player pictures help players recognize their names on either device. All names and scores are examples.
 
+## Combined phone home
+
+[Compare the current screens with the proposed home](combined-home/index.html) or read the [short plan](../plans/star-sling-combined-home.md). Keep the HTML, CSS and original phone screenshots together.
+
 ## Accounts & public scores
 
 Open the [nine-sheet review](world-play/index.html) for seven phone sheets (412 × 915) and two portrait wall sheets (1080 × 1920). Each PNG includes review captions below the frames. Scroll sideways or select a sheet to open its full-size PNG. Sheet 09 comes first for the phone footer decision.

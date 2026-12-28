@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Star Sling · One phone home</title>
+  <link rel="stylesheet" href="review.css" />
+  <main>
+    <header>
+      <h1>Star Sling · One phone home</h1>
+      <ol>
+        <li>
+          <a href="#home">Home and player menu</a> become one screen. Solo play
+          needs no name or emoji.
+        </li>
+        <li>
+          <a href="#entry">Board entry</a> is when you choose a name and emoji
+          for Family or Public.
+        </li>
+      </ol>
+      <strong>Everything else stays as it is.</strong>
+    </header>
+
+    <section id="home">
+      <h2><span>Changed</span> Two screens become one</h2>
+      <div class="comparison">
+        <div>
+          <h3>Today</h3>
+          <div class="pair">
+            <figure>
+              <figcaption>1. Home</figcaption>
+              <a href="player-now.jpg"
+                ><img
+                  src="player-now.jpg"
+                  alt="Star Sling home with Settings, Play as David and Family scores"
+              /></a>
+            </figure>
+            <figure>
+              <figcaption>2. Player menu</figcaption>
+              <a href="root-now.jpg"
+                ><img
+                  src="root-now.jpg"
+                  alt="David’s player menu with Play, Change level and Open Store"
+              /></a>
+            </figure>
+          </div>
+        </div>
+        <div>
+          <h3>Proposed</h3>
+          <figure>
+            <figcaption>Home</figcaption>
+            <svg
+              viewBox="0 0 1080 2340"
+              role="img"
+              aria-label="Star Sling home with Settings, Play, Change level, Open Store and Family scores"
+            >
+              <defs>
+                <linearGradient id="sky" x2="0" y2="1">
+                  <stop stop-color="#9067e9" />
+                  <stop offset=".5" stop-color="#c383da" />
+                  <stop offset="1" stop-color="#f79bc6" />
+                </linearGradient>
+                <clipPath id="buttons">
+                  <rect x="45" y="599" width="990" height="203" rx="102" />
+                  <rect x="45" y="847" width="990" height="158" rx="79" />
+                  <rect x="45" y="1050" width="990" height="152" rx="76" />
+                </clipPath>
+                <clipPath id="frame">
+                  <path
+                    d="M0 0H1080V880H0Z M0 1580H1080V2340H0Z M1050 880H1080V1580H1050Z"
+                  />
+                </clipPath>
+              </defs>
+              <rect y="875" width="1080" height="710" fill="url(#sky)" />
+              <image
+                href="player-now.jpg"
+                width="1080"
+                height="2340"
+                clip-path="url(#frame)"
+              />
+              <g
+                transform="translate(0 335)"
+                style="filter: drop-shadow(0 6px 12px #35184c50)"
+              >
+                <image
+                  href="root-now.jpg"
+                  width="1080"
+                  height="2340"
+                  clip-path="url(#buttons)"
+                />
+              </g>
+            </svg>
+          </figure>
+        </div>
+      </div>
+      <ul>
+        <li>
+          Remove the portrait, “Play as David” and the separate player menu with
+          its Back button.
+        </li>
+        <li>
+          Put Play, Change level and Open Store directly under Star Sling. Keep
+          Settings and the scores button.
+        </li>
+      </ul>
+      <p>
+        The phone shown already belongs to a family board. On an unjoined phone,
+        Device scores and Online options stay where they are available today.
+      </p>
+    </section>
+
+    <section>
+      <h2>Solo play</h2>
+      <p>
+        Tap Play. Choose a level when prompted, play a round, then play again or
+        return to the combined home.
+      </p>
+      <h3>Unchanged — today's screen</h3>
+      <div class="strip">
+        <figure>
+          <figcaption>Choose a level</figcaption>
+          <a href="levels.png"
+            ><img src="levels.png" alt="Existing level picker for Nico"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Play</figcaption>
+          <a href="play.png"
+            ><img src="play.png" alt="Existing Level 2 game in progress"
+          /></a>
+        </figure>
+        <figure>
+          <figcaption>Game complete!</figcaption>
+          <a href="result.png"
+            ><img
+              src="result.png"
+              alt="Existing game complete screen with Play again, Device scores and Back to Nico"
+          /></a>
+        </figure>
+      </div>
+      <p>
+        These phone captures show an existing player, Nico. A new solo player
+        skips name and picture setup. The game and results screens stay as they
+        are, apart from the name in the back button (question 1 below).
+      </p>
+    </section>
+
+    <section id="entry">
+      <h2><span>Changed</span> When you choose a player</h2>
+      <div class="timing">
+        <div>
+          <h3>Today</h3>
+          <p>
+            On a fresh phone, enter a name and pick a picture before your first
+            game.
+          </p>
+        </div>
+        <div>
+          <h3>Proposed</h3>
+          <p>
+            Play solo immediately. Choose a name and picture only after entering
+            a board for the first time.
+          </p>
+        </div>
+      </div>
+      <h4>Family</h4>
+      <p>
+        From Online options, join with a code and accept the terms (existing
+        screens, no change). On a joined phone, open Family scores.
+      </p>
+      <p>
+        Pick a family player to use their name and picture, or use Pick a
+        nickname → Pick a picture → Let’s play. Children who use picture names
+        still pick a picture name. These are existing screens, no change.
+      </p>
+      <p>
+        Return to the combined home and tap Play for that player. Game complete
+        and Family scores work as they do today.
+      </p>
+      <h4>Public</h4>
+      <p>
+        Android has no public board today. When available, enter Public, choose
+        your public identity and picture there, then play. No public screen or
+        new home button is proposed here.
+      </p>
+      <aside>
+        <strong>Three questions</strong>
+        <ol>
+          <li>
+            With no name, “Back to Nico” has no name to show. May that one label
+            read “Main menu” for solo players? Recommended: yes, and nothing
+            else on that screen changes.
+          </li>
+          <li>
+            Public name: keep the automatic name as planned (recommended), or
+            let players type their own?
+          </li>
+          <li>
+            Family board: keep the phone app join-only as today (recommended),
+            or add creating a board?
+          </li>
+        </ol>
+      </aside>
+    </section>
+  </main>
+</html>
