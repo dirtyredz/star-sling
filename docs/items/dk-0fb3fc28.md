@@ -2,7 +2,7 @@
 id: dk-0fb3fc28
 type: bug
 created: 2026-12-27
-status: todo
+status: verify
 since: 2026-12-27
 area: pause-menu
 priority: P2
