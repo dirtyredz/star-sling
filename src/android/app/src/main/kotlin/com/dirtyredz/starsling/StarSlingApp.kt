@@ -48,6 +48,7 @@ fun StarSlingApp(exitToBoard: (() -> Unit)?, onTextInput: () -> Unit, model: Gam
         LaunchedEffect(origin) { model.seedPrimary(origin) }
     }
     val audio = rememberGameAudio(model.screen, model.improved, model.paused)
+    BackgroundMusic()
     MaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (model.screen != Screen.Playing || model.settings.covered) Sky(Scene.SunsetClouds)

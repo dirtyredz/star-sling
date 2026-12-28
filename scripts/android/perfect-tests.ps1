@@ -157,7 +157,7 @@ try {
     $cases = @(Get-ChildItem $results -Recurse -Filter 'TEST-*.xml' |
         ForEach-Object { ([xml](Get-Content $_.FullName -Raw)).SelectNodes('//testcase') })
     $expected = @(
-        'BoardNamesPersistenceTest.hideAndRestoreSurviveDatabaseReopen'
+        'BoardNamesPersistenceTest.aNameHiddenByAnEarlierReleaseShowsAgain'
         'LevelPickerTest.relaunchOffersReachedLevelsAndCarriesTheTotal'
         'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
         'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
