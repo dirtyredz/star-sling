@@ -56,7 +56,7 @@ Use independent player names and fresh fixture data per suite execution. Bound e
 
 ### Validator command for a candidate commit
 
-Check the ANU project job list for queued or running work. Stage a clean export of the chosen commit under `G:\star-sling-ci\perfect-663e13a6\<sha>` on ANU. Export with `git archive <sha> src/android scripts/android/perfect-tests.ps1 anu.commands.json` from the source checkout, then transfer and extract the archive in that directory. The parent directory holds the prepared read-only Gradle cache. Substitute the exported commit ID for `<sha>` in this single ANU PowerShell command.
+Check the ANU project job list for queued or running work. Stage a clean export of the chosen commit under `G:\star-sling-ci\perfect-663e13a6\<sha>` on ANU. Export with `git archive <sha> src/android scripts/android anu.commands.json` from the source checkout, then transfer and extract the archive in that directory. The parent directory holds the prepared read-only Gradle cache. Substitute the exported commit ID for `<sha>` in this single ANU PowerShell command.
 
 ```powershell
 & { $env:GRADLE_RO_DEP_CACHE = 'G:\star-sling-ci\perfect-663e13a6\test-cache'; powershell -NoProfile -ExecutionPolicy Bypass -File 'G:\star-sling-ci\perfect-663e13a6\<sha>\scripts\android\perfect-tests.ps1' -Direct }

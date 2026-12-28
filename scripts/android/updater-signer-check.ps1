@@ -45,6 +45,7 @@ $buildTools = "$env:ANDROID_HOME\build-tools\35.0.0"
 $package = 'com.dirtyredz.starsling'
 $env:ANDROID_AVD_HOME = "$root\$job"
 . "$tools\emulator-port.ps1"
+. "$PSScriptRoot\test-emulator.ps1"
 
 function Log([string]$text) {
     $line = "$(Get-Date -Format HH:mm:ss) $text"
@@ -53,15 +54,11 @@ function Log([string]$text) {
 }
 
 function Assert-FreeHost([int]$graceSeconds = 0) {
-    $until = (Get-Date).AddSeconds($graceSeconds)
-    do {
-        if ((Get-PSDrive C).Free -lt 40GB) { throw 'Less than 40 GB free on C:' }
+    Wait-FreeHost C {
         $ram = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB
         $cpu = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
-        if ($ram -ge 8GB -and $cpu -lt 50) { return }
-        if ((Get-Date) -ge $until) { throw "Host busy: $([int]($ram / 1GB)) GB RAM free, CPU $cpu%" }
-        Start-Sleep -Seconds 5
-    } while ($true)
+        if ($ram -lt 8GB -or $cpu -ge 50) { "Host busy: $([int]($ram / 1GB)) GB RAM free, CPU $cpu%" }
+    } $graceSeconds 5
 }
 
 function Build-Apk([string]$build, [string]$name) {
@@ -172,36 +169,19 @@ function Test-Updater([string]$build) {
 }
 
 function Stop-Emulator {
-    if ($script:emulator -and !$script:emulator.HasExited) {
-        if ((& adb.exe -s $serial emu avd name | Select-Object -First 1) -eq $script:avdName) { & adb.exe -s $serial emu kill | Out-Null }
-        if (!$script:emulator.WaitForExit(20000)) { taskkill.exe /PID $script:emulator.Id /T /F | Out-Null }
-    }
+    Stop-TestEmulator $script:emulator $serial $script:avdName | Out-Null
     $script:emulator = $null
 }
 
 function Start-Emulator {
     Assert-FreeHost -graceSeconds 120
     $script:avdName = "$job-$api"
-    $avd = "$env:ANDROID_AVD_HOME\$avdName.avd"
-    New-Item -ItemType Directory -Force -Path $avd | Out-Null
-    Set-Content "$env:ANDROID_AVD_HOME\$avdName.ini" -Encoding Ascii -Value "path=$avd", "target=android-$api"
-    Set-Content "$avd\config.ini" -Encoding Ascii -Value @(
-        "AvdId=$avdName", "avd.ini.displayname=$avdName", 'abi.type=x86_64', 'hw.cpu.arch=x86_64',
-        "image.sysdir.1=system-images\android-$api\google_apis\x86_64\", 'tag.id=google_apis',
-        'hw.cpu.ncore=2', 'hw.ramSize=2048', 'hw.keyboard=yes', 'disk.dataPartition.size=4G',
-        'hw.lcd.width=720', 'hw.lcd.height=1600', 'hw.lcd.density=320'
-    )
+    New-TestAvd $avdName $api
     Log "Booting API $api"
-    $script:emulator = Start-Process emulator.exe -WindowStyle Hidden -PassThru -ArgumentList @(
-        '-avd', $avdName, '-port', $claim.Port, '-no-window', '-no-snapshot', '-no-boot-anim', '-no-audio', '-gpu', 'host'
-    ) -RedirectStandardOutput "$out\boot-$api.log" -RedirectStandardError "$out\boot-$api.err"
+    $script:emulator = Start-TestEmulator $avdName $claim.Port host "$out\boot-$api.log" "$out\boot-$api.err"
     $script:emulator.PriorityClass = 'BelowNormal'
     $boot = [Diagnostics.Stopwatch]::StartNew()
-    do {
-        if ($script:emulator.HasExited -or $boot.Elapsed.TotalSeconds -gt 300) { throw "Boot failed, see $out\boot-$api.log" }
-        Start-Sleep -Seconds 3
-    } until (((& adb.exe devices) -match "^$serial\s+device$") -and
-        (& adb.exe -s $serial shell getprop sys.boot_completed) -eq '1')
+    Wait-Boot $script:emulator $boot $serial "$out\boot-$api.log" 3 { & adb.exe devices }
     if ((Adb shell getprop ro.build.version.sdk) -ne "$api") { throw 'Unexpected target' }
     Start-Sleep -Seconds 20
     Adb shell input keyevent 82
@@ -264,10 +244,7 @@ try {
     Stop-Emulator
     if ($server -and !$server.HasExited) { Stop-Process -Id $server.Id -Force }
     if ($claim) { $claim.Lock.Dispose() }
-    if ((Test-Path -LiteralPath $env:ANDROID_AVD_HOME) -and
-        (Resolve-Path -LiteralPath $env:ANDROID_AVD_HOME).Path -eq "$root\$job") {
-        Remove-Item -LiteralPath $env:ANDROID_AVD_HOME -Recurse -Force
-    }
+    Remove-AvdHome "$root\$job"
     # Sources, test key, APKs and private homes.
     Set-Location $repo
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction Continue

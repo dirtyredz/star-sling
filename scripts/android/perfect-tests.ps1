@@ -24,18 +24,15 @@ $env:LOCALAPPDATA = "$env:HOME\AppData\Local"
 New-Item -ItemType Directory -Force -Path $env:HOME,$env:TEMP,$env:ANDROID_USER_HOME,$env:APPDATA,$env:LOCALAPPDATA | Out-Null
 $env:JAVA_TOOL_OPTIONS = "-Duser.home=$env:HOME"
 $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:Path"
+. "$PSScriptRoot\test-emulator.ps1"
 function Assert-FreeHost([int]$graceSeconds = 0) {
-    $until = (Get-Date).AddSeconds($graceSeconds)
-    do {
-        if ((Get-PSDrive G).Free -lt 40GB) { throw 'Less than 40 GB free on G:' }
+    Wait-FreeHost G {
         $busy = Get-CimInstance Win32_Process | Where-Object {
             $_.CommandLine -match 'GradleDaemon|GradleWrapperMain' -or
                 ($_.Name -match '^(qemu-system|emulator\.exe)' -and $_.CommandLine -notlike "*$job*")
         }
-        if (!$busy) { return }
-        if ((Get-Date) -ge $until) { throw "Android job already running, PID $($busy.ProcessId)" }
-        Start-Sleep -Seconds 1
-    } while ($true)
+        if ($busy) { "Android job already running, PID $($busy.ProcessId)" }
+    } $graceSeconds 1
 }
 
 $template = (Get-Content anu.commands.json -Raw | ConvertFrom-Json).templates[0]
@@ -45,7 +42,6 @@ $job = 'perfect-' + [guid]::NewGuid().ToString('N')
 $timer = [Diagnostics.Stopwatch]::StartNew()
 Write-Output "$job started $(Get-Date -Format o)"
 $env:ANDROID_AVD_HOME = "$root\tmp\$job"
-$avd = "$env:ANDROID_AVD_HOME\$job.avd"
 $serial = 'emulator-5554'
 $ownAdb = !(Get-Process adb -ErrorAction SilentlyContinue)
 $emulator = $null
@@ -131,26 +127,10 @@ Assert-FreeHost -graceSeconds 10
 $boot = [Diagnostics.Stopwatch]::StartNew()
 try {
     if (Get-Targets) { throw 'Need a dedicated emulator with no other targets' }
-    New-Item -ItemType Directory -Path $avd | Out-Null
-    Set-Content "$env:ANDROID_AVD_HOME\$job.ini" -Encoding Ascii -Value @(
-        "path=$avd", 'target=android-36'
-    )
-    Set-Content "$avd\config.ini" -Encoding Ascii -Value @(
-        "AvdId=$job", "avd.ini.displayname=$job", 'abi.type=x86_64', 'hw.cpu.arch=x86_64',
-        'image.sysdir.1=system-images\android-36\google_apis\x86_64\', 'tag.id=google_apis',
-        'hw.cpu.ncore=2', 'hw.ramSize=2048', 'hw.keyboard=yes', 'disk.dataPartition.size=4G',
-        'hw.lcd.width=720', 'hw.lcd.height=1600', 'hw.lcd.density=320'
-    )
-    $emulator = Start-Process emulator.exe -WindowStyle Hidden -PassThru -ArgumentList @(
-        '-avd', $job, '-port', '5554', '-no-window', '-no-snapshot', '-no-boot-anim', '-no-audio', '-gpu', 'swiftshader_indirect'
-    ) -RedirectStandardOutput "$job.boot.log" -RedirectStandardError "$job.boot.err"
+    New-TestAvd $job 36
+    $emulator = Start-TestEmulator $job 5554 swiftshader_indirect "$job.boot.log" "$job.boot.err"
     $emulator.PriorityClass = 'BelowNormal'
-    do {
-        if ($emulator.HasExited -or $boot.Elapsed.TotalSeconds -gt 300) { throw "Boot failed, see $job.boot.log" }
-        Assert-FreeHost
-        Start-Sleep -Seconds 2
-    } until ((Get-Targets) -match "^$serial\s+device$" -and
-        (adb -s $serial shell getprop sys.boot_completed) -eq '1')
+    Wait-Boot $emulator $boot $serial "$job.boot.log" 2 { Get-Targets } { Assert-FreeHost }
     if (@(Get-Targets).Count -ne 1 -or (adb -s $serial shell getprop ro.build.version.sdk) -ne '36' -or
         (adb -s $serial emu avd name | Select-Object -First 1) -ne $job) { throw 'Unexpected target' }
     Write-Output "$job booted at $($timer.Elapsed)"
@@ -175,14 +155,8 @@ try {
     Write-Output "$job passed in $($suite.Elapsed)"
 } finally {
     Set-Location $repo
-    if ($emulator -and !$emulator.HasExited) {
-        if ((adb -s $serial emu avd name | Select-Object -First 1) -eq $job) { adb -s $serial emu kill }
-        if (!$emulator.WaitForExit(20000)) { taskkill.exe /PID $emulator.Id /T /F }
-    }
+    Stop-TestEmulator $emulator $serial $job
     if ($ownAdb) { adb kill-server }
-    if ((Test-Path -LiteralPath $env:ANDROID_AVD_HOME) -and
-        (Resolve-Path -LiteralPath $env:ANDROID_AVD_HOME).Path -eq "$root\tmp\$job") {
-        Remove-Item -LiteralPath $env:ANDROID_AVD_HOME -Recurse -Force
-    }
+    Remove-AvdHome "$root\tmp\$job"
     Write-Output "$job elapsed $($timer.Elapsed)"
 }
