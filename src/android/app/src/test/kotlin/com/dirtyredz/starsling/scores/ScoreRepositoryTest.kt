@@ -49,6 +49,31 @@ class ScoreRepositoryTest {
     }
     private fun repository(api: ScoreApi? = server) = ScoreRepository(cache, api, nameCache) { shown = it }
 
+    @Test fun olderWorkersStillAcknowledgeScoreAndPictureBeforeProgress() = runBlocking {
+        val pictures = PictureRepository(pictureCache) {}
+        val gear = com.dirtyredz.starsling.store.PlayerInventory({ null }) { fail() }
+        var calls = 0
+        val progress = FamilyProgress(ReachedLevels({ 2 }) { _, _ -> fail() }, gear, { true }, {}) { _, _ ->
+            assertFalse(cache.read().single().pending)
+            assertFalse(saved.getValue(ava.key).pending)
+            calls++
+            throw ScoreRejected(405)
+        }
+        val repo = ScoreRepository(cache, server, nameCache, pictures, progress = progress) {}
+        post = { run -> family = listOf(Best(run.player, run.score)); ack(run) }
+        put = { familyPicture = it.picture }
+        repo.record(ava, 0, 500)
+        pictures.choose(ava, PlayerPicture.Bee)
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(0, calls)
+        assertFalse(cache.read().single().pending)
+        assertFalse(saved.getValue(ava.key).pending)
+        family = emptyList()
+        roster = listOf(Standing(ava, 0, PlayerPicture.Bee, SharedProgress(1, emptySet())))
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(1, calls)
+    }
+
     @Test fun progressNeedsConfirmedDestinationAndRetriesAfterThrottle() = runBlocking {
         val inventory = com.dirtyredz.starsling.store.PlayerInventory({ null }) { fail() }
         var status = 429

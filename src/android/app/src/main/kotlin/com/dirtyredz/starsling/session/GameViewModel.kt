@@ -11,6 +11,7 @@ import com.dirtyredz.starsling.scores.*
 import com.dirtyredz.starsling.store.*
 import com.dirtyredz.starsling.settings.SettingsRoute
 import com.dirtyredz.starsling.sharing.BoardScope
+import com.dirtyredz.starsling.sharing.DeviceReview
 import kotlinx.coroutines.*
 
 enum class Screen { Boards, Names, Hub, Store, Levels, Playing, Results, Scores, Saving, Loading, Error }
@@ -25,7 +26,34 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val chosenLevels = (application as StarSlingApplication).chosenLevels
     private lateinit var runScope: BoardScope
 
+    internal var review by mutableStateOf<DeviceReview?>(null)
+        private set
+    internal var reviewRequested = false
+    private var afterJoin = false
+
+    internal fun showReview(value: DeviceReview) {
+        reviewRequested = false
+        if (review == null) afterJoin = screen == Screen.Scores
+        if (value.players.isEmpty()) {
+            if (!afterJoin) board.message = "No device players to bring."
+            return
+        }
+        if (screen == Screen.Scores) boards()
+        if (screen == Screen.Boards) {
+            board.message = ""
+            review = value
+        }
+    }
+
+    internal fun dismissReview(clearMessage: Boolean = true) {
+        review = null
+        if (clearMessage) board.message = ""
+        if (afterJoin) screen = Screen.Scores
+    }
+
     internal fun reset(destination: Screen) {
+        review = null
+        reviewRequested = false
         retryPicture = null
         selection.select(null)
         scoresFrom = Screen.Names
@@ -250,6 +278,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     internal fun leaveBoards() {
         if (board.busy) return
+        reviewRequested = false
         board.clearInvite()
         screen = previous
     }

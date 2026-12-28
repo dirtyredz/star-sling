@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.session
 import com.dirtyredz.starsling.players.profiles.*
 import androidx.compose.runtime.*
 import com.dirtyredz.starsling.gameplay.game.RunEngine
+import com.dirtyredz.starsling.gameplay.game.Difficulty
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.store.*
@@ -32,7 +33,7 @@ internal class PlayerSession(private val app: StarSlingApplication) {
     val best get() = if (personalId != null) personal?.data?.best ?: 0
         else board.names.present(board.rows).find { it.player.key == player?.key }?.score ?: 0
     val highestStart get() = if (personalId != null) personal?.data?.level ?: 1
-        else maxOf(opened, com.dirtyredz.starsling.gameplay.game.Difficulty.highestStart(best))
+        else maxOf(opened, Difficulty.highestStart(best))
 
     fun chosenKey(name: PlayerName) = personalId ?: board.state.preferenceSuffix + "/" + name.key
 

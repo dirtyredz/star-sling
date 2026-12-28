@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.scores
 
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.gameplay.game.RunEngine
 import com.dirtyredz.starsling.store.PlayerInventory
 import com.dirtyredz.starsling.store.StoreCatalog
 import kotlinx.coroutines.runBlocking
@@ -21,6 +22,32 @@ class FamilyProgressTest {
     private var active = true
     private fun open(send: (PlayerName, SharedProgress) -> SharedProgress) =
         FamilyProgress(levels, gear, { active }, {}, send)
+
+    @Test fun quittingAfterClearLeavesAnUploadForReopenWithoutFinishingTheRun() = runBlocking {
+        val run = RunEngine(1) { levels.record(ava, it) }
+        run.frame(0)
+        run.frame(500_000_000)
+        run.fire(0.0, 1)
+        run.frame(5_000_000_000)
+        val reopened = ReachedLevels({ reached[it] ?: 1 }) { key, value -> reached[key] = value }
+        val sent = mutableListOf<SharedProgress>()
+        val sync = FamilyProgress(reopened, PlayerInventory(saved::get, saved::putAll), { true }, {}) { _, data ->
+            sent.add(data)
+            data
+        }
+        sync.reconcile(emptyList()) { fail() }
+        assertTrue(sent.isEmpty())
+        sync.reconcile(rows) { fail() }
+        assertEquals(listOf(SharedProgress(2, emptySet())), sent)
+    }
+
+    @Test fun inboundOnlyProgressOpensLevelsAndGearWithoutChangingEquipmentOrEchoing() = runBlocking {
+        val remote = rows.last().copy(progress = SharedProgress(7, setOf(bay.id)))
+        open { _, _ -> error("Unexpected PUT") }.reconcile(listOf(remote)) { fail() }
+        assertEquals(7, levels.highestStart(kim, 0))
+        assertSame(StoreCatalog.sunset, gear[kim].background)
+        assertTrue(bay.id in gear[kim].owned)
+    }
 
     @Test fun gearAloneUploadsOnceAndLateReplyPreservesNewEquipAndLevel() = runBlocking {
         gear.use(ava, bay)

@@ -17,6 +17,7 @@ class ScoreRepository(
     private val onNames: (NameState) -> Unit = {},
     private val onDiscard: (String) -> Unit = {},
     private val onRoster: (List<PlayerName>) -> Unit = {},
+    private val onStandings: (List<Standing>) -> Unit = {},
     private val progress: FamilyProgress? = null,
     private val display: (List<Best>) -> Unit
 ) {
@@ -137,7 +138,9 @@ class ScoreRepository(
             })
             merge(standings.mapNotNull { row -> row.score?.let { Best(row.player, it) } })
             onRoster(standings.filter { it.score == null }.map { it.player })
-            if (allowUpload && progress?.reconcile(standings.filter { confirmed.onBoard(it.player.key) }, ::discard) == true) {
+            val visible = standings.filter { confirmed.onBoard(it.player.key) }
+            onStandings(visible)
+            if (allowUpload && progress?.reconcile(visible, ::discard) == true) {
                 status = Sharing.Removed
             }
             status
