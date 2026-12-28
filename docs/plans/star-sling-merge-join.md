@@ -13,12 +13,12 @@ Written by the lead, 2026-12-28, after plan-trimmer. This section overrides ever
 
 **Cut:** import endpoint, migration, receipts, journal, coordinator, capability marker, progress projection, effective-level display changes (no server work means nothing to show); departure protection; pending counts. **Deferred:** creation path, `FamilyAdmission` extraction, `MergePersistenceTest`.
 
-**Needs owner OK (row 1 narrowed):** players, scores and pictures reach other phones; gear and reached levels beyond what the score unlocks stay on the joining phone. Family does not sync those between phones today, even for new play. Recommended: ship this and file cross-phone progress sync separately. No build until answered.
+**Owner ruled 2026-12-28** (Mailbox `ss-family-merge-mockups`, answer 0dbf1e38-fed2-4d45-967a-5b827deb7f1c): "Mockups: Approve" and "Gear and levels: B: sync them too (bigger)". So row 1 is kept whole, and this replaces the "no game-services work" line and the cuts that depend on it (the progress endpoint, migration, standings fields, removal and erasure cleanup are back in). The approved screens stand except the line "Gear and extra levels stay on this phone", which becomes wording that says they are shared. The server contract and the sync after ordinary play are being added in the amendment below.
 
 ## Validation
 
-- Claim: joining brings a phone's Device players, bests and pictures to a second member without duplicates, lowered bests or typed child names leaving the phone.
-- Metric: counts of missing players, duplicates, lowered bests, lost Device records and prohibited outbound names.
+- Claim: joining brings a phone's Device players, bests, pictures, reached levels and gear to a second member without duplicates, lowered bests or typed child names leaving the phone.
+- Metric: counts of missing players, duplicates, lowered bests or levels, missing gear, lost Device records and prohibited outbound names.
 - Method: two installs against a local Worker; earn progress on 0.1.30, upgrade, join, check the second install, leave and rejoin; one under-13 run with outbound capture.
 - Runs: 1 per SHA.
 - Target: all counts zero.
@@ -30,7 +30,7 @@ This replaces the draft's Validation section further down.
 
 | #   | Owner's words (verbatim, with source)                                                                                                                                                                    | Slice  | Real-data acceptance check                                                                                                                                                                                                                           | Status |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | "when not on a family board its device, when on a family board everything on device is shared with family since the device joins the board" — owner, 2026-12-27, Mailbox note on the Device tab question | S1–S6  | Earn scores, unlock levels and equip gear on a phone before joining. Join an occupied Family board. A second installation sees the players and their progress. Leave, play locally and rejoin without losing progress or creating duplicate players. | needs owner OK |
+| 1   | "when not on a family board its device, when on a family board everything on device is shared with family since the device joins the board" — owner, 2026-12-27, Mailbox note on the Device tab question | S1–S6  | Earn scores, unlock levels and equip gear on a phone before joining. Join an occupied Family board. A second installation sees the players and their progress. Leave, play locally and rejoin without losing progress or creating duplicate players. | kept           |
 | 2   | "Ship now, old scores hidden; file merge-on-join as its own item (recommended)" — owner, 2026-12-27T23:12:14Z                                                                                            | S1, S6 | Upgrade an actual 0.1.30 installation with earned Device history. Confirm the earlier release remains unchanged and the new flow can bring that history into Family.                                                                                 | kept   |
 
 **Approval gate:** Obtain owner approval of the phone mockups before building the UI. The second answer settled release sequencing. It does not require old scores to remain hidden in this feature.
