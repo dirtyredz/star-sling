@@ -15,6 +15,104 @@ Written by the lead, 2026-12-28, after plan-trimmer. This section overrides ever
 
 **Owner ruled 2026-12-28** (Mailbox `ss-family-merge-mockups`, answer 0dbf1e38-fed2-4d45-967a-5b827deb7f1c): "Mockups: Approve" and "Gear and levels: B: sync them too (bigger)". So row 1 is kept whole, and this replaces the "no game-services work" line and the cuts that depend on it (the progress endpoint, migration, standings fields, removal and erasure cleanup are back in). The approved screens stand except the line "Gear and extra levels stay on this phone", which becomes wording that says they are shared. The server contract and the sync after ordinary play are being added in the amendment below.
 
+## Amendment: gear and levels sync (owner ruled B)
+
+This amends Chosen scope; where the two differ, this wins. The line "Gear and extra levels stay on this phone" is replaced, in the app and the mockup, by "Unlocked gear and reached levels are shared with Family." (text change only, no new mockup round). Baseline for both Validation sections: the pre-change build (9e314bb) has no import or gear/level sync path, so no players, items or levels move on join.
+
+### Goal
+
+Amend `dk-895d72e7` so each Family player shares the highest reached level and union of unlocked Store items across phones, at approved merge and after ordinary play. Equipment selection remains local to each phone.
+
+Diagnosis: none (owner-requested extension of the approved feature).
+
+### Placement
+
+#### Game-services handoff
+
+All paths relative to `C:/Users/dirty/projects/game-services/`. Its migration chain ends at 0011. Star Sling’s historical backend stays untouched.
+
+| File                                                                                 | Responsibility                                                                                                                                                  |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db/migrations/0012_family_progress.sql` — new                                       | One additive `family_progress` table keyed by `(board, canonical)`, board foreign key, checked reached level and bounded JSON ownership array. Initially empty. |
+| `src/worker/familyProgress.ts` — new                                                 | Validate progress, perform guarded monotonic upsert, encode the shared progress fields.                                                                         |
+| `src/worker/standings.ts` — new                                                      | Extract `standings` from `scores.ts` and extend its single query for progress. Continue using `scoreStore.ts` for board-zero routing.                           |
+| `src/worker/index.ts`, `scores.ts`                                                   | Route the PUT and extracted read. Preserve score submission and legacy projections.                                                                             |
+| `src/worker/moderation.ts`, `accounts/erasure.ts`, `scripts/cloudflare/moderate.mjs` | Delete matching progress during member removal, explicitly linked profile erasure and schema-aware operator removal.                                            |
+| `scripts/cloudflare/deployment/data.mjs`, `rehearse.mjs`, `run.mjs`                  | Include progress in inventory, migration checks, populated rehearsal and deployment prerequisites, including accounts-off deployments.                          |
+
+**Wire contract**
+
+- `PUT /v2/progress`, existing installation bearer, current membership and accepted terms including board 0. Derive board from membership. Reject board selectors. Existing rate limits of 40 requests/device/minute and 120/IP/minute apply.
+- Exact JSON body `{name, reachedLevel, ownedIds}`, maximum 1,024 UTF-8 bytes. Reuse `namedBody` normalization. Integer level 1–334 using `levelFor(maxScore)`. Array of 0–18 case-sensitive IDs from the current 18-item `StoreCatalog`, duplicates collapse. Keep the allowlist in `familyProgress.ts`. No equipment fields.
+- Require an existing scored or `family_names` destination. In one D1 batch recheck membership, terms, removal and destination, merge maximum level and distinct item union against stored values, and return the committed result. Concurrent and repeated requests cannot lose progress. No new name, score, picture or roster slot.
+- HTTP 200 `{name, reachedLevel, ownedIds}` with normalized name and sorted unique IDs. Existing no-store JSON errors `{error: status}`. Use 400 malformed or extra fields, 401 unknown bearer, 403 access or terms, 405 method, 409 destination absent, 410 tombstoned name, 413 size, 415 media type, 422 invalid name, level or catalogue data, 429 throttling and 503 unavailable.
+- `GET /v2/scores?totals=1&roster=1` adds `reachedLevel` and `ownedIds` to both row types for accepted members, defaulting to `1` and `[]`. Preserve other reads, legacy board-zero access and score acknowledgements. No capability marker.
+- Removal deletes progress in the existing tombstone batch. Erasure follows `profile_entries` only, before deleting links. Leaving or revoking membership preserves shared progress.
+
+#### Android
+
+Paths relative to `src/android/app/src/main/kotlin/com/dirtyredz/starsling/`.
+
+| File                                                             | Responsibility                                                                                                                          |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `scores/ProgressApi.kt` — new                                    | PUT and optional standings-field codec through existing `WorkerTransport`.                                                              |
+| `scores/FamilyProgress.kt` — new                                 | Compare and reconcile one scope’s local and remote progress. Own retry decisions.                                                       |
+| `scores/ScoreApi.kt`, `ScoreRepository.kt`                       | Extend `Standing` with optional progress. Delegate reconciliation after final standings confirmation and ordinary score/picture merges. |
+| `store/PlayerInventory.kt`                                       | Union ownership without changing selections. Include legacy equipped items.                                                             |
+| `session/BoardStorage.kt`, `SharingSession.kt`                   | Bind reconciliation to the active storage and transport. Clear discarded Family progress and notify attached windows.                   |
+| `session/PlayerSession.kt`, `GameViewModel.kt`                   | Trigger sharing on actual unlocks and newly reached levels. Refresh selected inventory and observable highest start after sync.         |
+| `sharing/DeviceImport.kt` — approved import file                 | Apply approved Device progress to the mapped Family destination through the same local merge rules.                                     |
+| `sharing/BoardScreen.kt`, `docs/mockups/family-merge/index.html` | Replace the approved sentence everywhere with “Unlocked gear and reached levels are shared with Family.”                                |
+
+### Sequence
+
+1. **A1 essential — Contract and persistence.** Agree the wire contract across repos. Game-services adds 0012, cleanup, rehearsal and deployment guards. Android can independently implement and test the codec, inventory union and reconciliation against that contract.
+2. **A2 essential — Worker.** Implement PUT and standings projection. Preserve old clients and existing roster admission. Test the complete migration and Worker locally before deployment.
+3. **A3 essential — Android.** Wire the approved import and ordinary play into one reconciliation path.
+   - After approval, retain the chosen scope’s score, picture, mapping and adult `addPlayer` rules. Record the higher local level and union gear under the destination name. Refresh once after the batch.
+   - On a new Store unlock or a level opening, persist locally first and request the existing coalesced `SharingSession.refresh()`. Keep foreground, completion, Scores entry and manual refresh triggers. No requests for equipment-only changes.
+   - After verified standings, merge incoming progress into the latest scoped preferences. PUT only confirmed, visible destinations whose local level or ownership exceeds the remote values. Ignore implicit starter gear when comparing. Apply the response monotonically against current preferences. Serialize inventory read-modify-write with local equips. Never overwrite a newer selection.
+   - The scoped `levels` and `backgrounds` preferences **are the pending state**. Recompute differences after restart or reconnect. A new player waits for their first accepted score or existing adult roster setup. Never invent a zero. Missing names suspend writes, 410 discards, 409 waits for fresh confirmation, and transient failures wait for the next normal trigger. Preserve local excess above level 334.
+   - Missing progress fields or PUT 404/405 leave local progress intact and ordinary score/picture sync working. Stop progress PUTs for that refresh. No polling, receipts, journal or capability machinery.
+   - Under 13, construct requests exclusively from the approved picked destination or confirmed Family identity. Never transmit a Device label or enumerate Device preferences during ordinary Family sync. Preserve the original-family `recent` import restriction and existing scope cancellation.
+4. **A4 essential — Rollout.** The compatible Android client can build, test and ship before the endpoint, retaining local changes until the server catches up. Ship the unconditional sharing sentence with server availability. Game-services rehearses private exports, migrates staging, deploys and verifies staging, then repeats migration before Worker deployment in production. Preserve existing service switches. Worker rollback leaves 0012 intact. Confirm two-phone convergence before announcing shared progress.
+
+### Tests
+
+- **Game-services** — new `tests/worker/familyProgress.test.ts`; extend `tests/worker/{fixture,boards.test,contract.test}.ts` and `tests/worker/accounts/deletion.test.ts`. Cover board 0 and nonzero, scored and roster-only players, exact contracts and limits, simultaneous disjoint unions, lower retries, missing destinations, removal races, linked erasure, unrelated names and unchanged legacy reads.
+- Extend `tests/cloudflare/{migrations,data,commands,cutover}.test.mjs` for empty and populated upgrades, unchanged existing inventories, pre-0012 operator compatibility and deployment refusal without 0012. Account fixtures already call the shared Worker fixture.
+- **Android** — mirrored `src/android/app/src/test/kotlin/com/dirtyredz/starsling/` packages. Add `scores/FamilyProgressTest.kt`; extend `scores/ScoreRepositoryTest.kt`, `store/PlayerInventoryTest.kt`, `session/BoardStorageTest.kt`, `sharing/Under13Test.kt` and the approved `sharing/DeviceImportTest.kt`. Cover reopen, late replies, concurrent equips, no redundant PUT, missing fields, unsupported endpoint, throttling, scope retirement, picked-name provenance, gear-only changes and quitting immediately after a clear.
+
+### Verification
+
+Implementer runs the approved plan’s **Verification** commands unchanged, including both repositories’ complete fast gates, game-services `npm run migrate:local` and offline `npm run deploy`, and `dk check` in each repository.
+
+Use `anu_sync` then `anu_run` for `fastCheck`, `androidDebug`, `androidTestApk`, `googleDebug` and `androidStaging`. **No local Gradle.** Retain the existing headless connected suite and Folkvangr upgrade checks. Fixture builds cannot establish online convergence.
+
+Confirm the existing Store and level picker reflect refreshed ownership and unlocks without reopening the app. Preserve leaderboard labels, equipment choices and approved layouts.
+
+### Validation
+
+- Claim: Approved imports and subsequent ordinary Family play converge across phones without losing progress, changing another phone’s equipment or exposing typed child names.
+- Metric: Counts of missing items, incorrect highest playable levels, changed equipment selections, duplicate players, resurrected removed progress and prohibited outbound names.
+- Method: Independent `validator` under `agents/validator.md` extends the chosen-scope validation on two same-signer, online API 36 headless installs against an isolated game-services Worker and D1. Start with earned 0.1.30 history and an occupied six-player board. Acquire distinct gear on each phone and open a level beyond the completed best, then quit. Upgrade, approve merge and refresh both. Repeat with ordinary play offline, process death and reconnection, concurrent unlocks, a lost PUT reply, an older Worker followed by upgrade, removal and rejoin. Inspect actual Store ownership, picker choices, private inventories and sanitized outbound child requests. Include an unscored adult-created player.
+- Runs: 1 per SHA per deterministic scenario, 3 per SHA for concurrent writes.
+- Target: All counts zero after successful refreshes on the upgraded service. Existing score and picture sharing continues against the older Worker.
+- Baseline: nothing moves on join before this change (see the amendment).
+
+### Docs
+
+- Star Sling `docs/DECISIONS.md`, `FEATURES.md`, `PRIVACY.md` — shared ownership and reached levels, local equipment, child identity and retention.
+- Star Sling `docs/ARCHITECTURE.md`, `GOTCHAS.md`, `STRUCTURE.md` — scoped reconciliation, offline retry by comparison, compatibility and module ownership. Supersede the installation-only Store description.
+- Game-services `docs/API.md`, `ARCHITECTURE.md`, `GOTCHAS.md`, `STRUCTURE.md` — PUT, projection, catalogue limits, cleanup, 0012 rollout and module ownership.
+
+### Open questions / assumptions
+
+- Existing Family equipment wins. During initial import only, seed an unset slot from that phone’s Device choice. Subsequent sync shares ownership alone.
+- The current 18 free items are the service allowlist. Future catalogue expansion requires a coordinated server update.
+- The deliberate tradeoff is eventual convergence through existing refresh events. Unsent Family-only changes remain subject to the approved departure behavior. Device originals survive.
+- All other chosen-scope cuts and deferrals stand. This amendment is based on read-only inspection. Builds, tests and independent measurements remain outstanding.
+
 ## Validation
 
 - Claim: joining brings a phone's Device players, bests, pictures, reached levels and gear to a second member without duplicates, lowered bests or typed child names leaving the phone.
@@ -30,7 +128,7 @@ This replaces the draft's Validation section further down.
 
 | #   | Owner's words (verbatim, with source)                                                                                                                                                                    | Slice  | Real-data acceptance check                                                                                                                                                                                                                           | Status |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | "when not on a family board its device, when on a family board everything on device is shared with family since the device joins the board" — owner, 2026-12-27, Mailbox note on the Device tab question | S1–S6  | Earn scores, unlock levels and equip gear on a phone before joining. Join an occupied Family board. A second installation sees the players and their progress. Leave, play locally and rejoin without losing progress or creating duplicate players. | kept           |
+| 1   | "when not on a family board its device, when on a family board everything on device is shared with family since the device joins the board" — owner, 2026-12-27, Mailbox note on the Device tab question | S1–S6  | Earn scores, unlock levels and equip gear on a phone before joining. Join an occupied Family board. A second installation sees the players and their progress. Leave, play locally and rejoin without losing progress or creating duplicate players. | kept   |
 | 2   | "Ship now, old scores hidden; file merge-on-join as its own item (recommended)" — owner, 2026-12-27T23:12:14Z                                                                                            | S1, S6 | Upgrade an actual 0.1.30 installation with earned Device history. Confirm the earlier release remains unchanged and the new flow can bring that history into Family.                                                                                 | kept   |
 
 **Approval gate:** Obtain owner approval of the phone mockups before building the UI. The second answer settled release sequencing. It does not require old scores to remain hidden in this feature.
