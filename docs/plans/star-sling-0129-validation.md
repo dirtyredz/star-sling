@@ -8,7 +8,7 @@ Owner asks: none. This is a sign-off finding (dk-a0a16f7a, "each phone Settings 
 ## Validation
 
 - Metric: whether an update started in one Settings window keeps transferring after Settings in a second window is closed.
-- Method: debug builds of `0676597` and the candidate on a Folkvangr emulator (`-gpu host`, phone), a local test update feed with a slow transfer, two app windows, the same driver on both SHAs. One run per SHA, screenshots and the transfer state.
+- Method: debug builds of `0676597` and the candidate on a Folkvangr emulator (`-gpu host`, phone), a local test update feed with a slow transfer (debug builds disable the updater, so an identical uncommitted seam on both SHAs may lift that guard and point at the local feed), two app windows, the same driver on both SHAs. One run per SHA, screenshots and the transfer state.
 - Target: cancelled on the baseline, keeps going on the candidate; closing the originating window still behaves as before.
 - Baseline: measured by the validator in compare mode.
 
