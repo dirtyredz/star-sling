@@ -28,4 +28,14 @@ class BoardSessionTest {
         time += 170_000
         assertEquals(10_000, session.remainingMs())
     }
+
+    @Test fun recreationKeepsTheRunningDeadline() {
+        val first = requireNotNull(BoardSession.open(true) { time })
+        time += 90_000
+        val recreated = requireNotNull(BoardSession.open(true, first.lastInput) { time })
+        assertEquals(90_000, recreated.remainingMs())
+        time += 90_000
+        val expired = requireNotNull(BoardSession.open(true, first.lastInput) { time })
+        assertEquals(180_000, expired.remainingMs())
+    }
 }
