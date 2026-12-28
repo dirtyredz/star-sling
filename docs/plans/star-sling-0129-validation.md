@@ -3,7 +3,14 @@
 Release content: only the update-cancel fix (dk-a0a16f7a). Closing Settings in a second window no longer cancels an update started in the first.
 Baseline is the 0.1.28 bump, `0676597`.
 
-Validation: none (ownership bug covered by a headless unit test).
+Owner asks: none. This is a sign-off finding (dk-a0a16f7a, "each phone Settings window can cancel the process-wide update when it closes"), not an owner request. Skippy ordered it to ship alone as 0.1.29.
+
+## Validation
+
+- Metric: whether an update started in one Settings window keeps transferring after Settings in a second window is closed.
+- Method: debug builds of `0676597` and the candidate on a Folkvangr emulator (`-gpu host`, phone), a local test update feed with a slow transfer, two app windows, the same driver on both SHAs. One run per SHA, screenshots and the transfer state.
+- Target: cancelled on the baseline, keeps going on the candidate; closing the originating window still behaves as before.
+- Baseline: measured by the validator in compare mode.
 
 ## Evidence
 
