@@ -130,7 +130,7 @@ function Adb {
 # Runs a device command inside the app's data directory, fed from a local file.
 function Send-ToApp([string[]]$lines, [string]$command) {
     [IO.File]::WriteAllText("$work\send", (($lines -join "`n") + "`n"))
-    Adb push "$work\send" /data/local/tmp/upgrade-send | Out-Null
+    Adb push -q "$work\send" /data/local/tmp/upgrade-send | Out-Null
     Adb shell "cat /data/local/tmp/upgrade-send | run-as $package $command"
 }
 
@@ -172,7 +172,7 @@ function Save-Data([string]$name) {
 
 function Save-Screen([string]$name) {
     & adb.exe -s $serial shell screencap -p /sdcard/screen.png
-    & adb.exe -s $serial pull /sdcard/screen.png "$out\$name.png" | Out-Null
+    & adb.exe -s $serial pull -q /sdcard/screen.png "$out\$name.png" | Out-Null
 }
 
 # Waits for a screen showing $marker and returns the dump.
