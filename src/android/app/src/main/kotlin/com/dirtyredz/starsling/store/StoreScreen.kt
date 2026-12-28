@@ -14,15 +14,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
+import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuAction
+import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.TitledMenu
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
+internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
     val player = requireNotNull(model.player)
     val zoom = LocalZoom.current
     var category by rememberSaveable(player.key) { mutableStateOf(Category.Background) }
@@ -38,13 +40,13 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?) {
         val previewHeight = ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
         TitledMenu("Store", model::back, exitToBoard, wide = board, actions = {
-            Row(Modifier.widthIn(max = 140.dp * zoom).background(Cream, CircleShape)
-                .border(3.dp, Plum, CircleShape).padding(horizontal = 12.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Picture only: the name would squeeze the title, and the footer already shows it.
+            Box(Modifier.size(if (board) 64.dp else 48.dp).background(Cream, CircleShape)
+                .border(3.dp, Plum, CircleShape).semantics { contentDescription = player.display },
+                contentAlignment = Alignment.Center) {
                 PlayerPictureArt(model.picture(player), 36)
-                Label(player.display, 18)
             }
+            MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         }, footer = {
             MenuAction("Back to " + player.display, Cream, click = model::back)
             if (exitToBoard == null) {
