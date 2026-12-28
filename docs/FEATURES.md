@@ -1,4 +1,5 @@
 # Features
+
 Settings and Family scores have a gold Back arrow beside the title. The player hub has the same arrow and the Settings gear, with no title. Family scores shows sync status below the title, with Refresh and Settings on the right when sharing is configured. On the wall board, menus have no buttons below the content that go back; the arrow goes back and Settings holds Back to Family HQ. The level picker and results show the arrow in their header.
 
 A phone assumes one player. Tap **Play as** to open the primary player’s hub. Tap the portrait to edit it. The wall board is where other people take turns. Scores saved for other names on the phone are kept.
