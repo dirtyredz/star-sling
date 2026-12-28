@@ -2,7 +2,7 @@
 id: dk-d5d0e7ad
 type: feature
 created: 2026-12-28
-status: todo
+status: verify
 since: 2026-12-28
 area: android
 priority: P1
