@@ -130,12 +130,12 @@ fun BoardScreen(
             BoardBack.CancelLeave -> leaving = false
             BoardBack.CancelRemoval -> removal = null
             BoardBack.CancelCode -> board.cancelCode()
-            BoardBack.ExitPage -> model.back()
+            BoardBack.ExitPage -> model.leaveBoards()
         }
     }
-    // Composed only while a step is open, so it registers after SettingsHost's handler and wins.
-    // The wall board's system Back still exits, and a covering Settings page keeps its own Back.
-    if (!boardMode && !model.settings.covered && step != BoardBack.ExitPage) {
+    // SettingsHost leaves this page's phone Back to this handler. The wall board's system Back still exits,
+    // and a covering Settings page keeps its own Back.
+    if (!boardMode && !model.settings.covered) {
         BackHandler { if (!board.busy) back() }
     }
     val title = when {

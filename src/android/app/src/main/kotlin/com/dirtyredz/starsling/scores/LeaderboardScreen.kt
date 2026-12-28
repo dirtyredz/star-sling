@@ -57,13 +57,12 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
             if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }
             return@TitledMenu
         }
-        val unscored = session.unscored
-        for (player in unscored) UnscoredPlayer(model, player)
-        if (rows.isEmpty()) {
-            if (unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
-        }
-        Podium(model, rows, podium(rows, session.configured, session.joined && !board), phone = false)
-        val listed = if (session.configured) rows else rows.drop(3)
+        // The footer already offers the current player, so none is added to the list.
+        val standings = phoneStandings(rows, session.unscored, current = null, session.configured, joined = false)
+        val listed = standings.list.mapNotNull { it.best }
+        val unscored = standings.list.filter { it.best == null }
+        if (rows.isEmpty() && unscored.isEmpty()) Panel { Label("Play first to claim a star!", lines = Int.MAX_VALUE) }
+        Podium(model, rows, standings.podium.mapNotNull { it.best }, phone = false)
         if (listed.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val stacked = stackScore(maxWidth.value, LocalZoom.current, LocalDensity.current.fontScale)
             Panel(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 16.dp,
@@ -90,6 +89,7 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
                 }
             }
         }
+        for (entry in unscored) UnscoredPlayer(model, entry.player)
     }
 }
 

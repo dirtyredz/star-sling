@@ -239,17 +239,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Boards
     }
 
+    internal fun leaveBoards() {
+        if (board.busy) return
+        board.clearInvite()
+        screen = previous
+    }
+
     fun back() {
         if (board.busy) return
         when (screen) {
-            Screen.Boards -> {
-                if (board.checkedCode != null) {
-                    board.cancelCode()
-                    return
-                }
-                board.clearInvite()
-                screen = previous
-            }
             Screen.Playing -> paused = !paused
             Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
             Screen.Levels, Screen.Store, Screen.Results -> screen = Screen.Hub

@@ -49,6 +49,14 @@ class StandingsLayoutTest {
         assertEquals(listOf(ava, sam, kim), device.list.map { it.player })
     }
 
+    @Test fun wallBoardListsNamesWithoutAScoreBelowThePodiumAndRows() {
+        val max = requireNotNull(PlayerName.parse("Max"))
+        val wall = phoneStandings(four, listOf(max), null, configured = false, joined = false)
+        assertEquals(names.take(3), wall.podium.map { it.player })
+        assertEquals(listOf(names[3], max), wall.list.map { it.player })
+        assertNull(wall.list.last().best)
+    }
+
     @Test fun leaveRoomForNamesBetweenRankAndScore() {
         for (width in listOf(380f, 512f)) {
             val zoom = (width + 32f) / 410f

@@ -42,7 +42,8 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
             MenuPage(exitToBoard, back, guide = true) { HowToPlayScreen(board) }
         }
     }
-    BackHandler(board || route.covered || model.screen != Screen.Names) {
+    // BoardScreen decides phone Back for its own page.
+    BackHandler(board || route.covered || model.screen !in listOf(Screen.Names, Screen.Boards)) {
         when (route.systemBack(board)) {
             BackTarget.Board -> exitToBoard?.invoke()
             BackTarget.Settings -> back()
