@@ -105,7 +105,7 @@ Under `androidTest/kotlin/com/dirtyredz/starsling/`, update `gameplay/play/ShotD
 - **Method:** Independent `validator` using `agents/validator.md`. Pin post-v0.1.28 `main` (`0676597` in this checkout) before developer dispatch. Use same-signer ANU APKs on Folkvangr API 36, headless `-gpu host`. Capture clean launch, picker, gameplay, results, replay, Store and navigation on both SHAs. Earn a best and unlock levels and gear through gameplay on the baseline, preserve the installation, then `adb install -r` the candidate and compare after restart. Repeat with gear acquired before a completed turn. On authorized staging, join through a real invitation, select scored and unscored players, exercise nickname and child-picture entry, verify anonymous progress stays private, and compare a joined wall launch including its podium. Record screenshots and UI dumps. Seeded upgrade checks supplement this evidence. Mark unavailable staging checks unverified.
 - **Runs:** One per SHA per deterministic scenario.
 - **Target:** Zero required solo identity inputs, zero intermediate player menus, all earned progress retained, every owner check passes, zero unapproved visual or wall changes.
-- **Baseline:** pending
+- Baseline: 0676597: 1 name, 1 picture confirmation, 1 intermediate menu; best 30, level 2, 7 owned, 3 equipped.
 
 ## Docs
 
