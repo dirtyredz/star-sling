@@ -28,4 +28,34 @@ class GitHubReleaseTest {
             runBlocking { copyRelease(bytes.inputStream(), output, 2) }
         }
     }
+
+    @Test fun progressFollowsWritesAndChecksTheFinalLength() {
+        val data = ByteArray(70000)
+        val output = ByteArrayOutputStream()
+        val seen = mutableListOf<Long>()
+        runBlocking {
+            copyRelease(data.inputStream(), output, 70000, 70000) {
+                assertEquals(output.size().toLong(), it)
+                seen.add(it)
+            }
+        }
+        assertEquals(listOf(32768L, 65536L, 70000L), seen)
+        for (size in listOf(0, 2, 4)) {
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { copyRelease(ByteArray(size).inputStream(), output, 4, 3) }
+            }
+        }
+        seen.clear()
+        runBlocking { copyRelease(data.inputStream(), output, 70000) { seen.add(it) } }
+        assertEquals(listOf(32768L, 70000L), seen)
+    }
+
+    @Test fun failedWriteDoesNotAdvanceProgress() {
+        val output = object : java.io.OutputStream() {
+            override fun write(b: Int) = throw java.io.IOException()
+        }
+        assertThrows(java.io.IOException::class.java) {
+            runBlocking { copyRelease(byteArrayOf(1).inputStream(), output, 3) { fail() } }
+        }
+    }
 }

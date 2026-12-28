@@ -5,6 +5,7 @@ import com.dirtyredz.starsling.BuildConfig
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
@@ -22,7 +23,7 @@ class ReleaseUpdater(private val context: Context) {
         if (BuildConfig.DEBUG) null else latestRelease()
     }
 
-    suspend fun download(tag: String): File = withContext(Dispatchers.IO) {
+    internal suspend fun download(tag: String, report: (Transfer) -> Unit): File = withContext(Dispatchers.IO) {
         check(!BuildConfig.DEBUG)
         val sums = releaseChecksums(tag).trimEnd()
         val directory = File(context.cacheDir, "updates")
@@ -31,12 +32,18 @@ class ReleaseUpdater(private val context: Context) {
             ?.forEach { it.delete() }
         val file = File.createTempFile("release-", ".apk", directory)
         try {
-            val digest = readReleaseApk(tag) { input ->
-                file.outputStream().use { copyRelease(input, it, 150_000_000) }
+            val digest = readReleaseApk(tag) { input, total ->
+                file.outputStream().use { output ->
+                    copyRelease(input, output, 150_000_000, total) { bytes ->
+                        withContext(Dispatchers.Main) { report(Downloading(bytes, total)) }
+                    }
+                }
             }
+            withContext(Dispatchers.Main) { report(Verifying) }
             require(sums == "$digest  $apk")
             val inspector = PackageInspector(context.packageManager, context.packageName)
             verifyPackage(inspector.installed(), inspector.archive(file), BuildConfig.SIGNER_SHA256)
+            ensureActive()
             file
         } catch (error: Exception) {
             file.delete()

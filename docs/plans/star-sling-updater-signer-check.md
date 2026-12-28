@@ -4,9 +4,9 @@ The claim, metric and target are in the `## Validation` section of [the item](..
 
 ## Method
 
-The installed release build's phone-mode updater, driven through the UI with `adb` and `uiautomator`: Settings, Check for updates, Install update. It stops when Android's package installer is in front; it does not confirm the install.
+The kit drives the phone updater with `adb` and `uiautomator`. The default historical source uses Settings, Check for updates, Install update. Pass `-Source HEAD` for the candidate. The kit taps Download, captures the throttled transfer and waits for the verification trace. It taps Install once on success and checks that rejection offers no Install. Stop at the system installer without confirming.
 
-- Old is `3f0bb53` with `PackageInspector.kt` as it was before `96cabd0`. Fixed is `3f0bb53` unchanged.
+- Both variants use the selected source (default `3f0bb53`). Old substitutes the inspector from before `96cabd0`. Fixed keeps the selected inspector.
 - Both download the same forward APK (the fixed source at version 0.1.99, code 99) from the same feed.
 
 Both builds differ from production in the same ways:
