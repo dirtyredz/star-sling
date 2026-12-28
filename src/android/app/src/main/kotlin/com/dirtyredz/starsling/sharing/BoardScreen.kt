@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.sharing
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -101,6 +102,16 @@ private fun ManagedName(model: GameViewModel, player: PlayerName, score: Int?, r
     }
 }
 
+internal enum class BoardBack { CancelLeave, CancelRemoval, CancelCode, ExitPage }
+
+/** What Back does on the board page, for the header button and system Back alike. */
+internal fun boardBack(leaving: Boolean, removing: Boolean, codeEntry: Boolean) = when {
+    leaving -> BoardBack.CancelLeave
+    removing -> BoardBack.CancelRemoval
+    codeEntry -> BoardBack.CancelCode
+    else -> BoardBack.ExitPage
+}
+
 @Composable
 fun BoardScreen(
     model: GameViewModel, onTextInput: () -> Unit, exitToBoard: (() -> Unit)?, openSettings: () -> Unit
@@ -113,13 +124,19 @@ fun BoardScreen(
     var leaving by remember { mutableStateOf(false) }
     var removal by remember { mutableStateOf<PlayerName?>(null) }
     val target = removal?.takeIf { board.names.onBoard(it.key) }
+    val step = boardBack(leaving, target != null, board.checkedCode != null)
     val back: () -> Unit = {
-        when {
-            leaving -> leaving = false
-            target != null -> removal = null
-            board.checkedCode != null -> board.cancelCode()
-            else -> model.back()
+        when (step) {
+            BoardBack.CancelLeave -> leaving = false
+            BoardBack.CancelRemoval -> removal = null
+            BoardBack.CancelCode -> board.cancelCode()
+            BoardBack.ExitPage -> model.back()
         }
+    }
+    // Composed only while a step is open, so it registers after SettingsHost's handler and wins.
+    // The wall board's system Back still exits, and a covering Settings page keeps its own Back.
+    if (!boardMode && !model.settings.covered && step != BoardBack.ExitPage) {
+        BackHandler { if (!board.busy) back() }
     }
     val title = when {
         age == null -> "This device"
