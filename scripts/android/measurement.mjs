@@ -18,9 +18,13 @@ const origin = "https://game-services-staging.dirtyredz60.workers.dev";
 const namespace = "com.dirtyredz.starsling";
 const options = { encoding: "utf8" };
 
+// Build validation and APK cleanup share this list. Only add to it: kept APKs
+// of a removed ref would never expire.
+const clients = String.raw`v0\.1\.(?:[1-9]|1[0-2])|a4c7ba1|cb821ba|HEAD`;
+const client = new RegExp(`^(${clients})$`);
+
 export function clientRevision(ref) {
-  if (!/^(v0\.1\.(?:[1-9]|1[0-2])|a4c7ba1|cb821ba|HEAD)$/.test(ref))
-    throw Error("Unexpected client");
+  if (!client.test(ref)) throw Error("Unexpected client");
   return ref.startsWith("v") ? "refs/tags/" + ref : ref;
 }
 
@@ -45,8 +49,7 @@ export function prepare(ref, dir) {
 }
 
 // Only names retain() writes: the ref, then mkdtemp's six characters.
-const keptApk =
-  /^(v0\.1\.(?:[1-9]|1[0-2])|a4c7ba1|cb821ba|HEAD)-[A-Za-z0-9]{6}\.apk$/;
+const keptApk = new RegExp(String.raw`^(${clients})-[A-Za-z0-9]{6}\.apk$`);
 const keptFor = 7 * 24 * 60 * 60 * 1000;
 
 function prune(destination, latest) {
