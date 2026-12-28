@@ -95,7 +95,7 @@ The static HTML uses CSS and inline SVG. The PNGs capture headless Chromium. The
 | [Phone gameplay](gameplay-phone.html) · [PNG](gameplay-phone.png)                      | 412 × 915   | A star-pivot sling swings beneath the next four balloons in a 30-balloon run.                           |
 | [Game over](game-over-phone.html) · [PNG](game-over-phone.png)                         | 412 × 915   | Ava’s rabbit marks her score, the missed balloon and her standing before a replay.                      |
 | [Phone leaderboard](leaderboard-phone.html) · [PNG](leaderboard-phone.png)             | 412 × 915   | A podium highlights the top three family bests and marks the current player.                            |
-| [Board players](board-players-podium.html) · [PNG](board-players-podium.png)           | 1920 × 1080 | Tap a podium spot or a row to open that player. The footer stays fixed while the roster scrolls.        |
+| [Board players](board-players-podium.html) · [PNG](board-players-podium.png)           | 1080 × 1920 | Tap a podium spot or a row to open that player. The footer stays fixed while the roster scrolls.        |
 | [Board gameplay](gameplay-board.html) · [PNG](gameplay-board.png)                      | 1080 × 1920 | Oversized corner controls leave the central aiming path clear for a standing player.                    |
 | [Board leaderboard](leaderboard-board.html) · [PNG](leaderboard-board.png)             | 1080 × 1920 | Shared rankings use wide rows, large numerals and a broad replay button.                                |
 | [Landscape gameplay](gameplay-landscape.html) · [PNG](gameplay-landscape.png)          | 1920 × 1080 | Praise and confetti move beside the balloons to preserve vertical aiming space.                         |
