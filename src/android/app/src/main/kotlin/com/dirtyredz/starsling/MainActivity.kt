@@ -29,10 +29,13 @@ class MainActivity : ComponentActivity() {
                 while (session.remainingMs() > 0) delay(session.remainingMs())
                 finish()
             }
-        } else if (savedInstanceState != null) {
+        } else {
             val model = ViewModelProvider(this)[GameViewModel::class.java]
-            val updates = (application as StarSlingApplication).updates
-            model.settings = updates.restoreSettings(model.settings, model.screen)
+            model.phoneLaunch()
+            if (savedInstanceState != null) {
+                val updates = (application as StarSlingApplication).updates
+                model.settings = updates.restoreSettings(model.settings, model.screen)
+            }
         }
         setContent { StarSlingApp(exitToBoard = session?.let { ::finish }, onTextInput = ::onUserInteraction) }
     }

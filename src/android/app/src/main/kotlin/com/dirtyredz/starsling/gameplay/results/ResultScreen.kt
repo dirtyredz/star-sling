@@ -37,6 +37,6 @@ fun ResultScreen(model: GameViewModel, boardMode: Boolean) {
         }
         Action("Play again") { model.playAgain() }
         if (model.personalId == null) Action(model.board.title, Cream) { model.leaderboard() }
-        if (!boardMode) Action("Back to " + player.display, Cream, onClick = model::back)
+        if (!boardMode) Action(if (model.board.joined || model.personalId != null) "Back to " + player.display else "Main menu", Cream, onClick = model::back)
     }
 }

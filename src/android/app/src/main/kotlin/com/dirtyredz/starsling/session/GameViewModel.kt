@@ -27,7 +27,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     internal fun reset(destination: Screen) {
         retryPicture = null
-        switchPlayer()
+        selection.select(null)
+        scoresFrom = Screen.Names
         screen = destination
         previous = Screen.Names
     }
@@ -37,6 +38,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (personalId == null && player?.key == key) {
             val stayOnScores = screen == Screen.Scores
             switchPlayer()
+            scoresFrom = Screen.Names
             if (stayOnScores) screen = Screen.Scores
         }
     }
@@ -53,8 +55,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     var improved = false
         private set
     val recentPlayers get() = board.names.recents(board.rows, board.remembered)
-    internal val phonePlayers get() = recentPlayers.filter(board::eligible)
-    internal val primaryPlayer get() = board.phoneSettings.primary(board.state.preferenceSuffix, phonePlayers)
+    private val phonePlayers get() = recentPlayers.filter(board::eligible)
+    internal fun phoneLaunch() { playerMenu = Screen.Names }
+    private var playerMenu = Screen.Hub
+    private var scoresFrom = Screen.Names
+    internal val scoresPlayer get() = player.takeIf { scoresFrom == Screen.Results }
+
+    internal fun phoneDefault(): PlayerName? = board.phoneSettings.homePlayer(
+        board.state, phonePlayers, board.picturedPlayers, scores.map { it.player },
+        if (board.joined) emptySet() else board.storage.progressKeys, board::eligible
+    )
 
     internal fun seedPrimary(origin: BoardScope) {
         if (origin.canSaveTo(board.databaseScope) && board.loaded) {
@@ -93,12 +103,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    internal fun deviceProgress() = if (screen == Screen.Hub) selection.deviceProgress() else null
+    internal fun deviceProgress() = if (screen == playerMenu) selection.deviceProgress() else null
 
     internal fun selectPersonal(id: String) {
         if (selection.selectPersonal(id)) {
             settings = SettingsRoute.Closed
-            screen = Screen.Hub
+            screen = playerMenu
         }
     }
 
@@ -132,11 +142,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun selectPlayer(name: PlayerName) {
         if (!board.canPlay(name)) return
         selection.select(name)
-        screen = Screen.Hub
+        screen = playerMenu
     }
 
     internal fun openStore() {
-        if (screen == Screen.Hub && player?.let(::canPlay) == true) screen = Screen.Store
+        if (screen == playerMenu && player?.let(::canPlay) == true) screen = Screen.Store
     }
 
     internal fun equip(item: Item): Boolean {
@@ -213,10 +223,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     internal fun returnToPlayer() {
-        screen = Screen.Hub
+        screen = playerMenu
     }
 
     fun leaderboard() {
+        scoresFrom = screen
         screen = Screen.Scores
         refresh()
     }
@@ -244,8 +255,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (board.busy) return
         when (screen) {
             Screen.Playing -> paused = !paused
-            Screen.Scores -> screen = if (player == null) Screen.Names else Screen.Results
-            Screen.Levels, Screen.Store, Screen.Results -> screen = Screen.Hub
+            Screen.Scores -> screen = scoresFrom
+            Screen.Levels, Screen.Store, Screen.Results -> screen = playerMenu
             Screen.Hub -> switchPlayer()
             else -> Unit
         }

@@ -41,8 +41,11 @@ internal class BoardStorage(context: Context, files: BoardFiles) {
     val scores = ScoreStore(context, files.database)
     val names = BoardNames(scores)
     val pictures = PictureStore(scores)
-    val levels = ReachedLevels(context.getSharedPreferences(files.levels, Context.MODE_PRIVATE))
-    val inventory = PlayerInventory(context.getSharedPreferences(files.backgrounds, Context.MODE_PRIVATE))
+    private val levelPrefs = context.getSharedPreferences(files.levels, Context.MODE_PRIVATE)
+    private val gearPrefs = context.getSharedPreferences(files.backgrounds, Context.MODE_PRIVATE)
+    val levels = ReachedLevels(levelPrefs)
+    val inventory = PlayerInventory(gearPrefs)
+    val progressKeys get() = levelPrefs.all.keys + gearPrefs.all.keys.map { it.substringBefore('.') }
 
     fun close() = scores.close()
 }

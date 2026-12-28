@@ -8,9 +8,10 @@ class BoardBackButtonsTest {
     private fun source(path: String) = File("src/main/kotlin/com/dirtyredz/starsling/$path").readText()
 
     @Test fun playerBackButtonsArePhoneOnly() {
-        for (path in listOf("players/LevelScreen.kt", "gameplay/results/ResultScreen.kt")) {
-            assertTrue(path, source(path).contains("if (!boardMode) Action(\"Back to \""))
-        }
+        assertTrue(source("players/LevelScreen.kt").contains("if (!boardMode) Action(\"Back to \""))
+        val result = source("gameplay/results/ResultScreen.kt")
+        assertTrue(result.contains("if (!boardMode) Action("))
+        assertTrue(result.contains("\"Back to \" + player.display else \"Main menu\""))
         assertTrue(source("store/StoreScreen.kt")
             .contains(Regex("if \\(!board\\) \\{\\s+MenuAction\\(\"Back to \"")))
     }

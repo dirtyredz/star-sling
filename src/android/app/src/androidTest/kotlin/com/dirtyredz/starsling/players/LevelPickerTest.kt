@@ -6,7 +6,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dirtyredz.starsling.gameplay.play.ShotDriver
-import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,39 +18,26 @@ class LevelPickerTest {
     @Test
     fun relaunchOffersReachedLevelsAndCarriesTheTotal() {
         val driver = ShotDriver(ui)
-        // First run, so this class has to run before any other has added a player.
         driver.launch {
-            ui.onNode(hasSetTextAction()).performTextInput("Sam")
-            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
-            val pictures = mutableSetOf<String>()
-            repeat(3) {
-                val page = ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
-                    .fetchSemanticsNodes()
-                check(page.size == 6)
-                page.forEach { pictures.add(it.config[SemanticsProperties.ContentDescription].single()) }
-                ui.onNodeWithText("More pictures ›").performScrollTo().performClick()
-            }
-            check(pictures == PlayerPicture.entries.map { it.name }.toSet())
-            ui.onNodeWithText("Edit").performScrollTo().performClick()
-            ui.onNode(hasSetTextAction()).assertTextEquals("Sam")
-            ui.onNodeWithText("Pick a picture").performScrollTo().performClick()
-            ui.onNodeWithText("Cancel").performScrollTo().performClick()
-            ui.onNode(hasSetTextAction()).assertExists()
-        }
-        driver.finishMiss("Wren")
-        driver.launch {
-            ui.onNodeWithText("Play as Wren").assertHasClickAction()
+            assertOnePlayerHome()
+            ui.onNode(hasSetTextAction()).assertDoesNotExist()
+            ui.onNodeWithText("Change level").assertDoesNotExist()
+            startWith("Play", 1, 0)
+            missTurn(1)
+            tap("Main menu")
+            tap("Device scores")
+            ui.onNodeWithText("Player").assertExists()
+            systemBack()
             assertOnePlayerHome()
         }
         driver.earnBest("Robin")
         driver.launch {
-            ui.onNodeWithText("Play as Wren").assertHasClickAction()
+            assertOnePlayerHome()
             ui.onNodeWithText("Robin").assertDoesNotExist()
             driver.makePrimary("Robin")
         }
         driver.launch {
             assertOnePlayerHome()
-            ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             ui.onNodeWithText("Play").performScrollTo().performClick()
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
             val levels = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().flatMap { node ->
@@ -69,7 +55,7 @@ class LevelPickerTest {
             missTurn(2)
             startWith("Play again", 2, 30)
             missTurn(2)
-            tap("Back to Robin")
+            tap("Main menu")
             startWith("Play", 2, 30)
             missTurn(2)
             systemBack()
@@ -80,22 +66,26 @@ class LevelPickerTest {
             tap("Device scores")
             ui.onNodeWithText("Play as Robin").assertDoesNotExist()
             ui.onNodeWithText("Hide here").assertDoesNotExist()
-            ui.onNodeWithText("Wren").assertHasNoClickAction()
+            ui.onNodeWithText("Player").assertHasNoClickAction()
+            systemBack()
+            ui.onNodeWithText("Game complete!").assertExists()
+            tap("Device scores")
             tap("Robin")
             ui.onNodeWithText("Open Store").assertHasClickAction()
-            ui.onNodeWithContentDescription("Back").performClick()
+            ui.onNodeWithContentDescription("Back").assertDoesNotExist()
             tap("Device scores")
             ui.onNodeWithText("Scores").assertIsDisplayed()
             systemBack()
-            ui.onNodeWithText("Play as Robin").assertHasClickAction()
+            assertOnePlayerHome()
         }
         driver.launch {
-            ui.onNodeWithText("Play as Robin").performScrollTo().performClick()
             startWith("Play", 1, 0)
         }
     }
 
     private fun assertOnePlayerHome() {
+        ui.onNodeWithText("Play").assertHasClickAction()
+        ui.onNodeWithText("Open Store").assertHasClickAction()
         for (text in listOf("Show more players", "Add a player", "Change primary player")) {
             ui.onNodeWithText(text).assertDoesNotExist()
         }

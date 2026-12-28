@@ -73,6 +73,8 @@ class SharingSession(
     private lateinit var scores: ScoreRepository
     private lateinit var choices: PictureRepository
 
+    internal val picturedPlayers get() = choices.players
+
     private val writes = Mutex()
     internal var loaded by mutableStateOf(false)
         private set

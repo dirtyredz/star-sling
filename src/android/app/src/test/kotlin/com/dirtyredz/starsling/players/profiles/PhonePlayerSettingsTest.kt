@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.players.profiles
 
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.sharing.*
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -12,6 +13,34 @@ class PhonePlayerSettingsTest {
     private val ava = PlayerName.parse("Ava")!!
     private val kim = PlayerName.parse("Kim")!!
     private val family = "-board-7.db"
+
+    private val device = Installation(false, Membership(null), true)
+    private fun home(state: Installation = device, recent: List<PlayerName> = emptyList(),
+                     pictures: List<PlayerName> = emptyList(), keys: Set<String> = emptySet()) =
+        reopen().homePlayer(state, recent, pictures, emptyList(), keys) { true }
+
+    @Test fun defaultOnlyInDeviceHistoriesThatCannotBecomeFamily() {
+        assertEquals("Player", home()?.display)
+        val joined = Installation(true, Membership(0), true, age = DeviceAge.Adult)
+        val provisional = joined.copy(provisional = true)
+        assertNull(home(provisional))
+        assertSame(ava, home(provisional, pictures = listOf(ava)))
+        assertNull(home(joined, pictures = listOf(ava)))
+        assertSame(kim, home(joined, listOf(kim)))
+        assertNull(home(device.copy(age = DeviceAge.Adult, membership = Membership(7))))
+        assertEquals("Player", home(joined.copy(enabled = false))?.display)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test fun existingHistoryWinsAndKeepsItsSpelling() {
+        assertSame(ava, home(pictures = listOf(ava), keys = setOf("ava")))
+        assertEquals("kim", home(keys = setOf("kim"))?.key)
+        assertSame(kim, home(recent = listOf(kim), pictures = listOf(ava)))
+        val named = requireNotNull(PlayerName.parse("PLAYER"))
+        assertSame(named, home(pictures = listOf(named)))
+        reopen().select("", ava)
+        assertSame(ava, home(recent = listOf(kim), pictures = listOf(ava)))
+    }
 
     @Test fun emptyUntilFirstCompletionAndLaterTurnsDoNotReplaceIt() {
         val settings = reopen()

@@ -40,7 +40,7 @@ internal fun phoneStandings(
 @Composable
 internal fun PhoneStandings(model: GameViewModel, rows: List<Best>) {
     val session = model.board
-    val current = model.player?.takeIf { session.names.visible(it.key) }
+    val current = model.scoresPlayer?.takeIf { session.names.visible(it.key) }
     val scores = phoneStandings(rows, session.unscored, current, session.configured, session.joined)
     val entries = scores.list
     if (scores.podium.isEmpty() && entries.isEmpty()) {
