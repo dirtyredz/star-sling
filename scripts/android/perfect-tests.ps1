@@ -54,6 +54,7 @@ $expected = @(
     'BoardNamesPersistenceTest.aNameHiddenByAnEarlierReleaseShowsAgain'
     'LevelPickerTest.relaunchOffersReachedLevelsAndCarriesTheTotal'
     'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
+    'PodiumLayoutTest.standHeightsFollowRankWithBadgesWrappedNamesAndTies'
     'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
     'StoreFlowTest.unlocksFollowThePlayerAcrossTurnsAndRelaunch'
     'UpdatePanelTest.installIsAbsentUntilTheLastByteHasBeenVerified'
