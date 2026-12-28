@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-28 (dk-a91298e8). The owner approved [one phone home](mockups/combined-home/index.html). Solo play skips identity setup and the portrait editor. Game complete changes only its solo return label to **Main menu**. Family stays join-only and uses its existing player picker. Future Public names stay automatic. The wall board keeps its player hub.
+
 - 2026-12-28 (dk-4f603f76). The owner approved the [portrait podium](mockups/board-players-podium.png) for the joined wall board’s player picker. It shares the Scores podium and keeps rows below it. Separate pencils let players edit their pictures without opening the hub.
 
 - 2026-12-26 (dk-66784681). The owner approved the Store and player hub, then chose option A so every player can review gear before Play. Play again skips the hub. The Store replaces the Settings chooser. One tap unlocks and equips an item for free during testing. Collections follow the player within the current score history on this installation. Cross-device recovery waits for accounts.
