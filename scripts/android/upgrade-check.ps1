@@ -30,6 +30,8 @@ $package = 'com.dirtyredz.starsling.debug'
 $image = "$tools\android-sdk\system-images\android-$api\google_apis\x86_64\system.img"
 $onHost = $env:COMPUTERNAME -eq 'DESKTOP-SD91L5K' -and $repo -like "$root\*"
 
+if (!(Get-Command git -ErrorAction SilentlyContinue)) { $env:Path = "$tools\git\cmd;$env:Path" }
+
 function Resolve-Input([string]$value) {
     if ($value -like '*.apk') { return @{ Apk = (Resolve-Path $value).Path; Label = $value } }
     $sha = git -C $repo rev-parse --verify --quiet "$value^{commit}"
@@ -69,7 +71,7 @@ $env:ANDROID_USER_HOME = 'C:\ci\validator\adb-user'
 $env:HOME = $env:USERPROFILE = "$work\home"
 $env:JAVA_TOOL_OPTIONS = "-Duser.home=$work\home"
 $env:ANDROID_AVD_HOME = "$root\$job"
-$env:Path = "$env:JAVA_HOME\bin;$tools\git\cmd;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
+$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
 
 function Log([string]$text) {
     $line = "$(Get-Date -Format HH:mm:ss) $text"
