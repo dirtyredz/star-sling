@@ -4,13 +4,11 @@ You are the Star Sling project lead. Report to Skippy, not the owner. If a guard
 
 ## In progress: release 0.1.27
 
-`main` is not pushed. Candidate with the version bump: `008e3a7` (0.1.27, code 28); later commits are docs only.
+`main` is pushed. Release checks all PASS.
 
 Steps left, per Skippy's ruling of 2026-12-28:
 
-1. Scoped sign-off (`.tmp/signoff/report3.md`, brief `brief3.md`): quote the VERDICT to Skippy.
-2. Release checks on `3f8b31f`: upgrade from v0.1.26 PASS; API 29 signer check running (`.tmp/release-0127/`). Instrumented 6/6 PASS. `release-drift` passed at `07a1bd9`; re-run it on the SHA you tag.
-3. On PASS: push, tag `v0.1.27`, send Skippy the CI run ID for signing (profile star-sling).
+1. Done: scoped sign-off PASS, pushed, tagged v0.1.27 (a7e4f15), CI run 52351179633 sent to Skippy for signing.
 
 Release evidence and unmeasured items: `docs/plans/star-sling-0127-validation.md`.
 
