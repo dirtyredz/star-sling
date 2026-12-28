@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-28 (dk-4f603f76). The owner approved the [portrait podium](mockups/board-players-podium.png) for the joined wall board’s player picker. It shares the Scores podium and keeps rows below it. Separate pencils let players edit their pictures without opening the hub.
+
 - 2026-12-26 (dk-66784681). The owner approved the Store and player hub, then chose option A so every player can review gear before Play. Play again skips the hub. The Store replaces the Settings chooser. One tap unlocks and equips an item for free during testing. Collections follow the player within the current score history on this installation. Cross-device recovery waits for accounts.
 
 - 2026-12-26 (dk-35a6a3d0). The joined wall board lists one player per row so many fit on screen; the owner picked rows over a grid. Tapping the row opens the player hub, editing the picture is a separate action on rows with a score, and the footer stays fixed below the scrolling list.
