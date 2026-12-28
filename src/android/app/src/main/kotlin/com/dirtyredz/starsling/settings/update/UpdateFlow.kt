@@ -37,6 +37,8 @@ internal class UpdateFlow(
     var state by mutableStateOf<UpdateState>(Idle())
         private set
     private var job: Job? = null
+    /** The phone window that started the update. Only its Settings may cancel it while it lives. */
+    private var owner: Any? = null
 
     fun restoreSettings(route: SettingsRoute, screen: Screen): SettingsRoute {
         if (route.covered || !SettingsRoute.Settings.canInstall(screen)) return route
@@ -46,14 +48,21 @@ internal class UpdateFlow(
         }
     }
 
-    fun close() {
+    fun close(window: Any) {
+        if (owner != null && owner !== window) return
+        owner = null
         job?.cancel()
         job = null
         state = Idle()
     }
 
-    fun check() {
+    fun release(window: Any) {
+        if (owner === window) owner = null
+    }
+
+    fun check(window: Any) {
         if (state !is Idle && state !is Offered && state !is Ready) return
+        owner = window
         state = Checking
         job = scope.launch {
             try {
@@ -73,8 +82,9 @@ internal class UpdateFlow(
         }
     }
 
-    fun download() {
+    fun download(window: Any) {
         val offer = state as? Offered ?: return
+        owner = window
         state = Downloading()
         job = scope.launch {
             try {

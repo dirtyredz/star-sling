@@ -8,7 +8,7 @@ import com.dirtyredz.starsling.Label
 import com.dirtyredz.starsling.settings.MenuAction
 
 @Composable
-internal fun UpdatePanel(flow: UpdateFlow, canInstall: Boolean, install: () -> Unit) {
+internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, install: () -> Unit) {
     val state = flow.state
     val message = when (state) {
         is Idle -> state.message
@@ -27,7 +27,7 @@ internal fun UpdatePanel(flow: UpdateFlow, canInstall: Boolean, install: () -> U
     if (message.isNotEmpty()) Label(message, 16, lines = Int.MAX_VALUE)
     when (state) {
         is Offered -> MenuAction(if (state.retry) "Retry download" else "Download",
-            enabled = canInstall, click = flow::download)
+            enabled = canInstall, click = { flow.download(window) })
         is Transfer -> {
             val total = (state as? Downloading)?.total
             if (state is Downloading && total != null) {
@@ -40,6 +40,6 @@ internal fun UpdatePanel(flow: UpdateFlow, canInstall: Boolean, install: () -> U
         else -> Unit
     }
     if (state is Idle || state is Offered || state is Ready) {
-        MenuAction("Check for updates", click = flow::check)
+        MenuAction("Check for updates", click = { flow.check(window) })
     }
 }

@@ -39,7 +39,7 @@ internal fun PhoneUpdates(model: GameViewModel, canInstall: Boolean) {
     val flow = model.getApplication<StarSlingApplication>().updates
     DisposableEffect(model) {
         onDispose {
-            if (!model.settings.covered) flow.close()
+            if (!model.settings.covered) flow.close(model)
         }
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -56,5 +56,5 @@ internal fun PhoneUpdates(model: GameViewModel, canInstall: Boolean) {
         flow.permissionReturned(installer, eligible())
         onPauseOrDispose { }
     }
-    UpdatePanel(flow, canInstall) { if (eligible()) flow.install(installer) }
+    UpdatePanel(flow, model, canInstall) { if (eligible()) flow.install(installer) }
 }
