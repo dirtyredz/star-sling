@@ -108,7 +108,12 @@ class ShotDriver(private val ui: ComposeTestRule) {
         check(start.stage == Stage.Aim && start.level == level && start.pops == 0 && start.total == total)
         ui.onNodeWithText("Level $level").assertIsDisplayed()
         ui.onNodeWithText("0/30").assertIsDisplayed()
-        ui.onNodeWithText(total.toString()).assertIsDisplayed()
+        val label = ui.onNodeWithText("TOTAL").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val belowTotal = SemanticsMatcher("below TOTAL in the same column") { node ->
+            val value = node.boundsInRoot
+            value.top >= label.bottom && value.center.x in label.left..label.right
+        }
+        ui.onNode(hasText(total.toString()) and belowTotal).assertIsDisplayed()
     }
 
     private fun shoot(level: Int, target: ClosedFloatingPointRange<Double>) {
