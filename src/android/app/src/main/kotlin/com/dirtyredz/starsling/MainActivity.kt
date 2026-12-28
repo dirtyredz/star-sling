@@ -6,8 +6,11 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.dirtyredz.starsling.board.BoardSession
+import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.session.StarSlingApplication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -26,6 +29,10 @@ class MainActivity : ComponentActivity() {
                 while (session.remainingMs() > 0) delay(session.remainingMs())
                 finish()
             }
+        } else if (savedInstanceState != null) {
+            val model = ViewModelProvider(this)[GameViewModel::class.java]
+            val updates = (application as StarSlingApplication).updates
+            model.settings = updates.restoreSettings(model.settings, model.screen)
         }
         setContent { StarSlingApp(exitToBoard = session?.let { ::finish }, onTextInput = ::onUserInteraction) }
     }

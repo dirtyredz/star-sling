@@ -12,8 +12,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.session.StarSlingApplication
 import java.io.File
 
 private class UpdateInstaller(
@@ -35,13 +35,13 @@ private class UpdateInstaller(
 }
 
 @Composable
-internal fun UpdateHost(model: GameViewModel, updates: UpdateViewModel = viewModel()) {
-    if (!model.settings.covered) SideEffect { updates.flow.close() }
-}
-
-@Composable
-internal fun PhoneUpdates(model: GameViewModel, canInstall: Boolean, updates: UpdateViewModel = viewModel()) {
-    val flow = updates.flow
+internal fun PhoneUpdates(model: GameViewModel, canInstall: Boolean) {
+    val flow = model.getApplication<StarSlingApplication>().updates
+    DisposableEffect(model) {
+        onDispose {
+            if (!model.settings.covered) flow.close()
+        }
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     fun eligible() = model.settings.canInstall(model.screen) && lifecycle.currentState == Lifecycle.State.RESUMED
     val viewer = rememberLauncherForActivityResult(StartActivityForResult()) { flow.installerReturned() }

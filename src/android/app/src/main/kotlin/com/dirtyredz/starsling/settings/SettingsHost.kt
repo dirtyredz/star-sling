@@ -1,7 +1,6 @@
 package com.dirtyredz.starsling.settings
 
 import androidx.activity.compose.BackHandler
-import com.dirtyredz.starsling.settings.update.UpdateHost
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -22,7 +21,6 @@ fun SettingsHost(model: GameViewModel, exitToBoard: (() -> Unit)?, game: @Compos
     val focus = LocalFocusManager.current
     val board = exitToBoard != null
     val route = model.settings.forWindow(board, model.board.configured)
-    if (!board) UpdateHost(model)
     val back = { model.settings = route.back() }
     Layer(!route.covered) {
         game {

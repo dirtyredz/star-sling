@@ -1,5 +1,7 @@
 package com.dirtyredz.starsling.settings.update
 
+import com.dirtyredz.starsling.session.Screen
+import com.dirtyredz.starsling.settings.SettingsRoute
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.*
@@ -29,6 +31,52 @@ class UpdateFlowTest {
             if (fail) throw IOException()
             launches++
         }
+    }
+
+    @Test fun destroyedPhoneReturnsToTheSameTransferAndPendingInstall() {
+        val stream = CompletableDeferred<Unit>()
+        var downloads = 0
+        var verifications = 0
+        val flow = offered { _, report ->
+            downloads++
+            report(Downloading(1, 3))
+            stream.await()
+            report(Verifying)
+            verifications++
+            file
+        }
+        fun recreated() = flow.restoreSettings(SettingsRoute.Closed, Screen.Names)
+        flow.download()
+        assertEquals(SettingsRoute.Settings, recreated())
+        assertEquals(Downloading(1, 3), flow.state)
+        stream.complete(Unit)
+        val first = Host(false)
+        assertEquals(SettingsRoute.Settings, recreated())
+        flow.permissionReturned(first, true)
+        assertEquals(0, first.requests)
+        assertEquals(Ready(file), flow.state)
+        flow.install(first)
+        assertEquals(1, first.requests)
+
+        val next = Host(true)
+        val restored = recreated()
+        assertEquals(SettingsRoute.Settings, restored)
+        repeat(2) { flow.permissionReturned(next, restored.canInstall(Screen.Names)) }
+        assertEquals(1, downloads)
+        assertEquals(1, verifications)
+        assertEquals(1, next.launches)
+        flow.installerReturned()
+        flow.close()
+        assertEquals(SettingsRoute.Closed, recreated())
+    }
+
+    @Test fun recreationPreservesHiddenRoutesAndDoesNotInterruptPlayOrSaving() {
+        val flow = offered()
+        flow.download()
+        for (screen in listOf(Screen.Playing, Screen.Saving)) {
+            assertEquals(SettingsRoute.Closed, flow.restoreSettings(SettingsRoute.Closed, screen))
+        }
+        assertEquals(SettingsRoute.HowToPlay, flow.restoreSettings(SettingsRoute.HowToPlay, Screen.Names))
     }
 
     @Test fun onlyOneDownloadAndOneExplicitLaunch() {
