@@ -42,6 +42,19 @@ class PhonePlayerSettingsTest {
         assertSame(ava, home(recent = listOf(kim), pictures = listOf(ava)))
     }
 
+    @Test fun unfinishedTurnRecoversDisplayWithoutChangingTheProgressKey() {
+        for (display in listOf("Sage", "Iris", "Player")) {
+            val key = display.lowercase()
+            val recovered = requireNotNull(home(keys = setOf(key)))
+            assertEquals(display, recovered.display)
+            assertEquals(key, recovered.key)
+        }
+        val original = requireNotNull(PlayerName.parse("sAGe"))
+        assertSame(original, home(pictures = listOf(original), keys = setOf("sage")))
+        assertEquals("ıris", home(keys = setOf("ıris"))?.key)
+        assertTrue(saved.isEmpty())
+    }
+
     @Test fun emptyUntilFirstCompletionAndLaterTurnsDoNotReplaceIt() {
         val settings = reopen()
         settings.initialize("", null)
