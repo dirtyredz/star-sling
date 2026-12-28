@@ -2,8 +2,6 @@ package com.dirtyredz.starsling.players
 
 import android.annotation.SuppressLint
 import android.content.Context
-import java.text.DateFormat
-import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -34,16 +32,6 @@ internal fun openProtectedPlayers(context: Context, levels: MutableMap<String, I
             .put("background", data.background).put("launcher", data.launcher).put("balloons", data.balloons)
         check(prefs.edit().putString(player.localId, row.toString()).commit())
     }
-}
-
-internal fun lastSaved(seconds: Long): String =
-    if (seconds == 0L) "On this phone only"
-    else "Last saved " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(seconds * 1000))
-
-internal fun PersonalPlayer.saveMessage() = when {
-    review -> "Review changes in Account · " + lastSaved(saved)
-    dirty -> "Waiting to save · " + lastSaved(saved)
-    else -> lastSaved(saved)
 }
 
 private fun JSONObject.slot(key: String) = if (has(key)) getString(key) else null
