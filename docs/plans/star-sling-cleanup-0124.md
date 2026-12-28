@@ -95,7 +95,8 @@ The cleanups claim no outcome. The one visible change in the batch (dk-75f8e4c7,
 - Method: same steps on both SHAs on a Folkvangr emulator (`-gpu host`), a joined roster with earned scores and at least one unplayed name.
 - Runs: 1 per SHA.
 - Target: before, unplayed names above ranked rows; after, below. Back behaves the same on both.
-- Baseline: pending
+- Baseline: ba4d8f0 shows Yui, Zed (unplayed) above Ann to Eve (validator, 2026-12-28).
+- Result: PASS, independent validator, ba4d8f0 vs 0d3b0ee (later commits are docs only). After: Ann to Eve, then Yui, Zed; Back cancels the checked code, then leaves, on both. Harness: staging-only offline fake, API 29. Screenshots in .tmp/val-0124/shots/.
 
 ## Docs
 
