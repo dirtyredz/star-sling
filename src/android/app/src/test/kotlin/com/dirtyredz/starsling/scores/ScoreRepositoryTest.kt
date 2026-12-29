@@ -49,6 +49,57 @@ class ScoreRepositoryTest {
     }
     private fun repository(api: ScoreApi? = server) = ScoreRepository(cache, api, nameCache) { shown = it }
 
+    @Test fun olderWorkersStillAcknowledgeScoreAndPictureBeforeProgress() = runBlocking {
+        val pictures = PictureRepository(pictureCache) {}
+        val gear = com.dirtyredz.starsling.store.PlayerInventory({ null }) { fail() }
+        var calls = 0
+        val progress = FamilyProgress(ReachedLevels({ 2 }) { _, _ -> fail() }, gear, { true }, {}) { _, _ ->
+            assertFalse(cache.read().single().pending)
+            assertFalse(saved.getValue(ava.key).pending)
+            calls++
+            throw ScoreRejected(405)
+        }
+        val repo = ScoreRepository(cache, server, nameCache, pictures, progress = progress) {}
+        post = { run -> family = listOf(Best(run.player, run.score)); ack(run) }
+        put = { familyPicture = it.picture }
+        repo.record(ava, 0, 500)
+        pictures.choose(ava, PlayerPicture.Bee)
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(0, calls)
+        assertFalse(cache.read().single().pending)
+        assertFalse(saved.getValue(ava.key).pending)
+        family = emptyList()
+        roster = listOf(Standing(ava, 0, PlayerPicture.Bee, SharedProgress(1, emptySet())))
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(1, calls)
+    }
+
+    @Test fun progressNeedsConfirmedDestinationAndRetriesAfterThrottle() = runBlocking {
+        val inventory = com.dirtyredz.starsling.store.PlayerInventory({ null }) { fail() }
+        var status = 429
+        var calls = 0
+        val progress = FamilyProgress(ReachedLevels({ 3 }) { _, _ -> fail() }, inventory, { true }, {}) { _, _ ->
+            calls++
+            throw ScoreRejected(status)
+        }
+        val repo = ScoreRepository(cache, server, nameCache, progress = progress) {}
+        roster = listOf(Standing(ava, null, progress = SharedProgress(1, emptySet())))
+        assertEquals(Sharing.Shared, repo.refresh(false))
+        assertEquals(0, calls)
+        assertEquals(Sharing.Rejected, repo.refresh())
+        status = 409
+        assertEquals(Sharing.Shared, repo.refresh())
+        assertEquals(2, calls)
+        val present = roster
+        roster = emptyList()
+        assertEquals(Sharing.Removed, repo.refresh { })
+        assertEquals(2, calls)
+        roster = present
+        status = 410
+        assertEquals(Sharing.Removed, repo.refresh())
+        assertTrue(ava.key in nameState.removed)
+    }
+
     private val saved = mutableMapOf<String, PictureChoice>()
     private val pictureCache = object : PictureCache {
         override fun read() = saved.values.toList()

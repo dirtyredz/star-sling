@@ -98,7 +98,7 @@ Confirm the existing Store and level picker reflect refreshed ownership and unlo
 - Method: Independent `validator` under `agents/validator.md` extends the chosen-scope validation on two same-signer, online API 36 headless installs against an isolated game-services Worker and D1. Start with earned 0.1.30 history and an occupied six-player board. Acquire distinct gear on each phone and open a level beyond the completed best, then quit. Upgrade, approve merge and refresh both. Repeat with ordinary play offline, process death and reconnection, concurrent unlocks, a lost PUT reply, removal and rejoin. Inspect actual Store ownership, picker choices, private inventories and sanitized outbound child requests. Include an unscored adult-created player.
 - Runs: 1 per SHA per deterministic scenario, 3 per SHA for concurrent writes.
 - Target: All counts zero after successful refreshes on the upgraded service.
-- Amended by the lead, 2026-12-28: the older-Worker scenario is dropped from this validation. The app ships only after production has the endpoint, and the 404/405 and missing-field fallbacks are covered by JVM tests.
+- Amended by the lead, 2026-12-28: the older-Worker scenario is dropped from this validation. The app ships only after production has the endpoint, and the 404/405 and missing-field fallbacks are covered by JVM tests. Approved by Skippy, 2026-12-28 about 8:38 PM CT (answer to a7080154-2776-419d-a4fb-30c7a4166aee): a validation-method line, not an owner-ask row.
 - Baseline: nothing moves on join before this change (see the amendment).
 
 ### Docs

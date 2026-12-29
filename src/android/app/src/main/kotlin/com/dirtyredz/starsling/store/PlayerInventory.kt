@@ -7,6 +7,7 @@ internal class PlayerInventory(
     private val read: (String) -> String?,
     private val save: (Map<String, String>) -> Unit
 ) {
+    @Synchronized
     operator fun get(player: PlayerName): Inventory {
         val key = player.key
         val scene = read(key)
@@ -20,6 +21,26 @@ internal class PlayerInventory(
         )
     }
 
+    @Synchronized
+    fun merge(player: PlayerName, ids: Set<String>, seed: Inventory? = null): Inventory {
+        val key = player.key
+        val before = get(player)
+        val changes = mutableMapOf<String, String>()
+        if (seed != null) {
+            if (read(key) == null) changes[key] = seed.background.preference
+            if (read("$key.launcher") == null) changes["$key.launcher"] = seed.launcher.id
+            if (read("$key.balloons") == null) changes["$key.balloons"] = seed.balloons.id
+        }
+        val owned = before.owned + ids
+        if (owned != before.owned || changes.isNotEmpty()) {
+            changes["$key.owned"] = owned.joinToString(",")
+            save(changes)
+            return get(player)
+        }
+        return before
+    }
+
+    @Synchronized
     fun use(player: PlayerName, item: Item): Inventory {
         val before = get(player)
         if (item in before.selected) return before

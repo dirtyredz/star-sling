@@ -39,14 +39,15 @@ private fun Rules(picked: Boolean) {
 }
 
 @Composable
-private fun Join(board: SharingSession, onTextInput: () -> Unit) {
+private fun Join(model: GameViewModel, boardMode: Boolean, onTextInput: () -> Unit) {
+    val board = model.board
     var input by remember { mutableStateOf("") }
     val valid = Regex("[A-HJ-NP-Z2-9]{4}[- ]?[A-HJ-NP-Z2-9]{4}").matches(input)
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val submit: () -> Unit = {
         if (valid && !board.busy) {
             focus.clearFocus()
-            board.checkCode(input)
+            board.checkCode(input, model)
         }
     }
     Panel(Modifier.fillMaxWidth()) {
@@ -64,7 +65,8 @@ private fun Join(board: SharingSession, onTextInput: () -> Unit) {
         }
         Label("A code works once for 15 minutes.", 15, lines = 2)
         Action("Check code", enabled = valid && !board.busy, onClick = submit)
-        Label("Any member can invite you back. A code restores shared board data only.", 16, lines = 5)
+        Label(if (boardMode) "Any member can invite you back. A code restores shared board data only."
+            else "After you join, you can review the players on this phone and bring them to Family.", 16, lines = 5)
     }
 }
 
@@ -135,8 +137,20 @@ fun BoardScreen(
     }
     // SettingsHost leaves this page's phone Back to this handler. The wall board's system Back still exits,
     // and a covering Settings page keeps its own Back.
-    if (!boardMode && !model.settings.covered) {
+    if (!boardMode && model.review == null && !model.settings.covered) {
         BackHandler { if (!board.busy) back() }
+    }
+    val review = model.review
+    if (!boardMode && review != null) {
+        val dismiss = { if (!board.busy) model.dismissReview() }
+        if (!model.settings.covered) BackHandler(onBack = dismiss)
+        TitledMenu("Family board", dismiss, false,
+            actions = { MenuControl("Settings", R.drawable.menu_gear, false, click = openSettings) },
+            page = review
+        ) {
+            DevicePlayerList(model, review, onTextInput)
+        }
+        return
     }
     val title = when {
         age == null -> "This device"
@@ -165,15 +179,16 @@ fun BoardScreen(
                         Panel {
                             Label("Already played here?", 22, title = true)
                             Label("Check this device’s membership to share its saved scores.", 16, lines = 4)
-                            Action("Check membership", enabled = !board.busy) { board.verifyUpgrade() }
+                            Action("Check membership", enabled = !board.busy) { board.verifyUpgrade(model) }
                         }
-                        if (state.membership.board == null) Join(board, onTextInput)
+                        if (state.membership.board == null) Join(model, boardMode, onTextInput)
                     }
                     !board.joined && board.checkedCode == null -> {
-                        Join(board, onTextInput)
+                        Join(model, boardMode, onTextInput)
                         Panel(Modifier.fillMaxWidth(), Lilac) {
                             Label("Play here instead", 21, title = true)
-                            Label(if (child) "Join to pick a picture name or play an existing family player. Names typed here stay here."
+                            Label(if (!boardMode) "Keep playing on this phone without sharing your scores."
+                                else if (child) "Join to pick a picture name or play an existing family player. Names typed here stay here."
                                 else "Join to use an existing family player. You can use the same name here with a separate score and picture.", 16, lines = 6)
                             Action("Play locally", Cream, !board.busy) { model.switchPlayer() }
                         }
@@ -182,11 +197,16 @@ fun BoardScreen(
                         Panel {
                             if (!board.joined) Label("Family · step 2 of 2", 16)
                             Label("Share with this board?", 23, title = true, lines = 2)
-                            Label("Joining won’t merge players on this device.", 16, lines = 3)
+                            if (boardMode) Label("Joining won’t merge players on this device.", 16, lines = 3)
+                            else {
+                                Label("After you join, review the players on this phone before sharing them.", 16, lines = 4)
+                                Label("Everyone on the board can see the names, pictures and best scores you share.", 16, lines = 4)
+                                Label(sharedGear, 16, lines = 4)
+                            }
                         }
                         Rules(child)
                         Action(if (board.joined) "Agree & share" else "Agree & join this board", enabled = !board.busy) {
-                            if (board.joined) board.accept() else board.enter()
+                            if (board.joined) board.accept() else board.enter(model)
                         }
                         Action(if (board.joined) "Not now" else "Play on this device", Cream, !board.busy) {
                             board.cancelCode()
@@ -211,6 +231,9 @@ fun BoardScreen(
                         Action("Cancel", Cream, !board.busy, back)
                     }
                     else -> {
+                        if (!boardMode) Action("Bring device players", enabled = !board.busy) {
+                            board.requestReview(model)
+                        }
                         if (state.canAddPlayer) AddFamilyPlayer(board, onTextInput)
                         Panel(Modifier.fillMaxWidth()) {
                             Label("Invite a device", 23, title = true)

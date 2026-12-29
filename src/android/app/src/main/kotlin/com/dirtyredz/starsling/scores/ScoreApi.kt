@@ -9,7 +9,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-data class Standing(val player: PlayerName, val score: Int?, val picture: PlayerPicture? = null)
+data class Standing(val player: PlayerName, val score: Int?, val picture: PlayerPicture? = null,
+    val progress: SharedProgress? = null)
 
 /** A finished run sent to the board. A best saved without a duration has nothing to submit. */
 data class Submission(val player: PlayerName, val score: Int, val durationMs: Long, val startLevel: Int)
@@ -50,7 +51,7 @@ class WorkerScores(private val http: WorkerTransport, private val token: String)
             return List(rows.length()) {
                 val row = rows.getJSONObject(it)
                 Standing(player(row), if (scored) score(row) else null,
-                    PlayerPicture.fromId(row.opt("pictureId") as? Int))
+                    PlayerPicture.fromId(row.opt("pictureId") as? Int), row.progress())
             }
         }
         return players("scores", true) + players("roster", false)
