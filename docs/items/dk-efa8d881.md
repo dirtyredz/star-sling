@@ -2,8 +2,8 @@
 id: dk-efa8d881
 type: task
 created: 2026-12-28
-status: verify
-since: 2026-12-28
+status: done
+since: 2026-12-29
 area:
 priority: P1
 rank: zzzzzzzzzt
