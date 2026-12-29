@@ -25,7 +25,7 @@ import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
-fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit, choose: (PlayerPicture) -> Unit) {
+fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit) {
     val selected = model.picture(player)
     val zoom = LocalZoom.current
     val shape = RoundedCornerShape((32 * zoom).dp)
@@ -40,7 +40,7 @@ fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit, ch
                 Spacer(Modifier.height((7 * zoom).dp))
                 Label("Tap a picture to save it.", 17, lines = 2)
                 Spacer(Modifier.height((16 * zoom).dp))
-                PictureGrid(selected, choose = choose)
+                PictureGrid(selected) { model.choosePicture(player, it, playNow = false) }
                 Spacer(Modifier.height((6 * zoom).dp))
                 Box(Modifier.clickable(onClick = cancel).sizeIn(minWidth = 80.dp, minHeight = (48 * zoom).dp),
                     contentAlignment = Alignment.Center) {
