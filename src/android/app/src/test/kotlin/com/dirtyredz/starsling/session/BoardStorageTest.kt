@@ -5,12 +5,22 @@ import com.dirtyredz.starsling.players.profiles.PhonePlayerSettings
 import com.dirtyredz.starsling.sharing.DeviceAge
 import com.dirtyredz.starsling.sharing.Installation
 import com.dirtyredz.starsling.sharing.Membership
+import com.dirtyredz.starsling.sharing.importSources
 import org.junit.Assert.*
 import org.junit.Test
 
 class BoardStorageTest {
     private val member = Installation(false, Membership(7), true, age = DeviceAge.Adult)
     private val original = Installation(true, Membership(0), true, age = DeviceAge.Adult)
+
+    @Test fun reviewNeverCopiesActiveStorageIntoItself() {
+        assertEquals(listOf("scores.db"), member.importSources.map { it.database })
+        assertEquals(listOf("local.db"), original.importSources.map { it.database })
+        val child = original.copy(age = DeviceAge.Under13)
+        assertEquals(listOf("local.db", "scores.db"), child.importSources.map { it.database })
+        val detached = original.withoutAccess().verified(Membership(8))
+        assertEquals(listOf("local.db"), detached.importSources.map { it.database })
+    }
 
     @Test fun leavingOrChangingBoardsRetiresOnlyThatBoardsFiles() {
         val cache = BoardFiles("board-7.db", "levels-board-7.db", "backgrounds-board-7.db")

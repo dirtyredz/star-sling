@@ -47,5 +47,10 @@ internal class BoardStorage(context: Context, files: BoardFiles) {
     val inventory = PlayerInventory(gearPrefs)
     val progressKeys get() = levelPrefs.all.keys + gearPrefs.all.keys.map { it.substringBefore('.') }
 
+    fun discardProgress(key: String) {
+        levelPrefs.edit().remove(key).apply()
+        gearPrefs.edit().remove(key).remove("$key.launcher").remove("$key.balloons").remove("$key.owned").apply()
+    }
+
     fun close() = scores.close()
 }

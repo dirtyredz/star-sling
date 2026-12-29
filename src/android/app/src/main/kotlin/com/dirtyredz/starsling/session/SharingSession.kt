@@ -27,6 +27,11 @@ class SharingSession(
         }
     }
 
+    internal fun progressChanged(upload: Boolean = false) {
+        games.forEach { it.reloadProgress() }
+        if (upload && games.any { it.phone }) refresh()
+    }
+
     private fun discarded(key: String) = games.forEach { it.discarded(key) }
 
     internal val phoneSettings = PhonePlayerSettings(app)
@@ -70,6 +75,7 @@ class SharingSession(
     var pictures by mutableStateOf(emptyMap<String, PlayerPicture>())
         private set
 
+    private var confirmedRows: Map<String, Standing>? = null
     private lateinit var scores: ScoreRepository
     private lateinit var choices: PictureRepository
 
@@ -87,10 +93,19 @@ class SharingSession(
         loaded = false
         choices = PictureRepository(storage.pictures) { pictures = it }
         val server = if (joined) WorkerScores(http, requireNotNull(device.token)) else null
+        val origin = databaseScope
+        val progress = if (joined) FamilyProgress(storage.levels, storage.inventory,
+            { origin.canSaveTo(databaseScope) && games.any { it.phone } },
+            { progressChanged() }, ProgressApi(http, requireNotNull(device.token))::put) else null
         scores = ScoreRepository(storage.scores, server, storage.names, choices, { next ->
             names = next
             games.mapNotNull { it.player?.key }.filterNot(next::visible).forEach(::discarded)
-        }, ::discarded, onRoster = { roster = it }) { rows = it }
+        }, onDiscard = {
+            storage.discardProgress(it)
+            discarded(it)
+        }, onRoster = { roster = it }, onStandings = { list ->
+            confirmedRows = list.associateBy { it.player.key }
+        }, progress = progress) { rows = it }
         remembered = withContext(Dispatchers.IO) { storage.scores.remembered() }
         choices.load()
         scores.load()
@@ -126,6 +141,7 @@ class SharingSession(
             }
             checkedCode = null
             invitation = null
+            confirmedRows = null
             roster = emptyList()
             rows = emptyList()
             pictures = emptyMap()
@@ -169,12 +185,14 @@ class SharingSession(
                         consent.device(next)
                         state = next
                     }
+                    confirmedRows = null
                     status = try {
                         scores.refresh(member.accepted) { board.verify() }
                     } catch (_: DeviceRevoked) {
                         withContext(Dispatchers.IO) { board.verify() }
                         Sharing.Rejected
                     }
+                    if (member.accepted) confirmedRows?.let { openRequestedReviews(it) }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: DeviceRevoked) {
@@ -184,9 +202,73 @@ class SharingSession(
                 } catch (_: Exception) {
                     status = Sharing.Cached
                 }
+                if (state.membership.accepted && games.any { it.reviewRequested && it.screen == Screen.Boards }) {
+                    message = "Couldn’t refresh Family scores. Connect and try again."
+                }
             } while (again && joined)
         }
     }
+
+    private suspend fun openRequestedReviews(confirmed: Map<String, Standing>) {
+        if (games.none { it.phone && it.reviewRequested }) return
+        val origin = databaseScope
+        val players = withContext(Dispatchers.IO) { DeviceImport(app, state).read() }
+        if (!origin.canSaveTo(databaseScope)) return
+        val review = DeviceReview(origin, state, players, confirmed.filterKeys(names::onBoard), names)
+        games.filter { it.phone && it.reviewRequested }.forEach { it.showReview(review) }
+    }
+
+    internal fun requestReview(game: GameViewModel) {
+        if (!game.phone || !joined || busy || !state.membership.accepted) return
+        game.reviewRequested = true
+        message = "Refreshing Family scores…"
+        refresh()
+    }
+
+    internal fun bring(game: GameViewModel, review: DeviceReview, selections: Map<String, ImportChoice>) =
+        action(reload = true) {
+            val origin = review.origin
+            if (!game.phone || game.review !== review || !origin.canSaveTo(databaseScope) ||
+                !state.membership.accepted || state.age != review.state.age) return@action
+            val batch = review.resolve(selections)
+            if (batch.any { !it.ready && it.skip == null }) return@action
+            val current = confirmedRows
+            val targets = batch.filter { it.ready }
+            if (targets.any { row ->
+                    val target = requireNotNull(row.destination)
+                    !eligible(target) || current == null || current[target.key]?.player?.display != row.match?.player?.display
+                }) {
+                game.reviewRequested = true
+                message = "Family players changed. Refreshing the review…"
+                return@action
+            }
+            val imports = DeviceImport(app, state)
+            for (row in targets) {
+                val source = row.source
+                val target = requireNotNull(row.destination)
+                if (!origin.canSaveTo(databaseScope)) return@action
+                val best = source.best
+                if (best != null) {
+                    record(origin, target, best.score, requireNotNull(best.durationMs), best.startLevel, false)
+                } else if (row.match == null) {
+                    check(state.canAddPlayer)
+                    try {
+                        withContext(Dispatchers.IO) { api().addPlayer(target) }
+                    } catch (failure: ScoreRejected) {
+                        if (!failure.terminal) throw failure
+                        if (failure.status == 410) scores.discard(target.key)
+                        message = "${source.name.display} stays on this phone. Review device players again."
+                        continue
+                    }
+                }
+                if (target.key !in pictures && source.picture != null) choose(origin, target, source.picture)
+                storage.levels.record(target, source.level)
+                storage.inventory.merge(target, source.gear.owned, source.gear.takeIf { source.mapped?.key != target.key })
+                imports.remember(source, target)
+            }
+            progressChanged()
+            game.dismissReview(clearMessage = false)
+        }
 
     private suspend fun lostAccess() {
         busy = true
@@ -250,32 +332,37 @@ class SharingSession(
         action(reload = true) { transition(state.copy(enabled = !state.enabled), Screen.Boards) }
     }
 
-    fun verifyUpgrade() = action(reload = true) {
+    fun verifyUpgrade(game: GameViewModel) = action(reload = true) {
         check(state.online && state.provisional)
         val member = withContext(Dispatchers.IO) { api().current() }
-        if (member.board == 0L) transition(state.verified(member), Screen.Boards)
-        else lostAccess()
+        if (member.board == 0L) {
+            transition(state.verified(member), Screen.Boards)
+            game.reviewRequested = game.phone
+        } else lostAccess()
     }
 
-    fun checkCode(code: String) = action(reload = true) {
+    fun checkCode(code: String, game: GameViewModel) = action(reload = true) {
         check(state.online && state.membership.board == null)
         val existing = withContext(Dispatchers.IO) {
             val current = installation.registered(http::register) { api().current() }
             if (current.board == null) api().checkCode(code)
             current
         }
-        if (existing.board != null) transition(state.verified(existing), Screen.Scores)
-        else checkedCode = code
+        if (existing.board != null) {
+            transition(state.verified(existing), Screen.Scores)
+            game.reviewRequested = game.phone
+        } else checkedCode = code
     }
 
     fun cancelCode() { checkedCode = null }
 
-    fun enter() = action(reload = true) {
+    fun enter(game: GameViewModel) = action(reload = true) {
         check(state.online && state.membership.board == null)
         val code = requireNotNull(checkedCode)
         checkedCode = null
         val member = withContext(Dispatchers.IO) { api().enter(code) }
         transition(state.verified(member), Screen.Scores)
+        game.reviewRequested = game.phone
         message = "You’re in! Pick any family player."
     }
 

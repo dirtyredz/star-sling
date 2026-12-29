@@ -11,11 +11,16 @@ fun PlayerName.allowedOn(board: Long?, existing: Boolean, pickedOnly: Boolean = 
     // The picture names are the only new names an under-13 device may share.
     if (pickedOnly && !existing) return PlayerPicture.entries.any { it.sharedName == display }
     if (board == null || board == 0L || existing) return true
-    if (!latinName.matches(display)) return false
+    return permittedNewName(false)
+}
+
+internal fun PlayerName.permittedNewName(originalBoard: Boolean): Boolean {
+    if (!originalBoard && !latinName.matches(display)) return false
     val letters = Normalizer.normalize(display, Normalizer.Form.NFKD).lowercase()
         .replace("ł", "l").replace("ø", "o").replace("ı", "i").replace("ß", "ss")
         .replace(Regex("[^a-z]"), "")
     val folded = letters.replace(Regex("""(.)\1+"""), "$1")
     if (abuse.containsMatchIn(folded)) return false
+    if (originalBoard) return true
     return !letters.startsWith("www") && !contact.containsMatchIn(folded)
 }

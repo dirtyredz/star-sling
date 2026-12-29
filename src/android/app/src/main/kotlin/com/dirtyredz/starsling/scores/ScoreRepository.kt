@@ -17,6 +17,8 @@ class ScoreRepository(
     private val onNames: (NameState) -> Unit = {},
     private val onDiscard: (String) -> Unit = {},
     private val onRoster: (List<PlayerName>) -> Unit = {},
+    private val onStandings: (List<Standing>) -> Unit = {},
+    private val progress: FamilyProgress? = null,
     private val display: (List<Best>) -> Unit
 ) {
     private val storage = Mutex()
@@ -130,12 +132,17 @@ class ScoreRepository(
                 status = Sharing.Removed
             }
             withContext(Dispatchers.IO) { names.confirm(standings.map { it.player.key }) }
-            reloadNames()
+            val confirmed = reloadNames()
             pictures?.merge(standings.mapNotNull { row ->
                 row.picture?.let { PictureChoice(row.player, it, pending = false) }
             })
             merge(standings.mapNotNull { row -> row.score?.let { Best(row.player, it) } })
             onRoster(standings.filter { it.score == null }.map { it.player })
+            val visible = standings.filter { confirmed.onBoard(it.player.key) }
+            onStandings(visible)
+            if (allowUpload && progress?.reconcile(visible, ::discard) == true) {
+                status = Sharing.Removed
+            }
             status
         } catch (failure: DeviceRevoked) {
             throw failure

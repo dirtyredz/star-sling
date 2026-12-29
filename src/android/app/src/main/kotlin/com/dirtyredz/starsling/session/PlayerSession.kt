@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.session
 import com.dirtyredz.starsling.players.profiles.*
 import androidx.compose.runtime.*
 import com.dirtyredz.starsling.gameplay.game.RunEngine
+import com.dirtyredz.starsling.gameplay.game.Difficulty
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.store.*
@@ -15,6 +16,14 @@ internal class PlayerSession(private val app: StarSlingApplication) {
     private val levels get() = board.storage.levels
     private var localInventory by mutableStateOf(Inventory())
 
+    private var opened by mutableIntStateOf(1)
+
+    fun reload() {
+        if (personalId != null) return
+        localInventory = player?.let { collection[it] } ?: Inventory()
+        opened = player?.let { levels.highestStart(it, 0) } ?: 1
+    }
+
     var player by mutableStateOf<PlayerName?>(null)
         private set
     var personalId by mutableStateOf<String?>(null)
@@ -24,14 +33,14 @@ internal class PlayerSession(private val app: StarSlingApplication) {
     val best get() = if (personalId != null) personal?.data?.best ?: 0
         else board.names.present(board.rows).find { it.player.key == player?.key }?.score ?: 0
     val highestStart get() = if (personalId != null) personal?.data?.level ?: 1
-        else player?.let { levels.highestStart(it, best) } ?: 1
+        else maxOf(opened, Difficulty.highestStart(best))
 
     fun chosenKey(name: PlayerName) = personalId ?: board.state.preferenceSuffix + "/" + name.key
 
     fun select(name: PlayerName?) {
         personalId = null
         player = name
-        localInventory = if (name == null) Inventory() else collection[name]
+        reload()
     }
 
     fun selectPersonal(id: String): Boolean {
@@ -58,8 +67,11 @@ internal class PlayerSession(private val app: StarSlingApplication) {
 
     fun equip(name: PlayerName, item: Item) {
         val id = personalId
-        if (id == null) localInventory = collection.use(name, item)
-        else requireNotNull(saves).edit(id) { it.equip(item) }
+        if (id == null) {
+            val unlock = item.id !in collection[name].owned
+            collection.use(name, item)
+            board.progressChanged(unlock)
+        } else requireNotNull(saves).edit(id) { it.equip(item) }
     }
 
     fun start(name: PlayerName, level: Int): RunEngine {
@@ -70,6 +82,11 @@ internal class PlayerSession(private val app: StarSlingApplication) {
         }
         localInventory = collection[name]
         val progress = levels
-        return RunEngine(level) { progress.record(name, it) }
+        val origin = board.databaseScope
+        return RunEngine(level) {
+            if (origin.canSaveTo(board.databaseScope) && board.names.visible(name.key) && progress.record(name, it)) {
+                board.progressChanged(true)
+            }
+        }
     }
 }
