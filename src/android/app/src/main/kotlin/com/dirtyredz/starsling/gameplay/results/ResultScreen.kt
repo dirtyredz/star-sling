@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.gameplay.results
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.gameplay.play.*
 import com.dirtyredz.starsling.players.profiles.saveMessage
@@ -10,13 +11,14 @@ import com.dirtyredz.starsling.scores.Sharing
 import com.dirtyredz.starsling.scores.maxSharedScore
 import com.dirtyredz.starsling.scores.rank
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.settings.MenuTitle
 
 @Composable
 fun ResultScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
         PlayerPictureArt(model.picture(player), 88)
-        Label("Game complete!", 36, Gold, true)
+        MenuTitle("Game complete!", (36 * LocalZoom.current).sp, Gold)
         Panel(Modifier.fillMaxWidth()) {
             Label("${player.display}’s score", 24, title = true, lines = 2)
             Label("★ ${model.run.score} ★", 52, jewels[0], true)

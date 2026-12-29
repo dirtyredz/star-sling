@@ -49,8 +49,7 @@ fun TitledMenu(
                     verticalArrangement = Arrangement.Center) {
                     val size = if (status == null) (if (board) 42 else 36) else (if (board) 34 else 26)
                     if (title != null) BoxWithConstraints {
-                        MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth),
-                            if (status == null) Gold else Cream)
+                        MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth), Gold)
                     }
                     status?.invoke()
                 }
