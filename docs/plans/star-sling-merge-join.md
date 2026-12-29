@@ -95,9 +95,10 @@ Confirm the existing Store and level picker reflect refreshed ownership and unlo
 
 - Claim: Approved imports and subsequent ordinary Family play converge across phones without losing progress, changing another phone’s equipment or exposing typed child names.
 - Metric: Counts of missing items, incorrect highest playable levels, changed equipment selections, duplicate players, resurrected removed progress and prohibited outbound names.
-- Method: Independent `validator` under `agents/validator.md` extends the chosen-scope validation on two same-signer, online API 36 headless installs against an isolated game-services Worker and D1. Start with earned 0.1.30 history and an occupied six-player board. Acquire distinct gear on each phone and open a level beyond the completed best, then quit. Upgrade, approve merge and refresh both. Repeat with ordinary play offline, process death and reconnection, concurrent unlocks, a lost PUT reply, an older Worker followed by upgrade, removal and rejoin. Inspect actual Store ownership, picker choices, private inventories and sanitized outbound child requests. Include an unscored adult-created player.
+- Method: Independent `validator` under `agents/validator.md` extends the chosen-scope validation on two same-signer, online API 36 headless installs against an isolated game-services Worker and D1. Start with earned 0.1.30 history and an occupied six-player board. Acquire distinct gear on each phone and open a level beyond the completed best, then quit. Upgrade, approve merge and refresh both. Repeat with ordinary play offline, process death and reconnection, concurrent unlocks, a lost PUT reply, removal and rejoin. Inspect actual Store ownership, picker choices, private inventories and sanitized outbound child requests. Include an unscored adult-created player.
 - Runs: 1 per SHA per deterministic scenario, 3 per SHA for concurrent writes.
-- Target: All counts zero after successful refreshes on the upgraded service. Existing score and picture sharing continues against the older Worker.
+- Target: All counts zero after successful refreshes on the upgraded service.
+- Amended by the lead, 2026-12-28: the older-Worker scenario is dropped from this validation. The app ships only after production has the endpoint, and the 404/405 and missing-field fallbacks are covered by JVM tests.
 - Baseline: nothing moves on join before this change (see the amendment).
 
 ### Docs
