@@ -61,7 +61,6 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var input by rememberSaveable { mutableStateOf("") }
     var editName by rememberSaveable { mutableStateOf<String?>(null) }
-    var changingPicture by rememberSaveable { mutableStateOf(false) }
     val typed = PlayerName.parse(input)
     val concealed = typed != null && !board.names.visible(typed.key)
     val player = typed?.takeIf(board::canPlay)
@@ -83,18 +82,14 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     }
     val picking = selected == null && page == Page.Picture
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    BackHandler(!boardMode && !model.settings.covered && (editing != null || picking || changingPicture)) {
-        if (changingPicture) changingPicture = false else if (picking) page = Page.Add else cancel()
+    BackHandler(!boardMode && !model.settings.covered && (editing != null || picking)) {
+        if (picking) page = Page.Add else cancel()
     }
     if (boardMode && board.joined && page == Page.Home && editing == null) {
         BoardPlayerList(model, add = { page = Page.Add }, edit = edit)
         return
     }
-    Menu(page = if (changingPicture) "picture" else editing?.key ?: page) {
-        if (changingPicture && selected != null) {
-            EditPlayerPicture(model, selected) { changingPicture = false }
-            return@Menu
-        }
+    Menu(page = editing?.key ?: page) {
         if (editing != null) {
             EditPicture(model, editing, cancel = { editName = null }) {
                 model.choosePicture(editing, it, playNow = false)
@@ -135,7 +130,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
             if (model.personalId != null) PhoneLink("This phone only", model::switchPlayer)
             else if (!board.joined && model.saves?.players?.isNotEmpty() == true) Label("This phone only", 16)
             Notices(model)
-            PhonePlayerHome(model, selected) { changingPicture = true }
+            PhonePlayerHome(model, selected)
         } else Panel(Modifier.fillMaxWidth()) {
             when {
                 picking && player != null -> PicturePicker(model, player, boardMode,

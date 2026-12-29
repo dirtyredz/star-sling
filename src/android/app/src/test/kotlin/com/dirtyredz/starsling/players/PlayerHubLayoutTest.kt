@@ -5,12 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlayerHubLayoutTest {
-    @Test fun phoneUsesHubButtonsWithAPictureChangeAndNoBackStep() {
+    @Test fun phoneUsesHubButtonsWithNoPictureLinkOrBackStep() {
         val home = File("src/main/kotlin/com/dirtyredz/starsling/players/PhonePlayerHome.kt").readText()
         val play = home.indexOf("HubButton(play = true")
         val level = home.indexOf("\"Change level\"")
         assertTrue(play >= 0 && play < level && level < home.indexOf("HubButton(play = false"))
-        assertTrue("\"Change picture\"" in home)
+        assertFalse("\"Change picture\"" in home)
         assertFalse("Play as " in home || "model::back" in home)
     }
 

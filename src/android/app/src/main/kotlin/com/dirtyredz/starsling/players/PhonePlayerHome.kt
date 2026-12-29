@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.dirtyredz.starsling.*
@@ -17,17 +16,13 @@ import com.dirtyredz.starsling.settings.SettingsRoute
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
-internal fun PhonePlayerHome(model: GameViewModel, player: PlayerName, changePicture: () -> Unit) {
+internal fun PhonePlayerHome(model: GameViewModel, player: PlayerName) {
     val enabled = model.canPlay(player)
     Panel(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = changePicture)
-            .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
             PlayerPictureArt(model.picture(player), 56, describe = false)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Label(player.display, 24, title = true, lines = 2)
-                Label("Change picture", 16, Color(0xff633ab6))
-            }
+            Label(player.display, 24, title = true, lines = 2)
         }
     }
     HubButton(play = true, enabled = enabled, click = model::begin)

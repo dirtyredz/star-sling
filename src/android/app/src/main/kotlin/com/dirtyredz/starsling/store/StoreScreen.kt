@@ -36,14 +36,12 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
     }
     val board = exitToBoard != null
     BoxWithConstraints(Modifier.fillMaxSize().then(if (board) Modifier else Modifier.safeDrawingPadding())) {
-        val rows = StoreCatalog.items(category).chunked(2)
         val scale = LocalDensity.current.fontScale
+        val columns = storeColumns(board, scale)
+        val rows = StoreCatalog.items(category).chunked(columns)
         val tabs = categoryRows(board, maxWidth, zoom, scale)
-        val extra = if (tabs.size > 1) 48.dp else 0.dp
-        // A grid with no more to scroll to shares the whole height between its rows.
-        val fill = !board && rowsFill(rows.size, maxHeight - extra, zoom, scale, model.personal != null)
-        val previewHeight = if (fill) null else ((maxHeight - (if (board) 358.dp else 320.dp + extra)) / 2 -
-            108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
+        val previewHeight = if (!board) 72.dp * zoom else
+            ((maxHeight - 358.dp) / 2 - 108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
         val inventory = model.inventory
         TitledMenu("Store", model::back, board, wide = board, flushBottom = !board,
             page = if (board) null else category,
@@ -61,15 +59,19 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
                 category = it
                 unlocked = null
             }
-            rows.forEach { pair ->
-                Row(Modifier.fillMaxWidth().then(if (fill) Modifier.weight(1f) else Modifier),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (item in pair) {
-                        ItemCard(item, inventory, unlocked == item, model.canPlay(player),
-                            previewHeight, Modifier.weight(1f).then(if (fill) Modifier.fillMaxHeight() else Modifier)) {
-                            unlocked = null
-                            model.equip(item) { unlocked = item }
+            // Phone rows sit closer together than the page's other blocks, so three fit.
+            Column(verticalArrangement = Arrangement.spacedBy(if (board) 20.dp else 8.dp)) {
+                rows.forEach { row ->
+                    Row(Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(if (board) 12.dp else 8.dp)) {
+                        for (item in row) {
+                            ItemCard(item, inventory, unlocked == item, model.canPlay(player),
+                                compact = !board, previewHeight, Modifier.weight(1f)) {
+                                unlocked = null
+                                model.equip(item) { unlocked = item }
+                            }
                         }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -77,12 +79,8 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
     }
 }
 
-/** Whether a phone grid of at most two rows fits the window, so its cards can stretch to the bottom. */
-internal fun rowsFill(rows: Int, maxHeight: Dp, zoom: Float, fontScale: Float, saved: Boolean): Boolean {
-    // Header, tabs, gaps and the saved status; then each row's labels and smallest preview.
-    val chrome = 170.dp + if (saved) 40.dp * zoom else 0.dp
-    return rows <= 2 && maxHeight >= chrome + (115.dp + 84.dp) * zoom * fontScale.coerceAtLeast(1f) * 2
-}
+/** Large text takes a column away from the phone grid rather than cutting words off. */
+internal fun storeColumns(board: Boolean, fontScale: Float) = if (board || fontScale > 1.2f) 2 else 3
 
 internal fun categoryRows(board: Boolean, width: Dp, zoom: Float, fontScale: Float): List<List<Category>> {
     if (board) return listOf(StoreCatalog.gearCategories)
@@ -119,7 +117,7 @@ private fun Categories(rows: List<List<Category>>, current: Category, change: (C
 
 @Composable
 private fun ItemCard(item: Item, inventory: Inventory, justUnlocked: Boolean, enabled: Boolean,
-                     height: Dp?, modifier: Modifier, use: () -> Unit) {
+                     compact: Boolean, height: Dp, modifier: Modifier, use: () -> Unit) {
     val active = inventory.isSelected(item)
     val owned = item.id in inventory.owned
     val action = when {
@@ -134,7 +132,13 @@ private fun ItemCard(item: Item, inventory: Inventory, justUnlocked: Boolean, en
         item.price == 0 -> "Free"
         else -> "Locked"
     }
-    val shape = RoundedCornerShape(21.dp)
+    // A compact card has one pill, so it says what the other card says in two lines.
+    val pill = when {
+        justUnlocked -> "Unlocked!"
+        owned -> action
+        else -> status
+    }
+    val shape = RoundedCornerShape(if (compact) 16.dp else 21.dp)
     Column(modifier.background(Plum, shape).padding(bottom = 4.dp).clip(shape)
         .background(if (active) Gold else Cream).border(3.dp, Plum, shape)
         .semantics {
@@ -143,24 +147,43 @@ private fun ItemCard(item: Item, inventory: Inventory, justUnlocked: Boolean, en
             if (justUnlocked) liveRegion = LiveRegionMode.Polite
         }
         .clickable(enabled = enabled && inventory.canUse(item), role = Role.Button, onClickLabel = action, onClick = use)
-        .padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ItemPreview(item, Modifier.fillMaxWidth()
-            .then(if (height == null) Modifier.weight(1f) else Modifier.height(height)))
-        Label(item.title, 18, title = true, lines = 2)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!owned) Canvas(Modifier.size(18.dp)) {
-                val u = size.width / 18f
-                drawArc(Plum, 180f, 180f, false, Offset(4 * u, u), Size(8 * u, 13 * u), style = Stroke(2 * u))
-                drawRoundRect(Plum, Offset(u, 7 * u), Size(14 * u, 10 * u), CornerRadius(2 * u))
-                drawCircle(Cream, 1.5f * u, Offset(8 * u, 12 * u))
+        .padding(if (compact) 5.dp else 9.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 4.dp)) {
+        ItemPreview(item, Modifier.fillMaxWidth().height(height))
+        if (compact) {
+            // Room for two lines of name keeps the cards in a row level.
+            val twoLines = with(LocalDensity.current) { (32.5f * LocalZoom.current).sp.toDp() }
+            Box(Modifier.heightIn(min = twoLines), contentAlignment = Alignment.Center) {
+                Label(item.title, 14, title = true, lines = 2)
             }
-            Label(status, 15, lines = 2)
+            Row(Modifier.fillMaxWidth().heightIn(min = 30.dp * LocalZoom.current)
+                .background(if (owned) Mint else Gold, CircleShape).border(2.dp, Plum, CircleShape),
+                horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (!owned) Lock(14.dp)
+                Label(pill, 13, title = true, lines = 2)
+            }
+        } else {
+            Label(item.title, 18, title = true, lines = 2)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!owned) Lock(18.dp)
+                Label(status, 15, lines = 2)
+            }
+            Box(Modifier.fillMaxWidth().heightIn(min = 42.dp * LocalZoom.current)
+                .background(if (owned) Mint else Gold, CircleShape).border(2.dp, Plum, CircleShape),
+                contentAlignment = Alignment.Center) {
+                Label(action, 16, title = true, lines = 2)
+            }
         }
-        Box(Modifier.fillMaxWidth().heightIn(min = 42.dp * LocalZoom.current)
-            .background(if (owned) Mint else Gold, CircleShape).border(2.dp, Plum, CircleShape),
-            contentAlignment = Alignment.Center) {
-            Label(action, 16, title = true, lines = 2)
-        }
+    }
+}
+
+@Composable
+private fun Lock(width: Dp) {
+    Canvas(Modifier.size(width)) {
+        val u = size.width / 18f
+        drawArc(Plum, 180f, 180f, false, Offset(4 * u, u), Size(8 * u, 13 * u), style = Stroke(2 * u))
+        drawRoundRect(Plum, Offset(u, 7 * u), Size(14 * u, 10 * u), CornerRadius(2 * u))
+        drawCircle(Cream, 1.5f * u, Offset(8 * u, 12 * u))
     }
 }
