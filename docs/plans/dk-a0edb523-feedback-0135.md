@@ -36,3 +36,12 @@ Rows 1 and 2 are re-measured on real data. Targets and scope are unchanged.
 | 2 | Debug builds of both SHAs on the staging origin, a board joined through the normal join flow, scores earned by play (the dk-efa8d881 staging method). |
 
 Method change by the lead, 2026-12-29 (same target, harness only): debug builds never check for updates (`ReleaseUpdater.kt`), so row 1 uses non-debug release builds of both SHAs with a lowered version, signed with a throwaway key, never published or installed on a family device.
+
+## Real-data results (2026-12-29)
+
+| # | Result | Evidence |
+|---|---|---|
+| 1 | PASS: real GitHub v0.1.35 offer on release builds, check button 1 then 0 while Download shows, 1 when idle | `.tmp/validate-a0edb523/real-update/report.md` |
+| 1 (Install) | accepted by Skippy 2026-12-29, real Install proven by the owner's phone check after 0.1.36 | UpdatePanelTest and the injected screenshots |
+| 2 | PASS: staging board joined by the normal flow, scores earned by play, gap 72 px then 0 px (3 runs each) | `.tmp/validate-a0edb523/real/report.md` |
+| 3 | PASS: Store picture chosen through the UI shows on the main menu | `.tmp/validate-a0edb523/report.md` |
