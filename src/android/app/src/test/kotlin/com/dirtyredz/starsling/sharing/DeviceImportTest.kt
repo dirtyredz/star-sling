@@ -19,6 +19,17 @@ class DeviceImportTest {
     private fun review(vararg players: DevicePlayer, installation: Installation = state) =
         DeviceReview(BoardScope(true), installation, players.toList(), mapOf("cay" to family), NameState())
 
+    @Test fun combinedHistoriesKeepBothPortraitsAndTheFallbackWhenNoPictureWasSaved() {
+        val first = source("Sam")
+        val second = first.copy(picture = PlayerPicture.Bee)
+        val combined = first.combine(second)
+        assertEquals(first.picture, combined.picture)
+        assertTrue(combined.gear.owned.containsAll(setOf("picture.4", "picture.17")))
+        val legacy = first.copy(picture = null).combine(second)
+        assertEquals(PlayerPicture.Bee, legacy.picture)
+        assertTrue("picture.${PlayerPicture.fallback(first.name).id}" in legacy.gear.owned)
+    }
+
     @Test fun legacyOnlyTakesRecentVisibleRowsAndNeverRemotePicturesOrRememberedOnlyPlayers() {
         val recent = requireNotNull(source("David").best)
         val remote = Best(name("Cay"), 99)

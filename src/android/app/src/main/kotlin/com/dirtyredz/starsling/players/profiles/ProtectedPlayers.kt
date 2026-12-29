@@ -28,12 +28,14 @@ internal data class Progress(
     val gear get() = Inventory(
         StoreCatalog.backgrounds.find { it.id == background } ?: StoreCatalog.sunset,
         StoreCatalog.launchers.find { it.id == launcher } ?: StoreCatalog.sling,
-        StoreCatalog.balloons.find { it.id == balloons } ?: StoreCatalog.smiles, owned
+        StoreCatalog.balloons.find { it.id == balloons } ?: StoreCatalog.smiles, owned,
+        StoreCatalog.picture(portrait)
     )
 
     fun equip(item: Item): Progress {
         val updated = copy(owned = gear.equip(item).owned)
         return when (item) {
+            is Item.Picture -> updated.copy(picture = item.picture)
             is Item.Background -> updated.copy(background = item.id)
             is Item.Launcher -> updated.copy(launcher = item.id)
             is Item.Balloons -> updated.copy(balloons = item.id)

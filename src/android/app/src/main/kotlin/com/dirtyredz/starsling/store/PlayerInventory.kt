@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.store
 
 import android.content.SharedPreferences
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 
 internal class PlayerInventory(
     private val read: (String) -> String?,
@@ -40,6 +41,10 @@ internal class PlayerInventory(
         return before
     }
 
+    fun pictureSaved(player: PlayerName, previous: PlayerPicture, current: PlayerPicture) {
+        merge(player, setOf(StoreCatalog.picture(previous).id, StoreCatalog.picture(current).id))
+    }
+
     @Synchronized
     fun use(player: PlayerName, item: Item): Inventory {
         val before = get(player)
@@ -47,6 +52,7 @@ internal class PlayerInventory(
         val after = before.equip(item)
         val key = player.key
         val selection = when (item) {
+            is Item.Picture -> error("Save pictures through SharingSession.choose")
             is Item.Background -> key to item.preference
             is Item.Launcher -> "$key.launcher" to item.id
             is Item.Balloons -> "$key.balloons" to item.id

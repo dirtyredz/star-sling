@@ -1,6 +1,7 @@
 package com.dirtyredz.starsling.players
 
 import com.dirtyredz.starsling.players.profiles.saveMessage
+import com.dirtyredz.starsling.store.StoreCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -118,7 +119,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
                             Action("Play as ${data.label} · Account ${numbers.of(saved)}") { model.selectPersonal(saved.localId) }
                             if (editingPicture) {
                                 PictureGrid(data.portrait) { picture ->
-                                    saves.edit(saved.localId) { it.copy(picture = picture) }
+                                    saves.edit(saved.localId) { it.equip(StoreCatalog.picture(picture)) }
                                     editingPicture = false
                                 }
                             }

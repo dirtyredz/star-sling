@@ -14,9 +14,18 @@ internal data class DevicePlayer(
     val best: Best?,
     val picture: PlayerPicture?,
     val level: Int,
-    val gear: Inventory,
+    private val inventory: Inventory,
     val mapped: PlayerName? = null
-)
+) {
+    val gear = inventory.withPicture(picture ?: PlayerPicture.fallback(name))
+
+    fun combine(other: DevicePlayer) = copy(
+        best = listOfNotNull(best, other.best).maxByOrNull { it.score },
+        picture = picture ?: other.picture,
+        level = maxOf(level, other.level),
+        inventory = Inventory(gear.background, gear.launcher, gear.balloons, gear.owned + other.gear.owned)
+    )
+}
 
 internal fun Best.shareable(): Boolean {
     val duration = durationMs ?: return false
@@ -72,13 +81,7 @@ internal class DeviceImport(private val context: Context, private val state: Ins
             storage.close()
         }
     }.groupBy { it.name.key }.values.map { histories ->
-        histories.reduce { first, other ->
-            val best = listOfNotNull(first.best, other.best).maxByOrNull { it.score }
-            first.copy(best = best, picture = first.picture ?: other.picture,
-                level = maxOf(first.level, other.level),
-                gear = Inventory(first.gear.background, first.gear.launcher, first.gear.balloons,
-                    first.gear.owned + other.gear.owned))
-        }
+        histories.reduce(DevicePlayer::combine)
     }
 }
 

@@ -114,7 +114,14 @@ class SharingSession(
     }
 
     suspend fun choose(origin: BoardScope, name: PlayerName, picture: PlayerPicture) = withContext(NonCancellable) {
-        writes.withLock { if (origin.canSaveTo(databaseScope) && names.visible(name.key)) choices.choose(name, picture) }
+        writes.withLock {
+            if (!origin.canSaveTo(databaseScope) || !names.visible(name.key)) return@withLock false
+            val previous = pictures[name.key] ?: PlayerPicture.fallback(name)
+            choices.choose(name, picture)
+            storage.inventory.pictureSaved(name, previous, picture)
+            progressChanged()
+            true
+        }
     }
 
     suspend fun record(origin: BoardScope, name: PlayerName, score: Int, duration: Long, level: Int, boardMode: Boolean) =

@@ -18,6 +18,12 @@ class StoreFlowTest {
         ui.onNodeWithText(text).performScrollTo().performClick()
     }
 
+    private fun awaitSelection(title: String) {
+        ui.waitUntil(10_000) {
+            ui.onAllNodes(hasText(title) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun checkStoreSelections() {
         tap("Open Store")
         ui.onNodeWithText("Beacon Bay").assertIsSelected()
@@ -25,6 +31,9 @@ class StoreFlowTest {
         ui.onNodeWithText("Sunstrike").assertIsSelected()
         tap("Balloons")
         ui.onNodeWithText("Starburst").assertIsSelected()
+        tap("Pictures")
+        ui.onNodeWithText("Rocket").assertIsSelected().assert(hasText("Unlocked"))
+        ui.onNodeWithText("Fox").assertIsNotSelected().assert(hasText("Select"))
         ui.onNodeWithContentDescription("Back").performClick()
     }
 
@@ -37,12 +46,28 @@ class StoreFlowTest {
             ui.onNodeWithContentDescription("Rocket").performScrollTo().performClick()
             ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
             tap("Open Store")
-            tap("Player picture")
-            ui.onNode(hasContentDescription("Rocket") and isSelected()).assertExists()
-            ui.onNodeWithContentDescription("Fox").performScrollTo().performClick()
-            ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText("Player picture").assertDoesNotExist()
+            tap("Pictures")
+            ui.onNodeWithText("Rocket").assertIsSelected().assert(hasText("Unlocked"))
+            ui.onNodeWithText("Fox").assert(hasText("Free")).assert(hasText("Unlock & use"))
+            tap("Fox")
+            awaitSelection("Fox")
+            ui.onNodeWithText("Fox").assert(hasText("Just unlocked!"))
+            ui.mainClock.advanceTimeBy(2000)
+            ui.onNodeWithText("Fox").assert(hasText("Unlocked"))
+            ui.onNodeWithText("Rocket").assertIsNotSelected().assert(hasText("Select"))
+            ui.onNodeWithContentDescription("Back").performClick()
             tap("Change picture")
             ui.onNodeWithContentDescription("Fox").assertIsSelected()
+            tap("Cancel")
+            tap("Open Store")
+            tap("Pictures")
+            tap("Rocket")
+            awaitSelection("Rocket")
+            ui.onNodeWithText("Rocket").assert(hasText("Unlocked"))
+            ui.onNodeWithContentDescription("Back").performClick()
+            tap("Change picture")
+            ui.onNodeWithContentDescription("Rocket").assertIsSelected()
             tap("Cancel")
             tap("Open Store")
             ui.onNodeWithText("Back").assertDoesNotExist()
@@ -93,6 +118,9 @@ class StoreFlowTest {
             ui.onNodeWithText("Beacon Bay").assert(hasText("Unlock & use"))
             tap("Balloons")
             ui.onNodeWithText("Smiles").assertIsSelected()
+            tap("Pictures")
+            ui.onNodeWithText("Fox").assert(hasText("Unlock & use"))
+            ui.onNodeWithText("Rocket").assert(hasText("Unlock & use"))
         }
     }
 }

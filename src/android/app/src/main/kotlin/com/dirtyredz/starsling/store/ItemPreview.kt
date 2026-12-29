@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +20,9 @@ internal val Mint = Color(0xff78f0cd)
 internal fun ItemPreview(item: Item, modifier: Modifier) {
     Box(modifier.clip(RoundedCornerShape(12.dp))) {
         when (item) {
+            is Item.Picture -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                PlayerPictureArt(item.picture, 128, describe = false)
+            }
             is Item.Background -> Sky(item.scene, preview = true)
             is Item.Launcher -> {
                 val art = remember(item) { SlingArt(item.style) }

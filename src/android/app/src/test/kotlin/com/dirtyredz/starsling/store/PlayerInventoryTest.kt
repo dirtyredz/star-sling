@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.store
 
 import com.dirtyredz.starsling.gameplay.play.Scene
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.sharing.DeviceAge
 import com.dirtyredz.starsling.sharing.Installation
 import com.dirtyredz.starsling.sharing.Membership
@@ -98,9 +99,34 @@ class PlayerInventoryTest {
         assertNull(PlayerName.parse("$key.owned"))
     }
 
+    @Test fun picturesUsePermanentIdsAndKeepThePreviousChoiceOnlyForThisPlayer() {
+        val pictures = StoreCatalog.pictures
+        assertEquals((0..17).map { "picture.$it" }, pictures.map { it.id })
+        assertEquals(PlayerPicture.entries.toList(), pictures.map { it.picture })
+        assertTrue(pictures.all { it.price == 0 && it.title == it.picture.name })
+        val rocket = StoreCatalog.picture(PlayerPicture.Rocket)
+        val fox = StoreCatalog.picture(PlayerPicture.Fox)
+        saved["ava.owned"] = "future"
+        val before = reopen()[ava].withPicture(rocket.picture)
+        assertTrue(before.isSelected(rocket))
+        assertTrue(rocket.id in before.owned)
+        assertFalse(fox.id in before.owned)
+        assertEquals("future", saved["ava.owned"])
+        assertFalse(before.canUse(Item.Picture(fox.picture, 1)))
+        reopen().pictureSaved(ava, rocket.picture, fox.picture)
+        val unlocked = reopen()[same].withPicture(fox.picture)
+        assertEquals(before.owned + fox.id, unlocked.owned)
+        assertTrue(unlocked.canUse(Item.Picture(fox.picture, 1)))
+        reopen().pictureSaved(same, fox.picture, rocket.picture)
+        assertEquals(unlocked.owned, reopen()[ava].owned)
+        assertEquals(before.selected, reopen()[ava].selected)
+        assertEquals(setOf("ava", "ava.owned"), saved.keys)
+        assertEquals(Inventory().owned, reopen()[leo].owned)
+    }
+
     @Test
-    fun everyFreeItemCanBeEquippedWithoutDroppingOtherCategories() {
-        val groups = Category.entries.map(StoreCatalog::items)
+    fun everyFreeGearItemCanBeEquippedWithoutDroppingOtherCategories() {
+        val groups = StoreCatalog.gearCategories.map(StoreCatalog::items)
         assertEquals(listOf(10, 4, 4), groups.map { it.size })
         assertEquals(18, groups.flatten().map { it.id }.distinct().size)
         for (item in groups.flatten()) {

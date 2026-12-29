@@ -23,6 +23,19 @@ class FamilyProgressTest {
     private fun open(send: (PlayerName, SharedProgress) -> SharedProgress) =
         FamilyProgress(levels, gear, { active }, {}, send)
 
+    @Test fun familyOnlySharesTheOriginalGearAndSkipsPictureOnlyChanges() = runBlocking {
+        assertEquals(setOf(
+            "background.beacon-bay", "background.windrose-hill", "background.tide-gates",
+            "background.comet-ridge", "background.sunset-clouds", "background.glacier-lake",
+            "background.peach-canyon", "background.crystal-orbit", "background.aurora-pines",
+            "background.midnight-city", "launcher.star-sling", "launcher.sunstrike",
+            "launcher.ice-shard", "launcher.moonbeam", "balloon.smiles", "balloon.starburst",
+            "balloon.ripples", "balloon.facets"
+        ), sharedItems)
+        gear.merge(ava, setOf("picture.0", "picture.17"))
+        assertFalse(open { _, _ -> error("Unexpected PUT") }.reconcile(rows) { fail() })
+    }
+
     @Test fun quittingAfterClearLeavesAnUploadForReopenWithoutFinishingTheRun() = runBlocking {
         val run = RunEngine(1) { levels.record(ava, it) }
         run.frame(0)

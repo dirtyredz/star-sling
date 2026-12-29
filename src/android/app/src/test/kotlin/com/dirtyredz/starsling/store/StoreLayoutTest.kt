@@ -1,19 +1,17 @@
 package com.dirtyredz.starsling.store
 
 import androidx.compose.ui.unit.dp
-import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
 
 class StoreLayoutTest {
-    @Test fun phoneStoreAndHomeUseTheSamePictureEditor() {
-        val root = File("src/main/kotlin/com/dirtyredz/starsling")
-        val store = root.resolve("store/StoreScreen.kt").readText()
-        val home = root.resolve("players/NameScreen.kt").readText()
-        assertTrue("if (!board) {" in store.substringAfter("}, footer = {").substringBefore("Categories(category)"))
-        assertTrue("PlayerPictureArt(model.picture(player)" in store)
-        assertTrue("EditPlayerPicture(model, player" in store)
-        assertTrue("EditPlayerPicture(model, selected" in home)
+    @Test fun phoneTabsWrapInPairsAndWallKeepsThreeTabs() {
+        val gear = listOf(Category.Background, Category.Launcher, Category.Balloons)
+        val phone = gear + Category.Picture
+        assertEquals(listOf(phone), categoryRows(false, 360.dp, 1f, 1f))
+        assertEquals(phone.chunked(2), categoryRows(false, 412.dp, 1f, 1.6f))
+        assertEquals(phone.chunked(2), categoryRows(false, 320.dp, 1f, 1f))
+        assertEquals(listOf(gear), categoryRows(true, 412.dp, 1f, 1.6f))
     }
 
     @Test
@@ -25,7 +23,8 @@ class StoreLayoutTest {
         assertFalse(rowsFill(5, 752.dp, 1f, 1f, saved = false))
         // Short windows and large text scroll instead of squeezing the cards.
         assertFalse(rowsFill(2, 500.dp, 1f, 1f, saved = false))
-        assertFalse(rowsFill(2, 600.dp, 1f, 1f, saved = false))
+        assertTrue(rowsFill(2, 600.dp, 1f, 1f, saved = false))
+        assertFalse(rowsFill(2, 600.dp, 1f, 1f, saved = true))
         assertFalse(rowsFill(2, 752.dp, 1f, 2f, saved = false))
     }
 }

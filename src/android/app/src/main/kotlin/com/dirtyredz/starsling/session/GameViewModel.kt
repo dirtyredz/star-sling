@@ -180,12 +180,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (screen == playerMenu && player?.let(::canPlay) == true) screen = Screen.Store
     }
 
-    internal fun equip(item: Item): Boolean {
-        val name = player?.takeIf(::canPlay) ?: return false
-        if (screen != Screen.Store) return false
-        val unlocked = item.id !in inventory.owned
-        selection.equip(name, item)
-        return unlocked
+    internal fun equip(item: Item, onUnlock: () -> Unit) {
+        val name = player?.takeIf(::canPlay) ?: return
+        val before = inventory
+        if (screen != Screen.Store || !before.canUse(item)) return
+        if (item is Item.Picture && before.isSelected(item)) return
+        val unlocked = item.id !in before.owned
+        if (item is Item.Picture && personalId == null) {
+            val origin = board.databaseScope
+            viewModelScope.launch {
+                try {
+                    if (!board.choose(origin, name, item.picture)) return@launch
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    return@launch
+                }
+                if (unlocked) onUnlock()
+                refresh()
+            }
+        } else {
+            selection.equip(name, item)
+            if (unlocked) onUnlock()
+        }
     }
 
     /** Hub Play: the picker appears until this player has picked a level. */

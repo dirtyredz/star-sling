@@ -20,6 +20,20 @@ class ProtectedPlayersTest {
     private val players = reopen()
     private val api = Fake()
 
+    @Test fun personalPictureKeepsTheOldPortraitAndSendsOnlyNewOwnership() {
+        val bee = StoreCatalog.picture(PlayerPicture.Bee)
+        val updated = device.equip(bee)
+        assertEquals(PlayerPicture.Bee, updated.picture)
+        assertTrue(updated.owned.containsAll(setOf("local", "picture.2", "picture.17")))
+        assertEquals(device.gear.selected, updated.gear.selected)
+        val payload = updated.payload(device.gear.owned)
+        assertEquals(17, payload.picture)
+        assertEquals(listOf("picture.17"), payload.ownedIds)
+        val merged = updated.combine(remote.data)
+        assertEquals(PlayerPicture.Bee, merged.picture)
+        assertTrue(StoreCatalog.picture(remote.data.portrait).id in merged.owned)
+    }
+
     @Test fun recoveryDiscardsOnlyMissingAcknowledgedProfilesBeforeSync() = runBlocking {
         players.restore(api.account, api.restore())
         val id = players.players(api.account).single { it.profile == "a" }.localId

@@ -2,12 +2,12 @@ package com.dirtyredz.starsling.scores
 
 import com.dirtyredz.starsling.gameplay.game.Difficulty
 import com.dirtyredz.starsling.players.PlayerName
-import com.dirtyredz.starsling.store.Category
 import com.dirtyredz.starsling.store.StoreCatalog
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal val sharedItems = Category.entries.flatMap(StoreCatalog::items).map { it.id }.toSet()
+internal val sharedItems = (StoreCatalog.backgrounds + StoreCatalog.launchers + StoreCatalog.balloons)
+    .map { it.id }.toSet()
 internal val sharedLevelLimit = Difficulty.highestStart(maxSharedScore)
 
 data class SharedProgress(val reachedLevel: Int, val ownedIds: Set<String>)

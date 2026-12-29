@@ -29,7 +29,7 @@ internal class PlayerSession(private val app: StarSlingApplication) {
     var personalId by mutableStateOf<String?>(null)
         private set
     val personal get() = personalId?.let { id -> saves?.players?.find { it.localId == id } }
-    val inventory get() = personal?.data?.gear ?: localInventory
+    val inventory get() = personal?.data?.gear ?: player?.let { localInventory.withPicture(picture(it)) } ?: localInventory
     val best get() = if (personalId != null) personal?.data?.best ?: 0
         else board.names.present(board.rows).find { it.player.key == player?.key }?.score ?: 0
     val highestStart get() = if (personalId != null) personal?.data?.level ?: 1
@@ -54,8 +54,9 @@ internal class PlayerSession(private val app: StarSlingApplication) {
     fun deviceProgress(): Progress? {
         val name = player ?: return null
         if (personalId != null || board.joined || !board.canPlay(name)) return null
-        val items = collection[name]
-        return Progress(name.display, picture(name), best, highestStart, items.owned,
+        val portrait = picture(name)
+        val items = collection[name].withPicture(portrait)
+        return Progress(name.display, portrait, best, highestStart, items.owned,
             items.background.id, items.launcher.id, items.balloons.id)
     }
 

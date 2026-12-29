@@ -1,5 +1,6 @@
 package com.dirtyredz.starsling.players.pictures
 
+import com.dirtyredz.starsling.store.StoreCatalog
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -30,7 +31,7 @@ internal fun EditPlayerPicture(model: GameViewModel, player: PlayerName, close: 
         close()
         val id = model.personalId
         if (id == null) model.choosePicture(player, picture, playNow = true)
-        else model.saves?.edit(id) { it.copy(picture = picture) }
+        else model.saves?.edit(id) { it.equip(StoreCatalog.picture(picture)) }
     }
 }
 
