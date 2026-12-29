@@ -34,4 +34,6 @@ Mailbox answer, 2026-12-28. "david" is the current player's name in the button.
 
 Validator (Astra high), before 8c9aa45, after 502ea9b: every reachable check passed. Report `.tmp/validate-ui-notes/report.md`. The verdict was INCONCLUSIVE for one sub-check: the named Results button cannot render offline in fixture builds (empty `SCORE_BASE`).
 
-Skippy accepted that sub-check on 2026-12-28 (about 11:00 PM CT, ask `3a51d9a6`): `BoardBackButtonsTest` plus the one-line diff stand as its evidence. The owner's phone check after release covers it on a real device.
+Method amendment (lead, after sign-off round 1 failed on this gap): measure that one screen on both SHAs with debug builds configured with a dummy HTTPS `STAR_SLING_API_BASE` (`https://star-sling.invalid`), built on ANU, run offline on Folkvangr with a synthetic joined board seeded in the app's own data. No backend or staging calls. Target unchanged.
+
+Before that, Skippy had accepted that sub-check on 2026-12-28 (about 11:00 PM CT, ask `3a51d9a6`): `BoardBackButtonsTest` plus the one-line diff stand as its evidence. The owner's phone check after release covers it on a real device.
