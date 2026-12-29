@@ -1,0 +1,67 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Sling · Store pictures</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0 auto; max-width: 1776px; padding: 24px; color: #302054;
+           background: #faf8ff; font: 16px/1.4 system-ui, sans-serif }
+    h1 { margin: 0 0 24px; font-size: 26px }
+    main { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 20px }
+    figure { margin: 0; display: grid; grid-template-rows: 1fr auto }
+    figcaption { margin-bottom: 12px }
+    h2 { font-size: 18px; margin: 0 0 6px }
+    small { display: block; text-transform: uppercase; letter-spacing: .08em;
+            font-size: 12px; color: #6642b8; margin-bottom: 4px }
+    figure:first-child small { color: #625b70 }
+    img { width: 100%; height: auto; display: block }
+    @media (max-width: 1250px) {
+      main { grid-template-columns: repeat(2, 1fr); max-width: 844px; margin: auto }
+      h1 { max-width: 844px; margin-inline: auto }
+    }
+    @media (max-width: 680px) {
+      body { padding: 16px; max-width: 444px }
+      main { grid-template-columns: 1fr }
+    }
+  </style>
+</head>
+<body>
+  <h1>Star Sling · Store pictures</h1>
+  <main>
+    <figure>
+      <figcaption>
+        <h2><small>Unchanged</small>Store today</h2>
+        Player picture sits above three tabs.
+      </figcaption>
+      <a href="today.png"><img src="today.png" width="824" height="1974"
+        alt="Current Store screenshot with the separate Player picture row above Backgrounds."></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <h2><small>Changed</small>Pictures</h2>
+        All 18 pictures use free Store cards.
+      </figcaption>
+      <a href="pictures.png"><img src="pictures.png" width="824" height="1974"
+        alt="Fox is just unlocked and selected. DJ is unlocked and available to select. Orbit and Shark are free to unlock and use."></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <h2><small>Changed</small>Backgrounds</h2>
+        A fourth tab replaces the picture row.
+      </figcaption>
+      <a href="backgrounds.png"><img src="backgrounds.png" width="824" height="1974"
+        alt="Backgrounds stays first. Removing the picture row reveals more of the third row of cards."></a>
+    </figure>
+    <figure>
+      <figcaption>
+        <h2><small>Changed</small>Pictures · Large text</h2>
+        Four tabs fit in two rows at larger sizes.
+      </figcaption>
+      <a href="large.png"><img src="large.png" width="824" height="1974"
+        alt="Two rows of tabs above the picture cards. Fox remains selected after the unlock message clears."></a>
+    </figure>
+  </main>
+</body>
+</html>
