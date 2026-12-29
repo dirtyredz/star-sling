@@ -20,4 +20,4 @@ Acceptance: the update panel shows no "Check for updates" button while Download 
 
 Built at 738a417, merged 20bbdcb. ANU fastCheck and androidDebug passed; validator PASS (before 21c51c2, after 738a417).
 
-What's left: 0.1.36 release signing, then the owner phone check (includes the Install screen showing no Check for updates button). Sign-off PASS and validator PASS on real data.
+What's left: 0.1.36 published; the owner phone check, raised through Skippy (the Install check needs a release newer than 0.1.36).
