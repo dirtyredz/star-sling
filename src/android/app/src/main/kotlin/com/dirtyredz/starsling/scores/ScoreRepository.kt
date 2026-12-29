@@ -3,6 +3,7 @@ package com.dirtyredz.starsling.scores
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.players.pictures.PictureChoice
 import com.dirtyredz.starsling.players.pictures.PictureRepository
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,6 +57,14 @@ class ScoreRepository(
         onNames(state)
         return state
     }
+
+    internal suspend fun choosePicture(player: PlayerName, picture: PlayerPicture, onSaved: () -> Unit) =
+        storage.withLock {
+            if (player.key in discarded) return@withLock false
+            requireNotNull(pictures).choose(player, picture)
+            onSaved()
+            true
+        }
 
     suspend fun discard(key: String) = storage.withLock {
         discarded.add(key)

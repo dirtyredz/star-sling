@@ -117,10 +117,11 @@ class SharingSession(
         writes.withLock {
             if (!origin.canSaveTo(databaseScope) || !names.visible(name.key)) return@withLock false
             val previous = pictures[name.key] ?: PlayerPicture.fallback(name)
-            choices.choose(name, picture)
-            storage.inventory.pictureSaved(name, previous, picture)
-            progressChanged()
-            true
+            val saved = scores.choosePicture(name, picture) {
+                storage.inventory.pictureSaved(name, previous, picture)
+            }
+            if (saved) progressChanged()
+            saved
         }
     }
 
