@@ -42,6 +42,7 @@ class UpdatePanelTest {
             }
             try {
                 ui.onNodeWithText("Check for updates").performClick()
+                ui.onNodeWithText("Check for updates").assertDoesNotExist()
                 ui.onNodeWithText("Install").assertDoesNotExist()
                 ui.onNodeWithText("Download").performClick()
                 ui.onNodeWithText("Download").assertDoesNotExist()
@@ -53,6 +54,7 @@ class UpdatePanelTest {
                 ui.onNodeWithText("Install").assertDoesNotExist()
                 finishVerification.complete(Unit)
                 ui.onNodeWithText("Install").assertIsEnabled()
+                ui.onNodeWithText("Check for updates").assertDoesNotExist()
                 assertEquals(0, launches)
                 ui.onNodeWithText("Install").performClick()
                 assertEquals(1, launches)

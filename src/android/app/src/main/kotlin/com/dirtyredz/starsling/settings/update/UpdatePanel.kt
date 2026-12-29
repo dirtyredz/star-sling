@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.Label
 import com.dirtyredz.starsling.settings.MenuAction
 
+internal val UpdateState.showCheck: Boolean get() = this is Idle
+
 @Composable
 internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, install: () -> Unit) {
     val state = flow.state
@@ -39,7 +41,7 @@ internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, ins
         is Ready -> MenuAction("Install", enabled = canInstall, click = install)
         else -> Unit
     }
-    if (state is Idle || state is Offered || state is Ready) {
+    if (state.showCheck) {
         MenuAction("Check for updates", click = { flow.check(window) })
     }
 }
