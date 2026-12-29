@@ -94,7 +94,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
         }
         if (!typing) {
             if (boardMode && picking) Label("Pick a picture", 32, Gold, true)
-            else MenuTitle("Star Sling", (43 * LocalZoom.current).sp, Gold)
+            else MenuTitle("Star Sling", (43 * LocalZoom.current).sp)
         }
         if (!boardMode && !board.joined && !typing && page == Page.Home) {
             model.saves?.let { saves ->

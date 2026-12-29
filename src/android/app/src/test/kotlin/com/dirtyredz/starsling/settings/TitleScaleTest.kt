@@ -9,8 +9,9 @@ class TitleScaleTest {
         val root = File("src/main/kotlin/com/dirtyredz/starsling")
         val header = root.resolve("settings/TitledMenu.kt").readText()
         val results = root.resolve("gameplay/results/ResultScreen.kt").readText()
-        assertTrue(header.contains("MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth), Gold)"))
-        assertTrue(results.contains("MenuTitle(\"Game complete!\", (36 * LocalZoom.current).sp, Gold)"))
+        assertTrue(header.contains("MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth))"))
+        assertTrue(results.contains("MenuTitle(\"Game complete!\", (36 * LocalZoom.current).sp)"))
+        assertTrue(header.contains("Text(title, color = Gold, style = style)"))
     }
 
     @Test fun onlyASlightlyLongTitleShrinksOntoOneLine() {

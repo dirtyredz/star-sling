@@ -49,7 +49,7 @@ fun TitledMenu(
                     verticalArrangement = Arrangement.Center) {
                     val size = if (status == null) (if (board) 42 else 36) else (if (board) 34 else 26)
                     if (title != null) BoxWithConstraints {
-                        MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth), Gold)
+                        MenuTitle(title, oneLineSize(title, size.sp, constraints.maxWidth))
                     }
                     status?.invoke()
                 }
@@ -85,14 +85,14 @@ private fun oneLineSize(title: String, size: TextUnit, available: Int): TextUnit
 }
 
 @Composable
-internal fun MenuTitle(title: String, size: TextUnit, color: Color) {
+internal fun MenuTitle(title: String, size: TextUnit) {
     val style = titleStyle(size)
     val density = LocalDensity.current
     Box(Modifier.semantics { heading() }) {
         Text(title, Modifier.clearAndSetSemantics { }, color = Plum, style = style.copy(
             drawStyle = Stroke(with(density) { 4.dp.toPx() }, join = StrokeJoin.Round),
             shadow = Shadow(Plum, Offset(0f, with(density) { 3.dp.toPx() }))))
-        Text(title, color = color, style = style)
+        Text(title, color = Gold, style = style)
     }
 }
 

@@ -18,7 +18,7 @@ fun ResultScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
         PlayerPictureArt(model.picture(player), 88)
-        MenuTitle("Game complete!", (36 * LocalZoom.current).sp, Gold)
+        MenuTitle("Game complete!", (36 * LocalZoom.current).sp)
         Panel(Modifier.fillMaxWidth()) {
             Label("${player.display}’s score", 24, title = true, lines = 2)
             Label("★ ${model.run.score} ★", 52, jewels[0], true)
