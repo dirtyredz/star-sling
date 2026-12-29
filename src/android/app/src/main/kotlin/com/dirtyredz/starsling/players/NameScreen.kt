@@ -82,18 +82,14 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     }
     val picking = selected == null && page == Page.Picture
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    BackHandler(!boardMode && !model.settings.covered && (editing != null || picking)) {
-        if (picking) page = Page.Add else cancel()
-    }
+    BackHandler(!boardMode && !model.settings.covered && picking) { page = Page.Add }
     if (boardMode && board.joined && page == Page.Home && editing == null) {
         BoardPlayerList(model, add = { page = Page.Add }, edit = edit)
         return
     }
     Menu(page = editing?.key ?: page) {
         if (editing != null) {
-            EditPicture(model, editing, cancel = { editName = null }) {
-                model.choosePicture(editing, it, playNow = false)
-            }
+            EditPicture(model, editing, cancel = { editName = null })
             return@Menu
         }
         if (!typing) {

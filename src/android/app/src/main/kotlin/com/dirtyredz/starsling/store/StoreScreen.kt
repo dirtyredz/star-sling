@@ -59,8 +59,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
                 category = it
                 unlocked = null
             }
-            // Phone rows sit closer together than the page's other blocks, so three fit.
-            Column(verticalArrangement = Arrangement.spacedBy(if (board) 20.dp else 8.dp)) {
+            val grid: @Composable () -> Unit = {
                 rows.forEach { row ->
                     Row(Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(if (board) 12.dp else 8.dp)) {
@@ -75,6 +74,8 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
                     }
                 }
             }
+            // Phone rows sit closer together than the page's other blocks, so three fit.
+            if (board) grid() else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { grid() }
         }
     }
 }
