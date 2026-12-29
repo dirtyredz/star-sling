@@ -15,7 +15,7 @@ private const val columns = 3
 fun LevelScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
-        MenuTitle("Choose a level", (36 * LocalZoom.current).sp, Gold)
+        MenuTitle("Choose a level", (36 * LocalZoom.current).sp)
         Panel(Modifier.fillMaxWidth()) {
             Label(player.display, 24, title = true, lines = 2)
             (1..model.highestStart).chunked(columns).forEach { levels ->
