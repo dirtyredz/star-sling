@@ -34,3 +34,5 @@ Rows 1 and 2 are re-measured on real data. Targets and scope are unchanged.
 | 1 | Debug builds of both SHAs with a lowered version number, so the real GitHub release feed offers 0.1.35. Measure the real Download state. |
 | 1 (Install) | UpdatePanelTest plus the injected screenshots: accepted by Skippy 2026-12-29, real Install proven by the owner's phone check after 0.1.36. |
 | 2 | Debug builds of both SHAs on the staging origin, a board joined through the normal join flow, scores earned by play (the dk-efa8d881 staging method). |
+
+Method change by the lead, 2026-12-29 (same target, harness only): debug builds never check for updates (`ReleaseUpdater.kt`), so row 1 uses non-debug release builds of both SHAs with a lowered version, signed with a throwaway key, never published or installed on a family device.
