@@ -2,6 +2,7 @@ package com.dirtyredz.starsling.scores
 
 import com.dirtyredz.starsling.players.*
 import com.dirtyredz.starsling.players.pictures.*
+import com.dirtyredz.starsling.store.PlayerInventory
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -319,6 +320,43 @@ class ScoreRepositoryTest {
             post = { throw failure }
             assertEquals(failure.javaClass, runCatching { repo.refresh() }.exceptionOrNull()?.javaClass)
         }
+    }
+
+    @Test fun progressGoneDuringPictureSaveClearsPictureAndOwnershipOnReopen() = runBlocking {
+        val prefs = mutableMapOf("ava.owned" to "picture.0")
+        fun inventory() = PlayerInventory(prefs::get, prefs::putAll)
+        val saving = CountDownLatch(1)
+        val resumeSave = CountDownLatch(1)
+        val pictures = PictureRepository(object : PictureCache by pictureCache {
+            override fun save(rows: List<PictureChoice>) {
+                saving.countDown()
+                check(resumeSave.await(5, TimeUnit.SECONDS))
+                pictureCache.save(rows)
+            }
+        }) {}
+        val uploading = CompletableDeferred<Unit>()
+        val progress = FamilyProgress(ReachedLevels({ 3 }) { _, _ -> }, inventory(), {
+            // The 410 handler checks the active scope immediately before discard.
+            if (saving.count == 0L) resumeSave.countDown()
+            true
+        }, {}) { _, _ ->
+            uploading.complete(Unit)
+            check(saving.await(5, TimeUnit.SECONDS))
+            throw ScoreRejected(410)
+        }
+        val repo = ScoreRepository(cache, server, nameCache, pictures,
+            onDiscard = { prefs.remove("$it.owned") }, progress = progress) {}
+        roster = listOf(Standing(ava, null, progress = SharedProgress(1, emptySet())))
+        val refresh = async { repo.refresh() }
+        withTimeout(5000) { uploading.await() }
+        repo.choosePicture(ava, PlayerPicture.Bee) {
+            inventory().pictureSaved(ava, PlayerPicture.Fox, PlayerPicture.Bee)
+        }
+        assertEquals(Sharing.Removed, refresh.await())
+        val reopened = PictureRepository(pictureCache) {}
+        reopened.load()
+        assertTrue(reopened.players.isEmpty())
+        assertFalse(prefs.containsKey("ava.owned"))
     }
 
     @Test fun pictureOnlyRejectionAndTermsGate() = runBlocking {
