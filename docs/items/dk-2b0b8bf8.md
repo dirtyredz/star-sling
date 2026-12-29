@@ -2,7 +2,7 @@
 id: dk-2b0b8bf8
 type: bug
 created: 2026-12-29
-status: verify
+status: done
 since: 2026-12-29
 area:
 priority: P1
@@ -21,3 +21,9 @@ Acceptance (Skippy decision, 2026-12-29: the owner asked for smaller Store cards
 Merged 280d22f plus review fixes 4431d45. Large text shows two columns.
 
 What is left: final validation, sign-off, release 0.1.38, sign, owner phone check.
+
+## Notes
+
+### 2026-12-29T21:22:54.037Z · open · agent
+
+Owner phone check on 0.1.38 (2026-12-29): both Yes.
