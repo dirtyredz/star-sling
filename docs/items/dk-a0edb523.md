@@ -2,7 +2,7 @@
 id: dk-a0edb523
 type: task
 created: 2026-12-29
-status: verify
+status: done
 since: 2026-12-29
 area:
 priority: P1
