@@ -20,8 +20,10 @@ Cause by code reading, unreproduced: scores/Podium.kt sizes each stand by its co
 
 Acceptance: 1st tallest, 2nd next, 3rd shortest (equal ranks equal height) whatever badges a stand carries, on phone and board, with a layout test putting YOU on each spot. Ships with the next release.
 
+On installed 0.1.31 the ranks are ordered correctly but barely staggered. Make adjacent ranks clearly distinct on phone Scores, board Scores and the board player picker. Require at least 32 dp between adjacent stand tops (64 px at 320 dpi), with a common baseline and no clipped content or displaced controls.
+
 ## Notes
 
-### 2026-12-29T01:00:07.475Z · open · agent
+### 2026-12-29T01:00:07.475Z · resolved · agent
 
 Owner on installed 0.1.31 (relayed by Skippy, 2026-12-28), verbatim: "all three still to close they are staggered correctly but barely / the button is gone but the text "unlocked items belong to David" still exists". Not closed; fix for 0.1.32.
