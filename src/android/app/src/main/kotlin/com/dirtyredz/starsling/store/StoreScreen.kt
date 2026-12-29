@@ -39,7 +39,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
         val previewHeight = ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
         TitledMenu("Store", model::back, board, wide = board, actions = {
-            // Picture only: the name would squeeze the title, and the footer already shows it.
+            // The player's name would squeeze the title.
             Box(Modifier.size(if (board) 64.dp else 48.dp).background(Cream, CircleShape)
                 .border(3.dp, Plum, CircleShape).semantics { contentDescription = player.display },
                 contentAlignment = Alignment.Center) {
@@ -47,10 +47,10 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
             }
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         }, footer = {
-            if (!board) {
+            val saved = model.personal
+            if (!board && saved != null) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val saved = model.personal
-                    Label(saved?.saveMessage() ?: "Unlocked items belong to " + player.display + ".", 15, lines = 3)
+                    Label(saved.saveMessage(), 15, lines = 3)
                 }
             }
         }) {

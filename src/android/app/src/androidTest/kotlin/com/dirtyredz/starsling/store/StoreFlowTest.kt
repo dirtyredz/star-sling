@@ -35,13 +35,13 @@ class StoreFlowTest {
             selectNewPlayer("Nico")
             tap("Open Store")
             ui.onNodeWithText("Back to Nico").assertDoesNotExist()
-            val caption = ui.onNodeWithText("Unlocked items belong to Nico.").assertExists()
+            ui.onNodeWithText("Unlocked items belong to", substring = true).assertDoesNotExist()
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
             if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {
-                val footer = caption.getUnclippedBoundsInRoot()
+                val viewport = ui.onNode(hasScrollAction()).getBoundsInRoot()
                 for (title in listOf("Tide Gates", "Comet Ridge")) {
                     val card = ui.onNodeWithText(title).getUnclippedBoundsInRoot()
-                    check(card.bottom <= footer.top) { "$title ends at ${card.bottom}, footer starts at ${footer.top}" }
+                    check(card.bottom <= viewport.bottom) { "$title ends at ${card.bottom}, viewport ends at ${viewport.bottom}" }
                 }
             }
             tap("Tide Gates")

@@ -46,7 +46,7 @@ internal fun PodiumRow(
     val zoom = LocalZoom.current
     val gap = if (roster) (10 * zoom).dp else if (phone) 5.dp else 6.dp
     val padding = if (roster) (9 * zoom).dp else if (phone) 20.dp else 14.dp
-    val step = ((if (roster) 18 else 14) * zoom).dp
+    val step = ((if (roster) 48 else 40) * zoom).dp
     // Measure content plus its rank offset, then fill the remaining height to a common baseline.
     Row(Modifier.fillMaxWidth().padding(top = if (phone) 6.dp else 0.dp).height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(gap)) {

@@ -51,7 +51,7 @@ class PodiumLayoutTest {
                     val lower = stands[i]
                     val tied = rows[i - 1].score == rows[i].score
                     check(higher.bottom == lower.bottom &&
-                        (if (tied) higher.top == lower.top else higher.top < lower.top)) {
+                        (if (tied) higher.top == lower.top else lower.top - higher.top >= 32.dp)) {
                         "phone=$phone roster=$roster current=${current.player.display} rows=$rows stands=$stands"
                     }
                 }
