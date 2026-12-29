@@ -2,7 +2,7 @@
 id: dk-fbfb6991
 type: feature
 created: 2026-12-29
-status: done
+status: verify
 since: 2026-12-29
 area:
 priority: P1
