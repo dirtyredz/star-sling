@@ -37,6 +37,14 @@ class StoreFlowTest {
             ui.onNodeWithContentDescription("Rocket").performScrollTo().performClick()
             ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
             tap("Open Store")
+            tap("Player picture")
+            ui.onNode(hasContentDescription("Rocket") and isSelected()).assertExists()
+            ui.onNodeWithContentDescription("Fox").performScrollTo().performClick()
+            ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
+            tap("Change picture")
+            ui.onNodeWithContentDescription("Fox").assertIsSelected()
+            tap("Cancel")
+            tap("Open Store")
             ui.onNodeWithText("Back").assertDoesNotExist()
             ui.onNodeWithText("Unlocked items belong to", substring = true).assertDoesNotExist()
             val screen = ui.onRoot().getUnclippedBoundsInRoot()

@@ -14,13 +14,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
+import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
+import com.dirtyredz.starsling.players.pictures.EditPlayerPicture
 import com.dirtyredz.starsling.players.profiles.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.TitledMenu
 import kotlinx.coroutines.delay
+
+private val pictureRowHeight = 56.dp
+private val pictureSpace = pictureRowHeight + 16.dp
 
 @Composable
 internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSettings: () -> Unit) {
@@ -39,7 +46,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
         val rows = StoreCatalog.items(category).chunked(2)
         // A grid with no more to scroll to shares the whole height between its rows.
         val fill = !board && rowsFill(rows.size, maxHeight, zoom, LocalDensity.current.fontScale, model.personal != null)
-        val previewHeight = if (fill) null else ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
+        val previewHeight = if (fill) null else ((maxHeight - (if (board) 358.dp else 320.dp + pictureSpace)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
         TitledMenu("Store", model::back, board, wide = board, flushBottom = !board, actions = {
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
@@ -51,6 +58,29 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
                 }
             }
         }) {
+            if (!board) {
+                var editing by rememberSaveable(player.key, model.personalId) { mutableStateOf(false) }
+                val shape = RoundedCornerShape(21.dp)
+                Row(Modifier.fillMaxWidth().heightIn(min = pictureRowHeight).clip(shape)
+                    .background(Cream).border(3.dp, Plum, shape)
+                    .clickable(enabled = model.canPlay(player), role = Role.Button,
+                        onClickLabel = "Change picture") { editing = true }
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    PlayerPictureArt(model.picture(player), 44)
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Label("Player picture", 18, title = true, lines = 2)
+                    }
+                    Label("Free", 15)
+                }
+                if (editing) {
+                    Dialog(onDismissRequest = { editing = false },
+                        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                        Menu { EditPlayerPicture(model, player) { editing = false } }
+                    }
+                }
+            }
             Categories(category) {
                 category = it
                 unlocked = null
@@ -73,7 +103,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
 /** Whether a phone grid of at most two rows fits the window, so its cards can stretch to the bottom. */
 internal fun rowsFill(rows: Int, maxHeight: Dp, zoom: Float, fontScale: Float, saved: Boolean): Boolean {
     // Header, tabs, gaps and the saved status; then each row's labels and smallest preview.
-    val chrome = 170.dp + if (saved) 40.dp * zoom else 0.dp
+    val chrome = 170.dp + pictureSpace + if (saved) 40.dp * zoom else 0.dp
     return rows <= 2 && maxHeight >= chrome + (115.dp + 84.dp) * zoom * fontScale.coerceAtLeast(1f) * 2
 }
 

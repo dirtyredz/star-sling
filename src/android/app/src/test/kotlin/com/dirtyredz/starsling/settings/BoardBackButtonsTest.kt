@@ -18,7 +18,9 @@ class BoardBackButtonsTest {
         val store = source("store/StoreScreen.kt")
         assertTrue(store.contains("TitledMenu(\"Store\", model::back"))
         assertFalse(store.contains("\"Back\""))
-        assertFalse(store.contains("PlayerPictureArt"))
+        val actions = store.substringAfter("actions = {").substringBefore("}, footer")
+        assertTrue("MenuControl(\"Settings\"" in actions)
+        assertFalse("PlayerPictureArt" in actions)
     }
 
     @Test fun familyHqLivesInSettingsNotTheMenuFooter() {

@@ -23,6 +23,7 @@ class FamilyControlsTest {
 
     @Test fun manageBoardScrollsWithThePhoneListAndStaysInTheWallFooter() {
         val screen = sources.single { it.name == "LeaderboardScreen.kt" }.readText()
+        assertTrue(screen.substringBefore("footer = {").contains("flushBottom = !board && session.joined"))
         val footer = screen.substringAfter("footer = {").substringBefore("if (session.configured")
         assertTrue(footer.contains("if (board && session.joined) MenuAction(\"Manage board\""))
         val phoneList = screen.substringAfter("if (!board) {").substringBefore("return@TitledMenu")
