@@ -39,3 +39,5 @@ Method amendment (lead, after sign-off round 1 failed on this gap): measure that
 Before that, Skippy had accepted that sub-check on 2026-12-28 (about 11:00 PM CT, ask `3a51d9a6`): `BoardBackButtonsTest` plus the one-line diff stand as its evidence. The owner's phone check after release covers it on a real device.
 
 Result of the amendment: validator compare PASS on the named Results button, report `.tmp/validate-ui-notes/results/report.md`. All seven instrumented tests also passed on Folkvangr (`.tmp/device-tests/instrument.log`).
+
+Second method amendment (Skippy approved, 2026-12-28 about 11:25 PM CT, ask `7c3d1a9e`): repeat the named Results check with a player joined through the app's normal join flow. Debug builds of both SHAs point at the isolated staging origin; one join code for synthetic board 4 comes from `node .tmp/staging-validator/board.mjs code` in game-services. Staging only, never production or the real family board. One final narrow sign-off round; no fourth.
