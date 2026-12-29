@@ -1,10 +1,12 @@
 package com.dirtyredz.starsling.store
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dirtyredz.starsling.gameplay.play.ShotDriver
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +26,16 @@ class StoreFlowTest {
         }
     }
 
+    /** Item cards wholly inside the scrolling area, counted without scrolling. */
+    private fun cardsInView(): Int {
+        val viewport = ui.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot
+        val cards = hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
+        return ui.onAllNodes(cards).fetchSemanticsNodes().count {
+            val top = it.positionInRoot.y
+            top >= viewport.top && top + it.size.height <= viewport.bottom
+        }
+    }
+
     private fun checkStoreSelections() {
         tap("Open Store")
         ui.onNodeWithText("Beacon Bay").assertIsSelected()
@@ -32,7 +44,7 @@ class StoreFlowTest {
         tap("Balloons")
         ui.onNodeWithText("Starburst").assertIsSelected()
         tap("Pictures")
-        ui.onNodeWithText("Rocket").assertIsSelected().assert(hasText("Unlocked"))
+        ui.onNodeWithText("Rocket").assertIsSelected().assert(hasText("✓  Selected"))
         ui.onNodeWithText("Fox").assertIsNotSelected().assert(hasText("Select"))
         ui.onNodeWithContentDescription("Back").performClick()
     }
@@ -42,49 +54,42 @@ class StoreFlowTest {
         val driver = ShotDriver(ui)
         driver.launch {
             selectNewPlayer("Nico")
-            tap("Change picture")
-            ui.onNodeWithContentDescription("Rocket").performScrollTo().performClick()
-            ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText("Change picture").assertDoesNotExist()
             tap("Open Store")
             ui.onNodeWithText("Player picture").assertDoesNotExist()
             tap("Pictures")
-            ui.onNodeWithText("Rocket").assertIsSelected().assert(hasText("Unlocked"))
-            ui.onNodeWithText("Fox").assert(hasText("Free")).assert(hasText("Unlock & use"))
+            tap("Rocket")
+            awaitSelection("Rocket")
+            ui.onNodeWithText("Fox").assert(hasText("Free"))
             tap("Fox")
             awaitSelection("Fox")
-            ui.onNodeWithText("Fox").assert(hasText("Just unlocked!"))
+            ui.onNodeWithText("Fox").assert(hasText("Unlocked!"))
             ui.mainClock.advanceTimeBy(2000)
-            ui.onNodeWithText("Fox").assert(hasText("Unlocked"))
+            ui.onNodeWithText("Fox").assert(hasText("✓  Selected"))
             ui.onNodeWithText("Rocket").assertIsNotSelected().assert(hasText("Select"))
             ui.onNodeWithContentDescription("Back").performClick()
-            tap("Change picture")
-            ui.onNodeWithContentDescription("Fox").assertIsSelected()
-            tap("Cancel")
             tap("Open Store")
             tap("Pictures")
             tap("Rocket")
             awaitSelection("Rocket")
-            ui.onNodeWithText("Rocket").assert(hasText("Unlocked"))
+            ui.onNodeWithText("Rocket").assert(hasText("✓  Selected"))
             ui.onNodeWithContentDescription("Back").performClick()
-            tap("Change picture")
-            ui.onNodeWithContentDescription("Rocket").assertIsSelected()
-            tap("Cancel")
             tap("Open Store")
             ui.onNodeWithText("Back").assertDoesNotExist()
             ui.onNodeWithText("Unlocked items belong to", substring = true).assertDoesNotExist()
+            // The phone grid on a 360x800dp screen: three rows of three, or every item when there are fewer.
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
             if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {
-                val viewport = ui.onNode(hasScrollAction()).getBoundsInRoot()
-                for (title in listOf("Tide Gates", "Comet Ridge")) {
-                    val card = ui.onNodeWithText(title).getUnclippedBoundsInRoot()
-                    check(card.bottom <= viewport.bottom) { "$title ends at ${card.bottom}, viewport ends at ${viewport.bottom}" }
+                for ((tab, count) in listOf("Pictures" to 9, "Launchers" to 4, "Balloons" to 4, "Backgrounds" to 9)) {
+                    tap(tab)
+                    assertEquals(tab, count, cardsInView())
                 }
             }
             tap("Tide Gates")
             tap("Beacon Bay")
-            ui.onNodeWithText("Beacon Bay").assertIsSelected().assert(hasText("Just unlocked!"))
+            ui.onNodeWithText("Beacon Bay").assertIsSelected().assert(hasText("Unlocked!"))
             ui.mainClock.advanceTimeBy(2000)
-            ui.onNodeWithText("Beacon Bay").assert(hasText("Unlocked"))
+            ui.onNodeWithText("Beacon Bay").assert(hasText("✓  Selected"))
             ui.onNodeWithText("Tide Gates").assertIsNotSelected().assert(hasText("Select"))
             tap("Launchers")
             tap("Sunstrike")
@@ -105,7 +110,7 @@ class StoreFlowTest {
             tap("Open Store")
             ui.onNodeWithText("Backgrounds").assertIsSelected()
             tap("Tide Gates")
-            ui.onNodeWithText("Tide Gates").assertIsSelected().assert(hasText("Unlocked"))
+            ui.onNodeWithText("Tide Gates").assertIsSelected().assert(hasText("✓  Selected"))
             ui.onNodeWithContentDescription("Back").performClick()
             tap("Open Store")
             ui.onNodeWithText("Tide Gates").assertIsSelected()
@@ -115,12 +120,12 @@ class StoreFlowTest {
             selectNewPlayer("Sage")
             tap("Open Store")
             ui.onNodeWithText("Sunset Clouds").assertIsSelected()
-            ui.onNodeWithText("Beacon Bay").assert(hasText("Unlock & use"))
+            ui.onNodeWithText("Beacon Bay").assert(hasText("Free"))
             tap("Balloons")
             ui.onNodeWithText("Smiles").assertIsSelected()
             tap("Pictures")
-            ui.onNodeWithText("Fox").assert(hasText("Unlock & use"))
-            ui.onNodeWithText("Rocket").assert(hasText("Unlock & use"))
+            ui.onNodeWithText("Fox").assert(hasText("Free"))
+            ui.onNodeWithText("Rocket").assert(hasText("Free"))
         }
     }
 }

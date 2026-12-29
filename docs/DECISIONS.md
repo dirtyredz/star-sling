@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-29 (dk-2b0b8bf8). Owner: the Store cards showed only four items, and the home still had a picture link. The phone Store uses three compact columns (two with large text) with one status pill per card. The home shows the picture and name with no link, so pictures are chosen in Store Pictures. This replaces the link from dk-efa8d881. The wall board cards are unchanged.
+
 - 2026-12-29 (dk-fbfb6991). The owner approved [Pictures cards](mockups/store-pictures/index.html) in place of the phone Store picture row. Pictures unlock free per player. Family progress shares gear only, and the chosen picture syncs separately. Purchasing is deferred.
 
 - 2026-12-28 (dk-895d72e7). The owner approved the [phone review](mockups/family-merge/index.html) and chose cross-phone Family sync for unlocked Store items and reached levels. Review precedes copying Device players. Family shares the maximum reached level and combined ownership while each phone chooses its equipment. This supersedes the installation-only collection rule in dk-66784681.

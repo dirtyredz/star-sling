@@ -1,6 +1,5 @@
 package com.dirtyredz.starsling.players.pictures
 
-import com.dirtyredz.starsling.store.StoreCatalog
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -24,16 +23,6 @@ import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.PhoneLink
 import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.session.GameViewModel
-
-@Composable
-internal fun EditPlayerPicture(model: GameViewModel, player: PlayerName, close: () -> Unit) {
-    EditPicture(model, player, cancel = close) { picture ->
-        close()
-        val id = model.personalId
-        if (id == null) model.choosePicture(player, picture, playNow = true)
-        else model.saves?.edit(id) { it.equip(StoreCatalog.picture(picture)) }
-    }
-}
 
 @Composable
 fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit, choose: (PlayerPicture) -> Unit) {
