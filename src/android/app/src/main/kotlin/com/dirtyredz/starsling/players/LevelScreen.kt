@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.session.GameViewModel
+import com.dirtyredz.starsling.settings.MenuTitle
 
 private const val columns = 3
 
@@ -13,7 +15,7 @@ private const val columns = 3
 fun LevelScreen(model: GameViewModel, boardMode: Boolean) {
     val player = requireNotNull(model.player)
     Menu {
-        Label("Choose a level", 36, Gold, true)
+        MenuTitle("Choose a level", (36 * LocalZoom.current).sp, Gold)
         Panel(Modifier.fillMaxWidth()) {
             Label(player.display, 24, title = true, lines = 2)
             (1..model.highestStart).chunked(columns).forEach { levels ->
@@ -25,6 +27,6 @@ fun LevelScreen(model: GameViewModel, boardMode: Boolean) {
                 }
             }
         }
-        if (!boardMode) Action("Back to " + player.display, Cream, onClick = model::back)
+        if (!boardMode) Action("Back", Cream, onClick = model::back)
     }
 }

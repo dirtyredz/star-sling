@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.R
-import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.profiles.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
 import com.dirtyredz.starsling.settings.MenuControl
@@ -43,12 +42,6 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
         val previewHeight = if (fill) null else ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
         TitledMenu("Store", model::back, board, wide = board, flushBottom = !board, actions = {
-            // The player's name would squeeze the title.
-            Box(Modifier.size(if (board) 64.dp else 48.dp).background(Cream, CircleShape)
-                .border(3.dp, Plum, CircleShape).semantics { contentDescription = player.display },
-                contentAlignment = Alignment.Center) {
-                PlayerPictureArt(model.picture(player), 36)
-            }
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         }, footer = {
             val saved = model.personal

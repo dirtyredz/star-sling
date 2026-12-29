@@ -8,16 +8,17 @@ class BoardBackButtonsTest {
     private fun source(path: String) = File("src/main/kotlin/com/dirtyredz/starsling/$path").readText()
 
     @Test fun playerBackButtonsArePhoneOnly() {
-        assertTrue(source("players/LevelScreen.kt").contains("if (!boardMode) Action(\"Back to \""))
+        assertTrue(source("players/LevelScreen.kt").contains("if (!boardMode) Action(\"Back\""))
         val result = source("gameplay/results/ResultScreen.kt")
         assertTrue(result.contains("if (!boardMode) Action("))
-        assertTrue(result.contains("\"Back to \" + player.display else \"Main menu\""))
+        assertTrue(result.contains("\"Back\" else \"Main menu\""))
     }
 
     @Test fun storeUsesOnlyTheHeaderBackButton() {
         val store = source("store/StoreScreen.kt")
         assertTrue(store.contains("TitledMenu(\"Store\", model::back"))
-        assertFalse(store.contains("\"Back to "))
+        assertFalse(store.contains("\"Back\""))
+        assertFalse(store.contains("PlayerPictureArt"))
     }
 
     @Test fun familyHqLivesInSettingsNotTheMenuFooter() {
