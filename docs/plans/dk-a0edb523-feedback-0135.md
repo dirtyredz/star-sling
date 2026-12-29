@@ -24,3 +24,13 @@ Mailbox answer, 2026-12-29. All four 0.1.35 notes were confirmed ("Yes").
 - Method: before and after screenshots on a Folkvangr emulator (`-gpu host`), phone size: update panel with an update offered, Family scores scrolled to the end, Store.
 - Target: (1) no "Check for updates" button while Download or Install shows, and it still shows otherwise; (2) 0 px empty strip below Family scores content beyond the system inset; (3) the Store offers the picture choice and a chosen picture shows on the main menu.
 - Baseline: 21c51c2 (0.1.35 code).
+
+## Amendment after sign-off round 1 (2026-12-29, Skippy, correlation 1d7ddd36)
+
+Rows 1 and 2 are re-measured on real data. Targets and scope are unchanged.
+
+| # | Real-data method |
+|---|---|
+| 1 | Debug builds of both SHAs with a lowered version number, so the real GitHub release feed offers 0.1.35. Measure the real Download state. |
+| 1 (Install) | UpdatePanelTest plus the injected screenshots: accepted by Skippy 2026-12-29, real Install proven by the owner's phone check after 0.1.36. |
+| 2 | Debug builds of both SHAs on the staging origin, a board joined through the normal join flow, scores earned by play (the dk-efa8d881 staging method). |
