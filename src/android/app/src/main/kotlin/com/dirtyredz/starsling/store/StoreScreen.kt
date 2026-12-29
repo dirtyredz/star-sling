@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
@@ -36,9 +37,12 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
     }
     val board = exitToBoard != null
     BoxWithConstraints(Modifier.fillMaxSize().then(if (board) Modifier else Modifier.safeDrawingPadding())) {
-        val previewHeight = ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
+        val rows = StoreCatalog.items(category).chunked(2)
+        // A grid with no more to scroll to shares the whole height between its rows.
+        val fill = !board && rowsFill(rows.size, maxHeight, zoom, LocalDensity.current.fontScale, model.personal != null)
+        val previewHeight = if (fill) null else ((maxHeight - (if (board) 358.dp else 320.dp)) / 2 -
             108.dp * zoom).coerceIn(84.dp * zoom, 175.dp * zoom)
-        TitledMenu("Store", model::back, board, wide = board, actions = {
+        TitledMenu("Store", model::back, board, wide = board, flushBottom = !board, actions = {
             // The player's name would squeeze the title.
             Box(Modifier.size(if (board) 64.dp else 48.dp).background(Cream, CircleShape)
                 .border(3.dp, Plum, CircleShape).semantics { contentDescription = player.display },
@@ -49,7 +53,7 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
         }, footer = {
             val saved = model.personal
             if (!board && saved != null) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
                     Label(saved.saveMessage(), 15, lines = 3)
                 }
             }
@@ -58,11 +62,12 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
                 category = it
                 unlocked = null
             }
-            StoreCatalog.items(category).chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            rows.forEach { pair ->
+                Row(Modifier.fillMaxWidth().then(if (fill) Modifier.weight(1f) else Modifier),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (item in pair) {
                         ItemCard(item, model.inventory, unlocked == item, model.canPlay(player),
-                            previewHeight, Modifier.weight(1f)) {
+                            previewHeight, Modifier.weight(1f).then(if (fill) Modifier.fillMaxHeight() else Modifier)) {
                             unlocked = if (model.equip(item)) item else null
                         }
                     }
@@ -70,6 +75,13 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
             }
         }
     }
+}
+
+/** Whether a phone grid of at most two rows fits the window, so its cards can stretch to the bottom. */
+internal fun rowsFill(rows: Int, maxHeight: Dp, zoom: Float, fontScale: Float, saved: Boolean): Boolean {
+    // Header, tabs, gaps and the saved status; then each row's labels and smallest preview.
+    val chrome = 170.dp + if (saved) 40.dp * zoom else 0.dp
+    return rows <= 2 && maxHeight >= chrome + (115.dp + 84.dp) * zoom * fontScale.coerceAtLeast(1f) * 2
 }
 
 @Composable
@@ -95,7 +107,7 @@ private fun Categories(current: Category, change: (Category) -> Unit) {
 
 @Composable
 private fun ItemCard(item: Item, inventory: Inventory, justUnlocked: Boolean, enabled: Boolean,
-                     height: Dp, modifier: Modifier, use: () -> Unit) {
+                     height: Dp?, modifier: Modifier, use: () -> Unit) {
     val active = item in inventory.selected
     val owned = item.id in inventory.owned
     val action = when {
@@ -119,7 +131,8 @@ private fun ItemCard(item: Item, inventory: Inventory, justUnlocked: Boolean, en
         .clickable(enabled = enabled, role = Role.Button, onClickLabel = action, onClick = use)
         .padding(9.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ItemPreview(item, Modifier.fillMaxWidth().height(height))
+        ItemPreview(item, Modifier.fillMaxWidth()
+            .then(if (height == null) Modifier.weight(1f) else Modifier.height(height)))
         Label(item.title, 18, title = true, lines = 2)
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!owned) Canvas(Modifier.size(18.dp)) {

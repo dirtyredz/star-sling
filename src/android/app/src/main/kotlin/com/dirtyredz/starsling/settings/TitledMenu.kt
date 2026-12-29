@@ -28,6 +28,8 @@ fun TitledMenu(
     footer: @Composable ColumnScope.() -> Unit = {},
     wide: Boolean = false,
     page: Any? = null,
+    // The scrolling content reaches the bottom inset, with no page margin under it.
+    flushBottom: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val zoom = LocalZoom.current
@@ -37,7 +39,7 @@ fun TitledMenu(
         Column(Modifier.widthIn(max = menuWidth(wide)).fillMaxSize()
             .then(if (short) scroll else Modifier)
             .padding(horizontal = if (board) 14.dp else 16.dp)
-            .padding(top = if (board) 18.dp else 12.dp, bottom = if (board) 30.dp else 20.dp)) {
+            .padding(top = if (board) 18.dp else 12.dp, bottom = if (flushBottom) 0.dp else if (board) 30.dp else 20.dp)) {
             // Top aligned so a taller title never moves Back or the icons between screens.
             val gap = Arrangement.spacedBy(if (board) 12.dp else 8.dp)
             val control = controlSize(board)
@@ -56,7 +58,7 @@ fun TitledMenu(
                     verticalAlignment = Alignment.CenterVertically, content = actions)
             }
             Column((if (short) Modifier else Modifier.weight(1f).then(scroll))
-                .fillMaxWidth().padding(vertical = 16.dp),
+                .fillMaxWidth().padding(top = 16.dp, bottom = if (flushBottom) 0.dp else 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (board) 20.dp else 16.dp),
                 content = content)
