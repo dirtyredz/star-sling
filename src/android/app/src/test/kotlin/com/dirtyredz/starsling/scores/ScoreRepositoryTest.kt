@@ -349,14 +349,15 @@ class ScoreRepositoryTest {
         roster = listOf(Standing(ava, null, progress = SharedProgress(1, emptySet())))
         val refresh = async { repo.refresh() }
         withTimeout(5000) { uploading.await() }
-        repo.choosePicture(ava, PlayerPicture.Bee) {
+        assertTrue(repo.choosePicture(ava, PlayerPicture.Bee) {
             inventory().pictureSaved(ava, PlayerPicture.Fox, PlayerPicture.Bee)
-        }
+        })
         assertEquals(Sharing.Removed, refresh.await())
+        assertFalse(repo.choosePicture(ava, PlayerPicture.Fox) { fail("Removed player acquired a picture") })
         val reopened = PictureRepository(pictureCache) {}
         reopened.load()
         assertTrue(reopened.players.isEmpty())
-        assertFalse(prefs.containsKey("ava.owned"))
+        assertFalse("Ownership survived removal", prefs.containsKey("ava.owned"))
     }
 
     @Test fun pictureOnlyRejectionAndTermsGate() = runBlocking {

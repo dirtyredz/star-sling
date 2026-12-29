@@ -58,11 +58,13 @@ class ScoreRepository(
         return state
     }
 
-    internal suspend fun choosePicture(player: PlayerName, picture: PlayerPicture, onSaved: () -> Unit): Boolean {
-        requireNotNull(pictures).choose(player, picture)
-        onSaved()
-        return true
-    }
+    internal suspend fun choosePicture(player: PlayerName, picture: PlayerPicture, onSaved: () -> Unit) =
+        storage.withLock {
+            if (player.key in discarded) return@withLock false
+            requireNotNull(pictures).choose(player, picture)
+            onSaved()
+            true
+        }
 
     suspend fun discard(key: String) = storage.withLock {
         discarded.add(key)
