@@ -91,12 +91,7 @@ private fun PlayerMenu(model: GameViewModel, onTextInput: () -> Unit, boardMode:
     }
     Menu(page = if (changingPicture) "picture" else editing?.key ?: page) {
         if (changingPicture && selected != null) {
-            EditPicture(model, selected, cancel = { changingPicture = false }) { picture ->
-                changingPicture = false
-                val id = model.personalId
-                if (id == null) model.choosePicture(selected, picture, playNow = true)
-                else model.saves?.edit(id) { it.copy(picture = picture) }
-            }
+            EditPlayerPicture(model, selected) { changingPicture = false }
             return@Menu
         }
         if (editing != null) {

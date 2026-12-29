@@ -25,6 +25,16 @@ import com.dirtyredz.starsling.players.PlayerName
 import com.dirtyredz.starsling.session.GameViewModel
 
 @Composable
+internal fun EditPlayerPicture(model: GameViewModel, player: PlayerName, close: () -> Unit) {
+    EditPicture(model, player, cancel = close) { picture ->
+        close()
+        val id = model.personalId
+        if (id == null) model.choosePicture(player, picture, playNow = true)
+        else model.saves?.edit(id) { it.copy(picture = picture) }
+    }
+}
+
+@Composable
 fun EditPicture(model: GameViewModel, player: PlayerName, cancel: () -> Unit, choose: (PlayerPicture) -> Unit) {
     val selected = model.picture(player)
     val zoom = LocalZoom.current
