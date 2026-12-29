@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-29 (dk-fbfb6991). The owner approved [Pictures cards](mockups/store-pictures/index.html) in place of the phone Store picture row. Pictures unlock free per player. Family progress shares gear only, and the chosen picture syncs separately. Purchasing is deferred.
+
 - 2026-12-28 (dk-895d72e7). The owner approved the [phone review](mockups/family-merge/index.html) and chose cross-phone Family sync for unlocked Store items and reached levels. Review precedes copying Device players. Family shares the maximum reached level and combined ownership while each phone chooses its equipment. This supersedes the installation-only collection rule in dk-66784681.
 
 - 2026-12-28 (dk-efa8d881). The owner asked for a spot on the main menu to change the picture. The phone home shows the picture and name with **Change picture**, replacing the no-portrait part of dk-a91298e8. Setup still asks for neither, and the Store header no longer shows the picture.
