@@ -13,6 +13,7 @@ import com.dirtyredz.starsling.*
 import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.gameplay.play.jewels
 import com.dirtyredz.starsling.players.PlayerName
+import com.dirtyredz.starsling.players.pictures.PlayerPicture
 import com.dirtyredz.starsling.session.GameViewModel
 
 internal fun podium(rows: List<Best>) = rows.take(3)
@@ -28,26 +29,38 @@ internal fun Podium(
 ) {
     if (top.isEmpty()) return
     val current = if (phone) model.scoresPlayer else model.player
+    PodiumRow(rows, top, phone, current, model.sharing, model::picture, play = { player ->
+        if (player.key in playable) Modifier.clickable(
+            enabled = model.board.canPlay(player), onClickLabel = "Play as ${player.display}"
+        ) { model.selectPlayer(player) } else Modifier
+    }, pictureAction = pictureAction)
+}
+
+@Composable
+internal fun PodiumRow(
+    rows: List<Best>, top: List<Best>, phone: Boolean, current: PlayerName?, sharing: Sharing,
+    picture: (PlayerName) -> PlayerPicture, play: (PlayerName) -> Modifier,
+    pictureAction: (@Composable (PlayerName) -> Unit)?
+) {
     val roster = pictureAction != null
     val zoom = LocalZoom.current
     val gap = if (roster) (10 * zoom).dp else if (phone) 5.dp else 6.dp
     val padding = if (roster) (9 * zoom).dp else if (phone) 20.dp else 14.dp
-    Row(Modifier.fillMaxWidth().padding(top = if (phone) 6.dp else 0.dp),
-        horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalAlignment = Alignment.Bottom) {
+    val step = ((if (roster) 48 else 40) * zoom).dp
+    // Measure content plus its rank offset, then fill the remaining height to a common baseline.
+    Row(Modifier.fillMaxWidth().padding(top = if (phone) 6.dp else 0.dp).height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(gap)) {
         val colors = listOf(Gold, Color(0xffd9daff), jewels[2])
         for (i in listOf(1, 0, 2)) {
             val row = top.getOrNull(i) ?: continue
-            val play = if (row.player.key in playable) Modifier.clickable(
-                enabled = model.board.canPlay(row.player), onClickLabel = "Play as ${row.player.display}"
-            ) { model.selectPlayer(row.player) } else Modifier
-            Panel(Modifier.weight(1f).then(play), colors[i],
+            val rank = rows.rank(row.score)
+            Panel(Modifier.weight(1f).padding(top = step * (rank - 1)).fillMaxHeight()
+                .then(play(row.player)), colors[i],
                 PaddingValues(horizontal = 4.dp, vertical = padding), if (roster) (5 * zoom).dp else 6.dp) {
                 val diameter = if (roster) {
                     if (i == 0) 106 else 72
                 } else if (i == 0) 68 else 44
-                PlayerPictureArt(model.picture(row.player), diameter)
-                val rank = rows.rank(row.score)
+                PlayerPictureArt(picture(row.player), diameter)
                 if (pictureAction == null) Rank(rank) else {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy((6 * zoom).dp)) {
@@ -57,7 +70,7 @@ internal fun Podium(
                 }
                 Label(row.player.display, if (roster) 20 else 16, lines = Int.MAX_VALUE)
                 Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true, lines = Int.MAX_VALUE)
-                if (!roster) PlayerFlags(row, model.sharing, current?.key == row.player.key)
+                if (!roster) PlayerFlags(row, sharing, current?.key == row.player.key)
             }
         }
     }
