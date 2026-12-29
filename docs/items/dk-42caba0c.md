@@ -2,7 +2,7 @@
 id: dk-42caba0c
 type: bug
 created: 2026-12-28
-status: wip
+status: verify
 since: 2026-12-28
 area: scores
 priority: P1
