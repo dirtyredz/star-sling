@@ -18,7 +18,6 @@ import com.dirtyredz.starsling.R
 import com.dirtyredz.starsling.gameplay.play.PlayerPictureArt
 import com.dirtyredz.starsling.players.profiles.saveMessage
 import com.dirtyredz.starsling.session.GameViewModel
-import com.dirtyredz.starsling.settings.MenuAction
 import com.dirtyredz.starsling.settings.MenuControl
 import com.dirtyredz.starsling.settings.TitledMenu
 import kotlinx.coroutines.delay
@@ -49,7 +48,6 @@ internal fun StoreScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openS
             MenuControl("Settings", R.drawable.menu_gear, board, click = openSettings)
         }, footer = {
             if (!board) {
-                MenuAction("Back to " + player.display, Cream, click = model::back)
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     val saved = model.personal
                     Label(saved?.saveMessage() ?: "Unlocked items belong to " + player.display + ".", 15, lines = 3)

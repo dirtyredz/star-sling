@@ -34,9 +34,11 @@ class StoreFlowTest {
         driver.launch {
             selectNewPlayer("Nico")
             tap("Open Store")
+            ui.onNodeWithText("Back to Nico").assertDoesNotExist()
+            val caption = ui.onNodeWithText("Unlocked items belong to Nico.").assertExists()
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
             if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {
-                val footer = ui.onNodeWithText("Back to Nico").getUnclippedBoundsInRoot()
+                val footer = caption.getUnclippedBoundsInRoot()
                 for (title in listOf("Tide Gates", "Comet Ridge")) {
                     val card = ui.onNodeWithText(title).getUnclippedBoundsInRoot()
                     check(card.bottom <= footer.top) { "$title ends at ${card.bottom}, footer starts at ${footer.top}" }
@@ -52,7 +54,8 @@ class StoreFlowTest {
             tap("Sunstrike")
             tap("Balloons")
             tap("Starburst")
-            ui.onNodeWithText("Back to Nico").performClick()
+            systemBack()
+            ui.onNodeWithText("Open Store").assertHasClickAction()
             checkStoreSelections()
             makePrimary("Nico")
         }

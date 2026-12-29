@@ -12,8 +12,12 @@ class BoardBackButtonsTest {
         val result = source("gameplay/results/ResultScreen.kt")
         assertTrue(result.contains("if (!boardMode) Action("))
         assertTrue(result.contains("\"Back to \" + player.display else \"Main menu\""))
-        assertTrue(source("store/StoreScreen.kt")
-            .contains(Regex("if \\(!board\\) \\{\\s+MenuAction\\(\"Back to \"")))
+    }
+
+    @Test fun storeUsesOnlyTheHeaderBackButton() {
+        val store = source("store/StoreScreen.kt")
+        assertTrue(store.contains("TitledMenu(\"Store\", model::back"))
+        assertFalse(store.contains("\"Back to "))
     }
 
     @Test fun familyHqLivesInSettingsNotTheMenuFooter() {
