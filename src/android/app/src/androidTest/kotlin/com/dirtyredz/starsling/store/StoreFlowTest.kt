@@ -33,8 +33,11 @@ class StoreFlowTest {
         val driver = ShotDriver(ui)
         driver.launch {
             selectNewPlayer("Nico")
+            tap("Change picture")
+            ui.onNodeWithContentDescription("Rocket").performScrollTo().performClick()
+            ui.waitUntil(10_000) { ui.onAllNodesWithText("Change picture").fetchSemanticsNodes().isNotEmpty() }
             tap("Open Store")
-            ui.onNodeWithText("Back to Nico").assertDoesNotExist()
+            ui.onNodeWithText("Back").assertDoesNotExist()
             ui.onNodeWithText("Unlocked items belong to", substring = true).assertDoesNotExist()
             val screen = ui.onRoot().getUnclippedBoundsInRoot()
             if (screen.right - screen.left in 359.dp..361.dp && screen.bottom - screen.top in 799.dp..801.dp) {

@@ -2,7 +2,7 @@
 
 Settings and Family scores have a gold Back arrow beside the title. The wall board player hub has the same arrow and the Settings gear, with no title. Family scores shows sync status below the title, with Refresh and Settings on the right when sharing is configured. On the wall board, menus have no buttons below the content that go back; the arrow goes back and Settings holds Back to Family HQ. The level picker and results show the arrow in their header.
 
-On a new phone, tap **Play** under Star Sling. No name or picture is required. **Open Store**, Settings and scores are on the same screen. After an upgrade, the phone keeps its primary player or resumes eligible local history. Other players keep their scores. A legacy phone with no eligible player that still shares storage with the original Family board keeps its name prompt.
+On a new phone, tap **Play** under Star Sling. No name or picture is required. **Open Store**, Settings and scores are on the same screen. Tap your picture or **Change picture** above Play to pick another one. After an upgrade, the phone keeps its primary player or resumes eligible local history. Other players keep their scores. A legacy phone with no eligible player that still shares storage with the original Family board keeps its name prompt.
 
 After joining on a phone, review saved players or tap **Not now**. Reopen the review with **Bring device players** in Manage board. Give the solo player a Family name. For matching names, combine the scores or choose another name. Combining keeps the higher best and the board picture. Under 13, pick a picture name or a player on the board for each transfer. Skipped players and Device originals stay on the phone.
 

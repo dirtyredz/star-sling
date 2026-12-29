@@ -47,7 +47,7 @@ class LevelPickerTest {
             check(levels.sorted() == listOf(1, 2, 3)) { "Offered $levels" }
             levels.forEach { ui.onNodeWithText(it.toString()).assertIsDisplayed().assertIsEnabled() }
             // Backing out without picking leaves the picker to be offered again.
-            tap("Back to Robin")
+            tap("Back")
             tap("Play")
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
             systemBack()
