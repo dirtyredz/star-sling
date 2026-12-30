@@ -15,7 +15,7 @@ src/android/          Gradle build and app
   app/src/main/kotlin/com/dirtyredz/starsling/gameplay/ one turn: game/ rules, play/ drawing and sound, results/
   app/src/main/kotlin/com/dirtyredz/starsling/players/pictures/ picture picker and saved pictures
   app/src/main/kotlin/com/dirtyredz/starsling/settings/update/  phone-only updater
-  app/src/main/kotlin/com/dirtyredz/starsling/store/  Store catalog, screen and ownership rules
+  app/src/main/kotlin/com/dirtyredz/starsling/store/  Store catalog, screen, item card and ownership rules
   app/src/main/kotlin/com/dirtyredz/starsling/sharing/  membership and family setup
   app/src/main/kotlin/com/dirtyredz/starsling/accounts/ phone consent, credentials, recovery and save previews
   app/src/google/       Google sign-in prompt for builds with an audience
