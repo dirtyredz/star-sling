@@ -50,6 +50,7 @@ $expected = @(
     'BoardNamesPersistenceTest.aNameHiddenByAnEarlierReleaseShowsAgain'
     'LevelPickerTest.relaunchOffersReachedLevelsAndCarriesTheTotal'
     'PerfectRunTest.twoClearsThenOnePopEndsTheRun'
+    'PhoneHomeTest.primaryPlayerHasTheHomeAndReadOnlyScores'
     'PodiumLayoutTest.standHeightsFollowRankWithBadgesWrappedNamesAndTies'
     'ScoreUploadTest.savedScoreIsAcknowledgedOnce'
     'StoreFlowTest.unlocksFollowThePlayerAcrossTurnsAndRelaunch'

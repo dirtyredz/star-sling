@@ -18,26 +18,9 @@ class LevelPickerTest {
     @Test
     fun relaunchOffersReachedLevelsAndCarriesTheTotal() {
         val driver = ShotDriver(ui)
-        driver.launch {
-            assertOnePlayerHome()
-            ui.onNode(hasSetTextAction()).assertDoesNotExist()
-            ui.onNodeWithText("Change level").assertDoesNotExist()
-            startWith("Play", 1, 0)
-            missTurn(1)
-            tap("Main menu")
-            tap("Device scores")
-            ui.onNodeWithText("Player").assertExists()
-            systemBack()
-            assertOnePlayerHome()
-        }
         driver.earnBest("Robin")
+        driver.launch { driver.makePrimary("Robin") }
         driver.launch {
-            assertOnePlayerHome()
-            ui.onNodeWithText("Robin").assertDoesNotExist()
-            driver.makePrimary("Robin")
-        }
-        driver.launch {
-            assertOnePlayerHome()
             ui.onNodeWithText("Play").performScrollTo().performClick()
             ui.onNodeWithText("Choose a level").assertIsDisplayed()
             val levels = ui.onAllNodes(hasClickAction()).fetchSemanticsNodes().flatMap { node ->
@@ -64,31 +47,9 @@ class LevelPickerTest {
             tap("Change level")
             startWith("1", 1, 0)
             missTurn(1)
-            tap("Device scores")
-            ui.onNodeWithText("Play as Robin").assertDoesNotExist()
-            ui.onNodeWithText("Hide here").assertDoesNotExist()
-            ui.onNodeWithText("Player").assertHasNoClickAction()
-            systemBack()
-            ui.onNodeWithText("Game complete!").assertExists()
-            tap("Device scores")
-            tap("Robin")
-            ui.onNodeWithText("Open Store").assertHasClickAction()
-            ui.onNodeWithContentDescription("Back").assertDoesNotExist()
-            tap("Device scores")
-            ui.onNodeWithText("Scores").assertIsDisplayed()
-            systemBack()
-            assertOnePlayerHome()
         }
         driver.launch {
             startWith("Play", 1, 0)
-        }
-    }
-
-    private fun assertOnePlayerHome() {
-        ui.onNodeWithText("Play").assertHasClickAction()
-        ui.onNodeWithText("Open Store").assertHasClickAction()
-        for (text in listOf("Show more players", "Add a player", "Change primary player")) {
-            ui.onNodeWithText(text).assertDoesNotExist()
         }
     }
 
