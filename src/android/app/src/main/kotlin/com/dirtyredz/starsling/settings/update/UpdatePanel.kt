@@ -7,8 +7,6 @@ import androidx.compose.ui.Modifier
 import com.dirtyredz.starsling.Label
 import com.dirtyredz.starsling.settings.MenuAction
 
-internal val UpdateState.showCheck: Boolean get() = this is Idle
-
 @Composable
 internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, install: () -> Unit) {
     val state = flow.state
@@ -28,6 +26,7 @@ internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, ins
     }
     if (message.isNotEmpty()) Label(message, 16, lines = Int.MAX_VALUE)
     when (state) {
+        is Idle -> MenuAction("Check for updates", click = { flow.check(window) })
         is Offered -> MenuAction(if (state.retry) "Retry download" else "Download",
             enabled = canInstall, click = { flow.download(window) })
         is Transfer -> {
@@ -40,8 +39,5 @@ internal fun UpdatePanel(flow: UpdateFlow, window: Any, canInstall: Boolean, ins
         }
         is Ready -> MenuAction("Install", enabled = canInstall, click = install)
         else -> Unit
-    }
-    if (state.showCheck) {
-        MenuAction("Check for updates", click = { flow.check(window) })
     }
 }

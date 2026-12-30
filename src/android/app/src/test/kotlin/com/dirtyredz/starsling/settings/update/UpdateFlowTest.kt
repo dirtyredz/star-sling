@@ -22,16 +22,6 @@ class UpdateFlowTest {
             assertEquals(Offered(tag), state)
         }
 
-    @Test fun onlyIdleOffersAnotherUpdateCheck() {
-        assertTrue(Idle().showCheck)
-        assertTrue(Idle("No update available").showCheck)
-        val ready = Ready(file)
-        for (state in listOf(Checking, Offered(tag), Offered(tag, retry = true), Downloading(),
-            Verifying, ready, Permission(ready), Installing(ready))) {
-            assertFalse(state.toString(), state.showCheck)
-        }
-    }
-
     private class Host(var granted: Boolean) : Installer {
         var requests = 0
         var launches = 0
