@@ -61,7 +61,7 @@ internal fun BoardPlayerList(model: GameViewModel, add: () -> Unit, edit: (Playe
                     verticalArrangement = Arrangement.spacedBy((size.gap * zoom).dp, Alignment.CenterVertically)) {
                     if (players.top.isNotEmpty()) item {
                         Podium(model, players.standings, players.top, phone = false,
-                            playable = players.top.map { it.player.key }.toSet()) { player ->
+                            playable = players.top.map { it.player.key }.toSet(), style = PodiumStyle.Picker) { player ->
                             PictureButton(player, !board.busy, edit, onPodium = true)
                         }
                     }

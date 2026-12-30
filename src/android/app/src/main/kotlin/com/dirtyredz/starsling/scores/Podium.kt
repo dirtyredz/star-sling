@@ -21,11 +21,14 @@ internal fun podium(rows: List<Best>) = rows.take(3)
 internal fun podium(rows: List<Best>, configured: Boolean, joinedPhone: Boolean) =
     if (!configured || joinedPhone) podium(rows) else emptyList()
 
+/** [Picker] is the board's player chooser: larger stands and portraits, and no score flags. */
+internal enum class PodiumStyle { Standings, Picker }
+
 /** [top] stands second, first, third. Each stand in [playable] opens that player. */
 @Composable
 internal fun Podium(
     model: GameViewModel, rows: List<Best>, top: List<Best>, phone: Boolean, playable: Set<String> = emptySet(),
-    pictureAction: (@Composable (PlayerName) -> Unit)? = null
+    style: PodiumStyle = PodiumStyle.Standings, pictureAction: (@Composable (PlayerName) -> Unit)? = null
 ) {
     if (top.isEmpty()) return
     val current = if (phone) model.scoresPlayer else model.player
@@ -33,20 +36,20 @@ internal fun Podium(
         if (player.key in playable) Modifier.clickable(
             enabled = model.board.canPlay(player), onClickLabel = "Play as ${player.display}"
         ) { model.selectPlayer(player) } else Modifier
-    }, pictureAction = pictureAction)
+    }, style = style, pictureAction = pictureAction)
 }
 
 @Composable
 internal fun PodiumRow(
     rows: List<Best>, top: List<Best>, phone: Boolean, current: PlayerName?, sharing: Sharing,
     picture: (PlayerName) -> PlayerPicture, play: (PlayerName) -> Modifier,
-    pictureAction: (@Composable (PlayerName) -> Unit)?
+    style: PodiumStyle = PodiumStyle.Standings, pictureAction: (@Composable (PlayerName) -> Unit)? = null
 ) {
-    val roster = pictureAction != null
+    val picker = style == PodiumStyle.Picker
     val zoom = LocalZoom.current
-    val gap = if (roster) (10 * zoom).dp else if (phone) 5.dp else 6.dp
-    val padding = if (roster) (9 * zoom).dp else if (phone) 20.dp else 14.dp
-    val step = ((if (roster) 48 else 40) * zoom).dp
+    val gap = if (picker) (10 * zoom).dp else if (phone) 5.dp else 6.dp
+    val padding = if (picker) (9 * zoom).dp else if (phone) 20.dp else 14.dp
+    val step = ((if (picker) 48 else 40) * zoom).dp
     // Measure content plus its rank offset, then fill the remaining height to a common baseline.
     Row(Modifier.fillMaxWidth().padding(top = if (phone) 6.dp else 0.dp).height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -56,8 +59,8 @@ internal fun PodiumRow(
             val rank = rows.rank(row.score)
             Panel(Modifier.weight(1f).padding(top = step * (rank - 1)).fillMaxHeight()
                 .then(play(row.player)), colors[i],
-                PaddingValues(horizontal = 4.dp, vertical = padding), if (roster) (5 * zoom).dp else 6.dp) {
-                val diameter = if (roster) {
+                PaddingValues(horizontal = 4.dp, vertical = padding), if (picker) (5 * zoom).dp else 6.dp) {
+                val diameter = if (picker) {
                     if (i == 0) 106 else 72
                 } else if (i == 0) 68 else 44
                 PlayerPictureArt(picture(row.player), diameter)
@@ -68,9 +71,9 @@ internal fun PodiumRow(
                         pictureAction(row.player)
                     }
                 }
-                Label(row.player.display, if (roster) 20 else 16, lines = Int.MAX_VALUE)
+                Label(row.player.display, if (picker) 20 else 16, lines = Int.MAX_VALUE)
                 Label(row.score.toString(), if (row.score >= 1000) 21 else 30, title = true, lines = Int.MAX_VALUE)
-                if (!roster) PlayerFlags(row, sharing, current?.key == row.player.key)
+                if (!picker) PlayerFlags(row, sharing, current?.key == row.player.key)
             }
         }
     }

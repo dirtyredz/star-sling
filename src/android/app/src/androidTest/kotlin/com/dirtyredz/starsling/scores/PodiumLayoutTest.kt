@@ -37,6 +37,7 @@ class PodiumLayoutTest {
                             PodiumRow(rows, rows, phone, current.player, Sharing.Cached,
                                 picture = { PlayerPicture.fallback(it) },
                                 play = { Modifier.clickable {} },
+                                style = if (roster) PodiumStyle.Picker else PodiumStyle.Standings,
                                 pictureAction = if (roster) { _ -> Spacer(Modifier.size(48.dp)) } else null)
                         }
                     }
