@@ -2,7 +2,7 @@
 id: dk-8fe33b1a
 type: task
 created: 2026-12-26
-status: done
+status: verify
 since: 2026-12-29
 area:
 priority: P3
