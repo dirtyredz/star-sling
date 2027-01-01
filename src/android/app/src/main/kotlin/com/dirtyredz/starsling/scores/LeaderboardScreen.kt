@@ -48,11 +48,6 @@ fun LeaderboardScreen(model: GameViewModel, exitToBoard: (() -> Unit)?, openSett
         }
     ) {
         if (session.configured && session.message.isNotEmpty()) Panel { Label(session.message, 16, lines = 4) }
-        if (session.joined) {
-            Panel(Modifier.fillMaxWidth()) {
-                Label("Everyone here can play any name. The score and picture are shared.", 16, lines = 4)
-            }
-        }
         if (!board) {
             PhoneStandings(model, rows)
             if (session.joined) MenuAction("Manage board", Lilac) { model.boards() }

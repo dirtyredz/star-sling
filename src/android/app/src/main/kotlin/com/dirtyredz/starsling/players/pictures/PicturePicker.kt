@@ -71,7 +71,7 @@ fun PicturePicker(model: GameViewModel, player: PlayerName, boardMode: Boolean, 
         Box(Modifier.clickable(onClick = edit).sizeIn(minWidth = 60.dp, minHeight = 48.dp),
             contentAlignment = Alignment.Center) { Label("Edit", 16) }
     }
-    Label(if (model.board.joined) "Everyone here shares this score and picture." else "Same first name? You share a score.", 14, lines = 3)
+    if (!model.board.joined) Label("Same first name? You share a score.", 14, lines = 3)
     val play = {
         if (choice == null) model.selectPlayer(player)
         else model.choosePicture(player, selected, playNow = true)
